@@ -1165,6 +1165,16 @@ vsLang.headings({
   "Planul tău.": "Your <em>plan.</em>", "Seara ta.": "Your <em>night.</em>", "Scrie-ne.": "Write to <em>us.</em>",
 });
 
+/* ---------- Acasă pe telefon ---------- */
+vsLang.add({
+  "Vremea": "Weather", "Se încarcă prognoza…": "Loading the forecast…", "Deschide harta": "Open the map", "Scurtături": "Shortcuts", "Pe scene": "On stage",
+  "Descoperă festivalul": "Explore the festival", "Line-up și scene": "Line-up and stages",
+  "Acces, transport și camping": "Entry, transport and camping", "Scenele festivalului în 3D": "Festival stages in 3D",
+  "Aglomerație și concerte live": "Crowds and live shows", "Unelte și cont": "Tools and account",
+  "Recapitularea festivalului tău": "Your festival recap", "SOS și siguranță": "SOS and safety",
+  "Deschide opțiunile de ajutor": "Open help options"
+});
+
 /* ---------- Trusa de festival, Happy Hour, Harta vie ---------- */
 vsLang.add({
   "Trusa de festival": "Festival kit", "Aplicația Android": "Android app", "Telefon": "Phone", "fără semnal": "no signal needed", "Unelte care merg pe telefonul tău, multe și fără semnal": "Tools that run on your phone, many without signal",

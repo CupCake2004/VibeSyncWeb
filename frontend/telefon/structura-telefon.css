@@ -1,15 +1,3 @@
-/* Așezarea paginilor din „Mai multe” pe telefon (și în aplicația Android), ca în Contul meu: carduri-pătrat pe două
-   coloane, cu iconița sus, nuanța culorii lor din colț și textura (grăunțele vin din textura-telefon.css, generată).
-   Se încarcă după trusa.css și înainte de textura-telefon.css / tema-verde-telefon.css, ca generatoarele să le vadă. */
-
-/* ---------- Mai multe: trei grupe, cu titlu ---------- */
-.m-more-group { display: grid; gap: 10px; }
-.m-more-group + .m-more-group { margin-top: 6px; }
-.m-more-group > .m-label { margin: 4px 2px 0; }
-.m-more-tiles.is-single { grid-template-columns: 1fr; }
-.m-more-tiles.is-single .m-tile { min-height: 0; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; align-items: center; }
-.m-more-tiles.is-single .m-tile-icon { grid-row: span 2; margin: 0; }
-
 /* ---------- Trusa de festival: aceleași carduri ca în Cont ---------- */
 .k-group { gap: 10px; }
 .k-group + .k-group { margin-top: 8px; }

@@ -1,24 +1,42 @@
-/* Acasă pe telefon (mobile.js → viewHome), fără bara de jos:
-   1. intro (VibeSync, festivalul, ora); 2. harta pe tot ecranul, care se „blochează” (intro-ul dispare când ajungi la ea);
-   3. meniul: cinci pagini glisate stânga–dreapta, Acasă · Program · Amintiri · Gașca mea · Contul meu, Amintiri la mijloc. */
+/* Acasă pe telefon: panoul cu vreme, scurtături și unelte. Browserul păstrează și intro-ul cu harta. */
 .m-tabs { display: none !important; }
 /* body cu overflow-x: hidden devenea el însuși container de derulare, iar antetul (sticky) nu mai stătea sus. clip taie la
    fel marginile, fără să facă un container nou. */
 html.is-phone body { overflow-x: clip !important; overflow-y: visible !important; }
 .m-site { --m-tabbar: env(safe-area-inset-bottom, 0px); }
 .m-homebtn { border: 0; background: color-mix(in srgb, var(--m-text, #fff) 10%, transparent); color: var(--m-text, #fff); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-html.is-home { scroll-snap-type: y mandatory; }
-html.is-home .m-main { padding-top: 0; }
+html.is-home {
+  --h-screen: calc(100dvh - var(--m-top-h, 65px));
+  scroll-padding-top: var(--m-top-h, 65px);
+  scroll-snap-type: y mandatory;
+}
+html.is-home .m-main {
+  --h-gutter-left: max(16px, env(safe-area-inset-left, 0px));
+  --h-gutter-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  row-gap: 0;
+}
 
-.h-intro, .h-mapstage { position: relative; min-height: calc(100svh - var(--m-top-h, 64px)); scroll-snap-align: start; scroll-snap-stop: always;
-  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 0 max(16px, env(safe-area-inset-left, 0px)) 18px; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
+.h-intro, .h-mapstage, .h-deck {
+  min-height: var(--h-screen);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.h-intro, .h-mapstage {
+  position: relative;
+  margin-inline: calc(-1 * var(--h-gutter-left)) calc(-1 * var(--h-gutter-right));
+  padding: 0 var(--h-gutter-right) max(18px, env(safe-area-inset-bottom, 0px)) var(--h-gutter-left);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 
 /* 1. Intro */
 .h-intro-art { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 20%, color-mix(in srgb, var(--m-accent, #b6ff3b) 30%, transparent), transparent 60%),
   url("../assets/festival-film.webp") center / cover; filter: saturate(1.1); }
 .h-intro-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0006 0%, #000a 55%, var(--m-bg, #050506) 100%); }
-.h-intro-text { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: 4px; margin-bottom: auto; margin-top: 22svh; animation: h-in .9s ease both; }
+.h-intro-text { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: 4px; margin-bottom: auto; margin-top: min(22dvh, 160px); animation: h-in .9s ease both; }
 .h-intro-text img { width: 56px; height: 56px; border-radius: 16px; }
 .h-brand { margin: 8px 0 0; font-size: clamp(44px, 14vw, 64px); font-weight: 800; letter-spacing: -.06em; line-height: 1; color: var(--m-text, #fff); }
 .h-brand span { color: var(--m-accent, #b6ff3b); }
@@ -27,9 +45,13 @@ html.is-home .m-main { padding-top: 0; }
 @keyframes h-in { from { opacity: 0; transform: translateY(14px); } }
 
 /* 2. Harta: harta interactivă de pe tab-ul Hartă (o tragi, o mărești, apeși pe locuri), mare, sus. */
-.h-mapstage { justify-content: flex-start; padding-top: 8px; gap: 10px; }
+.h-mapstage { padding-top: 8px; gap: 10px; }
 .h-map-hint { margin: 0; font-size: 13px; color: var(--m-sub, #a9a3b0); }
-.h-mapstage .m-map-wrap { height: calc(100svh - var(--m-top-h, 64px) - 250px); min-height: 300px; }
+.h-mapstage .m-map-wrap {
+  flex: 1 1 0;
+  height: auto;
+  min-height: clamp(120px, 30dvh, 300px);
+}
 .h-map-text { display: grid; gap: 4px; }
 .h-clock { margin: 0; font-size: clamp(44px, 14vw, 60px); line-height: .92; font-weight: 300; letter-spacing: -.06em; font-variant-numeric: tabular-nums; color: var(--m-text, #fff); }
 .h-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -45,33 +67,146 @@ html.is-home .m-main { padding-top: 0; }
 .h-ios button { position: absolute; top: 8px; right: 8px; border: 0; background: none; color: inherit; padding: 6px; }
 
 /* 3. Meniul: cinci pagini, ca multi-meniul de pe Samsung */
-.h-deck { scroll-snap-align: start; scroll-margin-top: var(--m-top-h, 64px); min-height: calc(100svh - var(--m-top-h, 64px)); padding: 10px 0 70px; }
-/* Etichetele paginilor: jos, mici, cât ești în meniu (clasa is-on o pune mobile.js). */
-.h-panes { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 32; transform: translate(-50%, 140%); opacity: 0;
-  display: flex; gap: 2px; padding: 4px; border-radius: 99px; max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
-  background: color-mix(in srgb, var(--m-panel, #0e0d0f) 88%, transparent); border: 1px solid var(--m-stroke, #26222b);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .25s ease, opacity .25s ease; }
-.h-panes.is-on { transform: translate(-50%, 0); opacity: 1; }
-.h-panes::-webkit-scrollbar { display: none; }
-.h-panes button { flex: none; border: 0; background: transparent; color: var(--m-sub, #a9a3b0); font-weight: 650; font-size: 10.5px; padding: 5px 7px; border-radius: 99px; white-space: nowrap; }
+.h-deck { padding: 10px 0 calc(70px + env(safe-area-inset-bottom, 0px)); }
+.h-panes {
+  --h-nav-inset: max(8px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  position: fixed;
+  inset-inline: var(--h-nav-inset);
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 32;
+  width: min(420px, 100% - 2 * var(--h-nav-inset));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--m-panel, #0e0d0f) 88%, transparent);
+  border: 1px solid var(--m-stroke, #26222b);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: transform .25s ease, opacity .25s ease, visibility .25s;
+}
+.h-panes.is-on { visibility: visible; opacity: 1; transform: none; }
+.h-panes button {
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--m-sub, #a9a3b0);
+  font-size: clamp(10.5px, 3vw, 12px);
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
 .h-panes button[aria-current="true"] { background: var(--m-text, #fff); color: var(--m-bg, #050506); }
 .h-pager { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
   overscroll-behavior-x: contain; align-items: start; transition: height .25s ease; }
 .h-pager::-webkit-scrollbar { display: none; }
 .h-pane { scroll-snap-align: center; scroll-snap-stop: always; min-width: 0; padding: 0 1px 10px; }
 .h-pane-title { margin: 4px 0 12px; font-size: 26px; letter-spacing: -.03em; }
-.h-next { display: grid; gap: 8px; margin-bottom: 18px; }
-.h-next-row { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 10px; text-align: left; border: 1px solid var(--m-stroke, #26222b);
-  background: color-mix(in srgb, var(--c) 9%, var(--m-panel, #0e0d0f)); color: var(--m-text, #fff); border-radius: 14px; padding: 10px 12px; }
-.h-next-row time { grid-row: span 2; align-self: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--c); }
-.h-next-row small { color: var(--m-sub, #a9a3b0); }
-.h-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; }
-.h-app { border: 0; background: none; padding: 0; display: grid; justify-items: center; gap: 7px; color: var(--m-text, #fff); -webkit-tap-highlight-color: transparent; }
-.h-app-icon { width: min(60px, 16vw); aspect-ratio: 1; border-radius: 34%; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--c) 82%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 78%, #000) 100%);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 #ffffff40; transition: transform .15s ease; }
-.h-app:active .h-app-icon { transform: scale(.9); }
-.h-app-label { font-size: 12px; font-weight: 550; text-align: center; line-height: 1.15; }
+.h-dashboard { display: grid; gap: 20px; width: min(100%, 720px); margin-inline: auto; }
+.h-dashboard-head {
+  min-height: 118px;
+  display: grid;
+  align-content: end;
+  gap: 5px;
+  padding: clamp(14px, 4vw, 22px);
+  border-radius: 20px;
+  border: 1px solid var(--m-stroke);
+  background: linear-gradient(90deg, #0b1010 0%, #0b1010db 50%, #0b101040 100%),
+    url("../assets/festival-film.webp") center 48% / cover, var(--m-panel);
+  color: #fff;
+}
+.h-dashboard .h-dashboard-day { color: #e0e6dc; font-size: 12px; font-weight: 650; }
+.h-dashboard .h-dashboard-title { font-size: clamp(26px, 7vw, 42px); line-height: 1; letter-spacing: -.05em; }
+.h-dashboard-section { display: grid; gap: 9px; }
+.h-dashboard-section h2 { font-size: 18px; line-height: 1.15; }
+.h-dashboard-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
+.h-dashboard .h-section-link {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 44px; padding: 0 2px 0 8px; border: 0; background: none;
+  color: var(--m-accent); font-size: 12px; font-weight: 700;
+}
+.h-weather { display: grid; gap: 8px; }
+.h-weather .wx-now { border-radius: 16px; }
+.h-weather .wx-hours { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.h-weather .wx-hours li { min-width: 0; }
+.h-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.h-tools, .h-shows {
+  display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--m-stroke); border-radius: 16px;
+  background: var(--m-panel);
+}
+.h-dashboard .h-tool {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 58px;
+  padding: 8px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--m-text);
+  text-align: left;
+}
+.h-dashboard .h-tool:active { background: color-mix(in srgb, var(--tone) 12%, var(--m-panel)); }
+.h-dashboard .h-tool:focus-visible { outline-offset: -3px; }
+.h-tools > .h-tool + .h-tool, .h-shows > .h-show + .h-show { border-top: 1px solid var(--m-stroke); }
+.h-shortcuts > .h-tool {
+  grid-template-columns: 36px minmax(0, 1fr);
+  border: 1px solid var(--m-stroke);
+  border-radius: 14px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--tone) 14%, var(--m-panel)), var(--m-panel));
+}
+.h-tool-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--tone);
+}
+.h-tool-copy { min-width: 0; overflow-wrap: anywhere; }
+.h-tool-copy b, .h-show b { display: block; font-size: 14px; line-height: 1.2; }
+.h-tool-copy small, .h-show small { display: block; margin-top: 3px; color: var(--m-sub); font-size: 12px; line-height: 1.25; }
+.h-tool > svg { color: var(--m-sub); }
+.h-show { display: grid; grid-template-columns: 47px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 53px; padding: 8px 12px; }
+.h-show time { color: var(--tone); font-weight: 750; font-variant-numeric: tabular-nums; }
+.h-show-live {
+  justify-self: start;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--m-red) 16%, transparent);
+  color: var(--m-red);
+  font-size: 11px;
+  font-weight: 800;
+}
+@media (min-width: 580px) {
+  .h-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .h-pane #standalone-content { margin: 0; }
 
-@media (prefers-reduced-motion: reduce) { .h-down, .h-intro-text { animation: none; } }
+@media (max-height: 500px) {
+  .h-intro-text { margin-top: 12px; }
+  .h-intro-text img { width: 44px; height: 44px; }
+  .h-brand { font-size: clamp(40px, 12vw, 52px); }
+  .h-mapstage .m-map-wrap { min-height: max(88px, 25dvh); }
+  .h-clock { font-size: 40px; }
+  .h-down { min-height: 44px; margin-top: 0; padding-block: 4px; }
+}
+
+@media (max-height: 500px) and (min-width: 550px) {
+  .h-map-text { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+  .h-chips { margin-top: 0; gap: 4px; }
+  .h-chip { padding: 5px 8px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-down, .h-intro-text { animation: none; }
+  .h-panes, .h-pager { transition: none; }
+}

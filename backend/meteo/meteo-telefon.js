@@ -3,7 +3,7 @@
 /* Vremea și alertele meteo pe telefon (mobile.html).
    - Alerta trimisă de organizator: o bandă colorată sus, pe orice ecran (info / atenție / pericol), cu vibrație și
      notificare când vine; un tap deschide detaliile și drumul spre adăpost sau spre apă.
-   - Vremea de acum și orele următoare: cardul de sus din Mai multe.
+   - Vremea de acum și orele următoare: cardul din Acasă.
    Datele: backend/meteo/meteo-api.js. Textele și pragurile: backend/meteo/meteo.js. Stilul: frontend/meteo/meteo.css.
    mobile.js îl pornește: window.vsPhoneWeather(phone) → { banner, card, alerts, alertKey, click }. */
 window.vsPhoneWeather = phone => {
@@ -11,6 +11,7 @@ window.vsPhoneWeather = phone => {
   const W = vsWeather;
   const SEEN = "vibesync-weather-seen";
   let data = { forecast: null, alert: null };
+  let loading = true;
   const seen = () => { try { return localStorage.getItem(SEEN) || ""; } catch { return ""; } };
   const buzz = pattern => { try { navigator.userActivation?.hasBeenActive && navigator.vibrate?.(pattern); } catch {} };
   const time = iso => iso ? new Date(iso).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -22,7 +23,7 @@ window.vsPhoneWeather = phone => {
       if (!response.ok) return;
       const next = await response.json();
       const fresh = next.alert && next.alert.id !== seen();
-      data = next;
+      data = { ...next, forecast: next.forecast || data.forecast };
       if (fresh) {
         try { localStorage.setItem(SEEN, next.alert.id); } catch {}
         const kind = W.KINDS[next.alert.kind] || W.KINDS.other;
@@ -33,6 +34,18 @@ window.vsPhoneWeather = phone => {
         }
       }
     } catch { /* fără rețea: rămâne ce era */ }
+  }
+
+  async function loadForecast() {
+    const forecast = await window.vsWeatherForecast?.().catch(() => null);
+    if (forecast) data.forecast = forecast;
+    loading = false;
+    phone.refresh();
+  }
+
+  function refreshWeather() {
+    loadForecast();
+    load().then(() => phone.refresh());
   }
 
   const alert = () => data.alert;
@@ -72,10 +85,13 @@ window.vsPhoneWeather = phone => {
   }
   const alertKey = () => alert() ? "weather:" + alert().id : "";
 
-  /* Cardul din Mai multe: acum + următoarele 6 ore. */
+  /* Cardul din Acasă: acum și următoarele 6 ore. */
   function card() {
     const forecast = data.forecast;
-    if (!forecast?.now || forecast.now.temp === null) return `<article class="m-card wx-now is-empty"><p class="m-meta">${ico("compass", 15)} Prognoza pentru ${esc(W.PLACE.name)} nu e disponibilă acum.</p></article>`;
+    if (!forecast?.now || forecast.now.temp === null) {
+      const message = loading ? "Se încarcă prognoza…" : `Prognoza pentru ${esc(W.PLACE.name)} nu e disponibilă acum.`;
+      return `<article class="m-card wx-now is-empty"><p class="m-meta" role="status">${ico("compass", 15)} ${message}</p></article>`;
+    }
     const now = forecast.now;
     return `<article class="m-card wx-now">
       <div class="wx-now-top">
@@ -103,8 +119,8 @@ window.vsPhoneWeather = phone => {
     clearTimeout(timer);
     timer = setTimeout(async () => { await load(); phone.refresh(); }, 250);
   });
-  setInterval(async () => { if (!document.hidden) { await load(); phone.refresh(); } }, 10 * 60 * 1000);
-  window.vsAuth?.ready.then(load).then(() => phone.refresh());
+  setInterval(() => { if (!document.hidden) refreshWeather(); }, 10 * 60 * 1000);
+  refreshWeather();
 
   /* Câte grade se simt acum, sau null fără prognoză (Trusa: „Apă și odihnă”). */
   const heat = () => data.forecast?.now?.feels ?? data.forecast?.now?.temp ?? null;

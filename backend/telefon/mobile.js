@@ -1,11 +1,7 @@
 "use strict";
 
-/* Varianta de telefon a site-ului VibeSync, cu aceleași pagini ca site-ul. Meniul de jos: Hartă, Program, Amintiri,
-   Bilete, Cont; Artiștii, Ghidul și restul sunt în „Mai multe” (butonul din antet). Programul, Biletele, Contul meu,
-   Artiștii și Ghidul sunt chiar paginile site-ului (desenate în #standalone-content, vezi telefon/pagini-telefon.js);
-   harta, Amintirile, Gașca, cozile, reminderele și SOS-ul sunt ale telefonului.
-   SOS-ul e pe fiecare ecran: alerta pleacă în Firebase (api.js) și apare pe pagina organizatorului,
-   care trimite echipa. Telefonul folosește aceleași date (festival.js) și aceeași stare salvată ca site-ul. */
+/* Interfața VibeSync pentru web mobil și Android. Acasă adună vremea, informațiile festivalului și uneltele.
+   Programul, Biletele, Contul, Artiștii și Ghidul folosesc paginile de pe site prin telefon/pagini-telefon.js. */
 (() => {
   const root = document.getElementById("m-site");
   if (!root || !document.documentElement.classList.contains("is-phone") || typeof festivalModel === "undefined") return;
@@ -20,6 +16,7 @@
   let queues = null;
   /* Vremea și alertele meteo (backend/meteo/meteo-telefon.js). */
   let weather = null;
+  let weatherMarkup = "";
   /* Trusa de festival (backend/trusa/trusa-telefon.js), pornită mai jos. */
   let kit = null;
   let crowdSnapshot = null, forecastEnabled = false;
@@ -27,6 +24,7 @@
   const ico = (name, size = 18) => typeof icon === "function" ? icon(name, size) : "";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const isAndroid = navigator.userAgent.includes("VibeSyncAndroid/");
 
   /* ---------- stare: cea comună cu desktopul + cea proprie telefonului ---------- */
   const SHARED = "vibesync-festival-demo-v1";
@@ -46,6 +44,7 @@
   let own = {here:"main", tab:"home", dismissed:[], sos:null, seen:[], lead:5, muted:[], ...readKey(OWN)};
   /* Ecranul de start (Acasă, ca pe un telefon Samsung) a venit după hartă: prima dată după schimbare, telefonul pornește acolo. */
   if (!own.homeV1) { own.tab = "home"; own.homeV1 = true; }
+  if (isAndroid || own.tab === "more") own.tab = "home";
   if (!stages[own.here]) own.here = "main";
   if (![0,5,10,15].includes(own.lead)) own.lead = 5;
   if (!Array.isArray(own.muted)) own.muted = [];
@@ -55,7 +54,7 @@
   if (firstSub) own.tab = "account";
   if (!TAB_IDS.includes(own.tab)) own.tab = "home";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {homePane:2, introDone:false, sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
+  const ui = {homePane:0, homeScroll:0, introDone:isAndroid, sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const SOS_SCOPED = "vibesync-phone-sos-festivals";
   const savedSos = readKey(SOS_SCOPED);
@@ -208,16 +207,21 @@
       <div class="m-brand"><img src="assets/mark.svg" alt=""><span>Vibe<span>Sync</span></span></div>
       <button type="button" class="m-fest" data-act="fest" aria-haspopup="dialog"><small>Festival</small><span>${esc(FEST.name)}</span>${ico("down",14)}</button>
       <button type="button" class="m-safety" data-act="sos" aria-label="Siguranță: SOS, cere ajutor" hidden></button>
-      <button type="button" class="m-more" data-tab="more" aria-label="Mai multe: artiști, ghid, gașca, cozi">${ico("layers",18)}<span>Mai multe</span></button>
+      <button type="button" class="m-home-shortcut" data-act="home-dashboard" hidden>Acasă</button>
     </header>
     <main class="m-main" id="m-main" tabindex="-1"></main>
     <nav class="m-tabs" aria-label="Meniu"></nav>
     <div class="m-layer"></div>`;
+  const $top = root.querySelector(".m-top");
   const $main = root.querySelector("#m-main");
   const $tabs = root.querySelector(".m-tabs");
   const $layer = root.querySelector(".m-layer");
   const $sos = root.querySelector(".m-safety");
-  const $more = root.querySelector(".m-more");
+  const $homeShortcut = root.querySelector(".m-home-shortcut");
+  const measureHeader = () => document.documentElement.style.setProperty("--m-top-h", $top.offsetHeight + "px");
+  measureHeader();
+  new ResizeObserver(measureHeader).observe($top);
+  let stopHome = () => {};
   if (pageBox) pageBox.classList.add("m-pages");
   if (pageDialog) root.append(pageDialog);
   /* SOS-ul stă în antet, în același loc pe fiecare ecran, fără să acopere ce e dedesubt: se vede cât festivalul e
@@ -234,7 +238,7 @@
     const moment = memories?.alertDot();
     $tabs.innerHTML = TABS.map(([id, label, symbol]) => `
       <button type="button" class="m-tab${id === "memories" ? " is-camera" : ""}${id === "memories" && moment ? " is-moment" : ""}" data-tab="${id}" ${own.tab === id ? 'aria-current="page"' : ""}>${id === "memories" ? `<span class="m-tab-cam">${ico(symbol,22)}</span>` : ico(symbol,22)}${label}${id === "account" && dot ? '<span class="m-dot" aria-label="notificare nouă"></span>' : ""}</button>`).join("");
-    if (own.tab === "more") $more.setAttribute("aria-current", "page"); else $more.removeAttribute("aria-current");
+    $homeShortcut.hidden = isAndroid || own.tab !== "home";
     /* Fără bara de jos: pe orice alt ecran decât Acasă, săgeata din antet duce înapoi la meniu. */
     $tabs.hidden = true;
     const homeBtn = root.querySelector(".m-homebtn");
@@ -265,6 +269,7 @@
   }
 
   function render(animate = false) {
+    stopHome();
     if (own.tab === "account" && ui.sub === "alerts") {
       const keys = unseenKeys();
       if (keys.length) { own.seen.push(...keys); saveOwn(); }
@@ -272,7 +277,7 @@
     renderTabs();
     const page = sitePage();
     if (window.vsStageView && !page) window.vsStageView.hideMapView?.();
-    $main.innerHTML = (weather ? weather.banner() : "") + ({home:viewHome, map:viewMap, program:() => pageHead("program"), shop:viewShop, memories:viewMemories, account:viewAccount, more:viewMore}[own.tab] || viewHome)();
+    $main.innerHTML = (own.tab === "home" ? "" : weather?.banner() || "") + ({home:viewHome, map:viewMap, program:() => pageHead("program"), shop:viewShop, memories:viewMemories, account:viewAccount, more:viewMore}[own.tab] || viewHome)();
     document.documentElement.classList.toggle("is-home", own.tab === "home");
     if (page && pageBox && typeof renderStandalone === "function") {
       $main.append(pageBox);
@@ -287,43 +292,89 @@
       title.parentElement.classList.add("m-intro");
       title.insertAdjacentHTML("beforebegin", `<p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p>`);
     }
-    if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
+    if (own.tab === "home") $main.classList.remove("is-entering");
+    else if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
     if (own.tab === "map") { afterMap(); window.vsPhoneHome?.(); }
     if (own.tab === "home") afterHome();
     if (own.tab === "account" && ui.sub === "ticket") drawQr();
   }
 
-  /* ---------- Acasă: ecranul de start, ca pe un telefon Samsung (One UI) ----------
-     Sus, widget-ul mare: ora festivalului, ziua, ce urmează și cât e de plin. Dedesubt, aplicațiile, pe pagini care se
-     glisează stânga–dreapta (cu punctele de pagină). Un singur scroll în jos și ești în Amintiri (feed-ul, camera). */
-  const HOME_PAGES = [
-    [["tab:map","map","Hartă","#3d7bff"],["tab:program","calendar","Program","#ff7a45"],["more:artists","music","Artiști","#b06cff"],["tab:shop","ticket","Bilete","#21c17a"],
-     ["sub:account:gasca","users","Gașca","#ff5fa2"],["more:cozi","clock","Cozi","#f5b300"],["wrapped","play","Wrapped","#1db954"],["sos","alert","SOS","#ff3b4e"]],
-    [["more:guide","compass","Ghid","#00a5c8"],["more:trusa","sparkle","Trusă","#8bc400"],["sub:account:ticket","ticket","Biletul meu","#14a06a"],["sub:account:alerts","bell","Notificări","#ff8a00"],
-     ["more:routejournal","route","Jurnal GPS","#00b3a4"],["link:harta-vie.html","layers","Harta vie","#6a5cff"],["more:surprise","sparkle","Surpriză","#d46bff"],["tab:account","user","Cont","#7a8796"]],
+  /* ---------- Acasă ---------- */
+  const PANES = ["Acasă", "Program", "Amintiri", "Gașca mea", "Contul meu"];
+  const HOME_SHORTCUTS = [
+    ["tab:map", "map", "Hartă", "var(--m-teal)"],
+    ["pane:1", "calendar", "Program", "var(--m-accent)"],
+    ["tab:shop", "ticket", "Bilete", "var(--m-gold)"],
+    ["more:cozi", "clock", "Cozi acum", "var(--m-gold)"]
   ];
-  /* Acasă, pe telefon, fără bara de jos, în trei pași:
-     1. Intro (doar la deschidere): VibeSync, festivalul, ziua și ora.
-     2. Un pic de scroll și intră harta, pe tot ecranul. Odată ajuns la ea, intro-ul dispare: harta se „blochează” sus,
-        nu mai ai cum să revii la intro.
-     3. Un scroll tare din hartă și apare meniul, ca „multi-meniul” de pe Samsung: cinci pagini glisate stânga–dreapta,
-        Acasă · Program · Amintiri · Gașca mea · Contul meu, cu Amintiri la mijloc (pagina de pornire). */
-  const PANES = [["home", "Acasă"], ["program", "Program"], ["memories", "Amintiri"], ["squad", "Gașca mea"], ["account", "Contul meu"]];
-  const MID = 2;
-  const HOME_APPS = [["tab:map","map","Hartă","#3d7bff"],["more:artists","music","Artiști","#b06cff"],["tab:shop","ticket","Bilete","#21c17a"],["more:cozi","clock","Cozi","#f5b300"],
-    ["wrapped","play","Wrapped","#1db954"],["sos","alert","SOS","#ff3b4e"],["more:guide","compass","Ghid","#00a5c8"],["more:trusa","sparkle","Trusă","#8bc400"],
-    ["sub:account:ticket","ticket","Biletul meu","#14a06a"],["sub:account:alerts","bell","Notificări","#ff8a00"],["more:routejournal","route","Jurnal GPS","#00b3a4"],["link:harta-vie.html","layers","Harta vie","#6a5cff"]];
+
+  function homeTool([go, symbol, label, tone, detail]) {
+    const arrow = detail ? ico("chevron", 16) : "";
+    return `<button type="button" class="h-tool" data-act="home-app" data-go="${go}" style="--tone:${tone}">
+      <span class="h-tool-icon" aria-hidden="true">${ico(symbol, 19)}</span>
+      <span class="h-tool-copy"><b>${label}</b>${detail ? `<small>${detail}</small>` : ""}</span>${arrow}
+    </button>`;
+  }
+
+  function homeWeather() {
+    weatherMarkup = weather ? weather.banner() + weather.card() : "";
+    return weatherMarkup;
+  }
+
+  function homeDashboard(live, next, day) {
+    const featured = live[0];
+    const groups = [
+      ["Descoperă festivalul", [
+        ["more:artists", "music", "Artiști", "var(--m-accent)", "Line-up și scene"],
+        ["more:guide", "compass", "Ghidul festivalului", "var(--m-teal)", "Acces, transport și camping"],
+        ["link:harta-vie.html", "layers", "Harta vie", "var(--m-teal)", "Scenele festivalului în 3D"],
+        ["more:live", "users", "Pulsul festivalului", "var(--m-accent)", "Aglomerație și concerte live"],
+        ["more:surprise", "sparkle", "Concert-surpriză", "var(--m-accent-2)", surprise ? `${esc(surprise.artist)} · ${esc(surprise.start)}` : "Niciunul anunțat acum"]
+      ]],
+      ["Cu prietenii", [
+        ["pane:3", "users", "Gașca mea", "var(--m-accent)", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod"],
+        ["wrapped", "play", "Wrapped", "var(--m-teal)", "Recapitularea festivalului tău"]
+      ]],
+      ["Unelte și cont", [
+        ["more:trusa", "sparkle", "Trusa de festival", "var(--m-accent)", kit ? esc(kit.tile()) : "Unelte pentru festival"],
+        ["more:routejournal", "route", "Jurnal GPS", "var(--m-teal)", "Statistici personale pentru Wrapped"],
+        ["sub:account:ticket", "ticket", "Biletul meu", "var(--m-gold)", "Codul QR de intrare"],
+        ["sub:account:alerts", "bell", "Notificări", "var(--m-accent)", "Schimbări, remindere"],
+        ["sos", "alert", "SOS și siguranță", "var(--m-red)", "Deschide opțiunile de ajutor"]
+      ]]
+    ];
+    return `<div class="h-dashboard">
+      <header class="h-dashboard-head">
+        <p class="h-dashboard-day">${esc(day)} · <time>${clock}</time></p>
+        <h1 class="h-dashboard-title">${esc(FEST.name)}</h1>
+      </header>
+      ${weather ? `<section class="h-dashboard-section">
+        <h2>Vremea</h2>
+        <div class="h-weather" data-home-weather>${homeWeather()}</div>
+      </section>` : ""}
+      <nav class="h-shortcuts" aria-label="Scurtături">${HOME_SHORTCUTS.map(homeTool).join("")}</nav>
+      ${featured || next.length ? `<section class="h-dashboard-section">
+        <div class="h-dashboard-line"><h2>Pe scene</h2><button type="button" class="h-section-link" data-act="home-pane" data-id="1">Vezi programul ${ico("chevron", 15)}</button></div>
+        <ul class="h-shows">
+          ${featured ? `<li class="h-show is-live" style="--tone:${SPOTS[featured.stage]?.color || "var(--m-accent)"}"><span class="h-show-live">Live</span><span><b>${esc(featured.name)}</b><small>${esc(spotName(featured.stage))}</small></span></li>` : ""}
+          ${next.slice(0, 2).map(show => `<li class="h-show" style="--tone:${SPOTS[show.stage]?.color || "var(--m-accent)"}"><time>${show.start}</time><span><b>${esc(show.name)}</b><small>${esc(spotName(show.stage))}</small></span></li>`).join("")}
+        </ul>
+      </section>` : ""}
+      ${groups.map(([label, tools]) => `<section class="h-dashboard-section">
+        <h2>${label}</h2><div class="h-tools">${tools.map(homeTool).join("")}</div>
+      </section>`).join("")}
+      ${window.vsLang ? `<section class="m-card m-lang" aria-label="Limba · Language"><span><b>Limba aplicației</b><small translate="no">Română · English</small></span>${vsLang.switcher()}</section>` : ""}
+    </div>`;
+  }
+
   function viewHome() {
     const list = shows().filter(show => !show.cancelled);
     const live = list.filter(show => show.status === "live");
     const next = list.filter(show => minutes(show.start) > now).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
     const crowd = Object.entries(zones).map(([id, zone]) => [id, crowdSnapshot?.zones?.[id]?.crowd ?? zone.crowd]).sort((a, b) => b[1] - a[1])[0];
     const day = typeof M.dayName === "function" ? M.dayName() : "";
-    const app = ([go, symbol, label, color]) => `<button type="button" class="h-app" data-act="home-app" data-go="${go}" style="--c:${color}">
-        <span class="h-app-icon">${ico(symbol, 26)}</span><span class="h-app-label">${label}</span></button>`;
-    const pane = ui.homePane ?? MID;
+    const pane = ui.homePane;
     const user = window.vsAuth?.user;
-    const mapHtml = homeMap();
     return `${ui.introDone ? "" : `<section class="h-intro" id="h-intro" aria-label="Bun venit">
         <div class="h-intro-art" aria-hidden="true"></div>
         <div class="h-intro-text"><img src="assets/mark.svg" alt="" width="56" height="56">
@@ -332,11 +383,11 @@
         ${window.vsPush?.blocked?.() === "ios-home" && !own.iosTipClosed ? `<div class="h-ios" role="note"><b>${ico("bell", 15)} Notificări pe iPhone</b>
           <span>Apasă ${ico("share", 14)} <b>Partajează</b> → <b>Adaugă pe ecranul principal</b> și deschide VibeSync de acolo, ca să primești alertele.</span>
           <button type="button" data-act="ios-tip-close" aria-label="Am înțeles">${ico("close", 14)}</button></div>` : ""}
-        <button type="button" class="h-down" data-act="home-to-map">${ico("down", 18)}<span>Dă scroll pentru hartă</span></button>
+        <button type="button" class="h-down" data-act="home-to-map">${ico("down", 18)}<span>Deschide harta</span></button>
       </section>`}
-      <section class="h-mapstage" id="h-mapstage" aria-label="Harta festivalului">
+      ${isAndroid ? "" : `<section class="h-mapstage" id="h-mapstage" aria-label="Harta festivalului">
         <p class="h-map-hint">${esc(ui.mapCaption || "Trage harta, apasă pe un loc.")}</p>
-        ${mapHtml}
+        ${homeMap()}
         <div class="h-map-text">
           <p class="h-clock">${clock}</p>
           <div class="h-chips">
@@ -344,20 +395,18 @@
             ${next[0] ? `<span class="h-chip">${ico("clock", 14)}${next[0].start} · ${esc(next[0].name)}</span>` : ""}
             ${crowd ? `<span class="h-chip">${ico("users", 14)}${esc(zones[crowd[0]].name)} ${crowd[1]}%</span>` : ""}
           </div>
-          <button type="button" class="h-down" data-act="home-to-deck">${ico("down", 18)}<span>Trage tare în sus pentru meniu</span></button>
+          <button type="button" class="h-down" data-act="home-to-deck">${ico("down", 18)}<span>Deschide meniul</span></button>
         </div>
-      </section>
+      </section>`}
       <section class="h-deck" id="h-deck" aria-label="Meniul">
         <div class="h-pager" id="h-pager">
-          <div class="h-pane" data-pane="home"><h2 class="h-pane-title">Acasă</h2>
-            ${next.length ? `<div class="h-next">${next.map(show => `<button type="button" class="h-next-row" data-act="home-pane" data-id="1" style="--c:${SPOTS[show.stage]?.color || "#fff"}"><time>${show.start}</time><b>${esc(show.name)}</b><small>${esc(spotName(show.stage))}</small></button>`).join("")}</div>` : ""}
-            <div class="h-grid">${HOME_APPS.map(app).join("")}</div></div>
+          <div class="h-pane" data-pane="home">${homeDashboard(live, next, day)}</div>
           <div class="h-pane" data-pane="program"><div id="h-program"></div></div>
           <div class="h-pane" data-pane="memories">${memories ? memories.view() : ""}</div>
           <div class="h-pane" data-pane="squad">${squad ? squad.view() : '<p class="m-meta">Gașca nu e disponibilă.</p>'}</div>
           <div class="h-pane" data-pane="account">${accountPane(user)}</div>
         </div>
-        <nav class="h-panes" aria-label="Glisează stânga–dreapta">${PANES.map(([id, label], index) =>
+        <nav class="h-panes" aria-label="Meniu">${PANES.map((label, index) =>
           `<button type="button" data-act="home-pane" data-id="${index}" aria-current="${index === pane}">${label}</button>`).join("")}</nav>
       </section>`;
   }
@@ -386,52 +435,69 @@
       try { renderStandalone(); } catch (error) { console.error(error); }
     }
     const panes = [...pager.children];
-    const fit = () => { const pane = panes[ui.homePane ?? MID]; if (pane) pager.style.height = pane.scrollHeight + "px"; };
-    pager.scrollLeft = (ui.homePane ?? MID) * pager.clientWidth;
+    const deck = root.querySelector("#h-deck");
+    const nav = deck.querySelector(".h-panes");
+    const events = new AbortController();
+    const scrollOptions = { passive: true, signal: events.signal };
+    let width = 0;
+    const fit = () => {
+      if (width !== pager.clientWidth) {
+        width = pager.clientWidth;
+        pager.scrollLeft = ui.homePane * width;
+      }
+      pager.style.height = panes[ui.homePane].scrollHeight + "px";
+    };
     fit();
     const watch = new ResizeObserver(fit);
     panes.forEach(pane => watch.observe(pane));
     pager.addEventListener("scroll", () => {
-      const index = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
-      if (index === (ui.homePane ?? MID)) return;
-      ui.homePane = index;
-      root.querySelectorAll(".h-panes button").forEach((button, at) => button.setAttribute("aria-current", String(at === index)));
-      /* Eticheta paginii vine la mijlocul barei, fără să miște pagina în sus sau în jos. */
-      const nav = root.querySelector(".h-panes"), label = nav?.querySelector(`button[data-id="${index}"]`);
-      if (nav && label) nav.scrollTo({ left: label.offsetLeft - (nav.clientWidth - label.offsetWidth) / 2, behavior: "smooth" });
-      fit();
-    }, { passive: true });
-    lockMap();
-    afterMap();
-    /* Etichetele mici de jos (Acasă · Program · Amintiri · Gașca mea · Contul meu) apar doar cât ești în meniu. */
-    const deck = root.querySelector("#h-deck"), labels = root.querySelector(".h-panes");
-    if (deck && labels && "IntersectionObserver" in window) new IntersectionObserver(([entry]) => labels.classList.toggle("is-on", entry.isIntersecting), { threshold: 0.25 }).observe(deck);
-    if (ui.toDeck) { ui.toDeck = false; requestAnimationFrame(() => root.querySelector("#h-deck")?.scrollIntoView({ block: "start" })); }
+      if (!width) return;
+      const index = Math.round(pager.scrollLeft / width);
+      if (!panes[index] || index === ui.homePane) return;
+      updateHomePane(pager, index);
+    }, scrollOptions);
+    if (!isAndroid) {
+      lockMap(events.signal);
+      afterMap();
+    }
+    const showNav = () => {
+      const rect = deck.getBoundingClientRect();
+      const headerBottom = $top.getBoundingClientRect().bottom;
+      nav.classList.toggle("is-on", rect.top <= headerBottom + 2 && rect.bottom > headerBottom);
+    };
+    addEventListener("scroll", showNav, scrollOptions);
+    addEventListener("resize", showNav, scrollOptions);
+    showNav();
+    stopHome = () => { events.abort(); watch.disconnect(); };
+    if (ui.toDeck) {
+      ui.toDeck = false;
+      requestAnimationFrame(() => {
+        if (deck.isConnected) window.scrollBy(0, deck.getBoundingClientRect().top - $top.getBoundingClientRect().bottom + ui.homeScroll);
+      });
+    }
   }
   /* Când harta ajunge sus, intro-ul se scoate, iar pagina rămâne pe hartă: de aici nu mai urci înapoi la intro. */
   /* La deschidere, Acasă începe mereu de sus (cu intro-ul), nu unde rămăsese pagina data trecută. */
   try { history.scrollRestoration = "manual"; } catch {}
-  function lockMap() {
+  function lockMap(signal) {
     const intro = root.querySelector("#h-intro"), stage = root.querySelector("#h-mapstage");
     if (!intro || !stage || ui.introDone) return;
-    /* Doar derularea făcută de om (deget, rotiță, tastă) blochează harta, nu o derulare pornită de cod. */
+    /* Doar derularea pornită de participant închide intro-ul. */
     let touched = false;
     const touch = () => { touched = true; };
-    ["touchstart", "wheel", "keydown", "pointerdown"].forEach(name => addEventListener(name, touch, { passive: true, once: true }));
+    ["touchstart", "wheel", "keydown", "pointerdown"].forEach(name => addEventListener(name, touch, { passive: true, once: true, signal }));
     const check = () => {
-      if (!intro.isConnected) return removeEventListener("scroll", check);
-      if (!touched) return;
-      if (stage.getBoundingClientRect().top > (root.querySelector(".m-top")?.offsetHeight || 64) + 4) return;
+      const headerBottom = $top.getBoundingClientRect().bottom;
+      if (!touched || stage.getBoundingClientRect().top > headerBottom + 2) return;
       removeEventListener("scroll", check);
       ui.introDone = true;
-      const height = intro.offsetHeight;
-      const html = document.documentElement, snap = html.style.scrollSnapType;
+      const html = document.documentElement;
       html.style.scrollSnapType = "none";
       intro.remove();
-      window.scrollTo(0, Math.max(0, window.scrollY - height));
-      requestAnimationFrame(() => { html.style.scrollSnapType = snap; });
+      window.scrollBy(0, stage.getBoundingClientRect().top - headerBottom);
+      html.style.removeProperty("scroll-snap-type");
     };
-    addEventListener("scroll", check, { passive: true });
+    addEventListener("scroll", check, { passive: true, signal });
   }
 
   /* ---------- tab 1: Hartă ---------- */
@@ -813,44 +879,14 @@
       </article>`;
   }
 
-  /* ---------- Mai multe (din antet): Artiștii și Ghidul de pe site, plus ce e doar pe telefon ---------- */
+  /* Paginile deschise din Acasă folosesc aceleași acțiuni ca înainte. */
   function viewMore() {
-    if (ui.more === "artists") return subPage("Mai multe", pageHead("artists"));
-    if (ui.more === "guide") return subPage("Mai multe", pageHead("guide"));
-    if (ui.more === "live") return subPage("Mai multe", viewLive());
-    if (ui.more === "cozi") return subPage("Mai multe", queues ? queues.view() : "");
-    if (ui.more === "routejournal") return subPage("Mai multe", viewRouteJournal());
-    if (ui.more === "trusa") return subPage("Mai multe", kit ? kit.view() : "");
-    if (ui.more === "gasca") return subPage("Mai multe", squad ? squad.view() : "");
-    const live = shows().filter(show => show.status === "live");
-    const week = typeof festivalWeek !== "undefined" ? festivalWeek : null;
-    const guide = typeof pageIntro === "function" ? pageIntro("guide").heading : "Ghidul <span>festivalului</span>";
-    /* Aceleași carduri ca în Cont (iconița, titlul, un rând despre ce găsești acolo), pe trei grupe, ca să nu mai fie
-       un șir lung de funcții amestecate. Fiecare se deschide aici, cu „‹ Mai multe” înapoi (și Gașca, care e și în Cont). */
-    const groups = [
-      ["Festivalul", [
-        ["artists", "music", week ? week.heading : "Artiștii <span>festivalului</span>", week ? `${esc(week.kind)} · ${esc(week.range)} · ${week.count} de artiști` : "Cine cântă la festival", "var(--m-accent)"],
-        ["guide", "compass", guide, "Cum ajungi, camping, siguranță, întrebări", "var(--m-teal)"],
-        ["surprise", "sparkle", "Concert-<span>surpriză</span>", surprise ? `${esc(surprise.artist)} · ${surprise.start}` : "Niciunul anunțat acum", "#d9a6ff"],
-        ["cozi", "clock", "Cozi <span>acum</span>", queues ? queues.tile() : "Baruri, mâncare, toalete", "var(--m-gold)"],
-      ]],
-      ["Cu prietenii", [
-        ["gasca", "users", "Gașca <span>mea</span>", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod", "#ff9fd8"],
-        ["routejournal", "route", "Jurnal <span>GPS</span>", "Statistici personale pentru Wrapped", "var(--m-teal)"],
-      ]],
-      ["Pe telefon", [
-        ["trusa", "compass", "Trusa de <span>festival</span>", kit ? kit.tile() : "Unelte pentru festival", "#b6ff3b"],
-      ]],
-    ];
-    return `
-      <div class="m-intro"><p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p><h1 class="m-title">Mai <span>multe</span></h1><p class="m-lead">${esc(FEST.name)} · ${clock}</p></div>
-      ${groups.map(([name, tiles]) => `<section class="m-more-group"><h2 class="m-label">${name}</h2>
-      <nav class="m-tiles m-more-tiles${tiles.length === 1 ? " is-single" : ""}" aria-label="${name}">${tiles.map(([id, symbol, title, text, tone]) => `
-        <button type="button" class="m-tile is-${id}" style="--tone:${tone}" data-more="${id}">
-          <span class="m-tile-icon">${ico(symbol,20)}</span><b>${title}</b><small>${text}</small>
-        </button>`).join("")}</nav></section>`).join("")}
-      ${weather ? weather.card() : ""}
-      ${window.vsLang ? `<section class="m-card m-lang" aria-label="Limba · Language"><span><b>Limba aplicației</b><small translate="no">Română · English</small></span>${vsLang.switcher()}</section>` : ""}`;
+    if (ui.more === "artists") return subPage("Acasă", pageHead("artists"));
+    if (ui.more === "guide") return subPage("Acasă", pageHead("guide"));
+    if (ui.more === "live") return subPage("Acasă", viewLive());
+    if (ui.more === "cozi") return subPage("Acasă", queues?.view() || "");
+    if (ui.more === "routejournal") return subPage("Acasă", viewRouteJournal());
+    return subPage("Acasă", kit?.view() || "");
   }
   const routeOwner=()=>window.vsAuth?.user?.uid||"guest";
   function viewRouteJournal(){
@@ -1239,21 +1275,44 @@
   const buzz = () => { try { navigator.userActivation?.hasBeenActive && navigator.vibrate?.(12); } catch { /* fără vibrație */ } };
 
   /* ---------- acțiuni ---------- */
-  /* Un tab din bara de jos (sau „Mai multe” din antet) se deschide mereu de la început; sub = o pagină din el. */
-  function setTab(tab, sub = "") {
+  function setTab(tab, sub = "", more = "") {
+    if (own.tab === "home" && tab !== "home") {
+      const deck = root.querySelector("#h-deck");
+      ui.homeScroll = Math.max(0, $top.getBoundingClientRect().bottom - deck.getBoundingClientRect().top);
+    }
     if (tab === "home" && own.tab !== "home") { ui.introDone = true; ui.toDeck = true; }
-    const same = own.tab === tab && ui.sub === sub && (tab !== "more" || !ui.more);
+    const changed = own.tab !== tab || ui.sub !== sub || ui.more !== more;
     ui.sub = sub;
-    if (tab === "more") ui.more = "";
-    if (same) { window.scrollTo({top:0, behavior: reduced.matches ? "auto" : "smooth"}); render(); return; }
-    own.tab = tab; saveOwn();
+    ui.more = more;
+    own.tab = tab;
+    if (changed) saveOwn();
     window.scrollTo(0, 0);
-    render(true);
+    render(changed);
   }
+
+  function openDashboard() {
+    Object.assign(ui, { homePane: 0, homeScroll: 0, introDone: true, toDeck: true });
+    setTab("home");
+  }
+
+  function updateHomePane(pager, index) {
+    ui.homePane = index;
+    pager.style.height = pager.children[index].scrollHeight + "px";
+    root.querySelectorAll(".h-panes button").forEach((button, at) => button.setAttribute("aria-current", String(at === index)));
+  }
+
+  function showHomePane(index) {
+    const pager = root.querySelector("#h-pager");
+    if (!pager?.children[index]) return;
+    updateHomePane(pager, index);
+    pager.scrollLeft = index * pager.clientWidth;
+    root.querySelector("#h-deck").scrollIntoView({ block: "start" });
+  }
+
   /* Paginile site-ului cer o pagină după numele ei de pe site (switchPage, data-nav). */
   function goPage(page) {
     closeSheet();
-    if (page === "home") return setTab("home");
+    if (page === "home") return openDashboard();
     if (page === "map") return setTab("map");
     if (page === "program" || page === "shop" || page === "memories") return setTab(page);
     if (page === "ticket") return setTab("account", "ticket");
@@ -1261,7 +1320,7 @@
       if (!window.vsAuth?.user && window.vsNeedAccount) return window.vsNeedAccount("Contul meu: biletele, comenzile și ratele, brățara cashless și notificările tale. Intră în cont sau fă-ți unul nou.", () => setTab("account"));
       return setTab("account");
     }
-    if (page === "artists" || page === "guide") { setTab("more"); ui.more = page; return render(true); }
+    if (page === "artists" || page === "guide") return setTab("more", "", page);
     setTab("map");
   }
   /* Cu un drum pe hartă, ecranul sare direct la machetă (peste titlul de sus). */
@@ -1310,7 +1369,7 @@
   }
 
   root.addEventListener("click", async event => {
-    const target = event.target.closest("[data-tab],[data-act],[data-spot],[data-filter],[data-mapfilter],[data-view],[data-sostype],[data-more]");
+    const target = event.target.closest("[data-tab],[data-act],[data-spot],[data-filter],[data-mapfilter],[data-view],[data-sostype]");
     if (!target || target.disabled) return;
     const {act} = target.dataset;
     if (act?.startsWith("mem-")) { memories?.click(act, target); return; }
@@ -1319,12 +1378,8 @@
     if (act?.startsWith("wx-")) { weather?.click(act, target); return; }
     if (act?.startsWith("k-")) { kit?.click(act, target); return; }
     if (target.dataset.tab && !act) { closeSheet(); if (pageDialog?.open) pageDialog.close(); return setTab(target.dataset.tab); }
-    if ("more" in target.dataset && !act) {
-      if (target.dataset.more === "surprise") return openInvite();
-      ui.more = target.dataset.more; window.scrollTo(0, 0); return render(true);
-    }
     if (act === "sub") { closeSheet(); return setTab(target.dataset.tab, target.dataset.sub || ""); }
-    if (act === "back") { ui.sub = ""; ui.more = ""; window.scrollTo(0, 0); return render(true); }
+    if (act === "back") return setTab(own.tab === "more" ? "home" : own.tab);
     if (act === "account-login") return goPage("account");
     if (target.dataset.filter) { ui.filter = target.dataset.filter; return render(); }
     if (target.dataset.mapfilter) { ui.mapFilter = target.dataset.mapfilter; return render(); }
@@ -1340,17 +1395,14 @@
       case "home-to-map": return root.querySelector("#h-mapstage")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
       case "home-to-deck": return root.querySelector("#h-deck")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
       case "go-home": return setTab("home");
-      case "home-pane": {
-        const pager = root.querySelector("#h-pager");
-        ui.homePane = Number(target.dataset.id);
-        root.querySelector("#h-deck")?.scrollIntoView({ block: "start" });
-        return pager?.scrollTo({ left: ui.homePane * pager.clientWidth, behavior: reduced.matches ? "auto" : "smooth" });
-      }
+      case "home-dashboard": return openDashboard();
+      case "home-pane": return showHomePane(Number(target.dataset.id));
       case "home-app": {
         const [kind, a, b] = String(target.dataset.go || "").split(":");
         if (kind === "tab") return setTab(a);
         if (kind === "sub") return setTab(a, b || "");
-        if (kind === "more") { if (a === "surprise") return openInvite(); setTab("more"); ui.more = a; return render(true); }
+        if (kind === "pane") return showHomePane(Number(a));
+        if (kind === "more") return a === "surprise" ? openInvite() : setTab("more", "", a);
         if (kind === "sos") return openSos();
         if (kind === "wrapped") return memories?.click("mem-wrapped", target);
         if (kind === "link") { location.href = a; return; }
@@ -1501,7 +1553,7 @@
     openSquad: () => { closeSheet(); setTab("account", "gasca"); },
   }) : null;
 
-  /* Cozile live (backend/cozi/cozi-telefon.js): Mai multe → Cozi acum și filtrul „Cozi” de pe hartă. */
+  /* Cozi acum din Acasă și filtrul „Cozi” de pe hartă. */
   queues = typeof window.vsPhoneQueues === "function" && typeof vsQueues !== "undefined" ? window.vsPhoneQueues({
     esc, ico, openSheet, closeSheet, sheetHead, toast, render, spots: SPOTS, spotName, here: () => own.here, festival: FEST.id,
     demand: () => shared.demand,
@@ -1509,13 +1561,21 @@
     showing: () => !$layer.querySelector(".m-sheet") && ((own.tab === "more" && ui.more === "cozi") || (own.tab === "map" && ui.mapFilter === "queue")),
   }) : null;
 
-  /* Vremea (backend/meteo/meteo-telefon.js): banda de alertă sus și cardul din Mai multe. */
+  /* Vremea din Acasă și banda de alertă din celelalte ecrane. */
   weather = typeof window.vsPhoneWeather === "function" && typeof vsWeather !== "undefined" ? window.vsPhoneWeather({
     esc, ico, openSheet, closeSheet, sheetHead, toast, spotName,
     goToSpot,
     refresh: () => {
-      const typing = document.activeElement?.matches?.("input, textarea, select");
-      if (!typing && !$layer.querySelector(".m-sheet")) render(); else renderTabs();
+      const home = root.querySelector("[data-home-weather]");
+      if (home) {
+        const previous = weatherMarkup;
+        const markup = homeWeather();
+        if (previous !== markup) home.innerHTML = markup;
+        renderTabs();
+      } else {
+        const typing = document.activeElement?.matches?.("input, textarea, select");
+        if (!typing && !$layer.querySelector(".m-sheet")) render(); else renderTabs();
+      }
     },
   }) : null;
 
@@ -1534,11 +1594,12 @@
     back: () => {
       if ($layer.firstChild) { closeSheet(); return true; }
       if (pageDialog?.open) { pageDialog.close(); return true; }
-      if (ui.sub || ui.more) { ui.sub = ""; ui.more = ""; window.scrollTo(0, 0); render(true); return true; }
-      if (own.tab !== "map") { setTab("map"); return true; }
+      if (ui.sub) { setTab(own.tab); return true; }
+      if (own.tab !== "home") { setTab("home"); return true; }
+      if (ui.homePane !== 0) { showHomePane(0); return true; }
       return false;
     },
-    showKit: () => { setTab("more"); ui.more = "trusa"; render(true); },
+    showKit: () => setTab("more", "", "trusa"),
     nearestWater: () => queues?.nearest("water") || null,
     heat: () => weather?.heat() ?? null,
     showing: () => own.tab === "more" && ui.more === "trusa" && !$layer.firstChild,

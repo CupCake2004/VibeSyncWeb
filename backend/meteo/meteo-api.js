@@ -36,6 +36,8 @@
     catch { return cache ? { ...vsWeather.parse(cache.data, hour), stale: true } : null; }
   }
 
+  window.vsWeatherForecast = forecast;
+
   function check(body) {
     const kind = vsWeather.KINDS[body.kind] ? body.kind : "other";
     const level = vsWeather.LEVELS[body.level] ? body.level : "atentie";

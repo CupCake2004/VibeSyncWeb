@@ -1,17 +1,19 @@
 /* Paginile luate de pe site pe telefon (mobile.html): Programul, Biletele, Contul meu, Artiștii și Ghidul se desenează
    cu stilul lor de pe site (program/, bilete/, cont/, artisti/, ghid/); aici le potrivim pe ecranul îngust și în
-   culorile telefonului. Plus antetul cu „Mai multe”, titlurile paginilor și scurtăturile din Cont. */
+   culorile telefonului. Aici stau și stilurile antetului și ale scurtăturilor din Cont. */
 
-/* ---------- antet: „Mai multe” ---------- */
+/* ---------- antet ---------- */
 .m-top .m-fest { margin-left: auto; }
-.m-more {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
-  border: 1px solid var(--m-stroke); border-radius: 12px; background: var(--m-panel); color: var(--m-sub) !important;
-  font-size: 12.5px !important; font-weight: 650 !important;
+.m-top .m-home-shortcut {
+  min-height: 44px;
+  padding-inline: 9px;
+  border: 1px solid var(--m-stroke);
+  border-radius: 12px;
+  background: var(--m-panel);
+  color: var(--m-text);
+  font-size: 12px;
+  font-weight: 700;
 }
-.m-more svg { color: var(--m-accent); }
-.m-more[aria-current="page"] { border-color: color-mix(in srgb, var(--m-accent) 55%, transparent); color: var(--m-text) !important; }
-@media (max-width: 410px) { .m-more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .m-more { padding: 0 11px; } }
 
 /* ---------- antet: SOS ----------
    SOS-ul stă în antet, în același loc pe fiecare ecran, și nu acoperă nimic din pagină. */
@@ -171,7 +173,6 @@
 .m-tile::after { content: none; }
 .m-tile .m-tile-icon { background: color-mix(in srgb, var(--tone, var(--m-accent)) 16%, transparent); color: var(--tone, var(--m-accent)); }
 .m-tile b span { color: var(--tone, var(--m-accent)); }
-.m-more-tiles .m-tile { min-height: 132px; }
 .m-pages .pg-now-row.is-live { border-color: color-mix(in srgb, var(--tone) 50%, rgba(255, 255, 255, .07)); }
 
 /* ---------- Amintiri: antetul ca pe site (Pozele festivalului) ---------- */

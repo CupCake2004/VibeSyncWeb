@@ -14,7 +14,7 @@ val copySite by tasks.registering(Sync::class) {
         }
         from("../../frontend/assets") {
             into("frontend/assets")
-            include("*.svg", "textura.png", "nova-rift.webp", "orbit-stage.webp", "app/**", "macheta/img/master.webp", "macheta-bp/img/master.webp")
+            include("*.svg", "textura.png", "festival-film.webp", "nova-rift.webp", "orbit-stage.webp", "app/**", "macheta/img/master.webp", "macheta-bp/img/master.webp")
         }
         from("../../backend") {
             into("backend")
