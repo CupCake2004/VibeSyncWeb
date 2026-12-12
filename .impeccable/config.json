@@ -141,6 +141,15 @@
         ],
         "createdAt": "2026-12-12T23:05:29.642Z",
         "reason": "Claude: staff.html has no .live element; the shared organizator-hub.css dot is the organizer's real connection indicator (organizator-hub.js loadSos toggles is-off, which turns it red and stops the pulse)"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "frontend/organizator.html"
+        ],
+        "createdAt": "2026-12-12T23:15:26.456Z",
+        "reason": "Claude: the LIVE dot is the real connection indicator (organizator-hub.js loadSos toggles is-off every 5 s: red and still when the SOS data stops)"
       }
     ]
   }

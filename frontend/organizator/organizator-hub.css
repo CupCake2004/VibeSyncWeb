@@ -190,6 +190,7 @@ details.card summary { cursor: pointer; font-weight: 700; }
 .gate-form label { display: grid; gap: 6px; color: var(--sub); font-size: 13px; font-weight: 600; }
 .gate-error { color: var(--red); font-size: 14px; }
 .pw { width: min(420px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--stroke); border-radius: var(--r); background: var(--panel); color: var(--text); }
+.pw h2 { font-size: 18px; }
 .pw::backdrop { background: #000b; }
 .gate-note { font-size: 14px; }
 
