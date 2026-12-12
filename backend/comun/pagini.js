@@ -31,3 +31,27 @@ const accEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&am
 /* O imagine pusă într-o variabilă CSS (style="--img:…") trebuie dată cu adresa completă: altfel browserul o caută lângă
    fișierul CSS care o folosește (de exemplu frontend/cont/assets/…), nu lângă pagină. */
 const cssUrl = path => `url('${new URL(path, document.baseURI).href}')`;
+
+/* Titlul și rândul de sub titlu ale fiecărei pagini a participantului: aceleași pe site (interfata.js, renderIntro)
+   și pe telefon (telefon/mobile.js). Partea evidențiată e în <span> sau <em>. */
+const PAGE_EYEBROW = "Demo de festival · Costinești";
+function pageIntro(page) {
+  const dayChip = `<span class="pg-day">${festivalModel.dayName().split(" · ").map((part, index)=>index ? `<em>${part}</em>` : `<b>${part}</b>`).join("")}</span>`;
+  const stageCount = Object.keys(festivalModel.stages).length;
+  const week = typeof festivalWeek!=="undefined" ? festivalWeek : null;
+  const offers = typeof ticketOffers!=="undefined" ? ticketOffers : null;
+  const pages = {
+    map: ["Harta <em>festivalului</em>", "Alege o scenă sau pornește în tur."],
+    program: ["Programul <span>festivalului</span>", `${dayChip}<span class="pg-day-meta">${stageCount} scene</span>`],
+    ticket: ["Biletul <span>meu</span>", "Beach, Please! · 7–11 iulie 2027 · Day 0–Day 4"],
+    memories: ["Harta <span>amintirilor</span>", ""],
+    artists: [week ? week.heading : "Artiștii <span>festivalului</span>",
+      week ? `<span class="pg-day"><b>${week.kind}</b><em>${week.range}</em></span><span class="pg-day-meta">${week.count} de artiști · ${stageCount} scene</span>` : ""],
+    shop: ["Alege-ți <span>biletul</span>",
+      offers ? `<span class="pg-day"><b>${offers.pass.label}</b><em>${offers.pass.when.split(" · ")[0]}</em></span><span class="pg-day-meta">sau ${offers.day.label.toLowerCase()} · plata în 8 rate fără dobândă</span>` : ""],
+    guide: ["Ghidul <span>festivalului</span>", ""],
+    account: ["Contul <span>meu</span>", "Biletele, brățara cashless, comenzile și notificările tale"],
+  };
+  const [heading, subtitle] = pages[page] || pages.map;
+  return { eyebrow: PAGE_EYEBROW, heading, subtitle };
+}

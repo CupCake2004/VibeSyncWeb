@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050506">
-  <meta name="description" content="VibeSync pe telefon: harta festivalului, programul, biletul, SOS și Momentul VibeSync, o dată pe oră.">
+  <meta name="description" content="VibeSync pe telefon: harta festivalului, programul, artiștii, biletele, ghidul, contul, SOS și Momentul VibeSync, o dată pe oră.">
   <title>VibeSync · Telefon</title>
   <script>
     /* Varianta de telefon, cu codul ei separat de site-ul web. Pe un ecran lat (sau pentru organizator) se deschide
@@ -30,7 +30,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VibeSync">
-  <!-- DESIGN (frontend/) -->
+  <!-- DESIGN (frontend/). Întâi stilul paginilor luate de pe site (Program, Bilete, Contul meu, Artiști, Ghid), apoi
+       stilul telefonului, care trece peste el; telefon/pagini-telefon.css le potrivește pe ecranul îngust. -->
+  <link rel="stylesheet" href="comun/baza.css">
+  <link rel="stylesheet" href="comun/tema.css">
+  <link rel="stylesheet" href="comun/pagini.css">
+  <link rel="stylesheet" href="program/program.css">
+  <link rel="stylesheet" href="program/program-actualizari.css">
+  <link rel="stylesheet" href="artisti/artisti.css">
+  <link rel="stylesheet" href="ghid/ghid.css">
+  <link rel="stylesheet" href="bilete/magazin.css">
+  <link rel="stylesheet" href="bilete/plata.css">
+  <link rel="stylesheet" href="cont/cont.css">
+  <link rel="stylesheet" href="cont/cont-actualizari.css">
   <link rel="stylesheet" href="telefon/telefon.css">
   <link rel="stylesheet" href="telefon/telefon-plus.css">
   <link rel="stylesheet" href="amintiri/dual-photo.css">
@@ -41,12 +53,13 @@
   <link rel="stylesheet" href="remindere/remindere.css">
   <link rel="stylesheet" href="cozi/cozi.css">
   <link rel="stylesheet" href="meteo/meteo.css">
+  <link rel="stylesheet" href="telefon/pagini-telefon.css">
   <link rel="stylesheet" href="cont/login.css">
   <link rel="stylesheet" href="limba/limba.css">
   <link rel="stylesheet" href="telefon/textura-telefon.css">
   <link rel="stylesheet" href="telefon/tema-verde-telefon.css">
   <link rel="stylesheet" href="harta/stage-view.css">
-  <!-- FUNCȚIONALITATE (backend/): doar ce folosește telefonul -->
+  <!-- FUNCȚIONALITATE (backend/): ce folosește telefonul, plus paginile luate de pe site -->
   <script src="../backend/comun/vibesync-settings.js"></script>
   <script src="../backend/comun/firebase-config.js"></script>
   <script src="../backend/cont/auth-local-seed.js"></script>
@@ -84,11 +97,29 @@
   <script src="../backend/telefon/memories-camera.js" defer></script>
   <script src="../backend/telefon/memories-profile.js" defer></script>
   <script src="../backend/telefon/mobile-memories.js" defer></script>
+  <!-- Paginile site-ului (aceleași fișiere ca în index.html) și legătura lor cu telefonul -->
+  <script src="../backend/comun/stare.js" defer></script>
+  <script src="../backend/comun/pagini.js" defer></script>
+  <script src="../backend/program/program.js" defer></script>
+  <script src="../backend/program/schimbari.js" defer></script>
+  <script src="../backend/artisti/saptamana.js" defer></script>
+  <script src="../backend/artisti/artisti.js" defer></script>
+  <script src="../backend/ghid/ghid.js" defer></script>
+  <script src="../backend/bilete/oferte.js" defer></script>
+  <script src="../backend/bilete/magazin.js" defer></script>
+  <script src="../backend/bilete/plata.js" defer></script>
+  <script src="../backend/bilete/cumparare.js" defer></script>
+  <script src="../backend/cont/cont.js" defer></script>
+  <script src="../backend/cont/delegare.js" defer></script>
+  <script src="../backend/telefon/pagini-telefon.js" defer></script>
   <script src="../backend/telefon/mobile.js" defer></script>
   <script src="harta/stage-view.js" defer></script>
 </head>
 <body>
   <div id="m-site" class="m-site"></div>
+  <!-- Paginile luate de pe site se desenează aici; mobile.js le mută în pagina telefonului. -->
+  <div id="standalone-content" hidden></div>
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"></dialog>
   <noscript>Activează JavaScript pentru a folosi VibeSync pe telefon.</noscript>
 </body>
 </html>

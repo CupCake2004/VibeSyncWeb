@@ -881,6 +881,22 @@ html.theme-bp .sos-timeline li.is-done span { background: #15372c; color: #86eac
 html.theme-bp .sos-timeline li.is-done:not(:last-child)::after { background: #86eac166; }
 html.theme-bp .sos-timeline li.is-current span { background: #49351d; color: #ffd590; }
 html.theme-bp .sos-timeline time { color: #b6bfa8; }
+/* sos/sos-demo.css */
+html.theme-bp .sosd-urgent { border: 1px solid #ff8d9d55; border-radius: 12px; background: #ff5a6e1a; color: #ffd3da; }
+html.theme-bp .sosd-urgent svg { color: #ff8d9d; }
+html.theme-bp .sosd-urgent b { color: #fff; }
+html.theme-bp .sosd-lead { color: var(--sub); }
+html.theme-bp .sosd-phone { border: 6px solid #303526; border-radius: 30px; background: #060605; color: #edf2e8; box-shadow: 0 20px 50px #0009; }
+html.theme-bp .sosd-notch { border-radius: 6px; background: #303526; }
+html.theme-bp .sosd-phone small { color: #a9a3b0; }
+html.theme-bp .sosd-big { border-radius: 14px; background: #ff5a6e; color: #2a0b10; box-shadow: 0 0 0 4px #ff5a6e33; }
+html.theme-bp .sosd-chips i { border: 1px solid #272b22; border-radius: 99px; background: #151417; color: #a9a3b0; }
+html.theme-bp .sosd-tag { border-radius: 99px; background: #ffffff14; color: #a9a3b0; }
+html.theme-bp .sosd-steps li > span { border-radius: 10px; background: #ff5a6e1f; color: #ff8d9d; }
+html.theme-bp .sosd-steps small { color: var(--sub); }
+html.theme-bp .sosd-get { border: 1px solid var(--stroke, #323727); border-radius: 14px; background: #ffffff08; }
+html.theme-bp .sosd-qr { border-radius: 10px; background: #fff; }
+html.theme-bp .sosd-get small { color: var(--sub); }
 /* amintiri/amintiri-efecte.css */
 html.theme-bp .archive-days { border: 1px solid #ffffff14; border-radius: 9px; background: #ffffff06; }
 html.theme-bp .archive-days button { border: 0; border-radius: 7px; background: none; color: #bcc4ac; }

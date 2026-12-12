@@ -60,8 +60,10 @@ const actions = {
     if (nodes.dialog.open) nodes.dialog.close();
     locate(id);
   },
-  "sos": () => openSos(),
-  "sos-new": () => openSos(state.sos),
+  /* Pe site SOS-ul e o demonstrație care duce spre aplicația de telefon (sos/sos-demo.js); o alertă trimisă
+     înainte de pe site se vede în continuare, până o închizi. */
+  "sos": () => state.sosReport ? openSos() : openSosDemo(),
+  "sos-new": () => openSosDemo(),
   "sos-field": sosField,
   "sos-locate": locateForSos,
   "sos-cancel": cancelSos,

@@ -44,36 +44,30 @@ function renderHeader() {
 
 function renderIntro() {
   const participant = state.role === "participant";
+  /* Titlurile paginilor participantului sunt în comun/pagini.js (pageIntro), aceleași pe site și pe telefon. */
   const headings = {
-    map: participant ? "Harta <em>festivalului</em>" : "Centrul de <span>control</span>",
-    program: participant ? "Programul <span>festivalului</span>" : "Program <span>pe scene</span>",
-    ticket: "Biletul <span>meu</span>",
+    map: "Centrul de <span>control</span>",
+    program: "Program <span>pe scene</span>",
     memories: "Harta <span>amintirilor</span>",
     dashboard: "Panou <span>organizator</span>",
     impact: "Impactul <span>VibeSync</span>",
     tickets: "Bilete <span>și porți</span>",
     inbox: "Mesaje <span>primite</span>",
-    artists: typeof festivalWeek!=="undefined" ? festivalWeek.heading : "Artiștii <span>festivalului</span>",
-    shop: "Alege-ți <span>biletul</span>",
-    guide: "Ghidul <span>festivalului</span>",
-    account: "Contul <span>meu</span>",
   };
-  /* Ziua din antet, scoasă în evidență (Program și Artiști): „Day 4” ca etichetă, data cu litere italice. */
-  const dayChip = `<span class="pg-day">${festivalModel.dayName().split(" · ").map((part, index)=>index ? `<em>${part}</em>` : `<b>${part}</b>`).join("")}</span>`;
   const subtitles = {
-    map: participant ? "Alege o scenă sau pornește în tur." : "Ocuparea zonelor și modificările de program.",
-    program: participant ? `${dayChip}<span class="pg-day-meta">${Object.keys(stages).length} scene</span>` : festivalModel.dayName()+" · Modificări de program",
-    ticket: "Beach, Please! · 7–11 iulie 2027 · Day 0–Day 4",
+    map: "Ocuparea zonelor și modificările de program.",
+    program: festivalModel.dayName()+" · Modificări de program",
     memories: "",
     dashboard: "Aglomerație, SOS, program și bilete, pe o singură pagină.",
     impact: "Implicarea publicului, scenele și rapoartele pentru artiști, din datele live.",
     tickets: "Vânzări pe tip de bilet, canale, porțile live și cashless · date demo",
     inbox: "Participanți, parteneri, presă, artiști, voluntari, vendori și echipe, într-un singur loc",
-    artists: typeof festivalWeek!=="undefined" ? `<span class="pg-day"><b>${festivalWeek.kind}</b><em>${festivalWeek.range}</em></span><span class="pg-day-meta">${festivalWeek.count} de artiști · ${Object.keys(stages).length} scene</span>` : "",
-    shop: typeof ticketOffers!=="undefined" ? `<span class="pg-day"><b>${ticketOffers.pass.label}</b><em>${ticketOffers.pass.when.split(" · ")[0]}</em></span><span class="pg-day-meta">sau ${ticketOffers.day.label.toLowerCase()} · plata în 8 rate fără dobândă</span>` : "",
-    guide: "",
-    account: "Biletele, brățara cashless, comenzile și notificările tale",
   };
+  if (participant || !(state.page in headings)) {
+    const intro = pageIntro(state.page);
+    headings[state.page] = intro.heading;
+    subtitles[state.page] = intro.subtitle;
+  }
   const headingTag = state.entry ? "h2" : "h1";
   nodes.intro.innerHTML = `
     <div><div class="eyebrow"><span class="eyebrow-line"></span>DEMO DE FESTIVAL <span aria-hidden="true">·</span> COSTINEȘTI</div>

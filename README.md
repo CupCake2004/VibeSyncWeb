@@ -48,12 +48,12 @@ VibeSync/
 | `artisti/` | Pagina Artiști |
 | `ghid/` | Pagina Ghid (acces, autobuze, camping, VIP, reguli, întrebări, știri, contact) |
 | `amintiri/` | Momentul VibeSync (o dată pe oră), perioadele festivalurilor, poza dublă, reacțiile, Pozele festivalului pe site, arhiva pe scene, harta amintirilor, Recapul (+ amintiri-api.js) |
-| `sos/` | SOS pentru participant, panoul SOS live al organizatorului (+ sos-api.js) |
+| `sos/` | SOS pentru participant (cel adevărat e pe telefon; pe site, sos-demo.js e doar o demonstrație care duce spre aplicația de telefon), panoul SOS live al organizatorului (+ sos-api.js) |
 | `aglomeratie/` | Pulsul festivalului și ocuparea zonelor (+ ocupare-api.js) |
 | `surpriza/` | Concertul-surpriză: trimis de organizator, notificare la participanți (+ surpriza-api.js) |
 | `organizator/` | Panoul organizatorului, biletele și mesajele lui, compararea variantelor |
 | `impact/` | Pagina Impact a organizatorului: implicarea live (poze, oameni, interacțiuni, la timp), momentele, scenele și raportul pentru fiecare artist (impact-calcul.js are calculul, testat în Node) |
-| `telefon/` | Varianta de telefon (doar în mobile.html), cu Amintirile: camera, feed-ul, profilul cu calendarul |
+| `telefon/` | Varianta de telefon (doar în mobile.html): aceleași pagini ca site-ul, cu meniul jos (Hartă · Program · Amintiri · Bilete · Cont, plus „Mai multe” în antet). Programul, Biletele, Contul meu, Artiștii și Ghidul sunt chiar paginile site-ului, legate de telefon prin pagini-telefon.js; harta, Amintirile (camera, feed-ul, profilul cu calendarul), Gașca, cozile, reminderele și SOS-ul sunt ale telefonului |
 | `gasca/` | Gașca mea: prietenii pe aceeași hartă, cod + cod QR de intrare, alerta „M-am pierdut de gașcă” (+ gasca-api.js) |
 | `remindere/` | Reminderele „pleacă acum”: ora plecării din programul salvat, drum și aglomerație (+ remindere-api.js) |
 | `cozi/` | Cozile live la baruri, mâncare, toalete, apă, intrări: organizator, senzori și participanți (+ cozi-api.js) |
