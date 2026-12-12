@@ -1109,6 +1109,8 @@
       location.reload();
     },
     goTo: tab => { closeSheet(); if (own.tab !== tab) setTab(tab); else render(); },
+    /* Butonul cu prietenii din stânga antetului Amintirilor (ca în designul din Figma) duce la Gașca mea. */
+    openSquad: () => { closeSheet(); ui.more = "gasca"; if (own.tab !== "more") setTab("more"); else render(); },
   }) : null;
 
   /* Cozile live (backend/cozi/cozi-telefon.js): Mai multe → Cozi acum și filtrul „Cozi” de pe hartă. */

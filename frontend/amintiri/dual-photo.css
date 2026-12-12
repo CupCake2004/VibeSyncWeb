@@ -74,6 +74,19 @@
 }
 .dp-react:active { transform: scale(.92); }
 
+/* ---------- bara de reacții de pe telefon (ca în Figma): emoji în cercuri punctate, ⚡ plin în dreapta ---------- */
+.dp-quick { display: flex; gap: 6px; }
+.dp-q {
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1.5px dashed rgba(255, 255, 255, .75); border-radius: 50%;
+  background: rgba(0, 0, 0, .22); color: #fff; font-size: 18px; line-height: 1; cursor: pointer;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .15s ease, background .2s ease, border-color .2s ease;
+}
+.dp-q:active { transform: scale(.88); }
+.dp-q.is-on { border: 2px solid #fff; background: rgba(255, 255, 255, .28); }
+.dp-q.is-pop { animation: dp-pop .3s ease both; }
+.dp-q.is-bolt { margin-left: auto; border: 0; background: rgba(28, 28, 30, .78); }
+.dp-q.is-bolt.is-on { box-shadow: 0 0 0 2px #fff; }
+
 /* ---------- fețele: poză rotundă sau inițiala pe o culoare din nume ---------- */
 .dp-face {
   display: grid; place-items: center; flex: none; width: 36px; height: 36px; overflow: hidden; border-radius: 50%;
@@ -115,5 +128,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dp-layer, .dp-layer img, .dp-gate, .dp-foot, .dp-stamp { transition-duration: 1ms !important; }
-  .dp-moji.is-pop, .dp-stamp.is-slam { animation: none !important; }
+  .dp-moji.is-pop, .dp-stamp.is-slam, .dp-q.is-pop { animation: none !important; }
 }

@@ -206,14 +206,14 @@ window.vsPhoneMemories = phone => {
     if (own && !mem.landing) return `<button type="button" class="mx-status is-done" data-act="mem-profile">${own.late ? "Postat · " + T.lateText(own.late) : "Postat la timp ⚡"} · 🔥 <span class="mx-num">${rollDigits(streak())}</span></button>`;
     if (moment?.active) return `<button type="button" class="mx-status is-live" data-act="mem-capture">⚠️ Momentul VibeSync · <b data-mem-countdown>${T.clock(secondsLeft())}</b> rămase</button>`;
     if (moment) return `<button type="button" class="mx-status is-late" data-act="mem-capture">Târziu · postează oricum</button>`;
-    return `<span class="mx-status">Momentul VibeSync · o dată pe oră</span>`;
+    return `<button type="button" class="mx-status" data-act="mem-new">Momentul VibeSync · o dată pe oră · postează o amintire</button>`;
   }
   function slot() {
     const me = user();
     if (!me) return `<article class="mx-signin"><b>Intră în cont</b><p>Ca să postezi la Momentul VibeSync și să vezi ce au pus ceilalți.</p>
       <button type="button" class="mx-pill" data-act="mem-login">Intră în cont</button></article>`;
     const own = myMomentPost();
-    if (!own) return `<button type="button" class="mx-mine is-empty" data-act="mem-capture">${ico("camera", 30)}<b>Postează momentul</b></button>`;
+    if (!own) return "";
     const count = own.comments.length;
     return `<figure class="mx-mine${mem.landing ? " is-landing" : ""}" data-mine data-post="${esc(own.id)}">
       ${vsDual.html(own, { cls: "is-small", eager: true, stamp: own.late >= T.LATE_STAMP && !own.pending ? "Târziu" : "", fresh: mem.fresh?.post === own.id ? mem.fresh.uid : "" })}
@@ -229,14 +229,17 @@ window.vsPhoneMemories = phone => {
     const canDelete = me && !post.pending && (me.uid === post.authorId || me.role === "organizer");
     const meta = [stageName(post.stage), post.momentId ? T.lateText(post.late) : T.ago(post.createdAt, serverNow())].join(" · ");
     const count = post.comments.length;
+    const fresh = mem.fresh?.post === post.id ? mem.fresh.uid : "";
     return `<article class="mx-post${hidden ? " is-gated" : ""}" data-post="${esc(post.id)}">
       <header class="mx-post-head">${vsDual.face(post.author, "is-36")}
         <span class="mx-who"><b>${esc(post.author)}${post.role === "organizer" ? ' <em class="m-official">Oficial</em>' : ""}${friends().has(post.authorId) ? ' <em class="mx-squad">Gașca ta</em>' : ""}</b><small>${esc(meta)}</small></span>
         ${canDelete ? `<button type="button" class="mx-more" data-act="mem-delete" data-id="${esc(post.id)}" aria-label="Șterge postarea">${ico("more", 22)}</button>` : ""}
       </header>
       ${vsDual.html(post, { gate: hidden ? gateHtml() : "", stamp: post.late >= T.LATE_STAMP ? "Târziu" : "", alt: post.caption || "Poză de la festival",
-        react: post.pending ? "" : `data-act="mem-react" data-id="${esc(post.id)}"`, fresh: mem.fresh?.post === post.id ? mem.fresh.uid : "" })}
+        quick: post.pending ? null : { mine: me ? post.reactions.find(reaction => reaction.uid === me.uid)?.kind || "" : "", fresh: fresh === me?.uid,
+          attrs: kind => `data-act="mem-face" data-id="${esc(post.id)}" data-kind="${kind}" data-toggle="1"` } })}
       <div class="mx-post-body">
+        ${post.reactions.length ? `<div class="mx-reacts">${vsDual.stack(post.reactions, fresh)}<small>${plural(post.reactions.length, "reacție", "reacții")}</small></div>` : ""}
         ${post.caption ? `<p class="mx-caption">${esc(post.caption)}</p>` : ""}
         ${count ? `<button type="button" class="mx-link" data-act="mem-comments" data-id="${esc(post.id)}">Vezi ${plural(count, "comentariu", "comentarii")}</button>` : ""}
         ${post.pending ? "" : `<button type="button" class="mx-add" data-act="mem-comments" data-id="${esc(post.id)}" data-focus="1">Adaugă un comentariu…</button>`}
@@ -259,8 +262,14 @@ window.vsPhoneMemories = phone => {
       const list = mem.moment ? allPosts().filter(post => post.momentId === mem.moment.id && post !== own)
         .sort((a, b) => Number(mates.has(b.authorId)) - Number(mates.has(a.authorId))) : [];
       if (list.length) return list.map(postCard).join("");
-      return `<p class="mx-empty">${mem.moment ? `Încă nimeni n-a postat la momentul de la ${T.time(mem.moment.startedAt)}.` : "Încă nu a fost niciun moment."}
-        <br><button type="button" class="mx-link" data-act="mem-tab" data-id="all">Vezi momentele trecute, oră cu oră</button></p>`;
+      const text = !mem.moment ? "Încă nu a fost niciun moment azi. Pune o amintire până vine primul."
+        : own ? "Ești primul la momentul ăsta. Pozele celorlalți apar aici."
+        : `Încă nimeni n-a postat la momentul de la ${T.time(mem.moment.startedAt)}. Fii primul.`;
+      const cta = !user() || own ? "" : mem.moment
+        ? '<button type="button" class="mx-pill is-small" data-act="mem-capture">Postează momentul</button>'
+        : '<button type="button" class="mx-pill is-small" data-act="mem-new">Postează o amintire</button>';
+      return `<div class="mx-empty is-first"><p>${text}</p>${cta}
+        <button type="button" class="mx-link" data-act="mem-tab" data-id="all">Vezi momentele trecute, oră cu oră</button></div>`;
     }
     const list = allPosts().filter(post => post !== own && inFest(post))
       .map(post => ({ post, slot: T.hourOf(post) }))
@@ -281,23 +290,19 @@ window.vsPhoneMemories = phone => {
     const me = user();
     const count = mem.moment ? allPosts().filter(post => post.momentId === mem.moment.id).length : 0;
     const open = postingOpen();
-    const lead = !open ? `${esc(P.get(FEST).name)} · pozele se pun pe ${esc(P.rangeText(FEST))}`
-      : mem.moment ? `${plural(count, "poză", "poze")} la momentul de la ${T.time(mem.moment.startedAt)}` : "Momentul VibeSync · o dată pe oră";
+    const info = mem.moment && count ? `${plural(count, "poză", "poze")} la momentul de la ${T.time(mem.moment.startedAt)}` : "";
     return `<div class="mx">
       <header class="mx-head">
-        <div><h1 class="m-title">Amintiri</h1>
-          <p class="m-lead">${lead}</p></div>
-        <div class="mx-head-btns">
-          ${open ? `<button type="button" class="mx-glass" data-act="mem-new" aria-label="Postează o amintire din galerie">${ico("image", 20)}</button>` : ""}
-          ${me ? `<button type="button" class="mx-me" data-act="mem-profile" aria-label="Amintirile mele">${vsDual.face(me.name, "is-32")}</button>` : ""}
-        </div>
+        <button type="button" class="mx-icon" data-act="mem-squad" aria-label="Gașca mea">${ico("users", 22)}</button>
+        <h1 class="mx-wordmark" aria-label="Amintiri VibeSync">VibeSync<span>.</span></h1>
+        ${me ? `<button type="button" class="mx-me" data-act="mem-profile" aria-label="Amintirile mele">${vsDual.face(me.name, "is-32")}</button>` : '<span aria-hidden="true"></span>'}
       </header>
       ${open ? `<div class="mx-tabs" role="tablist" aria-label="Ce poze vezi" style="--i:${mem.tab === "now" ? 0 : 1}">
         <button type="button" role="tab" data-act="mem-tab" data-id="now" aria-selected="${mem.tab === "now"}">Acum</button>
         <button type="button" role="tab" data-act="mem-tab" data-id="all" aria-selected="${mem.tab === "all"}">Oră cu oră</button>
         <span class="mx-tabs-line" aria-hidden="true"></span>
       </div>
-      <div class="mx-status-row">${status()}${mem.next ? `<p class="mx-next">Următorul moment: ${T.nextText(mem.next, serverNow())}</p>` : ""}</div>
+      <div class="mx-status-row">${status()}${info ? `<p class="mx-next">${info}</p>` : ""}${mem.next ? `<p class="mx-next">Următorul moment: ${T.nextText(mem.next, serverNow())}</p>` : ""}</div>
       ${slot()}` : closedNote()}
       <section class="mx-feed" aria-label="Postări">${feed()}</section>
     </div>`;
@@ -362,25 +367,14 @@ window.vsPhoneMemories = phone => {
     } catch (problem) { row.remove(); input.value = text; toast(problem.message); }
   }
 
-  /* ---------- reacțiile: un emoji, cu inițiala ta ---------- */
-  function openPicker(id) {
-    const me = user();
-    if (!me) { mem.after = ""; return openLogin("in"); }
-    const post = findPost(id);
-    if (!post || post.pending) return;
-    const current = post.reactions.find(reaction => reaction.uid === me.uid)?.kind || "";
-    openSheet(`<div class="mx-sheet is-picker">
-      <button type="button" class="m-handle" data-act="close" aria-label="Închide"></button>
-      <p class="mx-picker-title">Reacționează</p>
-      <div class="mx-picker">${vsDual.picker(me.name, current, kind => `data-act="mem-face" data-id="${esc(post.id)}" data-kind="${kind}"`)}</div>
-      ${current ? `<button type="button" class="mx-link is-center" data-act="mem-face" data-id="${esc(post.id)}" data-kind="">Șterge reacția mea</button>` : ""}
-    </div>`);
-  }
-  async function react(id, kind) {
+  /* ---------- reacțiile: bara de pe poză (ca în Figma), un emoji pe atingere; același emoji îl scoate ---------- */
+  async function react(id, kind, toggle = false) {
     closeSheet();
     const me = user(), post = findPost(id);
-    if (!me || !post) return;
+    if (!me) { mem.after = ""; return openLogin("in"); }
+    if (!post || post.pending || gated(post)) return;
     const before = post.reactions;
+    if (toggle && before.find(reaction => reaction.uid === me.uid)?.kind === kind) kind = "";
     const others = before.filter(reaction => reaction.uid !== me.uid);
     post.reactions = kind ? [...others, { uid: me.uid, kind, name: me.name, at: new Date().toISOString() }] : others;
     mem.fresh = kind ? { post: id, uid: me.uid } : null;
@@ -578,8 +572,8 @@ window.vsPhoneMemories = phone => {
       case "mem-login-tab": return openLogin(id);
       case "mem-signout": await vsAuth.signOut(); mem.view = "feed"; toast("Ai ieșit din cont."); return render();
       case "mem-comments": return openComments(id, target.dataset.focus === "1");
-      case "mem-react": return openPicker(id);
-      case "mem-face": return react(id, target.dataset.kind || "");
+      case "mem-face": return react(id, target.dataset.kind || "", target.dataset.toggle === "1");
+      case "mem-squad": return phone.openSquad?.();
       case "mem-delete": return removePost(id);
       case "mem-recap": return openRecap();
       case "mem-wrapped": return openWrapped();

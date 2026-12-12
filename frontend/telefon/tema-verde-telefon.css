@@ -178,6 +178,10 @@ html.theme-bp .dp-moji .dp-face { box-shadow: 0 0 0 2px #000; }
 html.theme-bp .dp-moji i { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
 html.theme-bp .dp-moji.is-more .dp-face { background: #2c2c2e; color: #fff; }
 html.theme-bp .dp-react { border: .5px solid rgba(255, 255, 255, .15); border-radius: 50%; color: #fff; background: rgba(28, 28, 30, .42); }
+html.theme-bp .dp-q { border: 1.5px dashed rgba(255, 255, 255, .75); border-radius: 50%; background: rgba(0, 0, 0, .22); color: #fff; }
+html.theme-bp .dp-q.is-on { border: 2px solid #fff; background: rgba(255, 255, 255, .28); }
+html.theme-bp .dp-q.is-bolt { border: 0; background: rgba(28, 28, 30, .78); }
+html.theme-bp .dp-q.is-bolt.is-on { box-shadow: 0 0 0 2px #fff; }
 html.theme-bp .dp-face { border-radius: 50%; background: hsl(var(--hue, 270) 38% 30%); color: #fff; }
 html.theme-bp .dp-stamp { border: 3px solid var(--dp-red); border-radius: 6px; color: var(--dp-red); }
 html.theme-bp .dp.is-gated .dp-layer img { filter: blur(24px) brightness(.72); }
@@ -187,12 +191,12 @@ html.theme-bp .dp-pick { border: 0; border-radius: 50%; background: none; }
 html.theme-bp .dp-pick.is-on .dp-face { box-shadow: 0 0 0 3px #fff; }
 /* telefon/amintiri-telefon.css */
 html.theme-bp .m-site { --x-card: #1c1c1e; --x-sep: #2c2c2e; --x-sub: #8e8e93; --x-ter: #636366; --x-red: #ff453a; --x-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif; }
+html.theme-bp .mx-icon { border: 0; border-radius: 50%; background: none; color: #fff !important; }
 html.theme-bp .mx-glass { border: .5px solid rgba(255, 255, 255, .15); border-radius: 50%; background: rgba(28, 28, 30, .55); color: #fff !important; }
 html.theme-bp .mx-me { border: 0; border-radius: 50%; background: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); }
-html.theme-bp .mx-tabs { --i: 0; border-bottom: 1px solid var(--x-sep); }
-html.theme-bp .mx-tabs button { border: 0; background: none; color: var(--x-sub) !important; }
+html.theme-bp .mx-tabs { --i: 0; }
+html.theme-bp .mx-tabs button { border: 0; background: none; color: var(--x-ter) !important; }
 html.theme-bp .mx-tabs button[aria-selected="true"] { color: #fff !important; }
-html.theme-bp .mx-tabs-line::after { border-radius: 2px; background: #fff; }
 html.theme-bp .mx-status { border: 0; border-radius: 99px; background: var(--x-card); color: #fff !important; }
 html.theme-bp .mx-status.is-live b { color: var(--m-gold); }
 html.theme-bp .mx-status.is-late { color: #ffd2cf !important; }
@@ -211,8 +215,12 @@ html.theme-bp .mx-add { color: var(--x-ter) !important; }
 html.theme-bp .mx-hour { color: var(--x-sub); }
 html.theme-bp .mx-hour::after { background: var(--x-sep); }
 html.theme-bp .mx-empty { color: var(--x-sub); }
+html.theme-bp .mx-empty.is-first p { color: #fff; }
+html.theme-bp .mx-pill.is-small { border-radius: 10px; }
+html.theme-bp .mx-post .dp { --dp-radius: 16px; --dp-inset: 14px; }
 html.theme-bp .mx-who b { color: #fff; }
 html.theme-bp .mx-who small { color: var(--x-sub); }
+html.theme-bp .mx-reacts small { color: var(--x-sub); }
 html.theme-bp .mx-more { border: 0; border-radius: 50%; background: none; color: var(--x-sub) !important; }
 html.theme-bp .mx-caption { color: #fff; }
 html.theme-bp .mx-banner-card { border: .5px solid rgba(255, 255, 255, .12); border-radius: 22px; background: rgba(28, 28, 30, .92); color: #fff !important; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
@@ -221,7 +229,7 @@ html.theme-bp .mx-banner .mx-banner-card img.mx-banner-photo { border-radius: 10
 html.theme-bp .mx-banner-top b { color: rgba(255, 255, 255, .6); }
 html.theme-bp .mx-banner-top small { color: var(--x-sub); }
 html.theme-bp .mx-banner-text > span:last-child { color: rgba(255, 255, 255, .85); }
-html.theme-bp .mx-cam { --vf: min(calc(100vw - 24px), calc((100svh - 310px) * .75), 520px); background: #000; color: #fff; }
+html.theme-bp .mx-cam { --vf: min(calc(100vw - 24px), calc((100svh - 350px) * .75), 520px); background: #000; color: #fff; }
 html.theme-bp .mx-cam button { color: #fff; }
 html.theme-bp .mx-cam-close { border: 0; background: none; }
 html.theme-bp .mx-cam-retake { border: 0; background: none; }
@@ -244,6 +252,17 @@ html.theme-bp .mx-shutter { border: 6px solid #fff; border-radius: 50%; backgrou
 html.theme-bp .mx-shutter span { border-radius: 50%; background: #fff; }
 html.theme-bp .mx-send { border: 0; background: none; }
 html.theme-bp .mx-cam-flash { background: #fff; }
+html.theme-bp .mx-modes { border-radius: 99px; background: rgba(44, 44, 46, .72); }
+html.theme-bp .mx-modes button { border: 0; border-radius: 99px; background: none; color: rgba(255, 255, 255, .5) !important; }
+html.theme-bp .mx-modes button[aria-selected="true"] { background: rgba(255, 255, 255, .14); color: #fff !important; }
+html.theme-bp .mx-text, html.theme-bp .mx-picks { border-radius: 22px; }
+html.theme-bp .mx-text { background: linear-gradient(180deg, #48484a, #0a0a0b); }
+html.theme-bp .mx-text textarea { border: 0; outline: 0; background: none; color: #fff; caret-color: #fff; }
+html.theme-bp .mx-text textarea::placeholder { color: rgba(255, 255, 255, .85); }
+html.theme-bp .mx-pick { border: 0; border-radius: 12px; background: var(--x-card); color: #fff; }
+html.theme-bp .mx-pick.is-add { border: 1.5px dashed #48484a; background: rgba(28, 28, 30, .6); color: var(--x-sub); }
+html.theme-bp .mx-picks.is-empty .mx-pick.is-add { border-radius: 22px; color: #fff; }
+html.theme-bp .mx-cam-hint { border-radius: 99px; background: rgba(0, 0, 0, .6); color: rgba(255, 255, 255, .85); }
 html.theme-bp .mx-flyer { box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
 html.theme-bp .m-sheet:has(.mx-sheet.is-comments) { background: #000; border-top-color: var(--x-sep); }
 html.theme-bp .dp.is-mini { --dp-radius: 12px; --dp-inset: 6px; }

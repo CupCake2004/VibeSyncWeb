@@ -925,6 +925,10 @@ html.theme-bp .dp-moji .dp-face { box-shadow: 0 0 0 2px #000; }
 html.theme-bp .dp-moji i { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
 html.theme-bp .dp-moji.is-more .dp-face { background: #2c2c2e; color: #fff; }
 html.theme-bp .dp-react { border: .5px solid rgba(255, 255, 255, .15); border-radius: 50%; color: #fff; background: rgba(28, 28, 30, .42); }
+html.theme-bp .dp-q { border: 1.5px dashed rgba(255, 255, 255, .75); border-radius: 50%; background: rgba(0, 0, 0, .22); color: #fff; }
+html.theme-bp .dp-q.is-on { border: 2px solid #fff; background: rgba(255, 255, 255, .28); }
+html.theme-bp .dp-q.is-bolt { border: 0; background: rgba(28, 28, 30, .78); }
+html.theme-bp .dp-q.is-bolt.is-on { box-shadow: 0 0 0 2px #fff; }
 html.theme-bp .dp-face { border-radius: 50%; background: hsl(var(--hue, 270) 38% 30%); color: #fff; }
 html.theme-bp .dp-stamp { border: 3px solid var(--dp-red); border-radius: 6px; color: var(--dp-red); }
 html.theme-bp .dp.is-gated .dp-layer img { filter: blur(24px) brightness(.72); }

@@ -31,10 +31,17 @@ const vsDual = (() => {
       ${shown.map(r => `<span class="dp-moji${r.uid === fresh ? " is-pop" : ""}">${face(r.name)}<i>${emoji(r.kind)}</i></span>`).join("")}
       ${more > 0 ? `<span class="dp-moji is-more"><span class="dp-face"><b>+${more}</b></span></span>` : ""}</div>`;
   }
+  /* Bara de reacții de pe poză (telefonul, ca în designul din Figma): cinci emoji în cercuri punctate și ⚡ în dreapta.
+     quick: { mine (reacția ta), fresh (tocmai ai ales-o: „pop”), attrs(kind) (atributele fiecărui buton) }. */
+  function quick({ mine = "", fresh = false, attrs }) {
+    const button = ([kind, symbol]) => `<button type="button" class="dp-q${kind === "bolt" ? " is-bolt" : ""}${kind === mine ? " is-on" : ""}${kind === mine && fresh ? " is-pop" : ""}"
+      ${attrs(kind)} aria-pressed="${kind === mine}" aria-label="Reacționează cu ${symbol}">${symbol}</button>`;
+    return `<div class="dp-quick" role="group" aria-label="Reacționează">${FACES.slice(0, 5).map(button).join("")}</div>${button(FACES[5])}`;
+  }
   const stamp = (text, extra = "") => `<span class="dp-stamp ${extra}">${esc(text)}</span>`;
 
   /* post: { photo, selfie, reactions }. opts: gate (HTML peste poza blurată), react (atributele butonului de reacție),
-     stamp ("TÂRZIU"), fresh (uid), swapped, cls, alt, eager. */
+     quick (bara de reacții în locul teancului, vezi quick()), stamp ("TÂRZIU"), fresh (uid), swapped, cls, alt, eager. */
   function html(post, opts = {}) {
     const selfie = post.selfie || "";
     const loading = opts.eager ? "eager" : "lazy";
@@ -44,7 +51,7 @@ const vsDual = (() => {
       ${selfie ? `<span class="dp-layer is-front"><img src="${esc(selfie)}" alt="" loading="${loading}" decoding="async" draggable="false"></span>
       <button type="button" class="dp-swap" data-dp-swap aria-label="Schimbă între ele poza din spate și selfie-ul"></button>` : ""}
       ${opts.stamp ? stamp(opts.stamp, opts.slam ? "is-slam" : "") : ""}
-      <div class="dp-foot">${stack(post.reactions, opts.fresh)}${opts.react ? `<button type="button" class="dp-react" ${opts.react} aria-label="Reacționează">${svg("smile")}</button>` : ""}</div>
+      <div class="dp-foot">${opts.quick ? quick(opts.quick) : stack(post.reactions, opts.fresh)}${opts.react && !opts.quick ? `<button type="button" class="dp-react" ${opts.react} aria-label="Reacționează">${svg("smile")}</button>` : ""}</div>
       ${opts.gate ? `<div class="dp-gate">${opts.gate}</div>` : ""}
     </div>`;
   }
