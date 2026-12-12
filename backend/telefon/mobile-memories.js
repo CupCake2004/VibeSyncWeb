@@ -175,16 +175,7 @@ window.vsPhoneMemories = phone => {
   /* Wrapped-ul de la festivalul ales (backend/wrapped/): toate pozele (și ale gășcii), jurnalul locurilor de pe telefon. */
   function openWrapped() {
     if (typeof vsWrappedFilm === "undefined") return;
-    vsWrappedFilm.start({ festival: FEST, posts: allPosts().filter(post => !post.pending), user: user(),
-      onRecap: user() && mine().some(inFest) ? openRecap : null });
-  }
-  /* Recapul tău de la festivalul ales (backend/amintiri/recap.js + recap-poveste.js). */
-  function openRecap() {
-    const me = user();
-    if (!me || typeof vsRecap === "undefined") return;
-    let saved = 0;
-    try { saved = (JSON.parse(localStorage.getItem("vibesync-festival-demo-v1"))?.saved || []).length; } catch {}
-    vsRecapStory.show(vsRecap.build({ posts: mine(), uid: me.uid, name: me.name, festival: FEST, saved, stages }));
+    vsWrappedFilm.start({ festival: FEST, posts: allPosts().filter(post => !post.pending), user: user() });
   }
   function status() {
     const moment = mem.moment, own = myMomentPost();
@@ -261,6 +252,8 @@ window.vsPhoneMemories = phone => {
       const list = mem.moment ? allPosts().filter(post => post.momentId === mem.moment.id && post !== own && inFest(post))
         .sort((a, b) => Number(mates.has(b.authorId)) - Number(mates.has(a.authorId))) : [];
       if (list.length) return list.map(postCard).join("");
+      /* Nimeni altcineva la momentul ăsta: dedesubt vin ultimele poze din orele trecute, ca feed-ul să nu pară gol. */
+      const earlier = allPosts().filter(post => post !== own && inFest(post)).slice(0, 12);
       const text = !mem.moment ? "Încă nu a fost niciun moment azi. Pune o amintire până vine primul."
         : own ? "Ești primul la momentul ăsta. Pozele celorlalți apar aici."
         : `Încă nimeni n-a postat la momentul de la ${T.time(mem.moment.startedAt)}. Fii primul.`;
@@ -268,12 +261,14 @@ window.vsPhoneMemories = phone => {
         ? '<button type="button" class="mx-pill is-small" data-act="mem-capture">Postează momentul</button>'
         : '<button type="button" class="mx-pill is-small" data-act="mem-new">Postează o amintire</button>';
       return `<div class="mx-empty is-first"><p>${text}</p>${cta}
-        <button type="button" class="mx-link" data-act="mem-tab" data-id="all">Vezi momentele trecute, oră cu oră</button></div>`;
+        ${earlier.length ? "" : '<button type="button" class="mx-link" data-act="mem-tab" data-id="all">Vezi momentele trecute, oră cu oră</button>'}</div>${byHour(earlier)}`;
     }
-    const list = allPosts().filter(post => post !== own && inFest(post))
-      .map(post => ({ post, slot: T.hourOf(post) }))
+    const list = allPosts().filter(post => post !== own && inFest(post));
+    return list.length ? byHour(list) : '<p class="mx-empty">Încă nu e nicio poză. Fii primul!</p>';
+  }
+  function byHour(posts) {
+    const list = posts.map(post => ({ post, slot: T.hourOf(post) }))
       .sort((a, b) => T.hourStart(b.slot.date, b.slot.hour) - T.hourStart(a.slot.date, a.slot.hour) || Date.parse(b.post.createdAt) - Date.parse(a.post.createdAt));
-    if (!list.length) return '<p class="mx-empty">Încă nu e nicio poză. Fii primul!</p>';
     let key = "", html = "";
     for (const { post, slot: hour } of list) {
       const next = hour.date + "-" + hour.hour;
@@ -468,7 +463,7 @@ window.vsPhoneMemories = phone => {
       const post = await send("/api/memories", { image: cap.back, selfie: cap.front || "", caption: cap.caption, stage: cap.stage, day: M.today, momentId: cap.momentId, festival: FEST });
       if (!post) throw new Error("Intră în cont ca să postezi.");
       /* Pozele din Firebase se încarcă întâi în fundal, ca înlocuirea să nu clipească. */
-      await Promise.all([post.photo, post.selfie].filter(Boolean).map(src => { const image = new Image(); image.src = src; return image.decode().catch(() => {}); }));
+      await Promise.all([post.photo, post.selfie].filter(Boolean).map(src => { const image = new Image(); image.src = src; return Promise.race([image.decode().catch(() => {}), wait(5000)]); }));
       await flight;
       await wait(Math.max(0, 700 - (performance.now() - started)));
       mem.posts = [post, ...mem.posts.filter(item => item.id !== post.id)];
@@ -576,7 +571,6 @@ window.vsPhoneMemories = phone => {
       case "mem-face": return react(id, target.dataset.kind || "", target.dataset.toggle === "1");
       case "mem-squad": return phone.openSquad?.();
       case "mem-delete": return removePost(id);
-      case "mem-recap": return openRecap();
       case "mem-wrapped": return openWrapped();
       case "mem-notify":
         try { await Notification.requestPermission(); } catch {}
@@ -621,6 +615,6 @@ window.vsPhoneMemories = phone => {
   window.addEventListener("hashchange", () => { if (fromLink()) { phone.goTo("memories"); loadMoment().then(captureFromLink); } });
   loadPosts().then(loadMoment).then(() => { if (deepLink) captureFromLink(); });
 
-  /* posts: pozele, pentru „Ce ai făcut” (pagina de pe site, amintiri/amintiri.js), care le pune pe machetă. */
+  /* posts: pozele, pentru paginile luate de pe site (pagini-telefon.js → feedState) și Wrapped. */
   return { view, click, posts: () => allPosts().filter(post => !post.pending), alertDot: () => Boolean(mem.moment?.active && !postedTo(mem.moment.id)) };
 };

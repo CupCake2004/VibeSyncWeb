@@ -2,35 +2,42 @@
 
 /* Feed prietenos (Amintiri): înainte să plece o poză sau un comentariu, se verifică aici.
    - Pozele: NSFWJS, un model antrenat să recunoască nuditatea (clasele Porn, Hentai, Sexy), rulat în browser cu
-     TensorFlow.js. Poza nu pleacă nicăieri ca să fie verificată. Ce iese peste prag nu se mai postează.
+     TensorFlow.js, pe un fir separat (moderare-lucrator.js). Poza nu pleacă nicăieri ca să fie verificată. Ce iese peste prag nu se mai postează.
    - Textul (comentariile): o listă de înjurături, jigniri și cuvinte de ură, în română și engleză. Aceeași listă e și în
      regulile bazei de date (firestore.rules → cleanText), deci nu se poate ocoli din afara aplicației.
    - Ce scapă totuși: oricine cu bilet poate raporta o postare (Raportează); organizatorul o vede în pagina Organizator
      → Implicare și o șterge.
    Modelul (≈ 3 MB) se încarcă o singură dată, la prima poză. Fără internet spre CDN, poza trece (și rămâne raportarea). */
 window.vsModeration = (() => {
-  const TF = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
-  const NSFW = "https://cdn.jsdelivr.net/npm/nsfwjs@2.4.2/dist/nsfwjs.min.js";
-  const MODEL = "https://cdn.jsdelivr.net/gh/infinitered/nsfwjs@master/models/mobilenet_v2/";
   const BLOCK = { Porn: 0.55, Hentai: 0.55, Sexy: 0.8 };
   /* Aceeași listă ca în firestore.rules (cleanText). Cuvintele se caută oriunde în text, fără diacritice și litere mari. */
   const WORDS = /(pul[aăe]|pizd|muie|futu|fute|cur[vw]|ta[cț]a|morții|mortii|sugi|labagi|bulang|handicapat|țigan|tigan|jidan|poponar|bozgor|fuck|shit|bitch|cunt|nigg|fag|whore|slut|retard|kill yourself|kys|cioroi|ciori|cioar[aă]|bozgori|jidov|1488|14\/88|sieg heil|heil hitler|white power|white pride|kkk|nazi|hitler|卐|卍|ϟϟ|🖕|negroid|nigga|chink|gypsy scum|subuman)/i;
-  let model = null;
+  const SIZE = 224, LIMIT = 25000, IDLE = 60000;
 
-  function load(src) {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) return resolve();
-      const script = Object.assign(document.createElement("script"), { src, async: true, crossOrigin: "anonymous" });
-      script.onload = resolve; script.onerror = () => reject(new Error("model indisponibil"));
-      document.head.append(script);
-    });
+  /* Modelul rulează într-un Web Worker (moderare-lucrator.js), ca pagina să rămână liberă cât se verifică poza. */
+  const here = document.currentScript?.src || new URL("../backend/amintiri/moderare.js", location.href).href;
+  let worker = null, count = 0, idle = 0;
+  const waiting = new Map();
+  function stop(reason = "oprit") {
+    worker?.terminate(); worker = null;
+    for (const { reject } of waiting.values()) reject(new Error(reason));
+    waiting.clear();
   }
-  async function ready() {
-    if (model) return model;
-    /* Adresa implicită a modelului (pe S3) nu mai răspunde: îl luăm din depozitul NSFWJS, prin CDN. */
-    model = (async () => { await load(TF); await load(NSFW); return window.nsfwjs.load(MODEL, { size: 224 }); })();
-    model.catch(() => { model = null; });
-    return model;
+  function ask(image = null) {
+    clearTimeout(idle);
+    if (!worker) {
+      worker = new Worker(new URL("moderare-lucrator.js", here));
+      worker.onmessage = ({ data }) => {
+        const task = waiting.get(data.id);
+        waiting.delete(data.id);
+        if (data.error) task?.reject(new Error(data.error)); else task?.resolve(data.scores);
+        /* Un minut fără poze: eliberăm memoria telefonului. */
+        if (!waiting.size) { clearTimeout(idle); idle = setTimeout(stop, IDLE); }
+      };
+      worker.onerror = () => stop("model indisponibil");
+    }
+    const id = ++count;
+    return new Promise((resolve, reject) => { waiting.set(id, { resolve, reject }); worker.postMessage({ id, image }); });
   }
 
   function text(value) {
@@ -40,13 +47,17 @@ window.vsModeration = (() => {
 
   async function image(dataUrl) {
     if (!dataUrl) return { ok: true };
-    let net;
-    try { net = await Promise.race([ready(), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 15000))]); }
-    catch { return { ok: true, unchecked: true }; }
-    const img = new Image();
-    img.src = dataUrl;
-    try { await img.decode(); } catch { return { ok: true, unchecked: true }; }
-    const scores = Object.fromEntries((await net.classify(img)).map(item => [item.className, item.probability]));
+    let scores;
+    try {
+      const img = new Image();
+      img.src = dataUrl;
+      await img.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: SIZE, height: SIZE });
+      const g = canvas.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0, SIZE, SIZE);
+      scores = await Promise.race([ask(g.getImageData(0, 0, SIZE, SIZE)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), LIMIT))]);
+    } catch { return { ok: true, unchecked: true }; }
     const hit = Object.entries(BLOCK).find(([name, limit]) => (scores[name] || 0) >= limit);
     return hit ? { ok: false, reason: "Poza nu poate fi postată: pare să conțină nuditate. Feed-ul VibeSync e pentru toată lumea.", scores } : { ok: true, scores };
   }
@@ -60,6 +71,6 @@ window.vsModeration = (() => {
   }
 
   /* Modelul începe să se încarce pe fundal când deschizi camera, ca verificarea să fie rapidă la postare. */
-  const warm = () => { ready().catch(() => {}); };
+  const warm = () => { try { ask().catch(() => {}); } catch { /* fără Web Worker */ } };
   return { text, image, images, warm, WORDS };
 })();

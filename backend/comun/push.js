@@ -6,6 +6,7 @@
    Web Push certificates → Generate key pair) și dacă omul dă voie. Fără ele, aplicația arată alertele ei, ca înainte.
      vsPush.supported()   browserul poate primi push și cheia e pusă
      vsPush.enable()      cere voie (chemat dintr-un tap), ia tokenul și îl trimite la funcția registerPush
+     vsPush.registered()  telefonul ăsta e deja înregistrat pe server (fereastra care cere voia: cere-notificari.js)
      vsPush.disable()     scoate tokenul de pe server
      vsPush.lastError()   de ce n-a mers ultimul enable() (text pentru om; "" dacă a mers)
      vsPush.blocked()     de ce nu merge push pe telefonul ăsta ("" = merge): "local" (cont doar în browser), "key" (lipsește
@@ -93,8 +94,13 @@ window.vsPush = (() => {
     try { new Notification(title, options); return true; } catch { return false; }
   }
 
+  /* Telefonul ăsta e deja pe server (tokenul a fost primit) și voia e încă dată. */
+  const registered = () => { try { return "Notification" in window && Notification.permission === "granted" && Boolean(localStorage.getItem(KEY)); } catch { return false; } };
   const fail = reason => { lastError = reason; console.warn("Notificările push nu au pornit:", reason); return false; };
-  async function enable() {
+  /* Două chemări deodată (la intrarea în cont și din buton) fac o singură înregistrare. */
+  let running = null;
+  const enable = () => running ||= turnOn().finally(() => { running = null; });
+  async function turnOn() {
     lastError = "";
     if (!supported()) return fail("telefonul sau browserul nu primește notificări push");
     if (!window.vsAuth?.user || window.vsAuth.mode !== "firebase") return fail("intră în cont mai întâi");
@@ -149,7 +155,7 @@ window.vsPush = (() => {
     try { navigator.serviceWorker.startMessages(); } catch {}
   }
 
-  return { supported, enable, disable, blocked, notify, lastError: () => lastError, iOS, standalone };
+  return { supported, enable, disable, blocked, registered, notify, lastError: () => lastError, iOS, standalone };
 })();
 
 /* Alerta din pagină, pentru când notificarea de sistem nu se poate arăta (iPhone în Safari, fără aplicația de pe ecranul

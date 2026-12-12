@@ -4,7 +4,7 @@
    Animații de nivel mediu: 200–600 ms, doar transform și opacity. SOS-ul apare instant. */
 
 /* Recapul (.rc) și Wrapped-ul (.wr) se pun direct în body, peste tot: rămân vizibile și pe telefon. */
-.is-phone body > :not(#m-site):not(script):not(noscript):not(.rc):not(.wr):not(.vs-gate) { display: none !important; }
+.is-phone body > :not(#m-site):not(script):not(noscript):not(.rc):not(.wr):not(.vs-gate):not(.vs-inapp) { display: none !important; }
 .is-phone body { background: #050506; overflow-x: hidden; }
 
 .m-site {

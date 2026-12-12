@@ -800,7 +800,6 @@ html.theme-bp .il-card:hover img { filter: saturate(1.1) brightness(1); }
 html.theme-bp .interlude-button { box-shadow: 0 8px 26px #10160755; }
 html.theme-bp .interlude-button:hover { box-shadow: 0 14px 34px #10160770, 0 0 0 4px #1016071f; }
 html.theme-bp .guide-memories { background: radial-gradient(ellipse at 90% 90%,#3c4a2a66,transparent 60%), #171a14 !important; }
-html.theme-bp .gm-stack img { border: 4px solid #ebf0e5; border-radius: 6px; box-shadow: 0 10px 26px #00000080; }
 html.theme-bp .my-ticket-chip { border: 1px solid #bce68355; border-radius: 99px; background: #bce68310; color: #eaf5db; }
 html.theme-bp .my-ticket-chip > svg:first-child { color: var(--vp-lime); }
 html.theme-bp .my-ticket-chip small { color: #b2bea2; }
@@ -1064,13 +1063,14 @@ html.theme-bp .bf-chip:hover:not(:disabled) { color: var(--text); border-color: 
 html.theme-bp .bf-note { border-radius: 16px; background: var(--panel); border: 1px solid var(--stroke); color: var(--sub); }
 html.theme-bp .bf-note b { color: var(--text); }
 html.theme-bp .bf-lock { border-radius: 26px; border: 1px solid var(--stroke); }
-html.theme-bp .bf-lock-blur { filter: blur(26px) saturate(1.2) brightness(.55); }
-html.theme-bp .bf-lock-blur span { background-size: cover; background-position: center; border-radius: 20px; }
+html.theme-bp .bf-lock-blur { filter: blur(11px) saturate(1.15) brightness(.5); }
 html.theme-bp .bf-lock-box { background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--stroke); border-radius: 22px; }
 html.theme-bp .bf-lock-icon { border-radius: 50%; background: var(--surface); color: var(--accent); }
 html.theme-bp .bf-lock-box h2 em { color: var(--accent); }
 html.theme-bp .bf-lock-box p { color: var(--sub); }
 html.theme-bp .bf-rules { color: var(--sub); }
+html.theme-bp .bf-example .dp { --dp-radius: 16px; --dp-inset: 9px; }
+html.theme-bp .bf-example figcaption small { color: var(--sub); }
 /* amintiri/recap.css */
 html.theme-bp .rc { --rc-accent: #bce683; background: radial-gradient(120% 70% at 85% 0%, color-mix(in srgb, var(--rc-accent) 34%, transparent), transparent 62%),
     radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--rc-accent) 18%, transparent), transparent 70%),
@@ -1706,6 +1706,8 @@ html.theme-bp .acc-nav { border: 1px solid #ffffff14; border-radius: 18px; backg
 html.theme-bp .acc-nav button { border: 0; border-radius: 12px; background: none; color: #b9c1ae; }
 html.theme-bp .acc-nav button:hover { background: #ffffff08; color: #fff; }
 html.theme-bp .acc-nav button[aria-current="true"] { background: #bce683; color: #18200e; }
+html.theme-bp .acc-end > * { text-decoration: none; }
+html.theme-bp .acc-logout { border-color: #ff5a6e66 !important; color: #ff8b99 !important; }
 html.theme-bp .acc-profile { border: 1px solid #ffffff14; border-radius: 20px; background: radial-gradient(circle at 0% 0%, #bce68318, transparent 50%), linear-gradient(160deg, #1c2115, #0f110c); }
 html.theme-bp .acc-avatar { border-radius: 24px; background: linear-gradient(135deg, #bce683, #5dffb0); color: #101607; }
 html.theme-bp .acc-profile h2 { color: #eff7e4; }
@@ -2060,6 +2062,10 @@ html.theme-bp .mo-phone, html.theme-bp .ph-official { background: url("../assets
 html.theme-bp .ph-day { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ffffff07; }
 html.theme-bp .ph-gate-note { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ffffff08; }
 html.theme-bp .ph-side { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #191e13, #0f110c); }
+html.theme-bp .bf-day { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--panel); }
+html.theme-bp .bf-day[aria-pressed="true"] { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--text); }
+html.theme-bp .bf-note { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--panel); }
+html.theme-bp .bf-lock-box { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--bg) 70%, transparent); }
 html.theme-bp .rc-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(120deg, color-mix(in srgb, var(--rc-accent, #bce683) 22%, transparent), rgba(255,255,255,.03)); }
 html.theme-bp .wr-frame { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #080906; }
 html.theme-bp .wr-rec { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), rgba(8, 9, 6, .86); }

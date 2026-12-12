@@ -1,11 +1,14 @@
 rules_version = '2';
 // Storage ține doar pozele din Amintiri: memories/<uid>/<postare>.jpg (camera din spate)
 // și memories/<uid>/<postare>-front.jpg (selfie-ul, separat, ca aplicația să le poată schimba între ele).
-// Oricine le poate vedea; fiecare cont urcă și șterge doar pozele lui, doar JPEG, sub 4 MB. Restul e închis.
+// Nimeni nu le poate lista, iar direct din Storage le citesc doar autorul și organizatorul. Ceilalți le văd prin linkul cu
+// cheie (token) din postare, iar postările le dă Firestore doar celor cu bilet (firestore.rules → memories, hasPass).
+// Fiecare cont urcă și șterge doar pozele lui, doar JPEG, sub 4 MB. Restul e închis.
 service firebase.storage {
   match /b/{bucket}/o {
     match /memories/{uid}/{file} {
-      allow read: if true;
+      allow get: if request.auth != null && (request.auth.uid == uid || request.auth.token.role == 'organizer');
+      allow list: if false;
       allow create: if request.auth != null && request.auth.uid == uid
         && file.matches('[A-Za-z0-9_-]+[.]jpg')
         && request.resource.contentType == 'image/jpeg'

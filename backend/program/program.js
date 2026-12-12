@@ -152,7 +152,7 @@ function renderProgramPage() {
     </section>`;
 
   /* 3. Planul tău: the saved sets in order, with the walk between stages and whether it fits in the gap. Where you
-     have actually been (your saved concerts and your photos, on the model) is in Amintiri · Seara mea. */
+     have actually been (your saved concerts and your photos, on the model) is told by Wrapped. */
   let route = "";
   saved.forEach((show, index) => {
     const stageTone = festivalPlaces[show.stage].color;
@@ -173,7 +173,7 @@ function renderProgramPage() {
   });
   const plan = `<section class="pg-plan" aria-labelledby="pg-plan-title">
       <div class="pg-head"><h2 id="pg-plan-title">Planul <em>tău.</em></h2>
-        <button type="button" class="secondary-button pg-been" data-nav="memories" data-mem="mine">${icon("pin",15)}Pe unde ai fost</button></div>
+        <button type="button" class="secondary-button pg-been" data-pg="wrapped">${icon("play",15)}Wrapped</button></div>
       ${saved.length ? `<ol class="pg-steps">${route}</ol>` : `<p class="pg-empty">Salvează concertele la care vrei să ajungi (din orar, cu „Adaugă în planul tău”): le pui aici în ordine, cu cât mergi pe jos între scene și dacă ai timp.</p>`}
     </section>`;
 
@@ -209,9 +209,3 @@ document.addEventListener("change", event => {
   renderStandalone();
   document.getElementById("pg-stage")?.focus({ preventScroll:true });
 });
-
-/* „Pe unde ai fost” (din Planul tău) deschide Amintiri direct la Seara mea; rulează înaintea navigării (capture). */
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-mem]");
-  if (button) pageState.memView = button.dataset.mem;
-}, true);

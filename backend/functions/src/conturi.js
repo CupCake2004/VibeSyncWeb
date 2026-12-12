@@ -6,8 +6,9 @@
    - syncRole (după fiecare login): adresele din ORGANIZER_EMAILS (parametru la deploy) primesc rolul de organizator.
    - onUserWritten: când rolul se schimbă (din consolă sau din syncRole), îl pune și în token (custom claim „role”),
      ca regulile să-l citească fără o citire în plus, și mută dispozitivele contului pe/de pe subiectul „organizers”.
+   - addStaff: organizatorul pune un cont existent în echipa de pe teren, după adresa de e-mail (Organizator → Echipa).
    - cleanup (zilnic): scoate dispozitivele de notificări vechi și locurile SOS rămase deschise după incidente închise. */
-const { caller, toMs } = require("./comun");
+const { Fail, caller, clean, requireOrganizer, toMs } = require("./comun");
 const { TOPICS } = require("./push");
 
 const emailsFrom = value => String(value || "").split(/[,\s]+/).map(item => item.trim().toLowerCase()).filter(Boolean);
@@ -25,12 +26,34 @@ async function syncRole(ctx, auth, organizerEmails, staffEmails = "") {
   const refresh = who.claim !== role;
   if (refresh) await ctx.auth.setCustomUserClaims(who.uid, { role });
   /* Conturile de staff fără cod (STAFF_EMAILS, de exemplu contul demo „staff”): intră direct în echipă (staff/<uid>). */
-  const staff = Boolean(who.email && emailsFrom(staffEmails).includes(who.email));
-  if (staff) {
-    const member = ctx.db.doc(`staff/${who.uid}`);
-    if (!(await member.get()).exists) await member.set({ name: "Staff demo", code: "DEMO", zone: "general", joinedAt: ctx.ts(ctx.now()) });
+  const member = ctx.db.doc(`staff/${who.uid}`);
+  let staff = (await member.get()).exists;
+  if (!staff && who.email && emailsFrom(staffEmails).includes(who.email)) {
+    await member.set({ name: "Staff demo", code: "DEMO", zone: "general", joinedAt: ctx.ts(ctx.now()) });
+    staff = true;
   }
   return staff ? { role, refresh, staff } : { role, refresh };
+}
+
+/* addStaff: { email, name, zone } — doar un cont care există deja. O invitație pe o adresă fără cont ar putea fi luată de
+   oricine își face primul cont cu ea (adresele nu sunt verificate), iar staff-ul vede mesajele medicale și de siguranță. */
+async function addStaff(ctx, auth, body) {
+  const who = await requireOrganizer(ctx, auth, "Doar organizatorul adaugă staff.");
+  const email = clean(body?.email, 120).toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Fail("invalid-argument", "Scrie adresa de e-mail a contului.");
+  const user = await ctx.auth.getUserByEmail(email).catch(error => {
+    if (error.code === "auth/user-not-found") return null;
+    throw error;
+  });
+  if (!user) throw new Fail("not-found", "Nu există cont VibeSync cu adresa asta. Roagă persoana să-și facă întâi cont, apoi adaug-o.");
+  const profile = await ctx.db.doc(`users/${user.uid}`).get();
+  if (profile.exists && profile.data().role === "organizer") throw new Fail("failed-precondition", "Contul ăsta e de organizator: vede deja tot ce vede echipa.");
+  const ref = ctx.db.doc(`staff/${user.uid}`);
+  const name = clean(body?.name, 60) || clean(profile.exists && profile.data().name || user.displayName, 60) || email.split("@")[0];
+  if ((await ref.get()).exists) return { already: true, uid: user.uid, name };
+  const zone = /^[a-z0-9_-]{1,20}$/.test(body?.zone || "") ? body.zone : "general";
+  await ref.set({ name, email, zone, code: "ORG", addedBy: who.uid, joinedAt: ctx.ts(ctx.now()) });
+  return { already: false, uid: user.uid, name };
 }
 
 async function onUserWritten(ctx, uid, before, after) {
@@ -81,4 +104,4 @@ async function cleanup(ctx) {
   return { devices: old.docs.length, sosOpen: closed };
 }
 
-module.exports = { syncRole, onUserWritten, cleanup, emailsFrom };
+module.exports = { syncRole, addStaff, onUserWritten, cleanup, emailsFrom };

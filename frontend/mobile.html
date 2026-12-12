@@ -12,7 +12,10 @@
       const phone = matchMedia("(max-width: 820px)");
       const installed = navigator.userAgent.includes("VibeSyncAndroid/") || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
       const role = () => { try { return localStorage.getItem("vibesync-role") || ""; } catch { return ""; } };
-      const toWeb = () => { if (role()==="staff") return location.replace("staff.html"); if ((!phone.matches && !installed) || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
+      /* Staff-ul pornește pe pagina lui; „Deschide aplicația festivalului” de acolo îl lasă aici până închide aplicația. */
+      let asParticipant = false;
+      try { if (/[?&]participant=1/.test(location.search)) sessionStorage.setItem("vibesync-participant", "1"); asParticipant = sessionStorage.getItem("vibesync-participant") === "1"; } catch {}
+      const toWeb = () => { if (role()==="staff" && !asParticipant) return location.replace("staff.html"); if ((!phone.matches && !installed) || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
       toWeb();
       phone.addEventListener("change", toWeb);
       /* Tema după festival: verde la Beach, Please! (comun/tema-verde.css), mov la NIBIRU. Pusă aici, înainte de stiluri,
@@ -67,6 +70,7 @@
   <link rel="stylesheet" href="limba/limba.css">
   <link rel="stylesheet" href="telefon/trusa.css">
   <link rel="stylesheet" href="telefon/structura-telefon.css">
+  <link rel="stylesheet" href="telefon/cere-notificari.css">
   <link rel="stylesheet" href="telefon/textura-telefon.css">
   <link rel="stylesheet" href="telefon/tema-verde-telefon.css">
   <link rel="stylesheet" href="telefon/acasa-telefon.css">
@@ -146,6 +150,7 @@
 <script src="../backend/aglomeratie/intelligence.js" defer></script>
   <script src="../backend/telefon/pagini-telefon.js" defer></script>
   <script src="../backend/telefon/mobile.js" defer></script>
+  <script src="../backend/comun/cere-notificari.js" defer></script>
   <script src="../backend/program/program-live.js" defer></script>
   <script src="harta/stage-view.js" defer></script>
 </head>

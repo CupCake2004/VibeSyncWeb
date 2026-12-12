@@ -771,6 +771,8 @@ html.theme-bp .acc-nav { border: 1px solid #ffffff14; border-radius: 18px; backg
 html.theme-bp .acc-nav button { border: 0; border-radius: 12px; background: none; color: #b9c1ae; }
 html.theme-bp .acc-nav button:hover { background: #ffffff08; color: #fff; }
 html.theme-bp .acc-nav button[aria-current="true"] { background: #bce683; color: #18200e; }
+html.theme-bp .acc-end > * { text-decoration: none; }
+html.theme-bp .acc-logout { border-color: #ff5a6e66 !important; color: #ff8b99 !important; }
 html.theme-bp .acc-profile { border: 1px solid #ffffff14; border-radius: 20px; background: radial-gradient(circle at 0% 0%, #bce68318, transparent 50%), linear-gradient(160deg, #1c2115, #0f110c); }
 html.theme-bp .acc-avatar { border-radius: 24px; background: linear-gradient(135deg, #bce683, #5dffb0); color: #101607; }
 html.theme-bp .acc-profile h2 { color: #eff7e4; }
@@ -1197,7 +1199,6 @@ html.theme-bp .il-card:hover img { filter: saturate(1.1) brightness(1); }
 html.theme-bp .interlude-button { box-shadow: 0 8px 26px #10160755; }
 html.theme-bp .interlude-button:hover { box-shadow: 0 14px 34px #10160770, 0 0 0 4px #1016071f; }
 html.theme-bp .guide-memories { background: radial-gradient(ellipse at 90% 90%,#3c4a2a66,transparent 60%), #171a14 !important; }
-html.theme-bp .gm-stack img { border: 4px solid #ebf0e5; border-radius: 6px; box-shadow: 0 10px 26px #00000080; }
 html.theme-bp .my-ticket-chip { border: 1px solid #bce68355; border-radius: 99px; background: #bce68310; color: #eaf5db; }
 html.theme-bp .my-ticket-chip > svg:first-child { color: var(--vp-lime); }
 html.theme-bp .my-ticket-chip small { color: #b2bea2; }
@@ -1868,6 +1869,17 @@ html.theme-bp .k-hero small { color: var(--m-sub); }
 html.theme-bp .k-hero i { border: 1px solid var(--m-stroke); border-radius: 99px; background: #0e100bb3; color: var(--m-sub); }
 html.theme-bp .k-switch { border-radius: 16px; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 62%), linear-gradient(160deg, #1c1e18, #131410); border-color: color-mix(in srgb, var(--tone) 22%, rgba(255, 255, 255, .07)); }
 html.theme-bp .k-body > .m-lead:first-child, html.theme-bp .k-body > .m-meta:first-child { color: var(--m-sub); }
+/* telefon/cere-notificari.css */
+html.theme-bp .nt-ask { border: 0; background: none; color: var(--m-text); }
+html.theme-bp .nt-ask::backdrop { background: rgba(8, 10, 4, .66); }
+html.theme-bp .nt-card { border-top: 1px solid var(--m-stroke); border-radius: 26px 26px 0 0; background: var(--m-panel); }
+html.theme-bp .nt-icon { border-radius: 20px; background: var(--m-accent); color: var(--m-on-accent); }
+html.theme-bp .nt-text { color: var(--m-sub); }
+html.theme-bp .nt-gains li, html.theme-bp .nt-steps li { border-radius: 14px; background: var(--m-surface); }
+html.theme-bp .nt-gains svg { color: var(--m-accent); }
+html.theme-bp .nt-steps li::before { border-radius: 50%; background: var(--m-accent); color: var(--m-on-accent); }
+html.theme-bp .nt-error { color: var(--m-red); }
+html.theme-bp .nt-spin { border: 3px solid var(--m-stroke); border-top-color: var(--m-accent); border-radius: 50%; }
 /* telefon/textura-telefon.css */
 html.theme-bp .live-summary { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #1f2317; }
 html.theme-bp .ticket { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 80% 15%, #628137, #303c1e 58%, #242c19); }
@@ -2040,7 +2052,7 @@ html.theme-bp .k-item { background: url("../assets/textura.png") 0 0 / 160px 160
     linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #191b15), #131410); }
 html.theme-bp .k-hero { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 64%),
     linear-gradient(160deg, color-mix(in srgb, var(--tone) 12%, #191b15), #131410); }
-html.theme-bp .h-ios { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, #ff8a00 22%, #000c); }
+html.theme-bp .nt-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 html.theme-bp .h-dashboard-head { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, #0b1010 0%, #0b1010db 50%, #0b101040 100%),
     url("../assets/festival-film.webp") center 48% / cover, var(--m-panel); }
 html.theme-bp .h-other-tools { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
@@ -2065,8 +2077,6 @@ html.theme-bp .h-clock { color: var(--m-text, #fff); }
 html.theme-bp .h-chip { border-radius: 99px; background: color-mix(in srgb, #fff 12%, transparent); color: var(--m-text, #fff); }
 html.theme-bp .h-chip.is-live i { border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 4px #ff4d5e33; }
 html.theme-bp .h-down { border: 0; background: none; color: var(--m-text, #fff); }
-html.theme-bp .h-ios { border-radius: 16px; background: color-mix(in srgb, #ff8a00 22%, #000c); border: 1px solid color-mix(in srgb, #ff8a00 45%, transparent); color: var(--m-text, #fff); }
-html.theme-bp .h-ios button { border: 0; background: none; color: inherit; }
 html.theme-bp .h-panes { --h-nav-inset: max(8px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); border-radius: 99px; background: color-mix(in srgb, var(--m-panel, #0e0d0f) 88%, transparent); border: 1px solid var(--m-stroke, #272b22); }
 html.theme-bp .h-panes button { border: 0; border-radius: 99px; background: transparent; color: var(--m-sub, #a9a3b0); }
 html.theme-bp .h-panes button[aria-current="true"] { background: var(--m-text, #fff); color: var(--m-bg, #060605); }

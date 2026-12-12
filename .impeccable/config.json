@@ -132,6 +132,15 @@
         "value": "inter",
         "createdAt": "2026-12-11T19:12:42.228Z",
         "reason": "Claude: Inter is VibeSync's own font (frontend/comun CSS sets font-family Inter); the structure mockup mirrors the project's design system on purpose"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "frontend/staff.html"
+        ],
+        "createdAt": "2026-12-12T23:05:29.642Z",
+        "reason": "Claude: staff.html has no .live element; the shared organizator-hub.css dot is the organizer's real connection indicator (organizator-hub.js loadSos toggles is-off, which turns it red and stops the pulse)"
       }
     ]
   }

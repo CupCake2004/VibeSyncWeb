@@ -195,15 +195,13 @@ function renderSecondary() {
   }
   /* Two things the rest of the page does not have: the surprise concert and the evening's memories. The program and the
      ticket have their own blocks. */
-  const fest = typeof pageFestival==="function" ? pageFestival() : { base:"assets/macheta-bp/" };
-  const photos = [fest.base+"img/entrance-front.webp","assets/festival-memories.webp",fest.base+"img/food_corner-front.webp","assets/orbit-memory.webp"];
   nodes["secondary-content"].innerHTML = `<div class="festival-guide guide-duo">
     ${surprisePanel()}
     <section class="feature-panel guide-memories" aria-labelledby="gm-title">
       <div class="guide-label">${icon("camera",17)} Seara voastră</div>
       <h2 id="gm-title">Harta <em>amintirilor.</em></h2>
-      <p>Pozele grupului, piesele salvate și drumul vostru prin festival, pe machetă.</p>
-      <div class="gm-stack" aria-hidden="true">${photos.map((photo,index)=>`<img src="${photo}" alt="" loading="lazy" style="--i:${index}" onerror="this.remove()">`).join("")}</div>
+      <p>O dată pe oră, toți fac o poză pe loc: ce au în față și un selfie. Atinge poza mică și se schimbă între ele.</p>
+      ${feedExamples()}
       <button type="button" class="secondary-button" data-nav="memories">${icon("camera",16)}Deschide amintirile</button>
     </section>
   </div>`;

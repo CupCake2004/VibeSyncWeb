@@ -142,6 +142,12 @@ tr.is-bad td { background: color-mix(in srgb, var(--red) 10%, transparent); }
 .member span { flex: 1; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--raise); font-weight: 700; color: var(--accent); }
 
+.staff-add { display: grid; gap: 12px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+.staff-add label { display: grid; gap: 6px; font-size: 13px; color: var(--sub); font-weight: 600; min-width: 0; }
+@media (max-width: 900px) { .staff-add { grid-template-columns: minmax(0, 1fr); } }
+.staff-qr { justify-items: center; text-align: center; }
+.staff-qr svg { width: min(260px, 70vw); height: auto; background: #fff; border-radius: 14px; }
+
 /* ---------- aglomerație ---------- */
 .zone { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(120px, 2fr) 64px minmax(130px, 1fr) minmax(120px, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--stroke); }
 .zone:last-child { border-bottom: 0; }
@@ -154,6 +160,13 @@ tr.is-bad td { background: color-mix(in srgb, var(--red) 10%, transparent); }
 .cam-view .cam-empty { color: var(--muted); text-align: center; padding: 20px; z-index: 1; }
 .cam-count { position: absolute; left: 12px; top: 12px; z-index: 2; background: #000b; border-radius: 12px; padding: 8px 12px; font-weight: 700; }
 .cam-count b { font-size: 26px; color: var(--accent); margin-right: 6px; }
+.cam-yt { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px; align-items: end; border-top: 1px solid var(--stroke); padding-top: 12px; }
+.cam-yt .btn { grid-column: 1 / -1; }
+/* Playerul YouTube, fix în colț cât numără (backend/aglomeratie/camere.js) */
+.cam-yt-box { position: fixed; right: 16px; bottom: 16px; z-index: 40; width: min(560px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--stroke); border-radius: 14px; overflow: hidden; box-shadow: 0 16px 48px #000c; }
+.cam-yt-frame { aspect-ratio: 16 / 9; background: #000; }
+.cam-yt-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cam-yt-box p { margin: 0; padding: 8px 12px; color: var(--sub); font-size: 13px; }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--sub); }
 .sources { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .source { background: var(--surface); border-radius: 14px; padding: 14px; display: grid; gap: 6px; }
@@ -176,6 +189,8 @@ details.card summary { cursor: pointer; font-weight: 700; }
 .gate-form { width: 100%; display: grid; gap: 12px; text-align: left; }
 .gate-form label { display: grid; gap: 6px; color: var(--sub); font-size: 13px; font-weight: 600; }
 .gate-error { color: var(--red); font-size: 14px; }
+.pw { width: min(420px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--stroke); border-radius: var(--r); background: var(--panel); color: var(--text); }
+.pw::backdrop { background: #000b; }
 .gate-note { font-size: 14px; }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--text); color: var(--bg); font-weight: 650;

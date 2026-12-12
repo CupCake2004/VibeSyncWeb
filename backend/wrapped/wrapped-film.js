@@ -19,7 +19,7 @@
    Totul se desenează pe canvas dintr-o singură funcție de timp (render), așa că același film rulează pe ecran și se
    înregistrează ca clip (MediaRecorder). Cardurile fără date (fără poze, fără gașcă) se sar.
    Datele: backend/wrapped/wrapped.js (vsWrapped). Stilul: frontend/wrapped/wrapped.css.
-   Pornire: vsWrappedFilm.start({ festival, posts, user, onRecap }) pe telefon (Amintiri) și pe site (Ce ai făcut). */
+   Pornire: vsWrappedFilm.start({ festival, posts, user, onRecap }) pe telefon și pe site (Amintiri). */
 const vsWrappedFilm = (() => {
   const H = 1920, MIN = 60e3, HOUR = 60 * MIN, BEAT = 500, WIPE = 520, M = 84;
   const ACCENT = { beach_please: "#c6ff00", nibiru: "#b788ec" };
@@ -1418,7 +1418,11 @@ const vsWrappedFilm = (() => {
     const names = Object.fromEntries(Object.entries(set.spots).map(([id, place]) => [id, place.name || id]));
     const squad = window.vsSquad?.current?.();
     const friends = (squad?.members || []).filter(member => !member.me).map(member => ({ uid: member.uid, name: member.name, trail: member.trail || [] }));
-    const log = window.vsWrappedLog?.read?.() || { here: [], events: [] };
+    /* Doar zilele biletului cumpărat (backend/bilete/permis.js → vsPass.covers), și pentru pozele și locurile mai vechi. */
+    const inTicket = at => !user || !window.vsPass?.covers || window.vsPass.covers(festival, vsWrapped.dayOf(at)) !== false;
+    const all = window.vsWrappedLog?.read?.() || { here: [], events: [] };
+    const log = { here: all.here.filter(item => inTicket(item.t)), events: all.events.filter(item => inTicket(item.t)) };
+    posts = posts.filter(post => post.authorId !== user?.uid || inTicket(Date.parse(post.createdAt)));
     let wrapped = vsWrapped.build({ festival, uid: user?.uid || "", name: user?.name || "", posts, log, friends, places: set.spots, names });
     if(!wrapped.empty && window.vsRouteTracker) wrapped.stats.motion=vsRouteTracker.read(festival,user?.uid||"guest",wrapped.days.map(d=>d.date));
     if (wrapped.empty) wrapped = vsWrapped.demo({ festival, uid: user?.uid || "demo-me", name: user?.name || "", places: set.spots, names });

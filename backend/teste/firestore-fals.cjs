@@ -119,6 +119,11 @@ function makeContext(start = Date.parse("2026-12-04T19:00:00Z")) {
     bucket: { file: path => ({ delete: async () => { deleted.push(path); } }) },
     auth: {
       setCustomUserClaims: async (uid, value) => { claims[uid] = value; },
+      getUserByEmail: async email => {
+        const found = [...store].find(([path, data]) => /^users\/[^/]+$/.test(path) && data.email === email);
+        if (!found) throw Object.assign(new Error("no user"), { code: "auth/user-not-found" });
+        return { uid: found[0].split("/")[1], displayName: "" };
+      },
       getUser: async uid => ({ uid, customClaims: claims[uid] || {} }),
     },
   };

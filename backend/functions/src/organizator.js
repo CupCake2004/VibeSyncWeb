@@ -35,6 +35,16 @@ async function sendSurprise(ctx, auth, body) {
   return { surprise: publicSurprise(ref.id, item) };
 }
 
+/* Schimbarea de program: doar notificarea. Are canalul ei, separat de alertele meteo (weatherAlerts): înainte mergea ca
+   alertă „info” și oprea alerta activă, chiar și una de pericol. Programul nou ajunge în aplicații din documentul program. */
+async function sendProgramNotice(ctx, auth, body) {
+  await requireOrganizer(ctx, auth, "Doar organizatorul anunță schimbările de program.");
+  const text = clean(body?.text, 240);
+  if (!text) throw new Fail("invalid-argument", "Scrie ce s-a schimbat în program.");
+  await ctx.push.topic(TOPICS.all, { title: "📅 Schimbare în program", body: text, link: "/frontend/mobile.html", tag: "program", ttl: 2 * 3600 });
+  return { sent: true };
+}
+
 async function retractSurprise(ctx, auth, body) {
   await requireOrganizer(ctx, auth, "Doar organizatorul retrage concertul-surpriză.");
   const id = clean(body?.id, 40);
@@ -95,4 +105,4 @@ async function occupancySensor(ctx, key, body) {
   return queues.length ? { saved, queues: lines } : { saved };
 }
 
-module.exports = { sendSurprise, retractSurprise, setOccupancy, occupancySensor, publicSurprise };
+module.exports = { sendProgramNotice, sendSurprise, retractSurprise, setOccupancy, occupancySensor, publicSurprise };

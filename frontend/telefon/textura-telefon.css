@@ -171,7 +171,7 @@
     linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #17151b), #111014); }
 .k-hero { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 64%),
     linear-gradient(160deg, color-mix(in srgb, var(--tone) 12%, #17151b), #111014); }
-.h-ios { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, #ff8a00 22%, #000c); }
+.nt-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 .h-dashboard-head { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, #0b1010 0%, #0b1010db 50%, #0b101040 100%),
     url("../assets/festival-film.webp") center 48% / cover, var(--m-panel); }
 .h-other-tools { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }

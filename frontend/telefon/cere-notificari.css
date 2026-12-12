@@ -1,0 +1,28 @@
+/* Fereastra „Activează notificările” (backend/comun/cere-notificari.js): o foaie de jos, peste pagină, ca la celelalte
+   foi din telefon.css. Stă în .m-site, deci ia culorile festivalului (--m-accent: verde la Beach, Please!, mov la NIBIRU). */
+.nt-ask {
+  position: fixed; inset: auto 0 0; width: 100%; max-width: 520px; max-height: 92svh; margin: 0 auto; padding: 0; border: 0;
+  overflow: auto; overscroll-behavior: contain; background: none; color: var(--m-text); animation: nt-in 340ms var(--m-ease) both;
+}
+.nt-ask::backdrop { background: rgba(5, 4, 10, .66); }
+@keyframes nt-in { from { transform: translateY(100%); } }
+.nt-card {
+  display: grid; justify-items: center; gap: 12px; text-align: center;
+  padding: 26px max(20px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--m-stroke); border-radius: 26px 26px 0 0; background: var(--m-panel);
+}
+.nt-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 20px; background: var(--m-accent); color: var(--m-on-accent); }
+.nt-card h2 { margin: 4px 0 0; font-size: 25px; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; text-wrap: balance; }
+.nt-text { margin: 0; max-width: 36ch; color: var(--m-sub); font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
+.nt-gains, .nt-steps { width: 100%; margin: 4px 0; padding: 0; list-style: none; display: grid; gap: 8px; text-align: left; }
+.nt-gains li, .nt-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--m-surface); font-size: 15px; line-height: 1.35; }
+.nt-gains svg { color: var(--m-accent); }
+.nt-steps { counter-reset: nt; }
+.nt-steps li::before { counter-increment: nt; content: counter(nt); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--m-accent); color: var(--m-on-accent); font-size: 13.5px; font-weight: 750; }
+.nt-steps svg { display: inline-block; vertical-align: -3px; }
+.nt-error { margin: 0; color: var(--m-red); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.nt-buttons { width: 100%; display: grid; gap: 8px; margin-top: 4px; }
+.nt-buttons .m-btn { width: 100%; min-height: 50px; }
+.nt-spin { width: 28px; height: 28px; margin: 10px 0 18px; border: 3px solid var(--m-stroke); border-top-color: var(--m-accent); border-radius: 50%; animation: nt-spin .8s linear infinite; }
+@keyframes nt-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .nt-ask { animation: none; } .nt-spin { animation-duration: 2.4s; } }

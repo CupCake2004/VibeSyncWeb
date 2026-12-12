@@ -797,7 +797,10 @@
   sync();
   still("master"); still("empty_base");
   /* The background download and its service worker were taken out (they made the site heavier): remove any worker and
-     storage a browser kept from that version, so frames load straight from the site again. */
-  navigator.serviceWorker?.getRegistrations?.().then(list => list.forEach(registration => registration.unregister())).catch(() => {});
+     storage a browser kept from that version, so frames load straight from the site again. The two workers the app still
+     uses stay: sw.js (offline) and firebase-messaging-sw.js (push); without the second, this browser stops getting alerts. */
+  const KEEP = ["/sw.js", "/firebase-messaging-sw.js"];
+  const script = item => { const worker = item.active || item.waiting || item.installing; return worker ? new URL(worker.scriptURL).pathname : ""; };
+  navigator.serviceWorker?.getRegistrations?.().then(list => list.filter(item => !KEEP.includes(script(item))).forEach(item => item.unregister())).catch(() => {});
   window.caches?.keys().then(names => names.filter(name => name.startsWith("vibesync-media-")).forEach(name => caches.delete(name))).catch(() => {});
 })();

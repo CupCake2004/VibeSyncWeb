@@ -63,10 +63,6 @@ html.is-home .m-main {
 @keyframes h-bob { 50% { transform: translateY(5px); } }
 .h-entry-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .h-entry-actions .m-btn { width: auto; }
-.h-ios { position: relative; z-index: 2; display: grid; gap: 4px; padding: 12px 40px 12px 14px; border-radius: 16px; background: color-mix(in srgb, #ff8a00 22%, #000c); border: 1px solid color-mix(in srgb, #ff8a00 45%, transparent); font-size: 13.5px; color: var(--m-text, #fff); }
-.h-ios b { display: inline-flex; align-items: center; gap: 6px; }
-.h-ios svg { vertical-align: -2px; }
-.h-ios button { position: absolute; top: 8px; right: 8px; border: 0; background: none; color: inherit; padding: 6px; }
 
 /* 3. Meniul: cinci pagini, ca multi-meniul de pe Samsung */
 .h-deck { padding: 10px 0 calc(70px + env(safe-area-inset-bottom, 0px)); }

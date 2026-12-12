@@ -3,7 +3,7 @@
 /* Ajutoare comune paginilor: festivalul ales în header (pageFestival), starea paginilor Program / Amintiri,
    starea paginilor Artiști / Ghid și funcțiile de escape pentru HTML. */
 
-const pageState = { show:"", moment:"main", memView:"feed", archiveStage:"main" };
+const pageState = { show:"", archiveStage:"main" };
 
 /* The festival picked in the header, and where its places sit on its model (x/y in % of the model photo). */
 function pageFestival() {

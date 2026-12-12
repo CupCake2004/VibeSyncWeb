@@ -141,6 +141,8 @@ function renderAccountPage() {
   box.innerHTML = `<div class="acc">
     <nav class="acc-nav" aria-label="Contul meu">${ACCOUNT_TABS.map(([id, label, symbol]) => `<button type="button" data-acc="tab" data-id="${id}" aria-current="${a.tab===id}">${icon(symbol,16)}${phone && id === "settings" ? "Preferințe" : label}</button>`).join("")}</nav>
     ${body}
+    <div class="acc-end">${window.vsAuth?.user?.staff ? `<a class="secondary-button" href="staff.html">${icon("shield",16)}Pagina Staff</a>` : ""}
+      <button type="button" class="secondary-button acc-logout" data-action="sign-out">${icon("logout",16)}Ieși din cont (log out)</button></div>
   </div>`;
 }
 

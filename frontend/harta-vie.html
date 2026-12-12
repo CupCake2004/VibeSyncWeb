@@ -14,6 +14,14 @@
   <script src="../backend/comun/firebase-config.js"></script>
   <script src="../backend/cont/auth-local-seed.js"></script>
   <script src="../backend/cont/auth.js"></script>
+  <script>
+    /* Harta vie e doar pentru organizator: oricine altcineva ajunge înapoi pe site. */
+    document.documentElement.style.visibility = "hidden";
+    vsAuth.ready.then(() => {
+      if (vsAuth.user?.role === "organizer") document.documentElement.style.visibility = "";
+      else location.replace("index.html");
+    });
+  </script>
   <script src="../backend/comun/api.js"></script>
   <script src="../backend/comun/offline.js"></script>
   <script src="../backend/sos/sos-api.js"></script>
@@ -32,7 +40,7 @@
 </head>
 <body>
   <header class="hv-head">
-    <a href="index.html" aria-label="Înapoi la site">←</a>
+    <a href="organizator.html" aria-label="Înapoi la Organizator">←</a>
     <div><h1>Harta vie</h1><p>Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese.</p></div>
     <select id="hv-fest" aria-label="Festivalul"><option value="beach_please">Beach, Please!</option><option value="nibiru">NIBIRU</option></select>
     <button type="button" id="hv-full">Tot ecranul</button>

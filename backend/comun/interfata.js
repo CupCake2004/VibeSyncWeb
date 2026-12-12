@@ -10,7 +10,7 @@ function renderHeader() {
   nodes.navigation.innerHTML = navigation.map(([id,label,symbol])=>`
     <button type="button" class="nav-button" data-nav="${id}" ${state.page===id ? 'aria-current="page"' : ""}>${icon(symbol,16)}${label}</button>`).join("")
     + (state.role === "organizer" ? "" : `<button type="button" class="nav-button nav-wrapped" data-pg="wrapped">${icon("play",16)}Wrapped</button>`)
-    + `<a class="nav-button nav-live" href="harta-vie.html">${icon("layers",16)}Harta vie 3D</a>`;   /* the landing page is the map (the model), so "Hartă" is marked there too */
+    + (state.role === "organizer" ? `<a class="nav-button nav-live" href="harta-vie.html">${icon("layers",16)}Harta vie 3D</a>` : "");   /* the landing page is the map (the model), so "Hartă" is marked there too */
   /* Fără comutator și fără clopoțel: rolul vine din contul conectat (Participant sau Organizator).
      SOS-ul participantului stă aici, ca să fie la un clic de pe orice pagină. */
   const account = window.vsAuth?.user;

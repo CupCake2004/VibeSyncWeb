@@ -43,7 +43,7 @@ async function moLoad() {
   Object.assign(moState, { moment: data.moment || null, next: data.next || null, loaded: true, lastAuto: MT.latestAuto(moNow()).id });
   return before?.id !== moState.moment?.id || before?.active !== moState.moment?.active;
 }
-const moOnPage = () => state.page === "memories" && pageState.memView === "feed";
+const moOnPage = () => state.page === "memories";
 function moRerender() {
   if (!moOnPage()) return;
   const typing = document.activeElement?.matches?.("input, textarea, select") && !nodes.dialog.contains(document.activeElement);
@@ -172,7 +172,6 @@ window.addEventListener("vs-live", event => {
 function moFromLink() {
   if (location.hash !== "#moment") return;
   history.replaceState(null, "", location.pathname + location.search);
-  pageState.memView = "feed";
   if (typeof switchPage === "function") switchPage("memories");
 }
 window.addEventListener("load", moFromLink);

@@ -99,8 +99,6 @@ window.vsPhoneProfile = ctx => {
         <div><dt>Amintiri</dt><dd>${list.length}</dd></div>
       </dl>
       ${typeof vsWrappedFilm !== "undefined" ? vsWrappedFilm.card({ festival: FEST.id, attr: 'data-act="mem-wrapped"' }) : ""}
-      ${list.length ? `<button type="button" class="rc-card" data-act="mem-recap"><span aria-hidden="true">✨</span>
-        <span><b>Recapul tău de la ${esc(FEST.name)}</b><small>Momentele, scena ta, ora ta și titlul tău. Gata de distribuit.</small></span><i aria-hidden="true">→</i></button>` : ""}
       <section class="mx-cal" aria-labelledby="mx-cal-title">${fixed?.includes(now) ? fixedDays(fixed, now, days) : monthDays(now, days)}</section>
       <p class="mx-foot">Doar tu vezi Amintirile tale.</p>
       <button type="button" class="m-btn is-ghost" data-act="mem-signout">${ico("logout", 17)}Ieși din cont</button>

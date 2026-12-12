@@ -46,7 +46,6 @@
       <p class="gate-error" role="alert" hidden></p>
       <button type="submit" class="btn is-primary">Intră</button>
     </form>
-    <p class="gate-note">Ești voluntar pe teren? <a href="staff.html">Intră pe pagina Staff</a>.</p>
   </div></div>
 
   <header class="top">
@@ -55,11 +54,22 @@
     <span class="fest" id="fest"></span>
     <span class="live" id="live">LIVE</span>
     <span class="who" id="who"></span>
+    <button type="button" class="btn is-ghost" id="open-password">Schimbă parola</button>
     <button type="button" class="btn is-ghost" id="sign-out">Ieși</button>
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Secțiuni"></nav>
   <main class="main" id="main" tabindex="-1"></main>
+  <dialog class="pw" id="password-dialog" aria-labelledby="pw-title">
+    <form id="password-form" class="gate-form" novalidate>
+      <h3 id="pw-title">Schimbă parola</h3>
+      <label>Parola de acum<input name="current" type="password" autocomplete="current-password" required></label>
+      <label>Parola nouă (cel puțin 10 caractere)<input name="next" type="password" autocomplete="new-password" minlength="10" required></label>
+      <label>Parola nouă, încă o dată<input name="again" type="password" autocomplete="new-password" minlength="10" required></label>
+      <p class="gate-error" role="alert" hidden></p>
+      <div class="row is-end"><button type="button" class="btn is-ghost" data-pw="close">Renunță</button><button type="submit" class="btn is-primary">Schimbă</button></div>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>
 </html>

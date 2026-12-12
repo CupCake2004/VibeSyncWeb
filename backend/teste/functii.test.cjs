@@ -184,6 +184,23 @@ test("listed addresses become organizers, the role reaches the token and the SOS
   assert.equal(await conturi.onUserWritten(t.ctx, "u2", { role: "organizer" }, { role: "organizer", stats: {} }), null);
 });
 
+test("only the organizer adds staff, by the email of an account that exists, and login then reports it", async () => {
+  const t = makeContext();
+  await t.ctx.db.doc("users/org").set({ role: "organizer", email: "org@vibesync.ro" });
+  await t.ctx.db.doc("users/u7").set({ role: "participant", name: "Ioana", email: "ioana@exemplu.ro" });
+  await rejects(conturi.addStaff(t.ctx, null, { email: "ioana@exemplu.ro" }), "unauthenticated");
+  await rejects(conturi.addStaff(t.ctx, asUser("u1"), { email: "ioana@exemplu.ro" }), "permission-denied");
+  await rejects(conturi.addStaff(t.ctx, asUser("org"), { email: "ioana" }), "invalid-argument");
+  await rejects(conturi.addStaff(t.ctx, asUser("org"), { email: "nimeni@exemplu.ro" }), "not-found");
+  await rejects(conturi.addStaff(t.ctx, asUser("org"), { email: "org@vibesync.ro" }), "failed-precondition");
+  assert.equal((await conturi.syncRole(t.ctx, asUser("u7"), "")).staff, undefined);
+  assert.deepEqual(await conturi.addStaff(t.ctx, asUser("org"), { email: " Ioana@Exemplu.ro ", zone: "arena" }), { already: false, uid: "u7", name: "Ioana" });
+  const member = t.data("staff/u7");
+  assert.deepEqual([member.name, member.email, member.zone, member.addedBy], ["Ioana", "ioana@exemplu.ro", "arena", "org"]);
+  assert.equal((await conturi.addStaff(t.ctx, asUser("org"), { email: "ioana@exemplu.ro" })).already, true);
+  assert.equal((await conturi.syncRole(t.ctx, asUser("u7"), "")).staff, true);
+});
+
 test("devices register for push on their account's topics and can leave", async () => {
   const t = makeContext();
   const token = "fcm-token-".padEnd(60, "x");

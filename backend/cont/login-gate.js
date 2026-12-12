@@ -3,8 +3,10 @@
 /* Poarta de login, doar când e nevoie de cont. Site-ul și telefonul se pot vizita fără cont (harta, programul, artiștii,
    biletele de văzut, ghidul, SOS); poarta apare abia când faci ceva ce cere cont: cumperi bilet, deschizi Contul meu sau
    Biletul meu, faci upgrade. Paginile o cer cu window.vsNeedAccount(motiv, apoi): motivul apare pe poartă, iar după
-   intrare acțiunea continuă singură. „Nu acum” o închide. După intrare, fiecare ajunge în interfața lui:
-     - organizator  → interfața de administrare (index.html, panoul organizatorului), pe orice ecran;
+   intrare acțiunea continuă singură. „Nu acum” o închide. E un singur login pentru toți (Am cont / Cont nou); pagina o
+   alege contul, după intrare:
+     - organizator  → organizator.html, pe orice ecran;
+     - staff (pus în echipă de organizator) → staff.html, doar pe telefon (pe calculator, pagina îl trimite pe telefon);
      - participant pe telefon → mobile.html (codul de telefon, separat);
      - participant pe calculator → site-ul web (index.html).
    Rolul ultimului cont e ținut minte (vibesync-role), ca pagina potrivită să se deschidă direct data viitoare, fără să
@@ -25,23 +27,24 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
   const phone = matchMedia("(max-width: 820px)");
   const installed = navigator.userAgent.includes("VibeSyncAndroid/") || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const here = /mobile\.html$/.test(location.pathname) ? "mobile.html" : "index.html";
-  let gate = null, tab = "in", who = "participant", busy = false, why = "", then = null;
+  let gate = null, tab = "in", busy = false, why = "", then = null, enteredAt = 0;
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const remember = user => {
     try {
       localStorage.removeItem(ROLE);
       sessionStorage.removeItem(ROLE);
-      if (user) (auth.remembers() ? localStorage : sessionStorage).setItem(ROLE, user.role === "organizer" ? "organizer" : who === "staff" ? "staff" : "participant");
+      if (user) (auth.remembers() ? localStorage : sessionStorage).setItem(ROLE, user.role === "organizer" ? "organizer" : user.staff ? "staff" : "participant");
     } catch {}
   };
-  /* Organizatorul → pagina Organizator; staff-ul (ușa „Staff”) → pagina Staff, făcută pentru telefon. */
-  const targetFor = user => user.role === "organizer" && who === "organizer" ? "organizator.html" : user.role === "organizer" ? "index.html"
-    : who === "staff" ? "staff.html" : phone.matches || installed ? "mobile.html" : "index.html";
+  /* Abia intrat în cont: organizatorul și staff-ul merg pe pagina lor. La o sesiune deja pornită, staff-ul rămâne pe telefon
+     în aplicația deschisă (poate fi și participant), iar organizatorul trece prin index.html (?panou=complet, ?participant=1). */
+  const targetFor = (user, entered) => user.role === "organizer" ? (entered ? "organizator.html" : "index.html")
+    : user.staff && (entered || here !== "mobile.html") ? "staff.html" : phone.matches || installed ? "mobile.html" : "index.html";
 
-  function route(user) {
+  function route(user, entered = false) {
     remember(user);
-    const where = targetFor(user);
+    const where = targetFor(user, entered);
     if (where !== here) { location.replace(where + location.search + location.hash); return; }
     const next = then;
     then = null;
@@ -60,27 +63,19 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
     setTimeout(() => old.remove(), 450);
   }
 
-  /* Două uși separate: Participant (Am cont / Cont nou) și Organizator (doar intrare, direct în panoul de administrare). */
   function form() {
-    const org = who === "organizer" || who === "staff";
-    const up = !org && tab === "up";
+    const up = tab === "up";
     return `
-      <div class="vs-gate-tabs vs-gate-who" role="tablist" aria-label="Tipul contului">${[["participant","Participant"],["organizer","Organizator"],["staff","Staff"]].map(([id, label]) =>
-        `<button type="button" role="tab" data-gate-who="${id}" aria-selected="${id === who}">${label}</button>`).join("")}</div>
-      ${org ? "" : `<div class="vs-gate-tabs" role="tablist">${[["in","Am cont"],["up","Cont nou"]].map(([id, label]) =>
-        `<button type="button" role="tab" data-gate-tab="${id}" aria-selected="${id === tab}">${label}</button>`).join("")}</div>`}
+      <div class="vs-gate-tabs" role="tablist">${[["in","Am cont"],["up","Cont nou"]].map(([id, label]) =>
+        `<button type="button" role="tab" data-gate-tab="${id}" aria-selected="${id === tab}">${label}</button>`).join("")}</div>
       <form class="vs-gate-form" novalidate>
         ${up ? '<label>Nume<input name="name" type="text" autocomplete="name" required></label>' : ""}
-        <label>${up ? "E-mail" : who === "staff" ? "Utilizator sau e-mail (staff)" : org ? "Utilizator sau e-mail de organizator" : "E-mail sau utilizator"}<input name="email" type="${up ? "email" : "text"}" autocomplete="${up ? "email" : "username"}" autocapitalize="none" spellcheck="false" required></label>
+        <label>${up ? "E-mail" : "E-mail sau utilizator"}<input name="email" type="${up ? "email" : "text"}" autocomplete="${up ? "email" : "username"}" autocapitalize="none" spellcheck="false" required></label>
         <label>Parolă<input name="password" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" required></label>
         ${window.vsRememberBox(auth)}
         <p class="vs-gate-error" role="alert" hidden></p>
-        <button type="submit" class="vs-gate-submit">${up ? "Creează contul" : who === "staff" ? "Intră ca staff" : org ? "Intră în panoul organizatorului" : "Intră"}</button>
-      </form>
-      <p class="vs-gate-note">${who === "staff" ? "Pentru voluntarii de pe teren: intri cu contul tău (sau contul demo „staff”) și ajungi pe pagina Staff. Prima dată îți cere codul echipei."
-        : org ? "Doar pentru echipa festivalului: intri cu contul primit și ajungi direct în panoul de administrare."
-        : up ? "Contul nou este de participant. Conturile de organizator le activează echipa festivalului."
-        : "Ești organizator? Alege fila „Organizator” de sus."}</p>`;
+        <button type="submit" class="vs-gate-submit">${up ? "Creează contul" : "Intră"}</button>
+      </form>`;
   }
 
   function show(loading = false) {
@@ -103,7 +98,7 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
         ${window.vsLang ? vsLang.switcher() : ""}
         <div class="vs-gate-brand"><img src="assets/mark.svg" alt="" width="34" height="34"><span>Vibe<b>Sync</b></span></div>
         <h1 id="vs-gate-title">Intră în <em>festival.</em></h1>
-        <p class="vs-gate-lead">${why ? esc(why) : "Un singur cont pentru tot festivalul. Te ducem automat pe site, pe telefon sau în panoul organizatorului."}</p>
+        <p class="vs-gate-lead">${why ? esc(why) : "Un singur cont pentru tot festivalul."}</p>
         <div class="vs-gate-body">${loading ? '<p class="vs-gate-loading"><i aria-hidden="true"></i> Se verifică sesiunea…</p>' : form()}</div>
         ${why && !loading ? '<button type="button" class="vs-gate-later" data-gate-close>Nu acum, mă mai uit</button>' : ""}
       </div>`;
@@ -112,8 +107,6 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
 
   function onClick(event) {
     if (event.target.closest("[data-gate-close]") && !busy) { then = null; return hide(); }
-    const door = event.target.closest("[data-gate-who]");
-    if (door && !busy) { who = door.dataset.gateWho; tab = "in"; return show(); }
     const button = event.target.closest("[data-gate-tab]");
     if (!button || busy) return;
     tab = button.dataset.gateTab;
@@ -131,19 +124,18 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
     submit.textContent = "Se verifică…";
     try {
       const keep = { remember: !formEl.elements.remember || formEl.elements.remember.checked };
-      const user = who === "organizer"
-        ? await auth.signInOrganizer(data.get("email"), data.get("password"), keep)
-        : tab === "in"
+      const user = tab === "in"
         ? await auth.signIn(data.get("email"), data.get("password"), keep)
         : await auth.signUp(data.get("name"), data.get("email"), data.get("password"), keep);
       busy = false;
-      route(user);
+      enteredAt = Date.now();
+      route(user, true);
     } catch (problem) {
       busy = false;
       error.innerHTML = esc(problem.message || "Nu a mers. Încearcă din nou.");
       error.hidden = false;
       submit.disabled = false;
-      submit.textContent = who === "staff" ? "Intră ca staff" : who === "organizer" ? "Intră în panoul organizatorului" : tab === "in" ? "Intră" : "Creează contul";
+      submit.textContent = tab === "in" ? "Intră" : "Creează contul";
     }
   }
 
@@ -153,7 +145,6 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
     why = reason || "Pentru asta ai nevoie de un cont VibeSync.";
     then = next || null;
     tab = "in";
-    who = "participant";
     show();
   };
   document.addEventListener("keydown", event => {
@@ -163,8 +154,9 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
   html.classList.remove("vs-locked");
   auth.onChange(user => {
     if (busy) return;              /* intrarea din formular își face singură rutarea */
-    if (user) route(user);
-    else remember(null);
+    /* Prima intrare a unui organizator sau a unui om din staff: serverul îi poate da rolul abia la o clipă după login. */
+    if (user) route(user, Date.now() - enteredAt < 15000);
+    else { enteredAt = 0; remember(null); }
   });
   auth.ready.then(() => {
     if (auth.user) route(auth.user);

@@ -1,7 +1,7 @@
 "use strict";
 
 /* Pagina Staff (frontend/staff.html), pentru voluntarii de pe teren. Gândită să fie simplă:
-     1. Intri în cont (sau îți faci unul) și scrii codul echipei primit de la organizator → staff/<uid>.
+     1. Intri în cont. Organizatorul te-a adăugat după e-mail (Organizator → Echipa → Adaugă staff) sau scrii codul echipei → staff/<uid>.
      2. Alegi zona în care ești.
      3. Trimiți la bază ce se întâmplă (medical, siguranță, aglomerație, om pierdut, tehnic, altceva) → staffReports,
         apare pe loc la organizator (pagina Organizator → Echipa), cu notificare.
@@ -9,6 +9,8 @@
      5. Citești mesajele bazei (staffBroadcasts) și răspunsurile la ce ai trimis.
    Regulile: backend/firebase/firestore.rules → staff, staffReports, staffBroadcasts, occupancy. */
 (() => {
+  /* Staff-ul lucrează doar de pe telefon: pe calculator pagina arată codul QR care o deschide pe telefon. */
+  const onPhone = matchMedia("(max-width: 820px), (pointer: coarse)");
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const M = festivalModel, lib = vsApi.lib;
@@ -33,6 +35,7 @@
   async function check(user) {
     unsub.forEach(stop => stop()); unsub = [];
     $("who").textContent = user?.name || "";
+    if (!onPhone.matches) { ui.step = "desktop"; return render(); }
     if (!user) { ui.step = "login"; return render(); }
     if (user.connected === false && user.role === "organizer") { ui.step = "login"; ui.error = "Contul nu e conectat la Firebase. Intră din nou."; return render(); }
     let store;
@@ -45,6 +48,7 @@
     if (!data.me && user.role !== "organizer") { await lib.call("syncRole").catch(() => {}); data.me = await read(); }
     if (!data.me && user.role === "organizer") data.me = { name: user.name, zone: "general" };
     ui.step = data.me ? "home" : "code";
+    try { if (data.me && user.role !== "organizer") localStorage.setItem("vibesync-role", "staff"); } catch {}
     if (data.me) listen();
     render();
   }
@@ -106,11 +110,17 @@
 
   /* ---------- ecrane ---------- */
   function render() {
-    $("main").innerHTML = ({ loading: () => '<p class="sub">Se încarcă…</p>', login: viewLogin, code: viewCode, home: viewHome }[ui.step])();
+    $("main").innerHTML = ({ loading: () => '<p class="sub">Se încarcă…</p>', desktop: viewDesktop, login: viewLogin, code: viewCode, home: viewHome }[ui.step])();
+  }
+  function viewDesktop() {
+    const url = new URL("staff.html", location.href).href;
+    return `<header class="head"><div><p class="kicker">Staff</p><h2>Doar de pe telefon</h2><p>Pagina Staff merge doar pe telefon. Scanează codul și intră cu același cont.</p></div></header>
+      ${typeof vsQR === "undefined" ? "" : `<div class="card staff-qr">${vsQR.svg(url, { label: "Cod QR: deschide pagina Staff pe telefon" })}<p class="muted">${esc(url)}</p></div>`}
+      ${vsAuth.user ? '<button type="button" class="btn is-ghost" data-s="out">Ieși din cont</button>' : ""}`;
   }
   function viewLogin() {
     const up = ui.tab === "up";
-    return `<header class="head"><div><p class="kicker">Voluntari și staff</p><h2>Intră ca să ajuți echipa</h2><p>Folosește contul tău VibeSync sau contul demo: utilizator <b>staff</b>, parola <b>staff</b>.</p></div></header>
+    return `<header class="head"><div><p class="kicker">Contul tău</p><h2>Intră în cont</h2><p>Același cont ca în aplicația VibeSync.</p></div></header>
       <div class="levels" role="group"><button type="button" class="level" data-s="tab" data-id="in" aria-pressed="${!up}" style="--c:var(--accent)">Am cont</button>
         <button type="button" class="level" data-s="tab" data-id="up" aria-pressed="${up}" style="--c:var(--accent)">Cont nou</button></div>
       <form class="card" id="login" novalidate>
@@ -119,11 +129,10 @@
         <label class="field">Parolă<input name="password" type="password" minlength="6" autocomplete="${up ? "new-password" : "current-password"}" required></label>
         ${ui.error ? `<p class="error" role="alert">${esc(ui.error)}</p>` : ""}
         <button class="btn is-primary is-wide" ${ui.busy ? "disabled" : ""}>${ui.busy ? "Se verifică…" : up ? "Fă contul" : "Intră"}</button>
-      </form>
-      <p class="muted">Ești organizator? <a href="organizator.html">Pagina Organizator</a>.</p>`;
+      </form>`;
   }
   function viewCode() {
-    return `<header class="head"><div><p class="kicker">Ultimul pas</p><h2>Codul echipei</h2><p>Codul de 6 caractere îl primești de la coordonator (din pagina Organizator → Echipa).</p></div></header>
+    return `<header class="head"><div><p class="kicker">Ultimul pas</p><h2>Codul echipei</h2><p>Nu ești încă în echipă. Roagă organizatorul să te adauge după e-mailul contului (<b>${esc(vsAuth.user?.email || "")}</b>) și reîncarcă pagina, sau scrie codul de 6 caractere primit de la el.</p></div></header>
       <form class="card" id="join" novalidate>
         <label class="field">Codul echipei<input name="code" maxlength="6" autocapitalize="characters" autocomplete="off" required style="font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase"></label>
         <label class="field">Numele, cum te văd colegii<input name="name" maxlength="60" value="${esc(vsAuth.user?.name || "")}" required></label>
@@ -131,6 +140,7 @@
         ${ui.error ? `<p class="error" role="alert">${esc(ui.error)}</p>` : ""}
         <button class="btn is-primary is-wide" ${ui.busy ? "disabled" : ""}>${ui.busy ? "Se verifică…" : "Intru în echipă"}</button>
       </form>
+      <a class="btn" href="mobile.html?participant=1">Deschide aplicația festivalului</a>
       <button type="button" class="btn is-ghost" data-s="out">Ieși din cont</button>`;
   }
   const zoneOptions = picked => Object.entries(M.zones).map(([id, zone]) => `<option value="${id}"${id === picked ? " selected" : ""}>${esc(zone.name)}</option>`).join("");
@@ -154,6 +164,7 @@
       ${data.broadcasts.length > 1 ? `<section class="card"><h3>Mesajele bazei</h3>${data.broadcasts.slice(1, 6).map(item => `<div class="msg" style="--c:${LEVELS[item.level] || LEVELS.info}"><span>${esc(item.text)}</span><time>${item.at ? clock(item.at) : ""}</time></div>`).join("")}</section>` : ""}
       <div class="emergency"><a class="btn is-red is-wide" href="tel:112">Urgență: sună la 112</a></div>
       ${"Notification" in window && Notification.permission === "default" ? `<button type="button" class="btn is-wide" data-s="notify">🔔 Primește notificare la mesajele bazei</button>` : ""}
+      <a class="btn" href="mobile.html?participant=1">Deschide aplicația festivalului</a>
       <button type="button" class="btn is-ghost" data-s="out">Ieși din cont</button>
       ${ui.sheet ? sheet() : ""}`;
   }
@@ -175,7 +186,6 @@
       if (form.id === "login") {
         if (ui.tab === "up") await vsAuth.signUp(values.name, values.email, values.password);
         else await vsAuth.signIn(values.email, values.password);
-        try { localStorage.setItem("vibesync-role", "staff"); } catch {}
       } else if (form.id === "join") {
         const store = await fs();
         const code = String(values.code || "").trim().toUpperCase();
@@ -195,7 +205,7 @@
     const { s, id } = target.dataset;
     if (s === "close-bg" && event.target !== target) return;
     if (s === "tab") { ui.tab = id; ui.error = ""; return render(); }
-    if (s === "out") { await vsAuth.signOut(); try { localStorage.removeItem("vibesync-role"); sessionStorage.removeItem("vibesync-role"); } catch {} location.href = "mobile.html"; return; }
+    if (s === "out") { await vsAuth.signOut(); try { localStorage.removeItem("vibesync-role"); sessionStorage.removeItem("vibesync-role"); } catch {} location.href = onPhone.matches ? "mobile.html" : "index.html"; return; }
     if (s === "kind") { ui.sheet = id; render(); return $("report-text")?.focus(); }
     if (s === "close" || s === "close-bg") { ui.sheet = ""; return render(); }
     if (s === "notify") { await window.vsPush?.enable(); return render(); }
@@ -229,4 +239,5 @@
   });
 
   vsAuth.ready.then(() => { check(vsAuth.user); vsAuth.onChange(check); });
+  onPhone.addEventListener("change", () => check(vsAuth.user));
 })();

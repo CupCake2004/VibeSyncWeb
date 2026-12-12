@@ -75,6 +75,26 @@
     }
     button.disabled = false; button.textContent = "Intră";
   });
+  /* Schimbă parola: o scrie doar organizatorul, direct în Firebase (auth.js → changePassword). */
+  $("open-password").addEventListener("click", () => openPassword());
+  function openPassword() { const form = $("password-form"); form.reset(); form.querySelector(".gate-error").hidden = true; $("password-dialog").showModal(); }
+  $("password-dialog").addEventListener("click", event => { if (event.target.closest("[data-pw=close]")) $("password-dialog").close(); });
+  $("password-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.target, error = form.querySelector(".gate-error"), button = form.querySelector("[type=submit]");
+    const { current, next, again } = Object.fromEntries(new FormData(form));
+    error.hidden = true; button.disabled = true;
+    try {
+      if (next !== again) throw new Error("Cele două parole noi nu sunt la fel.");
+      await vsAuth.changePassword(current, next);
+      $("password-dialog").close();
+      toast("Parola e schimbată."); render();
+    } catch (problem) { error.textContent = problem.message; error.hidden = false; }
+    button.disabled = false;
+  });
+  const passwordNote = () => vsAuth.weakPassword?.() ? `<section class="card is-red"><h3>${ico("alert")} Schimbă parola contului demo</h3>
+      <p class="sub">Parola demo a fost în codul public al site-ului, deci o poate folosi oricine. Pune una nouă, de cel puțin 10 caractere.</p>
+      <div class="row"><button type="button" class="btn is-primary" data-act="password">Schimbă parola</button></div></section>` : "";
   $("sign-out").addEventListener("click", async () => {
     await vsAuth.signOut().catch(() => {});
     try { localStorage.removeItem("vibesync-role"); } catch {}
@@ -164,6 +184,7 @@
     const today = new Date().toDateString(), posts = data.posts.filter(post => new Date(post.createdAt).toDateString() === today);
     const color = value => value > 85 ? "var(--red)" : value > 65 ? "var(--gold)" : "var(--accent)";
     return `<header class="head"><div><p class="kicker">${FEST_NAME} · ${M.clock} · doar date</p><h2>Festivalul, acum</h2></div></header>
+      ${passwordNote()}
       <section class="grid ph-tiles">
         <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="sos-live.html"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise</span></a>
         <div class="tile ${reports.length ? "is-red" : "is-ok"}"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} pe teren</span></div>
@@ -181,8 +202,9 @@
         ${next.map(show => `<p><b>${show.start}</b> · ${esc(show.name)} · <span class="muted">${esc(M.stages[show.stage].name)}</span></p>`).join("") || '<p class="muted">Nimic după ora asta.</p>'}
         ${changed.length ? `<p class="muted">Schimbat azi: ${changed.map(show => esc(show.name) + (show.status === "cancelled" ? " (anulat)" : " → " + show.start)).join(", ")}</p>` : ""}
       </section>
+      ${staffForm()}
       <div class="row"><a class="btn is-red" href="sos-live.html">${ico("alert")}Harta SOS</a><button type="button" class="btn is-ghost" data-act="full">${ico("sliders")}Vreau să schimb ceva</button></div>
-      <p class="muted">Pe telefon vezi doar datele, actualizate singure. Programul, alertele și echipa le schimbi de pe calculator.</p>`;
+      <p class="muted">Pe telefon vezi doar datele, actualizate singure. Programul și alertele le schimbi de pe calculator.</p>`;
   }
 
   function render() {
@@ -213,6 +235,7 @@
     const alert = data.weather?.alert;
     const next = M.showsWith({}).filter(show => !show.cancelled && show.start > M.clock).sort((a, b) => a.start.localeCompare(b.start))[0];
     return `${head(`${FEST_NAME} · ${M.dayName()} · ${M.clock}`, "Ce cere atenție acum", "Totul se actualizează singur. Apasă pe un card ca să rezolvi.")}
+      ${passwordNote()}
       <section class="grid">
         <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="sos-live.html"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise în total · deschide harta SOS</span></a>
         <a class="tile ${reports.length ? "is-red" : "is-ok"}" href="#team"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} oameni pe teren</span></a>
@@ -316,17 +339,18 @@
   async function saveProgram() {
     if (ui.saving) return;
     const before = M.showsWith({});
+    const announce = $("announce")?.checked !== false;   /* înainte de redesenare, care pune bifa la loc */
     ui.saving = true; render();
     try {
       await vsProgramLive.save({ shows: showsPayload(), week: weekDraft });
-      const announce = $("announce")?.checked !== false;
       const moved = programDraft.map(row => { const old = before.find(show => show.id === row.id);
         return !old ? `${row.name} (nou, ${row.start})` : row.cancelled && !old.cancelled ? `${row.name} anulat` : row.start !== old.start || row.stage !== old.stage ? `${row.name} la ${row.start}, ${M.stages[row.stage].name}` : ""; }).filter(Boolean);
+      let told = true;
       if (announce && moved.length) {
-        await vsApi("/api/weather", { method: "POST", body: { kind: "other", level: "info", title: "Schimbare în program", text: moved.slice(0, 3).join(" · ").slice(0, 240), stages: [] } }).catch(() => {});
+        told = await lib.call("sendProgramNotice", { text: moved.slice(0, 3).join(" · ").slice(0, 240) }).then(() => true, () => false);
       }
       logAction(moved.length ? "Program schimbat: " + moved.join(", ") : "Artiști actualizați");
-      toast(moved.length ? "Salvat. Participanții văd noul program." : "Salvat.");
+      toast(!told ? "Salvat, dar notificarea nu a plecat." : moved.length ? "Salvat. Participanții văd noul program." : "Salvat.");
     } catch (error) { toast(error.message || "Nu s-a salvat."); }
     ui.saving = false; render();
   }
@@ -437,11 +461,24 @@
         <button type="button" class="btn is-small" data-act="reply" data-id="${item.id}">${ico("send", 14)}</button></div>` : ""}
     </article>`;
   }
+  /* Adaugă staff: după e-mailul contului (funcția addStaff). Și pe calculator (Echipa), și pe telefonul organizatorului. */
+  function staffForm() {
+    return `<form class="card is-accent" id="add-staff" novalidate><h3>${ico("plus")} Adaugă staff</h3>
+        <p class="sub">Scrie e-mailul contului VibeSync al persoanei. De la următoarea intrare în cont ajunge direct pe pagina Staff. Dacă nu are cont, și-l face întâi din aplicație.</p>
+        <div class="staff-add">
+          <label>E-mailul contului<input name="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="nume@exemplu.ro" value="${esc(ui.staffDraft?.email || "")}" required></label>
+          <label>Nume (opțional)<input name="name" autocomplete="off" maxlength="60" value="${esc(ui.staffDraft?.name || "")}"></label>
+          <label>Zona<select name="zone">${Object.entries(M.zones).map(([id, zone]) => `<option value="${id}"${id === (ui.staffDraft?.zone || "general") ? " selected" : ""}>${esc(zone.name)}</option>`).join("")}</select></label>
+          <button type="submit" class="btn is-primary" ${ui.staffBusy ? "disabled" : ""}>${ui.staffBusy ? "Se adaugă…" : "Adaugă"}</button></div>
+        ${ui.staffNote ? `<p class="${ui.staffNote.ok ? "sub" : "gate-error"}" role="${ui.staffNote.ok ? "status" : "alert"}">${esc(ui.staffNote.text)}</p>` : ""}
+      </form>`;
+  }
   function viewTeam() {
     const staffLink = new URL("staff.html", location.href).href;
     return `${head("Echipa de pe teren", "Staff și voluntari", "Voluntarii au o pagină foarte simplă: trimit ce se întâmplă (medical, aglomerație, copil pierdut…) și primesc mesajele tale.")}
+      ${staffForm()}
       <section class="grid is-2">
-        <div class="card is-accent"><h3>Codul echipei</h3>
+        <div class="card"><h3>Sau cu codul echipei</h3>
           ${data.code ? `<span class="code">${esc(data.code)}</span>` : '<p class="sub">Nu există încă un cod. Fă unul și dă-l voluntarilor.</p>'}
           <p class="sub">Voluntarii deschid <a href="staff.html" target="_blank">${esc(staffLink)}</a>, își fac cont și scriu codul. Un cod nou nu-i scoate pe cei intrați deja.</p>
           <div class="row"><button type="button" class="btn ${data.code ? "" : "is-primary"}" data-act="new-code">${ico("reset")}${data.code ? "Cod nou" : "Fă codul echipei"}</button>
@@ -457,10 +494,31 @@
           <div class="list">${data.reports.length ? data.reports.map(reportCard).join("") : `<p class="sub">${data.loaded.reports === "error" ? "Mesajele nu se pot citi (contul nu e organizator în Firebase)." : "Niciun mesaj încă. Apar aici pe loc, cu notificare."}</p>`}</div></div>
         <div class="card"><h3>Pe teren acum · ${data.members.length}</h3>
           ${data.members.length ? data.members.map(member => `<div class="member"><span class="avatar">${esc((member.name || "?").slice(0, 1).toUpperCase())}</span>
-            <span><b>${esc(member.name)}</b><br><small class="muted">${esc(zoneName(member.zone))}</small></span>
+            <span><b>${esc(member.name)}</b><br><small class="muted">${esc(zoneName(member.zone))}${member.email ? " · " + esc(member.email) : ""}</small></span>
             <button type="button" class="icon-btn is-red" data-act="remove-staff" data-id="${esc(member.id)}" aria-label="Scoate din echipă">${ico("close")}</button></div>`).join("") : '<p class="sub">Nimeni încă.</p>'}</div>
       </section>`;
   }
+  document.addEventListener("input", event => {
+    const form = event.target.closest("#add-staff");
+    if (form) ui.staffDraft = Object.fromEntries(new FormData(form));
+  });
+  document.addEventListener("submit", async event => {
+    if (event.target.id !== "add-staff") return;
+    event.preventDefault();
+    if (ui.staffBusy) return;
+    const values = Object.fromEntries(new FormData(event.target));
+    Object.assign(ui, { staffDraft: values, staffBusy: true, staffNote: null });
+    render();
+    try {
+      await lib.start();
+      const result = await lib.call("addStaff", values);
+      ui.staffNote = { ok: true, text: result.already ? `${result.name} e deja în echipă.` : `${result.name} e în echipă.` };
+      ui.staffDraft = null;
+      if (!result.already) logAction("Staff adăugat: " + result.name);
+    } catch (error) { ui.staffNote = { ok: false, text: error.message || "Nu a mers. Încearcă din nou." }; }
+    ui.staffBusy = false;
+    render();
+  });
   async function broadcast(text, level) {
     const fs = await store();
     await fs.addDoc(fs.collection(lib.fb.db, "staffBroadcasts"), { text, level, at: fs.serverTimestamp(), by: lib.fb.a.currentUser.uid });
@@ -591,6 +649,7 @@
       catch (error) { toast("Codul nu s-a salvat: " + error.message); }
       return;
     }
+    if (act === "password") return openPassword();
     if (act === "copy-link") {
       const text = new URL("staff.html", location.href).href + (data.code ? ` · codul echipei: ${data.code}` : "");
       try { await navigator.clipboard.writeText(text); toast("Linkul e copiat."); } catch { prompt("Copiază linkul:", text); }
@@ -627,7 +686,7 @@
       return render();
     }
     if (act === "remove-staff") {
-      if (!confirm("Scoți omul ăsta din echipă? Nu mai poate trimite mesaje până nu intră din nou cu codul.")) return;
+      if (!confirm("Scoți omul ăsta din echipă? Nu mai poate trimite mesaje până nu îl adaugi din nou sau nu intră cu codul.")) return;
       const fs = await store();
       try { await fs.deleteDoc(fs.doc(lib.fb.db, "staff", id)); toast("Scos din echipă."); } catch (error) { toast(error.message); }
     }

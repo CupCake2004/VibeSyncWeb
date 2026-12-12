@@ -216,7 +216,7 @@ function renderMap() {
     : [["#bd91ff","Scene"],["#f3c47c","Golden Circle"],["#8c91eb","Acces general"],["#7bd9ab","Prim ajutor"]];
   if (route && !isMemory) legend.push(["#a0ffde","Traseu"]);
   nodes["map-legend"].innerHTML = `<div class="legend-items">${legend.map(([color,label])=>`<span class="legend-item"><i class="legend-dot" style="--legend:${color}"></i>${label}</span>`).join("")}</div>
-    <div class="map-actions">${isMemory ? "" : `<button class="map-action" type="button" data-action="crowd" aria-pressed="${state.crowd && !state.forecast}">${icon("signal",14)} Aglomerație</button><button class="map-action" type="button" data-action="forecast" aria-pressed="${Boolean(state.forecast)}">${icon("signal",14)} Prognoză +15 min (model)</button><a class="map-action" href="harta-vie.html">${icon("layers",14)} Harta vie 3D</a>`}
+    <div class="map-actions">${isMemory ? "" : `<button class="map-action" type="button" data-action="crowd" aria-pressed="${state.crowd && !state.forecast}">${icon("signal",14)} Aglomerație</button><button class="map-action" type="button" data-action="forecast" aria-pressed="${Boolean(state.forecast)}">${icon("signal",14)} Prognoză +15 min (model)</button>${state.role==="organizer" ? `<a class="map-action" href="harta-vie.html">${icon("layers",14)} Harta vie 3D</a>` : ""}`}
     ${isMemory || state.role==="organizer" ? "" : button("sos","SOS","map-action sos","alert")}</div>`;
   map.update({
     selected: state.selected,

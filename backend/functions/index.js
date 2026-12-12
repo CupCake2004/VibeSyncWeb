@@ -9,9 +9,11 @@
      sosReport  sosCancel   cererea de ajutor și retragerea ei (merg și fără cont)
      sosUpdate              organizatorul: trimite echipa, închide, pauză pe scenă
      sendSurprise  retractSurprise  setOccupancy        panoul organizatorului
+     sendProgramNotice      notificarea „schimbare în program”, separată de alertele meteo
      sendWeatherAlert  retractWeatherAlert              alertele meteo, cu push la toți
      registerPush           dispozitivul primește notificări push
      syncRole               rolul de organizator pentru adresele din ORGANIZER_EMAILS
+     addStaff               organizatorul pune un cont în echipa de pe teren, după e-mail
      createCheckout  confirmCheckout  myAccount  refundWallet  setTicketHolder
                             plățile cu Stripe (sandbox, src/plata.js): bilete, upgrade, brățara, contul
    HTTP:      occupancySensor (senzorii de la porțile zonelor)
@@ -89,11 +91,13 @@ exports.sosReport = callable(({ data }) => sos.sosReport(ctx(), data));
 exports.sosCancel = callable(({ data }) => sos.sosCancel(ctx(), data));
 exports.sosUpdate = callable(({ auth, data }) => sos.sosUpdate(ctx(), auth, data));
 exports.sendSurprise = callable(({ auth, data }) => organizator.sendSurprise(ctx(), auth, data));
+exports.sendProgramNotice = callable(({ auth, data }) => organizator.sendProgramNotice(ctx(), auth, data));
 exports.retractSurprise = callable(({ auth, data }) => organizator.retractSurprise(ctx(), auth, data));
 exports.sendWeatherAlert = callable(({ auth, data }) => meteo.sendWeatherAlert(ctx(), auth, data));
 exports.retractWeatherAlert = callable(({ auth, data }) => meteo.retractWeatherAlert(ctx(), auth, data));
 exports.setOccupancy = callable(({ auth, data }) => organizator.setOccupancy(ctx(), auth, data));
 exports.registerPush = callable(({ auth, data }) => registerPush(ctx(), auth, data));
+exports.addStaff = callable(({ auth, data }) => conturi.addStaff(ctx(), auth, data));
 exports.syncRole = callable(({ auth }) => conturi.syncRole(ctx(), auth, ORGANIZER_EMAILS.value(), STAFF_EMAILS.value()));
 const stripe = () => plata.makeStripe(STRIPE_SECRET_KEY.value());
 const paying = { secrets: [STRIPE_SECRET_KEY] };

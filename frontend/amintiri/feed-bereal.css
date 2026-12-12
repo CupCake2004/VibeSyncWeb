@@ -42,8 +42,7 @@
 
 /* Fără bilet */
 .bf-lock { position: relative; border-radius: 26px; overflow: hidden; min-height: 520px; display: grid; place-items: center; padding: 32px 20px; border: 1px solid var(--stroke); }
-.bf-lock-blur { position: absolute; inset: -30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; filter: blur(26px) saturate(1.2) brightness(.55); }
-.bf-lock-blur span { background-size: cover; background-position: center; border-radius: 20px; }
+.bf-lock-blur { position: absolute; inset: -20px; display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); align-items: center; justify-content: center; gap: 14px; filter: blur(11px) saturate(1.15) brightness(.5); }
 .bf-lock-box { position: relative; max-width: 520px; text-align: center; display: grid; gap: 12px; justify-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--stroke); border-radius: 22px; padding: 28px 24px; backdrop-filter: blur(10px); }
 .bf-lock-icon { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
 .bf-lock-box h2 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.03em; line-height: 1.05; }
@@ -57,3 +56,14 @@
   .bf-layout { grid-template-columns: minmax(0, 1fr); }
   .bf-side { position: static; }
 }
+
+/* ---------- pozele demonstrative de pe pagina principală (feedExamples): un rând care se derulează în lateral ---------- */
+.bf-examples {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(164px, 1fr); gap: 14px;
+  margin: 6px 0 8px; padding-bottom: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.bf-example { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; scroll-snap-align: start; min-width: 0; }
+.bf-example .dp { --dp-radius: 16px; --dp-inset: 9px; }
+.bf-example figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.bf-example figcaption b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-example figcaption small { flex: none; color: var(--sub); }

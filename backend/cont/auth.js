@@ -55,7 +55,7 @@ window.vsAuth = (() => {
     api.firebase = firebase; /* api.js folosește aceeași conexiune pentru SOS, Amintiri și Moment */
     await new Promise(resolve => {
       auth.onAuthStateChanged(firebase.a, async account => {
-        emit(seedSession() || (account ? await profile(account) : null));
+        emit(account ? await profile(account) : null);
         resolve();
         if (account) syncRole(account);
       });
@@ -69,21 +69,26 @@ window.vsAuth = (() => {
       await window.vsApi?.lib.start();
       const result = await window.vsApi.lib.call("syncRole");
       if (result.refresh) await account.getIdToken(true);
-      if (api.user?.uid === account.uid && api.user.role !== result.role && !seedSession()) emit({ ...api.user, role: result.role });
+      const me = api.user, staff = Boolean(me?.staff || result.staff);
+      if (me?.uid === account.uid && (me.role !== result.role || Boolean(me.staff) !== staff)) emit({ ...me, role: result.role, staff });
     } catch { /* funcțiile nu sunt publicate încă */ }
   }
   async function profile(account, name = "") {
     const { doc, getDoc, setDoc, serverTimestamp } = firebase.store;
     const ref = doc(firebase.db, "users", account.uid);
-    let snap = null;
-    try { snap = await getDoc(ref); } catch (error) { console.warn("Profilul nu s-a putut citi", error); }
+    /* staff: contul e în echipa de pe teren (staff/<uid>, pus de organizator sau cu codul echipei). Doar pentru ce pagină
+       se deschide; drepturile le verifică regulile din Firestore. */
+    const [snap, staff] = await Promise.all([
+      getDoc(ref).catch(error => { console.warn("Profilul nu s-a putut citi", error); return null; }),
+      getDoc(doc(firebase.db, "staff", account.uid)).then(item => item.exists(), () => false),
+    ]);
     if (snap && snap.exists()) {
       const data = snap.data();
-      return { uid: account.uid, email: account.email, name: data.name || account.displayName || account.email, role: data.role === "organizer" ? "organizer" : "participant" };
+      return { uid: account.uid, email: account.email, name: data.name || account.displayName || account.email, role: data.role === "organizer" ? "organizer" : "participant", staff };
     }
     const fresh = { name: name || account.displayName || account.email.split("@")[0], email: account.email, role: "participant", createdAt: serverTimestamp() };
     try { await setDoc(ref, fresh); } catch (error) { console.warn("Profilul nu s-a putut salva", error); }
-    return { uid: account.uid, email: account.email, name: fresh.name, role: "participant" };
+    return { uid: account.uid, email: account.email, name: fresh.name, role: "participant", staff };
   }
 
   /* ---------------- Mod local ---------------- */
@@ -92,7 +97,7 @@ window.vsAuth = (() => {
   /* ---------------- Rămâi conectat ---------------- */
   const REMEMBER = "vibesync-remember";
   function remembers() { try { return localStorage.getItem(REMEMBER) !== "0"; } catch { return true; } }
-  /* Sesiunea contului local (și a celor încorporate): în localStorage dacă rămâi conectat, altfel în sessionStorage. */
+  /* Sesiunea contului local: în localStorage dacă rămâi conectat, altfel în sessionStorage. */
   const session = {
     get(key) { try { return sessionStorage.getItem(key) ?? localStorage.getItem(key); } catch { return null; } },
     set(key, value) {
@@ -123,57 +128,23 @@ window.vsAuth = (() => {
     try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
   }
   function saveAccounts(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
-  const pub = account => account && { uid: account.uid, email: account.email, name: account.name, role: account.role };
-  /* Conturile încorporate (auth-local-seed.js) merg în ambele moduri. */
-  const seeds = () => (window.VIBESYNC_LOCAL_SEED || []).map(seed => ({ uid: "seed-" + (seed.username || seed.email), ...seed }));
-  async function seedLogin(login, password) {
-    const seed = seeds().find(item => item.username === login || item.email === login);
-    if (!seed) return null;
-    const ok = seed.passwordHash ? seed.passwordHash === await hash(password) : seed.password === password;
-    if (!ok) fail("auth/invalid-credential");
-    /* Cu Firebase, contul încorporat intră și în Firebase (cu același email și parolă), ca baza de date să-l recunoască.
-       Prima dată contul se creează singur; rolul "organizer" se pune o singură dată din consolă, la users/<uid>. */
-    let linkError = "";
-    if (mode === "firebase" && seed.email) {
-      /* Firebase cere cel puțin 6 caractere (altfel: auth/weak-password). Parola scurtă a contului încorporat
-         (de ex. „admin”) se prelungește mereu la fel, așa că omul scrie tot parola lui, iar Firebase primește una validă. */
-      const fbPassword = password.length >= 6 ? password : "vibesync-" + password;
-      const { signInWithEmailAndPassword: enter, createUserWithEmailAndPassword: create } = firebase.auth;
-      const wrong = error => ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password", "auth/invalid-login-credentials"].includes(error.code);
-      try {
-        /* 1. parola prelungită (cea de acum); 2. parola scrisă, dacă are 6+ caractere (un cont făcut înainte de prelungire);
-           3. contul nu există încă: îl facem, tot cu parola prelungită. */
-        const { user } = await enter(firebase.a, seed.email, fbPassword)
-          .catch(error => wrong(error) && fbPassword !== password && password.length >= 6 ? enter(firebase.a, seed.email, password) : Promise.reject(error))
-          .catch(error => wrong(error) ? create(firebase.a, seed.email, fbPassword) : Promise.reject(error));
-        await profile(user, seed.name);
-        const linked = { ...pub(seed), uid: user.uid, connected: true };
-        session.clear();
-        session.set(SESSION, seed.uid);
-        session.set(SESSION + "-uid", user.uid);
-        return linked;
-      } catch (error) {
-        console.warn("Contul încorporat nu a putut intra în Firebase; merge doar în browserul acesta.", error);
-        linkError = error.code || error.message || "necunoscut";
-        session.set(SESSION + "-error", linkError);
-      }
-    }
-    session.set(SESSION, seed.uid);
-    return { ...pub(seed), connected: mode !== "firebase", linkError };
+  const pub = account => account && { uid: account.uid, email: account.email, name: account.name, role: account.role, staff: Boolean(account.staff) };
+  /* Numele scurte („admin”, „staff”: auth-local-seed.js) și parolele lor de dinainte, sub 6 caractere. Firebase cere cel
+     puțin 6, așa că parola scurtă se prelungește mereu la fel; după ce se schimbă, se folosește exact cum e scrisă. */
+  const LOGINS = window.VIBESYNC_LOGINS || {};
+  const teamEmail = email => Object.values(LOGINS).includes(email);
+  const firebasePassword = (email, password) => teamEmail(email) && password.length < 6 ? "vibesync-" + password : password;
+  const WEAK = "vibesync-weak-password";
+  const setWeak = weak => { try { localStorage.setItem(WEAK, weak ? "1" : "0"); } catch {} };
+  /* Contul echipei are încă parola demo? (ca pagina Organizator să ceară schimbarea ei) */
+  function weakPassword() {
+    let flag = null;
+    try { flag = localStorage.getItem(WEAK); } catch {}
+    return teamEmail(api.user?.email || "") && flag !== "0";
   }
-  const seedSession = () => {
-    const seed = pub(seeds().find(item => item.uid === session.get(SESSION)));
-    if (!seed) return null;
-    /* Contul încorporat legat de Firebase păstrează uid-ul Firebase cât timp sesiunea Firebase e activă.
-       Fără ea (ieșire din cont în alt tab, sesiune expirată, legare eșuată), pagina îl arată mai departe, dar serverul
-       și regulile nu-l recunosc: connected: false, ca paginile de organizator să ceară o intrare din nou. */
-    const linked = session.get(SESSION + "-uid");
-    if (linked && firebase?.a.currentUser?.uid === linked) return { ...seed, uid: linked, connected: true };
-    return { ...seed, connected: mode !== "firebase", linkError: session.get(SESSION + "-error") || "" };
-  };
   async function startLocal() {
     const current = session.get(SESSION);
-    emit(seedSession() || pub(accounts().find(account => account.uid === current)) || null);
+    emit(pub(accounts().find(account => account.uid === current)) || null);
   }
 
   /* ---------------- Acțiuni ---------------- */
@@ -182,12 +153,12 @@ window.vsAuth = (() => {
     if (!email || !password) fail(!email ? "auth/invalid-email" : "auth/missing-password");
     await api.ready;
     await keep(remember);
-    const seeded = await seedLogin(email, password);
-    if (seeded) { emit(seeded); return seeded; }
+    email = LOGINS[email] || email;
     if (!email.includes("@")) fail("auth/invalid-credential");
     if (mode === "firebase") {
       try {
-        const { user } = await firebase.auth.signInWithEmailAndPassword(firebase.a, email, password);
+        const { user } = await firebase.auth.signInWithEmailAndPassword(firebase.a, email, firebasePassword(email, password));
+        if (teamEmail(email)) setWeak(password.length < 6);
         const result = await profile(user);
         emit(result);
         return result;
@@ -199,7 +170,7 @@ window.vsAuth = (() => {
     emit(pub(account));
     return pub(account);
   }
-  /* Intrarea din fila „Organizator”: lasă să treacă doar un cont de organizator care chiar e conectat la Firebase.
+  /* Intrarea de pe pagina Organizator (organizator.html): lasă să treacă doar un cont de organizator care chiar e conectat la Firebase.
      Altfel iese imediat din cont și spune de ce, ca să nu rămână o sesiune pe jumătate (panoul ar arăta, dar nimic nu s-ar salva). */
   async function signInOrganizer(login, password, options) {
     let user = await signIn(login, password, options);
@@ -209,20 +180,30 @@ window.vsAuth = (() => {
     }
     if (user.role !== "organizer") {
       await signOut().catch(() => {});
-      const error = new Error("Contul acesta nu are drept de organizator. Intră din fila „Participant”.");
+      const error = new Error("Contul acesta nu are drept de organizator.");
       error.code = "vs/not-organizer";
-      throw error;
-    }
-    if (user.connected === false) {
-      await signOut().catch(() => {});
-      const error = new Error("Contul de organizator nu s-a putut conecta la Firebase, așa că schimbările nu s-ar salva."
-        + (user.linkError ? " (Firebase a răspuns: " + (messages[user.linkError] || user.linkError) + ")" : ""));
-      error.code = "vs/not-connected";
       throw error;
     }
     return user;
   }
   api.signInOrganizer = signInOrganizer;
+
+  /* Parola nouă a contului conectat: Firebase cere întâi parola de acum. Celelalte dispozitive ies singure din cont. */
+  async function changePassword(current, next) {
+    const account = mode === "firebase" ? firebase?.a.currentUser : null;
+    if (!account) throw new Error("Intră din nou în cont, apoi schimbă parola.");
+    if (next.length < 10) throw new Error("Parola nouă trebuie să aibă cel puțin 10 caractere.");
+    const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = firebase.auth;
+    try {
+      await reauthenticateWithCredential(account, EmailAuthProvider.credential(account.email, firebasePassword(account.email, current)));
+      await updatePassword(account, next);
+    } catch (error) {
+      if (["auth/invalid-credential", "auth/wrong-password"].includes(error.code)) throw new Error("Parola de acum nu e bună.");
+      fail(error.code);
+    }
+    setWeak(false);
+  }
+  Object.assign(api, { changePassword, weakPassword });
 
   async function signUp(name, email, password, { remember = true } = {}) {
     email = String(email).trim().toLowerCase();

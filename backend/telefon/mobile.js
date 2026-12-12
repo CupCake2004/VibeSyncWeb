@@ -55,7 +55,7 @@
   if (firstSub) own.tab = "account";
   if (!TAB_IDS.includes(own.tab)) own.tab = "home";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {homePane:0, homeScroll:0, introDone:isInstalled, sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
+  const ui = {homePane:0, homeScroll:0, introDone:isInstalled, sub:firstSub, filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const SOS_SCOPED = "vibesync-phone-sos-festivals";
   const savedSos = readKey(SOS_SCOPED);
@@ -123,7 +123,6 @@
   }
   function reminderSection() {
     const list = reminders();
-    const permission = "Notification" in window ? Notification.permission : "denied";
     return `
       <section class="m-stack rm-section" aria-labelledby="rm-title">
         <div class="m-row"><span class="m-label" id="rm-title">${ico("bell",14)} Remindere în seara asta</span></div>
@@ -138,10 +137,9 @@
           </li>`).join("")}</ol>`
           : '<p class="m-meta">Salvează concerte în program (♡) și îți spunem când să pleci ca să ajungi la timp.</p>'}
         <div class="m-btns">
-          ${permission === "default" ? `<button type="button" class="m-btn is-ghost is-small" data-act="rm-notify">${ico("bell",15)}Pornește notificările</button>` : ""}
+          ${!window.vsNative?.on && !window.vsPush?.registered?.() ? `<button type="button" class="m-btn is-ghost is-small" data-act="rm-notify">${ico("bell",15)}Pornește notificările</button>` : ""}
           <button type="button" class="m-btn is-ghost is-small" data-act="rm-test">Trimite-mi un reminder de probă</button>
         </div>
-        ${permission === "denied" ? '<p class="m-meta">Notificările sunt oprite din browser: reminderele apar aici.</p>' : ""}
       </section>`;
   }
   /* Ora plecării a venit (ceasul din remindere-api.js): vibrație, mesaj și notificare de sistem. */
@@ -256,7 +254,6 @@
   function sitePage() {
     if (own.tab === "program" || own.tab === "shop") return own.tab;
     if (own.tab === "account" && !ui.sub && window.vsAuth?.user) return "account";
-    if (own.tab === "memories" && ui.memView === "mine") return "memories";
     if (own.tab === "more" && (ui.more === "artists" || ui.more === "guide")) return ui.more;
     return "";
   }
@@ -332,7 +329,6 @@
     const featured = live[0] || next[0];
     const tools = [
       ["more:artists", "music", "Artiști", "var(--m-accent)", "Line-up și scene"],
-      ["link:harta-vie.html", "layers", "Harta vie", "var(--m-teal)", "Scenele festivalului în 3D"],
       ["more:live", "users", "Pulsul festivalului", "var(--m-accent)", "Aglomerație și concerte live"],
       ["more:surprise", "sparkle", "Concert-surpriză", "var(--m-accent-2)", surprise ? `${esc(surprise.artist)} · ${esc(surprise.start)}` : "Niciunul anunțat acum"],
       ["wrapped", "play", "Wrapped", "var(--m-teal)", "Recapitularea festivalului tău"],
@@ -372,9 +368,6 @@
         <div class="h-intro-text"><img src="assets/mark.svg" alt="" width="56" height="56">
           <p class="h-brand">Vibe<span>Sync</span></p>
           <p class="h-fest">${esc(FEST.name)}</p><p class="h-day">${esc(day)} · ${clock}</p></div>
-        ${window.vsPush?.blocked?.() === "ios-home" && !own.iosTipClosed ? `<div class="h-ios" role="note"><b>${ico("bell", 15)} Notificări pe iPhone</b>
-          <span>Apasă ${ico("share", 14)} <b>Partajează</b> → <b>Adaugă pe ecranul principal</b> și deschide VibeSync de acolo, ca să primești alertele.</span>
-          <button type="button" data-act="ios-tip-close" aria-label="Am înțeles">${ico("close", 14)}</button></div>` : ""}
         <div class="h-entry-actions">
           <button type="button" class="m-btn" data-act="home-dashboard">Acasă</button>
           <button type="button" class="m-btn is-ghost" data-act="home-to-map">Deschide harta</button>
@@ -412,7 +405,6 @@
   function accountHeading() {
     return `<header class="h-account-heading">
       <h1 class="h-account-title">Contul meu</h1>
-      ${window.vsAuth?.user ? `<button type="button" class="m-link" data-action="sign-out">Ieși din cont</button>` : ""}
     </header>`;
   }
 
@@ -747,14 +739,11 @@
       ${id==="main" && FEST.id==="beach_please" ? `<button type="button" class="m-btn is-ghost" data-stage-view="beach-please">${ico("eye",17)}Cum se vede de aici?</button>` : ""}`);
   }
 
-  /* ---------- Amintiri: ca pe site (Harta amintirilor, cu Pozele festivalului și Ce ai făcut) ----------
-     „Pozele festivalului” e feed-ul telefonului (mobile-memories.js), cu Momentul VibeSync și camera; „Ce ai făcut” e
-     pagina de pe site (amintiri/amintiri.js), cu seara ta pe machetă și filmul serii. */
+  /* ---------- Amintiri: Pozele festivalului (feed-ul telefonului, mobile-memories.js, cu Momentul și camera) și Wrapped ---------- */
   const memTabs = () => `<div class="segment mm-tabs" role="tablist" aria-label="Ce vrei să vezi">
-      <button type="button" role="tab" data-pg="mem-view" data-id="feed" aria-selected="${ui.memView === "feed"}">${ico("image",15)} Pozele festivalului</button>
+      <button type="button" role="tab" aria-selected="true">${ico("image",15)} Pozele festivalului</button>
       <button type="button" data-act="mem-wrapped">${ico("play",15)} Wrapped</button></div>`;
   function viewMemories() {
-    ui.memView = "feed";   /* „Ce ai făcut” a fost scos: rămâne Wrapped */
     return pageHead("memories") + memTabs() + (memories ? memories.view() : "");
   }
 
@@ -1435,7 +1424,6 @@
     }
     if (target.dataset.spot && !act) { ui.selected = target.dataset.spot; render(); return spotSheet(target.dataset.spot); }
     switch (act) {
-      case "ios-tip-close": own.iosTipClosed = true; saveOwn(); return render();
       case "home-to-map": return root.querySelector("#h-mapstage")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
       case "home-to-deck": return root.querySelector("#h-deck")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
       case "go-home": return showingAlerts() ? leaveNotifications() : setTab("home");
@@ -1483,9 +1471,8 @@
       }
       case "rm-go": ui.target = target.dataset.spot; ui.targetKind = "route"; return setTab("map");
       case "rm-notify":
-        try { await Notification.requestPermission(); } catch {}
-        if (window.vsPush?.supported()) window.vsPush.enable();
-        return render();
+        if (!window.vsNotifyAsk?.open(() => render())) toast("Telefonul ăsta nu poate primi notificări din VibeSync.");
+        return;
       case "rm-test": {
         const next = reminders().find(item => !item.muted) || {};
         try {
@@ -1731,7 +1718,6 @@
       showMap();
     },
     syncShared: () => { shared = loadShared(); syncReminders(); renderTabs(); },
-    memView: id => { ui.memView = id === "mine" ? "mine" : "feed"; render(); },
     posts: () => memories?.posts() || [],
   };
   render();

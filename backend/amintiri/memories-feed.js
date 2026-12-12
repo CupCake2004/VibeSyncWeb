@@ -8,7 +8,7 @@
      - Un clic pe o poză o deschide mare, cu reacțiile și comentariile (moOpen), fără butoane de scris.
      - Organizatorul vede tot, șterge orice postare și poate publica o poză „Oficial” (bara de sus).
    Datele: Firebase prin api.js (/api/memories), aceleași ca pe telefon. Stilul: frontend/amintiri/momente.css. */
-const feedState = { posts: [], loaded: false, offline: false, stage: "all", date: "", sending: false, error: "",
+const feedState = { posts: [], loaded: false, offline: false, stage: "all", date: "", picked: false, sending: false, error: "",
   draft: { image: "", caption: "", stage: "main" } };
 
 const feedEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -35,6 +35,19 @@ async function loadFeed() {
   }
 }
 
+/* Pozele demonstrative în stilul BeReal (poza din spate + selfie), pe pagina principală și, blurate, pe feed-ul închis.
+   NU sunt postări: feed-ul adevărat rămâne doar cu pozele participanților. Libere de pe Pexels (spate / selfie):
+   1: 14670407 / 36729906 · 2: 34766135 / 3777920 · 3: 15509661 / 7972663 · 4: 1190297 / 7219366 · 5: 1540406 / 7803659. */
+const FEED_EXAMPLES = [
+  { n:1, stage:"main", time:"17:22" }, { n:2, stage:"deck", time:"18:08" }, { n:3, stage:"orbit", time:"20:41" },
+  { n:4, stage:"main", time:"22:15" }, { n:5, stage:"arena", time:"23:37" },
+].map(item => ({ ...item, photo:`assets/bereal/${item.n}-spate.jpg`, selfie:`assets/bereal/${item.n}-selfie.jpg` }));
+function feedExamples() {
+  return `<div class="bf-examples" role="group" aria-label="Poze demonstrative: așa arată feed-ul">${FEED_EXAMPLES.map(item => `<figure class="bf-example">
+    ${vsDual.html(item, { alt:`Poză demonstrativă, ${stageLabel(item.stage)}` })}
+    <figcaption><b>${feedEsc(stageLabel(item.stage))}</b><small>${item.time} · demo</small></figcaption></figure>`).join("")}</div>`;
+}
+
 /* ---------- zilele ---------- */
 /* Căsuțele: azi și ultimele zile cu poze. La Beach, Please!, cât nu s-a postat nimic în afara ediției, cele 5 zile ale ei. */
 function feedDays(fest, posts) {
@@ -44,12 +57,12 @@ function feedDays(fest, posts) {
   if (fixed.includes(today)) return fixed;
   return [...new Set([...fixed, ...dates])].sort().slice(-7);
 }
-/* Ziua aleasă: cea de dinainte, dacă e încă în listă; altfel azi; altfel ultima zi cu poze; altfel prima. */
+/* Ziua aleasă: cea de dinainte, dacă e încă în listă; altfel ultima zi cu poze (ca feed-ul să nu se deschidă gol cât azi
+   n-a postat nimeni); altfel azi; altfel prima. */
 function feedPickDay(days, posts) {
-  if (days.includes(feedState.date)) return feedState.date;
-  if (days.includes(feedToday())) return feedToday();
+  if (feedState.picked && days.includes(feedState.date)) return feedState.date;
   const withPosts = days.filter(date => posts.some(post => feedDate(post)===date));
-  return withPosts.at(-1) || days[0] || "";
+  return withPosts.at(-1) || (days.includes(feedToday()) ? feedToday() : days[0] || "");
 }
 function feedDayBox(date, picked, posts) {
   const { weekday, day, month } = vsPeriods.label(date);
@@ -150,10 +163,9 @@ function feedLocked() {
 }
 function feedLockView(tabs, why) {
   const fest = feedFestival();
-  const covers = ["img/master.webp", "img/entrance-front.webp", "img/food_corner-front.webp", "img/fun_park-front.webp"].map(file => pageFestival().base+file);
   return `<div class="mm bf">${tabs}
     <section class="bf-lock" aria-labelledby="bf-lock-title">
-      <div class="bf-lock-blur" aria-hidden="true">${covers.map(src => `<span style="background-image:url('${feedEsc(src)}')"></span>`).join("")}</div>
+      <div class="bf-lock-blur" aria-hidden="true" inert>${FEED_EXAMPLES.map(item => vsDual.html(item, { eager:true })).join("")}</div>
       <div class="bf-lock-box">
         <span class="bf-lock-icon" aria-hidden="true">${icon("eyeoff",26)}</span>
         <p class="pg-kicker">Feed · ${feedEsc(fest.name)}</p>
@@ -283,6 +295,7 @@ document.addEventListener("submit", async event => {
       feedState.posts.unshift(post);
       feedState.draft = { image:"", caption:"", stage:draft.stage };
       feedState.date = feedDate(post);
+      feedState.picked = true;
       showToast("Poza oficială e publicată.");
     }
   } catch (problem) { feedState.error = problem.message; }
@@ -296,7 +309,7 @@ document.addEventListener("click", async event => {
   const button = event.target.closest("[data-feed]");
   if (!button) return;
   const { feed, id } = button.dataset;
-  if (feed==="day") { feedState.date = id; return rerenderFeed(`.ph-day[data-id="${id}"]`); }
+  if (feed==="day") { feedState.date = id; feedState.picked = true; return rerenderFeed(`.ph-day[data-id="${id}"]`); }
   if (feed==="stage") { feedState.stage = id; return rerenderFeed(`.ph-stages [data-id="${id}"]`); }
   if (feed==="festival") {
     try { localStorage.setItem("vibesync-festival", id); } catch {}

@@ -14,7 +14,7 @@ window.vsAuth?.ready.then(() => {
   if (!login) return;
   history.replaceState(null,"",location.pathname);
   if (login==="sos" && vsAuth.user?.role==="organizer") { location.href = "organizator.html"; return; }
-  openLogin(login==="sos" ? "org" : "in");
+  openLogin("in");
   if (login==="sos") {
     const stop = vsAuth.onChange(user => { if (user?.role==="organizer") { stop(); location.href = "organizator.html"; } });
   }
@@ -137,7 +137,7 @@ document.addEventListener("click",event => {
     switchPage(nav);
     if (fromEntry && nav!=="home") document.getElementById("page-title").focus({preventScroll:true});
   } else if (role && role!==state.role) {
-    if (role==="organizer" && window.vsAuth?.user?.role!=="organizer") return openLogin("org");
+    if (role==="organizer" && window.vsAuth?.user?.role!=="organizer") return openLogin("in");
     state.role = role;
     if (role==="organizer") state.crowd = true;
     /* Back to participant: the whole landing page (model film + all sections), not just the map page. */

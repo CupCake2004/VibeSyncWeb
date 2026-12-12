@@ -161,6 +161,18 @@ test("weather: the forecast starts at the current hour and storms or strong gust
   assert.deepEqual(vsWeather.risks(vsWeather.parse({ current: { temperature_2m: 22, weather_code: 0 }, hourly: { time: [] } })), []);
 });
 
+test("a program change notifies everyone and leaves the active weather alert alone", async () => {
+  const t = makeContext();
+  await t.ctx.db.doc("users/org").set({ role: "organizer" });
+  const org = asUser("org");
+  const danger = await meteo.sendWeatherAlert(t.ctx, org, { kind: "storm", level: "pericol", title: "Furtună în zonă", text: "Mergi la adăpost." });
+  await rejects(organizator.sendProgramNotice(t.ctx, asUser("u1"), { text: "Sickotoy la 20:30" }), "permission-denied");
+  await rejects(organizator.sendProgramNotice(t.ctx, org, { text: " " }), "invalid-argument");
+  await organizator.sendProgramNotice(t.ctx, org, { text: "Sickotoy la 20:30, Space Theatre" });
+  assert.equal(t.data(`weatherAlerts/${danger.alert.id}`).active, true);
+  assert.deepEqual([t.sent.topics.at(-1).topic, t.sent.topics.at(-1).tag], ["festival", "program"]);
+});
+
 test("only organizers send weather alerts; the new one replaces the old and everyone is notified", async () => {
   const t = makeContext();
   await rejects(meteo.sendWeatherAlert(t.ctx, asUser("u1"), { kind: "storm", title: "Furtună" }), "permission-denied");

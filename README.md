@@ -53,7 +53,7 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 | SOS | Ține apăsat 2 secunde; anunță echipa | SOS, sus | da | da, și fără internet, prin alte telefoane | demonstrație |
 | Cozi | Cea mai scurtă coadă, cu drum cu tot | Mai multe → Cozi acum | da | da | în panoul organizatorului |
 | Wrapped și Recap | Festivalul tău ca film | Amintiri | da | da | da |
-| Harta vie 3D | Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese la un incident | – | – | – | Meniu → Harta vie 3D |
+| Harta vie 3D | Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese la un incident | – | – | – | Doar organizatorul: Panou → Harta vie 3D |
 
 **În total, 52 de funcții:** 24 pentru participant, 18 unelte în Trusă, 10 pentru organizator. Programul apare o singură dată pe telefon, în tabul Program.
 
@@ -94,7 +94,7 @@ Panoul complet de dinainte rămâne la `index.html?panou=complet`, iar harta SOS
 | Artiști | Celelalte zile ca tabel, cu headlinerul primul | Firestore `program/<festival>.week` |
 | Alerte | Furtună, vânt, caniculă, poartă închisă, copil pierdut, evacuare, anunț: titlu, nivel, pauză pe scene; și către staff | `weatherAlerts` (cu push) |
 | Echipa | Codul echipei, cine e pe teren, ce trimit voluntarii (Văzut / Trimit echipa / Rezolvat / răspuns), mesaj către toată echipa | `staffCodes`, `staff`, `staffReports`, `staffBroadcasts` |
-| Aglomerație | Zonele cu sursa datelor (cameră AI, staff, manual, estimare); camere cu numărare AI (COCO-SSD în browser) pe camera laptopului, o filmare sau clipul demo | `occupancy` (sursa `camera` / `staff` / `organizer`) |
+| Aglomerație | Zonele cu sursa datelor (cameră AI, staff, manual, estimare); camere cu numărare AI (COCO-SSD în browser) pe camera laptopului, o filmare, clipul demo sau un live de pe YouTube (playerul oficial, fără descărcare; doar Chrome/Edge pe calculator) | `occupancy` (sursa `camera` / `staff` / `organizer`) |
 | Implicare | Poze, oameni, reacții, la timp la Moment; ce ai făcut tu azi; postările raportate din feed | `memories`, `memoryReports` |
 
 Feed-ul Amintiri îl văd doar cei cu bilet (`passes/<uid>`, pus de server în `plata.js` la plată și la `myAccount`).
@@ -207,8 +207,8 @@ selfie, puse împreună („poza dublă”). Pozele celorlalți de la momentul c
   restul anului la NIBIRU.
 - **Fără poză de profil**: selfie-ul rămâne doar în poza dublă. Peste tot (profil, autori, reacții, comentarii) apare
   inițiala numelui.
-- **Pe calculator se privește și se reacționează (pozele și comentariile se fac din telefon)**: pagina Amintiri are două taburi, „Pozele festivalului” (zi cu zi, oră cu oră, pe
-  scene; la Beach, Please! cele 5 zile) și „Ce ai făcut”. Pozele, reacțiile și comentariile se fac din telefon (codul QR
+- **Pe calculator se privește și se reacționează (pozele și comentariile se fac din telefon)**: pagina Amintiri are „Pozele festivalului” (zi cu zi, oră cu oră, pe
+  scene; la Beach, Please! cele 5 zile) și Wrapped. Pozele, reacțiile și comentariile se fac din telefon (codul QR
   de pe pagină deschide camera). Organizatorul poate pune de pe calculator o poză „Oficial” și poate șterge postări.
 - **Notificarea**: poza se vede în Chrome pe Android și Windows; pe iPhone și pe Mac apar doar titlul și textul (așa
   afișează sistemul notificările).
@@ -229,10 +229,6 @@ Cameră a telefonului, prin alegerea unei poze.
 
 ## Funcțiile din runda a treia
 
-- **Recapul** (`backend/amintiri/recap.js`, `recap-poveste.js`): din pozele tale de la Momentul VibeSync se face singur un
-  recap în stil „poveste” (momente prinse, cât de des ai fost la timp, cea mai lungă serie, scena și ora ta, poza cu cele
-  mai multe reacții și un titlu: „Mereu la timp”, „Pasăre de noapte”, „Exploratorul scenelor”…). Se distribuie ca imagine
-  1080×1920. Pe telefon: Amintiri → profil; pe site: Amintiri → Ce ai făcut.
 - **Gașca mea** (`backend/gasca/`): faci o gașcă și primești un cod de 6 caractere + cod QR (`mobile.html#gasca=COD`);
   până la 12 prieteni. Fiecare alege dacă își arată locul („Sunt aici” de pe hartă). Pe hartă apar fețele prietenilor, iar
   în Amintiri pozele lor au eticheta „Gașca ta”. „M-am pierdut de gașcă” (și SOS-ul de tip „pierdut”) anunță gașca cu
@@ -263,7 +259,7 @@ Cameră a telefonului, prin alegerea unei poze.
   VibeSync; drumul gășcii din `squads/<COD>/members/<uid>.trail` (cel mult 200 de puncte, doar cât timp prietenul își
   arată locul; regulile Firestore trebuie publicate din nou). Fără date se arată un exemplu, marcat „EXEMPLU”. „Fă clipul
   de distribuit” înregistrează filmul în timp real (MP4 sau WebM, 720×1280); unde nu se poate, iese cardul final ca imagine.
-  Pe telefon: Amintiri → profil; pe site: Amintiri → Ce ai făcut.
+  Pe telefon și pe site: Amintiri → Wrapped. Intră doar zilele biletului cumpărat (`vsPass.covers`, `backend/bilete/permis.js`).
 - **Harta de pe telefon** (`backend/telefon/mobile.js`, `frontend/telefon/telefon.css`): macheta stă dreaptă (nu se întoarce
   niciodată) și umple toată înălțimea hărții; restul festivalului e în stânga și în dreapta și se mută cu degetul, ca pe
   orice hartă. Mini-harta din colț arată tot festivalul, bucata de pe ecran și unde ești; un tap pe ea duce harta acolo.
@@ -352,8 +348,8 @@ firebase deploy --only functions,firestore
 ```
 
 - Parametrii sunt în `backend/functions/.env.hackstage2026`: `ORGANIZER_EMAILS` (adresele de organizator, despărțite prin
-  virgulă) și `SITE_URL` (linkurile din notificări). Contul `admin` încorporat (`admin@vibesync.local`) devine astfel
-  organizator și în Firebase. O adresă din listă primește rolul la login, deci contul ei trebuie să existe deja.
+  virgulă) și `SITE_URL` (linkurile din notificări). Numele scurt `admin` (`admin@vibesync.local`) e contul de
+  organizator; parola e doar în Firebase și se schimbă din pagina Organizator → Schimbă parola. O adresă din listă primește rolul la login, deci contul ei trebuie să existe deja.
 - **Notificări push:** Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Generate key pair,
   apoi cheia publică în `messagingVapidKey` din `backend/comun/firebase-config.js`. Fără cheie nu pleacă push, iar
   aplicația își arată singură alertele, ca înainte. Omul dă voie dintr-un tap: după primul moment pe telefon, din
