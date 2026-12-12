@@ -55,7 +55,7 @@
   if (firstSub) own.tab = "account";
   if (!TAB_IDS.includes(own.tab)) own.tab = "home";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {homePane:1, sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
+  const ui = {homePane:2, introDone:false, sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const SOS_SCOPED = "vibesync-phone-sos-festivals";
   const savedSos = readKey(SOS_SCOPED);
@@ -204,6 +204,7 @@
   root.hidden = false;
   root.innerHTML = `
     <header class="m-top">
+      <button type="button" class="m-homebtn" data-act="go-home" aria-label="Înapoi la meniu" hidden>${ico("back",18)}</button>
       <div class="m-brand"><img src="assets/mark.svg" alt=""><span>Vibe<span>Sync</span></span></div>
       <button type="button" class="m-fest" data-act="fest" aria-haspopup="dialog"><small>Festival</small><span>${esc(FEST.name)}</span>${ico("down",14)}</button>
       <button type="button" class="m-safety" data-act="sos" aria-label="Siguranță: SOS, cere ajutor" hidden></button>
@@ -234,6 +235,10 @@
     $tabs.innerHTML = TABS.map(([id, label, symbol]) => `
       <button type="button" class="m-tab${id === "memories" ? " is-camera" : ""}${id === "memories" && moment ? " is-moment" : ""}" data-tab="${id}" ${own.tab === id ? 'aria-current="page"' : ""}>${id === "memories" ? `<span class="m-tab-cam">${ico(symbol,22)}</span>` : ico(symbol,22)}${label}${id === "account" && dot ? '<span class="m-dot" aria-label="notificare nouă"></span>' : ""}</button>`).join("");
     if (own.tab === "more") $more.setAttribute("aria-current", "page"); else $more.removeAttribute("aria-current");
+    /* Fără bara de jos: pe orice alt ecran decât Acasă, săgeata din antet duce înapoi la meniu. */
+    $tabs.hidden = true;
+    const homeBtn = root.querySelector(".m-homebtn");
+    if (homeBtn) homeBtn.hidden = own.tab === "home";
     const active = Boolean(sosOpen(own.sos));
     $sos.hidden = !(active || festivalOpen());
     $sos.classList.toggle("is-active", active);
@@ -297,70 +302,136 @@
     [["more:guide","compass","Ghid","#00a5c8"],["more:trusa","sparkle","Trusă","#8bc400"],["sub:account:ticket","ticket","Biletul meu","#14a06a"],["sub:account:alerts","bell","Notificări","#ff8a00"],
      ["more:routejournal","route","Jurnal GPS","#00b3a4"],["link:harta-vie.html","layers","Harta vie","#6a5cff"],["more:surprise","sparkle","Surpriză","#d46bff"],["tab:account","user","Cont","#7a8796"]],
   ];
-  /* Acasă, în doi pași:
-     1. Intro cu harta: macheta pe tot ecranul, cu scenele live, ora și ce urmează. Glisezi în jos.
-     2. Ecranul de start = Amintiri, la mijloc. Glisezi spre stânga: Festivalul (toate aplicațiile, ce urmează).
-        Glisezi spre dreapta: Gașca (prietenii, „M-am pierdut”). Ca la Snapchat, cu etichetele sus. */
-  const PANES = [["squad", "Gașca"], ["memories", "Amintiri"], ["festival", "Festival"]];
+  /* Acasă, pe telefon, fără bara de jos, în trei pași:
+     1. Intro (doar la deschidere): VibeSync, festivalul, ziua și ora.
+     2. Un pic de scroll și intră harta, pe tot ecranul. Odată ajuns la ea, intro-ul dispare: harta se „blochează” sus,
+        nu mai ai cum să revii la intro.
+     3. Un scroll tare din hartă și apare meniul, ca „multi-meniul” de pe Samsung: cinci pagini glisate stânga–dreapta,
+        Acasă · Program · Amintiri · Gașca mea · Contul meu, cu Amintiri la mijloc (pagina de pornire). */
+  const PANES = [["home", "Acasă"], ["program", "Program"], ["memories", "Amintiri"], ["squad", "Gașca mea"], ["account", "Contul meu"]];
+  const MID = 2;
+  const HOME_APPS = [["tab:map","map","Hartă","#3d7bff"],["more:artists","music","Artiști","#b06cff"],["tab:shop","ticket","Bilete","#21c17a"],["more:cozi","clock","Cozi","#f5b300"],
+    ["wrapped","play","Wrapped","#1db954"],["sos","alert","SOS","#ff3b4e"],["more:guide","compass","Ghid","#00a5c8"],["more:trusa","sparkle","Trusă","#8bc400"],
+    ["sub:account:ticket","ticket","Biletul meu","#14a06a"],["sub:account:alerts","bell","Notificări","#ff8a00"],["more:routejournal","route","Jurnal GPS","#00b3a4"],["link:harta-vie.html","layers","Harta vie","#6a5cff"]];
   function viewHome() {
     const list = shows().filter(show => !show.cancelled);
     const live = list.filter(show => show.status === "live");
-    const liveStages = new Set(live.map(show => show.stage));
     const next = list.filter(show => minutes(show.start) > now).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
     const crowd = Object.entries(zones).map(([id, zone]) => [id, crowdSnapshot?.zones?.[id]?.crowd ?? zone.crowd]).sort((a, b) => b[1] - a[1])[0];
     const day = typeof M.dayName === "function" ? M.dayName() : "";
-    const here = SPOTS[own.here];
-    const dots = Object.entries(SPOTS).filter(([, spot]) => spot.kind === "stage").map(([id, spot]) =>
-      `<span class="h-dot${liveStages.has(id) ? " is-live" : ""}" style="--x:${spot.x};--y:${spot.y};--c:${spot.color}"><i></i><b>${esc(spotName(id))}</b></span>`).join("");
     const app = ([go, symbol, label, color]) => `<button type="button" class="h-app" data-act="home-app" data-go="${go}" style="--c:${color}">
         <span class="h-app-icon">${ico(symbol, 26)}</span><span class="h-app-label">${label}</span></button>`;
-    const pane = ui.homePane ?? 1;
-    return `<section class="h-intro" aria-label="Harta festivalului">
-        <button type="button" class="h-map" data-act="home-app" data-go="tab:map" aria-label="Deschide harta" style="--ratio:${MAP_RATIO}">
-          <span class="h-map-in"><img src="${MAP_IMAGE}" alt="" width="1920" height="1086">${dots}
-          ${here ? `<span class="h-me" style="--x:${here.x};--y:${here.y}">Ești aici</span>` : ""}</span>
-        </button>
-        <div class="h-intro-text">
-          <p class="h-fest">${esc(FEST.name)} · ${esc(day)}</p>
+    const pane = ui.homePane ?? MID;
+    const user = window.vsAuth?.user;
+    const mapHtml = homeMap();
+    return `${ui.introDone ? "" : `<section class="h-intro" id="h-intro" aria-label="Bun venit">
+        <div class="h-intro-art" aria-hidden="true"></div>
+        <div class="h-intro-text"><img src="assets/mark.svg" alt="" width="56" height="56">
+          <p class="h-brand">Vibe<span>Sync</span></p>
+          <p class="h-fest">${esc(FEST.name)}</p><p class="h-day">${esc(day)} · ${clock}</p></div>
+        ${window.vsPush?.blocked?.() === "ios-home" && !own.iosTipClosed ? `<div class="h-ios" role="note"><b>${ico("bell", 15)} Notificări pe iPhone</b>
+          <span>Apasă ${ico("share", 14)} <b>Partajează</b> → <b>Adaugă pe ecranul principal</b> și deschide VibeSync de acolo, ca să primești alertele.</span>
+          <button type="button" data-act="ios-tip-close" aria-label="Am înțeles">${ico("close", 14)}</button></div>` : ""}
+        <button type="button" class="h-down" data-act="home-to-map">${ico("down", 18)}<span>Dă scroll pentru hartă</span></button>
+      </section>`}
+      <section class="h-mapstage" id="h-mapstage" aria-label="Harta festivalului">
+        <p class="h-map-hint">${esc(ui.mapCaption || "Trage harta, apasă pe un loc.")}</p>
+        ${mapHtml}
+        <div class="h-map-text">
           <p class="h-clock">${clock}</p>
           <div class="h-chips">
             ${live.length ? `<span class="h-chip is-live"><i></i>Live: ${esc(live[0].name)}${live.length > 1 ? ` +${live.length - 1}` : ""}</span>` : ""}
             ${next[0] ? `<span class="h-chip">${ico("clock", 14)}${next[0].start} · ${esc(next[0].name)}</span>` : ""}
             ${crowd ? `<span class="h-chip">${ico("users", 14)}${esc(zones[crowd[0]].name)} ${crowd[1]}%</span>` : ""}
           </div>
+          <button type="button" class="h-down" data-act="home-to-deck">${ico("down", 18)}<span>Trage tare în sus pentru meniu</span></button>
         </div>
-        ${window.vsPush?.blocked?.() === "ios-home" && !own.iosTipClosed ? `<div class="h-ios" role="note"><b>${ico("bell", 15)} Notificări pe iPhone</b>
-          <span>Safari nu primește notificări de la site-uri. Apasă ${ico("share", 14)} <b>Partajează</b> → <b>Adaugă pe ecranul principal</b>, apoi deschide VibeSync de acolo.</span>
-          <button type="button" data-act="ios-tip-close" aria-label="Am înțeles">${ico("close", 14)}</button></div>` : ""}
-        <button type="button" class="h-down" data-act="home-down">${ico("down", 18)}<span>Glisează în jos</span></button>
       </section>
-      <section class="h-home" id="h-home" aria-label="Ecranul de start">
-        <nav class="h-panes" aria-label="Glisează stânga–dreapta">${PANES.map(([id, label], index) =>
-          `<button type="button" data-act="home-pane" data-id="${index}" aria-current="${index === pane}">${label}</button>`).join("")}<i class="h-panes-line" style="--i:${pane}"></i></nav>
+      <section class="h-deck" id="h-deck" aria-label="Meniul">
         <div class="h-pager" id="h-pager">
-          <div class="h-pane is-squad" aria-label="Gașca">${squad ? squad.view() : '<p class="m-meta">Gașca nu e disponibilă.</p>'}</div>
-          <div class="h-pane is-memories" aria-label="Amintiri">${memories ? memories.view() : ""}</div>
-          <div class="h-pane is-festival" aria-label="Festival">
-            <h2 class="h-pane-title">Festivalul</h2>
-            ${next.length ? `<div class="h-next">${next.map(show => `<button type="button" class="h-next-row" data-act="home-app" data-go="tab:program" style="--c:${SPOTS[show.stage]?.color || "#fff"}"><time>${show.start}</time><b>${esc(show.name)}</b><small>${esc(spotName(show.stage))}</small></button>`).join("")}</div>` : ""}
-            <div class="h-grid">${HOME_PAGES.flat().map(app).join("")}</div>
-          </div>
+          <div class="h-pane" data-pane="home"><h2 class="h-pane-title">Acasă</h2>
+            ${next.length ? `<div class="h-next">${next.map(show => `<button type="button" class="h-next-row" data-act="home-pane" data-id="1" style="--c:${SPOTS[show.stage]?.color || "#fff"}"><time>${show.start}</time><b>${esc(show.name)}</b><small>${esc(spotName(show.stage))}</small></button>`).join("")}</div>` : ""}
+            <div class="h-grid">${HOME_APPS.map(app).join("")}</div></div>
+          <div class="h-pane" data-pane="program"><div id="h-program"></div></div>
+          <div class="h-pane" data-pane="memories">${memories ? memories.view() : ""}</div>
+          <div class="h-pane" data-pane="squad">${squad ? squad.view() : '<p class="m-meta">Gașca nu e disponibilă.</p>'}</div>
+          <div class="h-pane" data-pane="account">${accountPane(user)}</div>
         </div>
+        <nav class="h-panes" aria-label="Glisează stânga–dreapta">${PANES.map(([id, label], index) =>
+          `<button type="button" data-act="home-pane" data-id="${index}" aria-current="${index === pane}">${label}</button>`).join("")}</nav>
       </section>`;
   }
-  /* Panoul ales (Gașca / Amintiri / Festival) rămâne același după o redesenare; eticheta de sus urmărește glisarea. */
+  /* Contul meu, ca pagină din meniu: biletul, notificările, gașca și intrarea în contul complet. */
+  function accountPane(user) {
+    const mine = user ? myTicket() : null, unseen = unseenKeys().length;
+    const tiles = [["sub:account:ticket", "ticket", "Biletul meu", mine ? `${esc(mine.tierName)} · cod QR` : "Codul QR de intrare", "var(--m-gold)"],
+      ["sub:account:alerts", "bell", "Notificări", unseen ? `${unseen} noi` : "Schimbări, remindere", "var(--m-accent)"],
+      ["tab:account", "user", "Contul complet", "Bilete, comenzi, brățara", "#8adcff"]];
+    return `<h2 class="h-pane-title">Contul meu</h2>
+      ${user ? `<p class="m-meta">${esc(user.name)} · ${esc(user.email || "")}</p>` : `<article class="m-card is-hero"><p class="m-name">Intră în cont sau fă-ți unul nou</p>
+        <button type="button" class="m-btn" data-act="account-login">${ico("user", 17)}Intră în cont</button></article>`}
+      <nav class="m-tiles m-acc-phone">${tiles.map(([go, symbol, title, text, tone]) => `<button type="button" class="m-tile" style="--tone:${tone}" data-act="home-app" data-go="${go}">
+        <span class="m-tile-icon">${ico(symbol, 20)}</span><b>${title}</b><small>${text}</small></button>`).join("")}</nav>
+      ${window.vsLang ? `<section class="m-card m-lang"><span><b>Limba aplicației</b><small translate="no">Română · English</small></span>${vsLang.switcher()}</section>` : ""}`;
+  }
+  /* După desen: pagina aleasă din meniu, Programul site-ului în pagina lui, înălțimea meniului după pagina deschisă și
+     „blocarea” hărții (intro-ul dispare după ce ai ajuns la hartă). */
   function afterHome() {
     const pager = root.querySelector("#h-pager");
     if (!pager) return;
-    const pane = ui.homePane ?? 1;
-    pager.scrollLeft = pane * pager.clientWidth;
+    const box = root.querySelector("#h-program");
+    if (box && pageBox && typeof renderStandalone === "function") {
+      box.append(pageBox);
+      pageBox.hidden = false; pageBox.dataset.page = "program"; state.page = "program";
+      try { renderStandalone(); } catch (error) { console.error(error); }
+    }
+    const panes = [...pager.children];
+    const fit = () => { const pane = panes[ui.homePane ?? MID]; if (pane) pager.style.height = pane.scrollHeight + "px"; };
+    pager.scrollLeft = (ui.homePane ?? MID) * pager.clientWidth;
+    fit();
+    const watch = new ResizeObserver(fit);
+    panes.forEach(pane => watch.observe(pane));
     pager.addEventListener("scroll", () => {
       const index = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
-      if (index === (ui.homePane ?? 1)) return;
+      if (index === (ui.homePane ?? MID)) return;
       ui.homePane = index;
       root.querySelectorAll(".h-panes button").forEach((button, at) => button.setAttribute("aria-current", String(at === index)));
-      root.querySelector(".h-panes-line")?.style.setProperty("--i", index);
+      /* Eticheta paginii vine la mijlocul barei, fără să miște pagina în sus sau în jos. */
+      const nav = root.querySelector(".h-panes"), label = nav?.querySelector(`button[data-id="${index}"]`);
+      if (nav && label) nav.scrollTo({ left: label.offsetLeft - (nav.clientWidth - label.offsetWidth) / 2, behavior: "smooth" });
+      fit();
     }, { passive: true });
+    lockMap();
+    afterMap();
+    /* Etichetele mici de jos (Acasă · Program · Amintiri · Gașca mea · Contul meu) apar doar cât ești în meniu. */
+    const deck = root.querySelector("#h-deck"), labels = root.querySelector(".h-panes");
+    if (deck && labels && "IntersectionObserver" in window) new IntersectionObserver(([entry]) => labels.classList.toggle("is-on", entry.isIntersecting), { threshold: 0.25 }).observe(deck);
+    if (ui.toDeck) { ui.toDeck = false; requestAnimationFrame(() => root.querySelector("#h-deck")?.scrollIntoView({ block: "start" })); }
+  }
+  /* Când harta ajunge sus, intro-ul se scoate, iar pagina rămâne pe hartă: de aici nu mai urci înapoi la intro. */
+  /* La deschidere, Acasă începe mereu de sus (cu intro-ul), nu unde rămăsese pagina data trecută. */
+  try { history.scrollRestoration = "manual"; } catch {}
+  function lockMap() {
+    const intro = root.querySelector("#h-intro"), stage = root.querySelector("#h-mapstage");
+    if (!intro || !stage || ui.introDone) return;
+    /* Doar derularea făcută de om (deget, rotiță, tastă) blochează harta, nu o derulare pornită de cod. */
+    let touched = false;
+    const touch = () => { touched = true; };
+    ["touchstart", "wheel", "keydown", "pointerdown"].forEach(name => addEventListener(name, touch, { passive: true, once: true }));
+    const check = () => {
+      if (!intro.isConnected) return removeEventListener("scroll", check);
+      if (!touched) return;
+      if (stage.getBoundingClientRect().top > (root.querySelector(".m-top")?.offsetHeight || 64) + 4) return;
+      removeEventListener("scroll", check);
+      ui.introDone = true;
+      const height = intro.offsetHeight;
+      const html = document.documentElement, snap = html.style.scrollSnapType;
+      html.style.scrollSnapType = "none";
+      intro.remove();
+      window.scrollTo(0, Math.max(0, window.scrollY - height));
+      requestAnimationFrame(() => { html.style.scrollSnapType = snap; });
+    };
+    addEventListener("scroll", check, { passive: true });
   }
 
   /* ---------- tab 1: Hartă ---------- */
@@ -389,8 +460,15 @@
     const line = d ? `<path class="m-route-glow ${tone}" d="${d}"/><path class="m-route ${tone}" d="${d}"/>` : "";
     const caption = !target && ui.mapFilter === "queue" ? "Cozile acum: verde e mică, galben medie, roșu mare. Atinge un loc ca să spui cât ai stat."
       : target ? (ui.targetKind === "sos" ? `Drumul spre ${esc(spotName(ui.target))}` : routeCaption(ui.target)) : `Ești la ${esc(spotName(own.here))}. Atinge un loc ca să vezi ce e acolo.`;
+    ui.mapCaption = caption;
     return `
       ${pageHead("map", caption)}
+      ${mapWidget(markers, H, heat, line, here, forecast)}
+      ${homeSections()}`;
+  }
+  /* Harta interactivă (o tragi, o mărești, apeși pe locuri): aceeași pe tab-ul Hartă și pe Acasă. */
+  function mapWidget(markers, H, heat, line, here, forecast) {
+    return `
       <div class="m-map-wrap">
         <div class="m-map${ui.zoom > 1 ? " is-zoomed" : ""}" id="m-map" aria-label="Macheta festivalului văzută de sus">
           <div class="m-map-inner" style="--z:${ui.zoom}">
@@ -409,8 +487,13 @@
         </button>
         <div class="m-map-tools"><button type="button" data-act="forecast" aria-label="Prognoză +15 min (model)" aria-pressed="${forecastEnabled}">${ico("signal",19)}</button><button type="button" data-act="zoom-in" aria-label="Mărește">+</button><button type="button" data-act="zoom-out" aria-label="Micșorează">−</button></div>
       </div>
-      ${forecast ? '<p class="m-meta m-forecast-note">Prognoză +15 min (model) · verde / galben / roșu · nu este o măsurare reală.</p>' : ""}
-      ${homeSections()}`;
+      ${forecast ? '<p class="m-meta m-forecast-note">Prognoză +15 min (model) · verde / galben / roșu · nu este o măsurare reală.</p>' : ""}`;
+  }
+  /* Bucata de hartă pentru Acasă: viewMap desenează tot, de aici luăm doar harta interactivă. */
+  function homeMap() {
+    const box = document.createElement("div");
+    box.innerHTML = viewMap();
+    return box.querySelector(".m-map-wrap")?.outerHTML || "";
   }
   async function refreshCrowd() {
     if (document.hidden) return;
@@ -1158,6 +1241,7 @@
   /* ---------- acțiuni ---------- */
   /* Un tab din bara de jos (sau „Mai multe” din antet) se deschide mereu de la început; sub = o pagină din el. */
   function setTab(tab, sub = "") {
+    if (tab === "home" && own.tab !== "home") { ui.introDone = true; ui.toDeck = true; }
     const same = own.tab === tab && ui.sub === sub && (tab !== "more" || !ui.more);
     ui.sub = sub;
     if (tab === "more") ui.more = "";
@@ -1253,10 +1337,13 @@
     if (target.dataset.spot && !act) { ui.selected = target.dataset.spot; render(); return spotSheet(target.dataset.spot); }
     switch (act) {
       case "ios-tip-close": own.iosTipClosed = true; saveOwn(); return render();
-      case "home-down": return root.querySelector("#h-home")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+      case "home-to-map": return root.querySelector("#h-mapstage")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+      case "home-to-deck": return root.querySelector("#h-deck")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+      case "go-home": return setTab("home");
       case "home-pane": {
         const pager = root.querySelector("#h-pager");
         ui.homePane = Number(target.dataset.id);
+        root.querySelector("#h-deck")?.scrollIntoView({ block: "start" });
         return pager?.scrollTo({ left: ui.homePane * pager.clientWidth, behavior: reduced.matches ? "auto" : "smooth" });
       }
       case "home-app": {
