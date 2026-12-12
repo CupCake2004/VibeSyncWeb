@@ -18,7 +18,7 @@ const feedFestival = () => vsPeriods.get(pageFestival().id);
 const feedToday = () => vsMoments.slot(Date.now() + (typeof moState !== "undefined" ? moState.offset : 0)).date;
 const feedDate = post => vsMoments.hourOf(post).date;
 /* Pozele unui festival: cele postate cât era el ales (cele vechi, după ziua lor). */
-const feedPostsOf = id => feedState.posts.filter(post => vsPeriods.ofPost(post, feedDate(post)) === id);
+const feedPostsOf = id => feedState.posts.filter(post => vsPeriods.shows(post, feedDate(post), id));
 
 async function loadFeed() {
   try {
@@ -232,7 +232,7 @@ function renderFeed(tabs) {
       </div>
       <aside class="bf-side">
         ${moOrganizer() ? feedComposer() : moPhoneCard()}
-        <div class="bf-note"><b>${icon("check",15)} Feed prietenos</b><span>Doar participanții cu bilet văd pozele. Fiecare poză trece printr-un filtru automat de nuditate, comentariile printr-unul de jigniri, iar orice postare se poate raporta.</span></div>
+        <div class="bf-note"><b>${icon("check",15)} Feed prietenos</b><span>Doar participanții cu bilet văd pozele, iar orice postare se poate raporta. ${feedEsc(vsModeration.credit())}</span></div>
         ${typeof vsWrappedFilm!=="undefined" ? vsWrappedFilm.card({ festival: fest.id, attr: 'data-pg="wrapped"' }) : ""}
       </aside>
     </div>
@@ -341,6 +341,7 @@ async function feedRefresh() {
 }
 setInterval(feedRefresh, 8000);
 let feedLiveTimer = 0;
+window.addEventListener("vs-moderation", () => { if (state.page==="memories") renderStandalone(); });
 window.addEventListener("vs-pass", () => { if (state.page==="memories") { feedState.loaded = false; renderStandalone(); } });
 window.addEventListener("vs-live", event => {
   if (event.detail?.name!=="memories") return;

@@ -286,6 +286,12 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // status/<nume>: starea publică a unui serviciu (status/moderation: merge filtrul de poze de pe server?). O scrie doar serverul.
+    match /status/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // memoryReports/<postare>_<uid>: „Raportează” din feed. Le citește și le șterge organizatorul.
     match /memoryReports/{id} {
       allow read, delete: if isOrganizer();

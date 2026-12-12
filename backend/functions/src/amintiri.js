@@ -25,7 +25,7 @@ async function onMemoryCreated(ctx, id, data) {
       const ref = ctx.db.doc(`moments/${data.momentId}`);
       /* Momentul automat poate să nu aibă încă document (dacă tickMoment n-a rulat): îl scriem întreg. */
       work.push(moment.source === "auto"
-        ? ref.set({ startedAt: ctx.ts(Date.parse(moment.startedAt)), deadline: ctx.ts(moment.deadlineMs), source: "auto",
+        ? ref.set({ startedAt: ctx.ts(toMs(moment.startedAt)), deadline: ctx.ts(moment.deadlineMs), source: "auto",
           posts: ctx.fv.increment(1) }, { merge: true })
         : ref.update({ posts: ctx.fv.increment(1) }));
     }

@@ -3,7 +3,9 @@
 /* Starea aplicației web: datele festivalului (festival.js), starea salvată în browser, datele live din Firebase,
    elementele paginii (nodes) și ajutoarele folosite peste tot (button, statusPill, conditions, allShows…). Se încarcă primul. */
 
-const {clock,stages,zones,tickets,surprise:surpriseShow,minutes,timeAt,crowdLevel} = festivalModel;
+let clock = festivalModel.clock;
+if (festivalModel.realTime) window.addEventListener("vs-clock", () => { clock = festivalModel.clock; });   /* ora reală, pe telefon */
+const {stages,zones,tickets,surprise:surpriseShow,minutes,timeAt,crowdLevel} = festivalModel;
 
 const storageKey = "vibesync-festival-demo-v1";
 

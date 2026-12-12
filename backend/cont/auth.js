@@ -134,14 +134,6 @@ window.vsAuth = (() => {
   const LOGINS = window.VIBESYNC_LOGINS || {};
   const teamEmail = email => Object.values(LOGINS).includes(email);
   const firebasePassword = (email, password) => teamEmail(email) && password.length < 6 ? "vibesync-" + password : password;
-  const WEAK = "vibesync-weak-password";
-  const setWeak = weak => { try { localStorage.setItem(WEAK, weak ? "1" : "0"); } catch {} };
-  /* Contul echipei are încă parola demo? (ca pagina Organizator să ceară schimbarea ei) */
-  function weakPassword() {
-    let flag = null;
-    try { flag = localStorage.getItem(WEAK); } catch {}
-    return teamEmail(api.user?.email || "") && flag !== "0";
-  }
   async function startLocal() {
     const current = session.get(SESSION);
     emit(pub(accounts().find(account => account.uid === current)) || null);
@@ -158,7 +150,6 @@ window.vsAuth = (() => {
     if (mode === "firebase") {
       try {
         const { user } = await firebase.auth.signInWithEmailAndPassword(firebase.a, email, firebasePassword(email, password));
-        if (teamEmail(email)) setWeak(password.length < 6);
         const result = await profile(user);
         emit(result);
         return result;
@@ -201,9 +192,8 @@ window.vsAuth = (() => {
       if (["auth/invalid-credential", "auth/wrong-password"].includes(error.code)) throw new Error("Parola de acum nu e bună.");
       fail(error.code);
     }
-    setWeak(false);
   }
-  Object.assign(api, { changePassword, weakPassword });
+  api.changePassword = changePassword;
 
   async function signUp(name, email, password, { remember = true } = {}) {
     email = String(email).trim().toLowerCase();

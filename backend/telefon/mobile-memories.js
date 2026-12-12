@@ -29,7 +29,7 @@ window.vsPhoneMemories = phone => {
   const today = () => T.slot(serverNow()).date;
   /* Se postează oricând, la festivalul ales în header: poza îl ține minte. */
   const nowFest = () => P.get(FEST);
-  const inFest = post => P.ofPost(post, T.hourOf(post).date) === FEST;
+  const inFest = post => P.shows(post, T.hourOf(post).date, FEST);
   const momentPhoto = id => P.photoFor(nowFest().id, id || "");
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const buzz = (pattern = 10) => { try { navigator.userActivation?.hasBeenActive && navigator.vibrate?.(pattern); } catch { /* fără vibrație */ } };
@@ -238,7 +238,7 @@ window.vsPhoneMemories = phone => {
     return `<div class="mx-empty is-first mx-lock"><p style="font-size:30px;margin:0">🔒</p>
       <p><b>Feed-ul e doar pentru cei cu bilet.</b><br>${me ? "Contul tău nu are încă un bilet la festival. Pozele tale le vezi oricum, în profil." : "Intră în cont ca să verificăm biletul."}</p>
       <button type="button" class="mx-pill is-small" data-tab="shop">${ico("ticket", 16)}Ia-ți bilet</button>
-      <p class="m-meta">Feed prietenos: doar poze făcute pe loc, cu filtru automat de nuditate și jigniri.</p></div>`;
+      <p class="m-meta">${esc(vsModeration.credit())}</p></div>`;
   }
   function feed() {
     const lock = locked();
@@ -308,6 +308,7 @@ window.vsPhoneMemories = phone => {
       ${me ? `<button type="button" class="mx-pill mx-shoot" data-act="mem-new">${ico("camera", 18)}Fă o poză acum</button>` : ""}
       ${slot()}
       <section class="mx-feed" aria-label="Postări">${feed()}</section>
+      <p class="mx-foot">${esc(vsModeration.credit())}</p>
     </div>`;
   }
   /* Taburile nu redesenează pagina: linia de sub ele alunecă, iar lista se schimbă pe loc. */
@@ -442,7 +443,7 @@ window.vsPhoneMemories = phone => {
     mem.view = "feed";
     if (!intoSlot) mem.tab = "all";
     render();
-    window.scrollTo(0, 0);
+    phone.toTop();
     let target = root.querySelector("[data-mine] .dp");
     if (!intoSlot) {
       target = root.querySelector(`.mx-post[data-post="${mem.pending.id}"] .dp`);
@@ -558,8 +559,8 @@ window.vsPhoneMemories = phone => {
         return startCapture(true);
       case "mem-tab": return setTab(id);
       case "mem-retry": mem.loaded = false; return render();
-      case "mem-profile": mem.view = "profile"; window.scrollTo(0, 0); return render();
-      case "mem-feed": mem.view = "feed"; window.scrollTo(0, 0); return render();
+      case "mem-profile": mem.view = "profile"; phone.toTop(); return render();
+      case "mem-feed": mem.view = "feed"; phone.toTop(); return render();
       case "mem-month": profile.month(Number(id)); return render();
       case "mem-day": return profile.openDay(id);
       case "mem-view": return profile.openViewer(id);
@@ -598,6 +599,7 @@ window.vsPhoneMemories = phone => {
     liveTimer = setTimeout(async () => { if (await loadPosts()) refresh(); }, 350);
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadMoment(); });
+  window.addEventListener("vs-moderation", () => refresh());
   window.addEventListener("vs-pass", async () => { mem.loaded = false; await loadPosts(); refresh(); });
   window.vsAuth?.onChange(() => { if (isTab("memories")) render(); });
   /* mobile.html#moment (codul QR de pe site): direct în Amintiri; dacă momentul e live, camera se deschide singură.

@@ -239,5 +239,6 @@
   });
 
   vsAuth.ready.then(() => { check(vsAuth.user); vsAuth.onChange(check); });
+  window.addEventListener("vs-clock", () => { if (ui.step === "home" && !ui.sheet && !busyTyping()) render(); });
   onPhone.addEventListener("change", () => check(vsAuth.user));
 })();

@@ -10,6 +10,8 @@ html.is-home {
   scroll-padding-top: var(--m-top-h, 65px);
   scroll-snap-type: y mandatory;
 }
+/* Meniul e mai lung decât ecranul: cu „mandatory”, un scroll mai brusc te trăgea înapoi sus (mobile.js pune clasa). */
+html.is-home.is-deck { scroll-snap-type: none; }
 html.is-home .m-main {
   --h-gutter-left: max(16px, env(safe-area-inset-left, 0px));
   --h-gutter-right: max(16px, env(safe-area-inset-right, 0px));

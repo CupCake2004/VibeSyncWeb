@@ -46,6 +46,8 @@ const vsPeriods = (() => {
   }
   /* Al cui festival e o poză: cel ales când a fost postată; la pozele vechi, cel din ziua lor. */
   const ofPost = (post, date) => FESTIVALS[post?.festival] ? post.festival : festivalOn(date);
+  /* Se vede poza la festivalul ales? Cele demo (conturile „demo-…”, puse de echipă) se văd la amândouă. */
+  const shows = (post, date, id) => String(post?.authorId || "").startsWith("demo-") || ofPost(post, date) === id;
   /* Anul ediției de arătat: ultima care a început până azi (pe 6 decembrie 2026: 2026, cu pozele ei; din 7 iulie 2027: 2027). */
   function edition(id, today = todayUtc()) {
     const festival = get(id), date = valid(today) ? today : todayUtc(), year = Number(date.slice(0, 4));
@@ -80,7 +82,7 @@ const vsPeriods = (() => {
   /* Punctul de la final, fără să-l dubleze după „Beach, Please!”: sentence("… la Beach, Please!") nu mai adaugă „.”. */
   const sentence = text => /[.!?…]$/.test(text) ? text : text + ".";
 
-  return { FESTIVALS, DEFAULT, get, festivalOn, ofPost, edition, days, label, rangeText, photoFor, shift, sentence };
+  return { FESTIVALS, DEFAULT, get, festivalOn, ofPost, shows, edition, days, label, rangeText, photoFor, shift, sentence };
 })();
 
 if (typeof module !== "undefined") module.exports = vsPeriods;

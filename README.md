@@ -210,6 +210,13 @@ selfie, puse împreună („poza dublă”). Pozele celorlalți de la momentul c
 - **Pe calculator se privește și se reacționează (pozele și comentariile se fac din telefon)**: pagina Amintiri are „Pozele festivalului” (zi cu zi, oră cu oră, pe
   scene; la Beach, Please! cele 5 zile) și Wrapped. Pozele, reacțiile și comentariile se fac din telefon (codul QR
   de pe pagină deschide camera). Organizatorul poate pune de pe calculator o poză „Oficial” și poate șterge postări.
+- **Moderarea feed-ului**: pe telefon, NSFWJS oprește nuditatea înainte de postare, iar comentariile trec printr-o listă de
+  jigniri. Pe server, pozele sunt moderate cu **[Sightengine](https://sightengine.com)** (simboluri de ură, nuditate,
+  violență): `backend/functions/src/moderare.js`. Pornește după ce cheile contului sunt puse în Firestore, la
+  `config/moderation` (`sightengineUser`, `sightengineSecret`); starea se vede în Organizator → Implicare. Planul gratuit
+  ajunge pentru demo (2.000 de operații pe lună, 3 pe poză); la un festival e nevoie de unul plătit.
+- **Ora reală**: aplicația de telefon și pagina Staff merg după ora României (`backend/comun/festival.js`), iar concertele
+  trec singure în „live” și „încheiat”. Site-ul și panoul organizatorului păstrează ora demonstrativă, 19:45.
 - **Notificarea**: poza se vede în Chrome pe Android și Windows; pe iPhone și pe Mac apar doar titlul și textul (așa
   afișează sistemul notificările).
 

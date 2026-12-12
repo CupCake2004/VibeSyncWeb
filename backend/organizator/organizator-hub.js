@@ -92,9 +92,6 @@
     } catch (problem) { error.textContent = problem.message; error.hidden = false; }
     button.disabled = false;
   });
-  const passwordNote = () => vsAuth.weakPassword?.() ? `<section class="card is-red"><h3>${ico("alert")} Schimbă parola contului demo</h3>
-      <p class="sub">Parola demo a fost în codul public al site-ului, deci o poate folosi oricine. Pune una nouă, de cel puțin 10 caractere.</p>
-      <div class="row"><button type="button" class="btn is-primary" data-act="password">Schimbă parola</button></div></section>` : "";
   $("sign-out").addEventListener("click", async () => {
     await vsAuth.signOut().catch(() => {});
     try { localStorage.removeItem("vibesync-role"); } catch {}
@@ -123,6 +120,7 @@
       listen("broadcasts", () => fs.query(fs.collection(db, "staffBroadcasts"), fs.orderBy("at", "desc"), fs.limit(10)),
         snap => { data.broadcasts = snap.docs.map(item => ({ id: item.id, ...item.data({ serverTimestamps: "estimate" }) })); });
       listen("code", () => fs.doc(db, "staffCodes", "current"), snap => { data.code = snap.exists() ? snap.data().code : ""; });
+      listen("moderation", () => fs.doc(db, "status", "moderation"), snap => { data.moderation = snap.exists() ? snap.data() : null; });
       listen("flags", () => fs.collection(db, "memoryReports"), snap => { data.flags = snap.docs.map(item => ({ id: item.id, ...item.data() })); });
     }).catch(error => console.warn("Organizator: fără Firebase", error.message));
     loadOccupancy(); loadSos(); loadWeather(); loadPosts();
@@ -146,7 +144,7 @@
   async function loadPosts() { const value = await getJson("/api/memories"); data.posts = value || []; data.loaded.posts = true; refresh("posts"); }
 
   /* Redesenează doar dacă secțiunea deschisă folosește datele venite și omul nu scrie chiar acum. */
-  const USES = { now:["sos","reports","occupancy","weather"], team:["reports","members","broadcasts","code"], crowd:["occupancy"], alerts:["weather"], impact:["posts","reports","flags"] };
+  const USES = { now:["sos","reports","occupancy","weather"], team:["reports","members","broadcasts","code"], crowd:["occupancy"], alerts:["weather"], impact:["posts","reports","flags","moderation"] };
   function refresh(name) {
     renderTabs();
     if (dataOnly()) { if (!document.activeElement?.matches?.("input, textarea, select")) render(); return; }
@@ -184,7 +182,6 @@
     const today = new Date().toDateString(), posts = data.posts.filter(post => new Date(post.createdAt).toDateString() === today);
     const color = value => value > 85 ? "var(--red)" : value > 65 ? "var(--gold)" : "var(--accent)";
     return `<header class="head"><div><p class="kicker">${FEST_NAME} · ${M.clock} · doar date</p><h2>Festivalul, acum</h2></div></header>
-      ${passwordNote()}
       <section class="grid ph-tiles">
         <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="sos-live.html"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise</span></a>
         <div class="tile ${reports.length ? "is-red" : "is-ok"}"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} pe teren</span></div>
@@ -235,7 +232,6 @@
     const alert = data.weather?.alert;
     const next = M.showsWith({}).filter(show => !show.cancelled && show.start > M.clock).sort((a, b) => a.start.localeCompare(b.start))[0];
     return `${head(`${FEST_NAME} · ${M.dayName()} · ${M.clock}`, "Ce cere atenție acum", "Totul se actualizează singur. Apasă pe un card ca să rezolvi.")}
-      ${passwordNote()}
       <section class="grid">
         <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="sos-live.html"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise în total · deschide harta SOS</span></a>
         <a class="tile ${reports.length ? "is-red" : "is-ok"}" href="#team"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} oameni pe teren</span></a>
@@ -596,12 +592,23 @@
             <span><b>${esc(post.author)}</b><br><small class="muted">${count} ${count === 1 ? "raportare" : "raportări"} · ${esc(M.stages[post.stage]?.name || "")}</small></span>
             <button type="button" class="btn is-small" data-act="flag-keep" data-id="${esc(post.id)}">Las-o</button>
             <button type="button" class="btn is-small is-red" data-act="flag-delete" data-id="${esc(post.id)}">Șterge</button></div>`).join("") : '<p class="sub">Nimic raportat.</p>'}</div>
+        ${moderationCard()}
         <div class="card"><h3>Echipa de pe teren</h3>
           <div class="grid"><div class="tile"><small>Mesaje primite</small><b>${data.reports.length}</b></div><div class="tile is-ok"><small>Rezolvate sau preluate</small><b>${handled}</b></div></div>
           <p class="muted">Un organizator implicat răspunde repede: ținta e ca niciun mesaj să nu stea „Nou” mai mult de 5 minute.</p></div>
       </section>`;
   }
 
+  /* Moderarea pozelor pe server (functions/src/moderare.js): starea, ultimele poze blocate și verificarea celor rămase. */
+  function moderationCard() {
+    const state = data.moderation, result = ui.moderation;
+    const why = result?.reason === "keys" ? "Lipsesc cheile Sightengine (config/moderation din Firestore)." : result?.reason ? "Sightengine a răspuns: " + result.reason : "";
+    return `<div class="card"><h3>Moderarea pozelor <span class="pill ${state?.on ? "is-ok" : "is-gold"}">${state?.on ? "Pornită" : "Oprită"}</span></h3>
+      <p class="muted">${state?.on ? `Fiecare poză nouă e verificată pe server cu ${esc(state.provider)}: simboluri de ură, nuditate și violență. Ce nu trece dispare singur.` : "Pe server nu se verifică încă pozele. Rămân filtrul de nuditate de pe telefon și raportările."}</p>
+      ${why ? `<p class="gate-error" role="alert">${esc(why)}</p>` : result ? `<p class="sub" role="status">Verificate acum: ${result.checked}. Scoase: ${result.removed}.${result.left ? ` Au mai rămas ${result.left}: apasă din nou.` : ""}</p>` : ""}
+      ${(result?.blocked || []).slice(0, 5).map(item => `<p class="muted">${esc(ago(ms(item.at)))} · ${esc(item.name || "Cont șters")} · ${esc(item.why)}</p>`).join("")}
+      <div class="row"><button type="button" class="btn" data-act="moderation" ${ui.moderating ? "disabled" : ""}>${ico("shield")}${ui.moderating ? "Se verifică…" : "Verifică moderarea"}</button></div></div>`;
+  }
   function flagged() {
     const counts = new Map();
     for (const flag of data.flags) counts.set(flag.post, (counts.get(flag.post) || 0) + 1);
@@ -649,7 +656,12 @@
       catch (error) { toast("Codul nu s-a salvat: " + error.message); }
       return;
     }
-    if (act === "password") return openPassword();
+    if (act === "moderation") {
+      ui.moderating = true; render();
+      try { ui.moderation = await lib.call("checkModeration"); data.moderation = { ...data.moderation, provider: "Sightengine", on: ui.moderation.on }; }
+      catch (error) { toast(error.message || "Verificarea nu a mers."); }
+      ui.moderating = false; return render();
+    }
     if (act === "copy-link") {
       const text = new URL("staff.html", location.href).href + (data.code ? ` · codul echipei: ${data.code}` : "");
       try { await navigator.clipboard.writeText(text); toast("Linkul e copiat."); } catch { prompt("Copiază linkul:", text); }

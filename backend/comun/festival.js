@@ -1,7 +1,22 @@
 "use strict";
 
 const festivalModel = (() => {
-  const clock = "19:45";
+  /* Ora festivalului. În aplicația de telefon (mobile.html și staff.html pun VIBESYNC_REAL_TIME) e ora reală a României: în
+     fiecare minut pagina primește evenimentul „vs-clock”, iar concertele trec singure din „urmează” în „live” și „încheiat”.
+     Pe site, la organizator, pe server și în teste rămâne ora demonstrativă, 19:45. */
+  const realTime = typeof window !== "undefined" && window.VIBESYNC_REAL_TIME === true;
+  const romania = realTime ? new Intl.DateTimeFormat("en-GB", { hour:"2-digit", minute:"2-digit", hourCycle:"h23", timeZone:"Europe/Bucharest" }) : null;
+  let clock = realTime ? romania.format(new Date()) : "19:45";
+  if (realTime) {
+    const tick = () => {
+      const next = romania.format(new Date());
+      if (next === clock) return;
+      clock = next;
+      window.dispatchEvent(new CustomEvent("vs-clock", { detail: clock }));
+    };
+    setInterval(tick, 5000);
+    document.addEventListener("visibilitychange", tick);
+  }
   const stages = {
     main: { name:"Beach, Please! Stage", description:"Scenă principală", image:"assets/nova-rift.webp", photo:"DJ la pupitrul de mixaj, în lumină violetă", zones:["gold","general"] },
     orbit: { name:"Space Theatre", description:"Piața rotundă cu scena futuristă", image:"assets/orbit-stage.webp", photo:"Pupitrul de la Space Theatre, în lumină turcoaz", zones:["orbit"] },
@@ -284,7 +299,7 @@ const festivalModel = (() => {
     return day.label+" · "+day.weekday+", "+day.date+(withYear ? " "+year : "");
   };
 
-  return {clock,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,routeBetween,showsWith,setLiveProgram,liveProgram,describeProposal,alternativeFor,days,today,year,dayName};
+  return {get clock() { return clock; },realTime,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,routeBetween,showsWith,setLiveProgram,liveProgram,describeProposal,alternativeFor,days,today,year,dayName};
 })();
 
 if (typeof module!=="undefined") module.exports = festivalModel;

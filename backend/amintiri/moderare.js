@@ -72,5 +72,25 @@ window.vsModeration = (() => {
 
   /* Modelul începe să se încarce pe fundal când deschizi camera, ca verificarea să fie rapidă la postare. */
   const warm = () => { try { ask().catch(() => {}); } catch { /* fără Web Worker */ } };
-  return { text, image, images, warm, WORDS };
+  /* Filtrul de pe server (backend/functions/src/moderare.js) e pornit? status/moderation îl ține serverul, deci mențiunea
+     „Moderat cu Sightengine” apare doar cât verificarea chiar merge. */
+  let server = null, asked = null;
+  function status() {
+    asked ||= (async () => {
+      const lib = window.vsApi.lib;
+      await lib.start();
+      const { doc, getDoc } = lib.fb.store;
+      const snap = await getDoc(doc(lib.fb.db, "status", "moderation"));
+      server = snap.exists() ? snap.data() : { on: false };
+      if (server.on) window.dispatchEvent(new CustomEvent("vs-moderation"));
+    })().catch(() => { asked = null; });
+    return server;
+  }
+  /* Rândul de sub feed. */
+  const credit = () => {
+    const state = status();
+    return "Feed prietenos: pozele trec printr-un filtru automat de nuditate, iar comentariile printr-unul de jigniri."
+      + (state?.on ? ` Pozele sunt moderate și pe server, cu ${state.provider}: simboluri de ură, nuditate și violență.` : "");
+  };
+  return { text, image, images, warm, WORDS, status, credit };
 })();

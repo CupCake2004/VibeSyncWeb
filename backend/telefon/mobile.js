@@ -7,7 +7,8 @@
   if (!root || !document.documentElement.classList.contains("is-phone") || typeof festivalModel === "undefined") return;
 
   const M = festivalModel;
-  const {clock, stages, zones, tickets, minutes, timeAt} = M;
+  const {stages, zones, tickets, minutes, timeAt} = M;
+  let clock = M.clock;   /* ora reală; se schimbă în fiecare minut („vs-clock”, mai jos) */
   /* Concertul-surpriză vine live din backend (api.js → Firestore), trimis de organizator. null = niciun concert acum. */
   let surprise = null;
   /* Gașca mea (backend/gasca/gasca.js); pornește la sfârșit, după ce toate ecranele sunt definite. */
@@ -71,7 +72,7 @@
   const saved = () => new Set(shared.saved);
   const route = (from, to) => from === to ? {minutes:0, base:0, delay:0} : M.routeBetween(from, to, zones);
   const statusNames = {live:"Live", upcoming:"Urmează", late:"Decalat", moved:"Mutat", cancelled:"Anulat", finished:"Încheiat"};
-  const now = minutes(clock);
+  let now = minutes(clock);
 
   function latestChanges() {
     const seen = new Set();
@@ -230,9 +231,7 @@
   let pendingHomeRender = false;
   if (pageBox) pageBox.classList.add("m-pages");
   if (pageDialog) root.append(pageDialog);
-  /* SOS-ul stă în antet, în același loc pe fiecare ecran, fără să acopere ce e dedesubt: se vede cât festivalul e
-     deschis (16:00–04:00, ora din aplicație) și rămâne cât ai o cerere de ajutor activă. */
-  const festivalOpen = () => { const now = minutes(clock); return now >= minutes("16:00") || now < minutes("04:00"); };
+  /* SOS-ul stă în antet, în același loc pe fiecare ecran, la orice oră: cu ora reală, un ajutor ascuns ziua ar fi periculos. */
 
   function renderTabs() {
     const unread = unseenKeys().length > 0;
@@ -243,7 +242,7 @@
     const homeBtn = root.querySelector(".m-homebtn");
     if (homeBtn) homeBtn.hidden = own.tab === "home";
     const active = Boolean(sosOpen(own.sos));
-    $sos.hidden = !(active || festivalOpen());
+    $sos.hidden = false;
     $sos.classList.toggle("is-active", active);
     const unsent = active && !own.sos?.id;
     $sos.classList.toggle("is-discreet", active && !unsent && Boolean(own.sos?.discreet));
@@ -272,6 +271,8 @@
       return;
     }
     pendingHomeRender = false;
+    /* Acasă redesenată (poze noi, vreme, ora): pagina rămâne unde era, nu sare sus. */
+    const keep = own.tab === "home" && !ui.toDeck && root.querySelector("#h-deck") ? window.scrollY : null;
     stopHome();
     if (showingAlerts()) {
       const keys = unseenKeys();
@@ -300,6 +301,7 @@
     else if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
     if (own.tab === "map") { afterMap(); window.vsPhoneHome?.(); }
     if (own.tab === "home") afterHome();
+    if (keep !== null) window.scrollTo({ top: keep, behavior: "instant" });
     if (own.tab === "account" && ui.sub === "ticket") drawQr();
   }
 
@@ -338,7 +340,7 @@
     ];
     return `<div class="h-dashboard">
       <header class="h-dashboard-head">
-        <p class="h-dashboard-day">${esc(day)} · <time>${clock}</time></p>
+        <p class="h-dashboard-day">${esc(day)} · <time data-clock>${clock}</time></p>
         <h1 class="h-dashboard-title">${esc(FEST.name)}</h1>
       </header>
       ${weather ? `<section class="h-weather" data-home-weather aria-label="Vremea">${homeWeather()}</section>` : ""}
@@ -361,13 +363,13 @@
     const live = list.filter(show => show.status === "live");
     const next = list.filter(show => minutes(show.start) > now).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
     const crowd = Object.entries(zones).map(([id, zone]) => [id, crowdSnapshot?.zones?.[id]?.crowd ?? zone.crowd]).sort((a, b) => b[1] - a[1])[0];
-    const day = typeof M.dayName === "function" ? M.dayName() : "";
+    const day = typeof M.dayName === "function" ? M.dayName().split(" · ")[0] : "";   /* ziua din program, lângă ora reală */
     const pane = ui.homePane;
     return `${ui.introDone ? "" : `<section class="h-intro" id="h-intro" aria-label="Bun venit">
         <div class="h-intro-art" aria-hidden="true"></div>
         <div class="h-intro-text"><img src="assets/mark.svg" alt="" width="56" height="56">
           <p class="h-brand">Vibe<span>Sync</span></p>
-          <p class="h-fest">${esc(FEST.name)}</p><p class="h-day">${esc(day)} · ${clock}</p></div>
+          <p class="h-fest">${esc(FEST.name)}</p><p class="h-day">${esc(day)} · <time data-clock>${clock}</time></p></div>
         <div class="h-entry-actions">
           <button type="button" class="m-btn" data-act="home-dashboard">Acasă</button>
           <button type="button" class="m-btn is-ghost" data-act="home-to-map">Deschide harta</button>
@@ -377,7 +379,7 @@
         <p class="h-map-hint">${esc(ui.mapCaption || "Trage harta, apasă pe un loc.")}</p>
         ${homeMap()}
         <div class="h-map-text">
-          <p class="h-clock">${clock}</p>
+          <p class="h-clock" data-clock>${clock}</p>
           <div class="h-chips">
             ${live.length ? `<span class="h-chip is-live"><i></i>Live: ${esc(live[0].name)}${live.length > 1 ? ` +${live.length - 1}` : ""}</span>` : ""}
             ${next[0] ? `<span class="h-chip">${ico("clock", 14)}${next[0].start} · ${esc(next[0].name)}</span>` : ""}
@@ -447,6 +449,7 @@
     let width = 0;
     let settleTimer = 0;
     let touching = false;
+    let misses = 0;
 
     const fit = () => {
       if (width !== pager.clientWidth) {
@@ -466,7 +469,14 @@
     const settle = () => {
       if (!width || touching) return;
       const index = Math.max(0, Math.min(Math.round(pager.scrollLeft / width), panes.length - 1));
-      if (Math.abs(pager.scrollLeft - index * width) > 1) return;
+      /* Pe ecranele cu lățimi fracționare, pagina se oprește la 1–2 px de loc. Dacă tot nu se așază, o punem noi: altfel
+         aplicația ar crede mereu că glisezi și n-ar mai redesena nimic. */
+      const at = panes[index].offsetLeft - panes[0].offsetLeft;
+      if (Math.abs(pager.scrollLeft - at) > 3) {
+        if (++misses < 5) return deferSettle();
+        pager.scrollLeft = at;
+      }
+      misses = 0;
       clearTimeout(settleTimer);
       homeMoving = false;
       pager.classList.remove("is-sliding");
@@ -536,6 +546,8 @@
       const rect = deck.getBoundingClientRect();
       const headerBottom = $top.getBoundingClientRect().bottom;
       nav.classList.toggle("is-on", rect.top <= headerBottom + 2 && rect.bottom > headerBottom);
+      /* În meniu derularea e liberă; „lipirea” de secțiuni rămâne doar între intro și hartă (acasa-telefon.css). */
+      document.documentElement.classList.toggle("is-deck", isInstalled || rect.top <= headerBottom + 2);
     };
     addEventListener("scroll", showNav, scrollOptions);
     addEventListener("resize", showNav, scrollOptions);
@@ -971,7 +983,7 @@
     const next = savedShows().filter(show => minutes(show.start) > now).sort((a, b) => minutes(a.start) - minutes(b.start))[0];
     const walk = next && route(own.here, next.stage);
     return `
-      <div><h1 class="m-title">Acum, <em>${clock}</em></h1><p class="m-lead">${live.length} scene live</p></div>
+      <div><h1 class="m-title">Acum, <em data-clock>${clock}</em></h1><p class="m-lead">${live.length} scene live</p></div>
       ${next ? `
         <article class="m-card is-hero">
           <span class="m-label">Următorul din programul tău</span>
@@ -1578,6 +1590,11 @@
       history.replaceState(null, "", location.pathname + location.search + hash);
       location.reload();
     },
+    /* Sus, la începutul paginii Amintiri: pe Acasă înseamnă începutul meniului, nu harta de deasupra lui. */
+    toTop: () => {
+      const deck = own.tab === "home" ? root.querySelector("#h-deck") : null;
+      window.scrollTo({ top: deck ? window.scrollY + deck.getBoundingClientRect().top - $top.getBoundingClientRect().bottom : 0, behavior: "instant" });
+    },
     goTo: tab => { closeSheet(); if (own.tab !== tab) setTab(tab); else render(); },
     /* Butonul cu prietenii din stânga antetului Amintirilor (ca în designul din Figma) duce la Gașca mea. */
     openSquad: () => { closeSheet(); setTab("account", "gasca"); },
@@ -1743,6 +1760,19 @@
   else if (location.hash === "#bilet") { history.replaceState(null, "", location.pathname + location.search); setTab("account", "ticket"); }
   else if (!kit?.hash()) fromMapLink();
   watchSos();
+  /* Ora reală: ceasurile se schimbă pe loc în fiecare minut, iar pagina se redesenează când un concert începe sau se termină
+     (și la 5 minute, pentru „începe în …”). Nu cât scrii, faci o poză sau ai o fereastră deschisă: atunci așteaptă minutul următor. */
+  const programNow = () => shows().map(show => show.id + ":" + show.status).join() + "|" + Math.floor(now / 5);
+  let drawnProgram = programNow();
+  window.addEventListener("vs-clock", () => {
+    clock = M.clock; now = minutes(clock);
+    root.querySelectorAll("[data-clock]").forEach(element => { element.textContent = clock; });
+    if (programNow() === drawnProgram) return;
+    const busy = document.activeElement?.matches?.("input, textarea, select") || root.querySelector(".m-sheet, .mx-cam, .mx-viewer, dialog[open]");
+    if (busy || document.hidden) return;
+    drawnProgram = programNow();
+    render();
+  });
   refreshCrowd(); setInterval(refreshCrowd, 20000);
   vsOffline.latest(M.festival).then(record => {
     if (!own.sos && record) { own.sos = record; saveOwn(); updateSosView(); }

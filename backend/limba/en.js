@@ -1244,6 +1244,8 @@ vsLang.add({
   "Contul acesta nu are drept de organizator.": "This account isn't an organizer.",
   /* login unic, log out, staff pe telefon */
   "Un singur cont pentru tot festivalul.": "One account for the whole festival.", "Ieși din cont (log out)": "Log out", "Pagina Staff": "Staff page",
+  "Feed prietenos: pozele trec printr-un filtru automat de nuditate, iar comentariile printr-unul de jigniri.": "Friendly feed: photos go through an automatic nudity filter and comments through one for insults.",
+  "Pozele sunt moderate și pe server, cu Sightengine: simboluri de ură, nuditate și violență.": "Photos are also moderated on the server with Sightengine: hate symbols, nudity and violence.",
   /* fereastra „Activează notificările” (backend/comun/cere-notificari.js) */
   "Activează notificările": "Turn on notifications", "Activează": "Turn on", "Am înțeles": "Got it", "În regulă": "OK", "Mai e un pas": "One more step",
   "Ca să primești alertele festivalului, chiar și cu aplicația închisă:": "So you get festival alerts, even with the app closed:",

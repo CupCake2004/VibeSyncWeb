@@ -13,6 +13,7 @@
      sendWeatherAlert  retractWeatherAlert              alertele meteo, cu push la toți
      registerPush           dispozitivul primește notificări push
      syncRole               rolul de organizator pentru adresele din ORGANIZER_EMAILS
+     checkModeration        organizatorul: merge moderarea pozelor? și verifică postările rămase
      addStaff               organizatorul pune un cont în echipa de pe teren, după e-mail
      createCheckout  confirmCheckout  myAccount  refundWallet  setTicketHolder
                             plățile cu Stripe (sandbox, src/plata.js): bilete, upgrade, brățara, contul
@@ -37,6 +38,7 @@ const amintiri = require("./src/amintiri");
 const sos = require("./src/sos");
 const organizator = require("./src/organizator");
 const conturi = require("./src/conturi");
+const moderare = require("./src/moderare");
 const gasca = require("./src/gasca");
 const remindere = require("./src/remindere");
 const meteo = require("./src/meteo");
@@ -97,6 +99,7 @@ exports.sendWeatherAlert = callable(({ auth, data }) => meteo.sendWeatherAlert(c
 exports.retractWeatherAlert = callable(({ auth, data }) => meteo.retractWeatherAlert(ctx(), auth, data));
 exports.setOccupancy = callable(({ auth, data }) => organizator.setOccupancy(ctx(), auth, data));
 exports.registerPush = callable(({ auth, data }) => registerPush(ctx(), auth, data));
+exports.checkModeration = callable(({ auth, data }) => moderare.checkModeration(ctx(), auth, data), { timeoutSeconds: 180 });
 exports.addStaff = callable(({ auth, data }) => conturi.addStaff(ctx(), auth, data));
 exports.syncRole = callable(({ auth }) => conturi.syncRole(ctx(), auth, ORGANIZER_EMAILS.value(), STAFF_EMAILS.value()));
 const stripe = () => plata.makeStripe(STRIPE_SECRET_KEY.value());
@@ -121,7 +124,8 @@ exports.tickMoment = onSchedule({ schedule: "* * * * *", timeZone: "Europe/Bucha
 exports.tickReminders = onSchedule({ schedule: "* * * * *", timeZone: "Europe/Bucharest", retryCount: 0 }, () => remindere.tickReminders(ctx()));
 exports.cleanup = onSchedule({ schedule: "0 5 * * *", timeZone: "Europe/Bucharest" }, () => conturi.cleanup(ctx()));
 
-exports.onMemoryCreated = onDocumentCreated("memories/{id}", event =>
+/* Moderarea așteaptă la rând când Sightengine limitează cererile, deci are timp mai mult decât celelalte. */
+exports.onMemoryCreated = onDocumentCreated({ document: "memories/{id}", timeoutSeconds: 180 }, event =>
   event.data && amintiri.onMemoryCreated(ctx(), event.params.id, event.data.data()));
 exports.onMemoryUpdated = onDocumentUpdated("memories/{id}", event =>
   amintiri.onMemoryUpdated(ctx(), event.params.id, event.data.before.data(), event.data.after.data()));
