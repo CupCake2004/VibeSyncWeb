@@ -139,7 +139,7 @@ window.vsPhoneProfile = ctx => {
       <button type="button" class="m-handle" data-act="close" aria-label="Închide"></button>
       <div class="m-sheet-head"><div><span class="m-label">Ziua ta, oră cu oră</span><h2 class="m-big" style="margin-top:6px">${esc(title.charAt(0).toUpperCase() + title.slice(1))}</h2></div>
         <button type="button" class="m-close" data-act="close" aria-label="Închide">${ico("close", 18)}</button></div>
-      <p class="m-meta">${caught} ${caught === 1 ? "moment prins" : "momente prinse"} din 24${items.length > caught ? ` · ${items.length - caught} din galerie` : ""}</p>
+      <p class="m-meta">${caught} ${caught === 1 ? "moment prins" : "momente prinse"} din 24${items.length > caught ? ` · ${items.length - caught} în afara momentelor` : ""}</p>
       <div class="mx-hours">${tiles}</div>
     </div>`);
   }
@@ -159,7 +159,7 @@ window.vsPhoneProfile = ctx => {
     viewer.innerHTML = `<div class="mx-viewer-top"><button type="button" class="mx-glass" data-act="mem-viewer-close" aria-label="Închide">${ico("down", 24)}</button>
         <span>${esc(when)}</span></div>
       <div class="mx-viewer-photo">${vsDual.html(post, { eager: true, stamp: post.late >= T.LATE_STAMP ? "Târziu" : "" })}</div>
-      <p class="mx-viewer-text">${post.caption ? esc(post.caption) : "Fără descriere"}<small>${post.momentId ? "Momentul VibeSync · " + T.lateText(post.late) : "Amintire din galerie"}</small></p>`;
+      <p class="mx-viewer-text">${post.caption ? esc(post.caption) : "Fără descriere"}<small>${post.momentId ? "Momentul VibeSync · " + T.lateText(post.late) : "Amintire în afara momentului"}</small></p>`;
     root.append(viewer);
     viewer.querySelector("button").focus({ preventScroll: true });
     const photo = viewer.querySelector(".mx-viewer-photo");

@@ -229,7 +229,7 @@ html.theme-bp .mx-banner .mx-banner-card img.mx-banner-photo { border-radius: 10
 html.theme-bp .mx-banner-top b { color: rgba(255, 255, 255, .6); }
 html.theme-bp .mx-banner-top small { color: var(--x-sub); }
 html.theme-bp .mx-banner-text > span:last-child { color: rgba(255, 255, 255, .85); }
-html.theme-bp .mx-cam { --vf: min(calc(100vw - 24px), calc((100svh - 350px) * .75), 520px); background: #000; color: #fff; }
+html.theme-bp .mx-cam { --vf: min(calc(100vw - 24px), calc((100svh - 310px) * .75), 520px); background: #000; color: #fff; }
 html.theme-bp .mx-cam button { color: #fff; }
 html.theme-bp .mx-cam-close { border: 0; background: none; }
 html.theme-bp .mx-cam-retake { border: 0; background: none; }
@@ -252,17 +252,6 @@ html.theme-bp .mx-shutter { border: 6px solid #fff; border-radius: 50%; backgrou
 html.theme-bp .mx-shutter span { border-radius: 50%; background: #fff; }
 html.theme-bp .mx-send { border: 0; background: none; }
 html.theme-bp .mx-cam-flash { background: #fff; }
-html.theme-bp .mx-modes { border-radius: 99px; background: rgba(44, 44, 46, .72); }
-html.theme-bp .mx-modes button { border: 0; border-radius: 99px; background: none; color: rgba(255, 255, 255, .5) !important; }
-html.theme-bp .mx-modes button[aria-selected="true"] { background: rgba(255, 255, 255, .14); color: #fff !important; }
-html.theme-bp .mx-text, html.theme-bp .mx-picks { border-radius: 22px; }
-html.theme-bp .mx-text { background: linear-gradient(180deg, #48484a, #0a0a0b); }
-html.theme-bp .mx-text textarea { border: 0; outline: 0; background: none; color: #fff; caret-color: #fff; }
-html.theme-bp .mx-text textarea::placeholder { color: rgba(255, 255, 255, .85); }
-html.theme-bp .mx-pick { border: 0; border-radius: 12px; background: var(--x-card); color: #fff; }
-html.theme-bp .mx-pick.is-add { border: 1.5px dashed #48484a; background: rgba(28, 28, 30, .6); color: var(--x-sub); }
-html.theme-bp .mx-picks.is-empty .mx-pick.is-add { border-radius: 22px; color: #fff; }
-html.theme-bp .mx-cam-hint { border-radius: 99px; background: rgba(0, 0, 0, .6); color: rgba(255, 255, 255, .85); }
 html.theme-bp .mx-flyer { box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
 html.theme-bp .m-sheet:has(.mx-sheet.is-comments) { background: #000; border-top-color: var(--x-sep); }
 html.theme-bp .dp.is-mini { --dp-radius: 12px; --dp-inset: 6px; }
