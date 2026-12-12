@@ -108,15 +108,30 @@ test("tickReminders pushes each due reminder once and skips stale ones", async (
 });
 
 /* ---------------- gașca ---------------- */
-test("a new 'I'm lost' alert notifies the rest of the squad, once; new members are announced", async () => {
+test("a new 'I'm lost' alert pushes once, only to the other members who turned the option on, with a link to the map", async () => {
   const t = makeContext();
   await t.ctx.db.doc("squads/K7M2QX/members/u3").set({ name: "Ioana" });
-  const before = { name: "Gașca din Cluj", members: ["u1", "u2"], ping: null };
-  const lost = { ...before, ping: { id: "p1", uid: "u1", name: "Ana", spot: "food", spotName: "Food Corner", at: new Date() } };
+  await t.ctx.db.doc("users/u1").set({ role: "participant", squadAlerts: true });   /* cel pierdut nu-și primește alerta */
+  await t.ctx.db.doc("users/u2").set({ role: "participant", squadAlerts: true });
+  await t.ctx.db.doc("users/u4").set({ role: "participant", squadAlerts: false });
+  const before = { name: "Gașca din Cluj", members: ["u1", "u2", "u4", "u5"], ping: null };
+  const lost = { ...before, ping: { id: "p1", uid: "u1", name: "Ana", spot: "food-corner", spotName: "Food Corner", at: new Date() } };
   assert.equal((await gasca.onSquadUpdated(t.ctx, "K7M2QX", before, lost)).sent, 1);
-  assert.equal(t.sent.users[0].uid, "u2");
-  assert.match(t.sent.users[0].body, /Ana s-a pierdut. Ultimul loc: Food Corner/);
+  assert.equal(t.sent.users.length, 1);
+  const note = t.sent.users[0];
+  assert.equal(note.uid, "u2");
+  assert.match(note.title, /Ana s-a pierdut de gașcă/);
+  assert.match(note.body, /Ultimul loc: Food Corner/);
+  assert.equal(note.link, "/frontend/mobile.html#harta=food-corner");
+  assert.equal(note.urgent, true);
+  assert.equal(gasca.mapLink("<script>"), "/frontend/mobile.html");
   assert.equal((await gasca.onSquadUpdated(t.ctx, "K7M2QX", lost, { ...lost, name: "Alt nume" })).sent, 0);
+});
+
+test("squad join announcements still reach everyone already in the squad", async () => {
+  const t = makeContext();
+  await t.ctx.db.doc("squads/K7M2QX/members/u3").set({ name: "Ioana" });
+  const lost = { name: "Gașca din Cluj", members: ["u1", "u2"], ping: null };
   const joined = await gasca.onSquadUpdated(t.ctx, "K7M2QX", lost, { ...lost, members: ["u1", "u2", "u3"] });
   assert.equal(joined.sent, 2);
   assert.match(t.sent.users.at(-1).body, /Ioana a intrat în Gașca din Cluj/);

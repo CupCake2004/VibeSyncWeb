@@ -2,9 +2,19 @@
 
 /* Gașca mea pe server: notificările push către prietenii din gașcă (backend/gasca/gasca-api.js scrie datele).
    onSquadUpdated (squads/<COD>):
-     - alertă nouă „m-am pierdut” (ping cu id nou) → push la toți ceilalți membri, cu locul ales;
+     - alertă nouă „m-am pierdut” (ping cu id nou) → push la ceilalți membri care au pornit opțiunea din Gașca mea
+       (users/<uid>.squadAlerts == true), cu numele și locul de pe machetă; un tap deschide harta cu drumul până acolo
+       (mobile.html#harta=<loc>);
      - cineva a intrat în gașcă → push la ceilalți („Ana a intrat în gașca ta”). */
 const { STAGE_NAMES } = require("./comun");
+
+/* Linkul din notificare: harta telefonului, cu drumul până la locul ales (doar id-uri de loc curate). */
+const mapLink = spot => /^[\w-]{1,20}$/.test(spot || "") ? "/frontend/mobile.html#harta=" + spot : "/frontend/mobile.html";
+/* A pornit omul notificările pentru alertele gășcii? (comutatorul din Gașca mea scrie users/<uid>.squadAlerts) */
+const wantsAlerts = async (ctx, uid) => {
+  const snap = await ctx.db.doc(`users/${uid}`).get();
+  return snap.exists && snap.data().squadAlerts === true;
+};
 
 async function onSquadUpdated(ctx, code, before, after) {
   if (!after) return { sent: 0 };
@@ -14,8 +24,10 @@ async function onSquadUpdated(ctx, code, before, after) {
   if (ping?.id && ping.id !== before?.ping?.id) {
     const where = ping.spotName || STAGE_NAMES[ping.spot] || "festival";
     for (const uid of members.filter(item => item !== ping.uid)) {
-      sent += await ctx.push.user(uid, { title: "🆘 Gașca ta", body: `${ping.name || "Un prieten"} s-a pierdut. Ultimul loc: ${where}.`,
-        link: "/frontend/mobile.html", tag: "squad-" + ping.id, ttl: 2 * 3600, data: { squad: code, ping: ping.id } });
+      if (!(await wantsAlerts(ctx, uid))) continue;
+      sent += await ctx.push.user(uid, { title: `🆘 ${ping.name || "Un prieten"} s-a pierdut de gașcă`,
+        body: `Ultimul loc: ${where}. Atinge ca să vezi drumul pe hartă.`, link: mapLink(ping.spot), tag: "squad-" + ping.id,
+        ttl: 2 * 3600, urgent: true, data: { squad: code, ping: ping.id, spot: ping.spot || "" } });
     }
   }
   const joined = members.filter(uid => !(before?.members || []).includes(uid));
@@ -32,4 +44,4 @@ async function onSquadUpdated(ctx, code, before, after) {
   return { sent };
 }
 
-module.exports = { onSquadUpdated };
+module.exports = { onSquadUpdated, mapLink };

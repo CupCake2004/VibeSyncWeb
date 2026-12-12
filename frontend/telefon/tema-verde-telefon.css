@@ -369,6 +369,8 @@ html.theme-bp .sq-switch { border-radius: 99px; border: 0; background: var(--m-s
 html.theme-bp .sq-switch i { border-radius: 50%; background: #fff; }
 html.theme-bp .sq-switch[aria-checked="true"] { background: var(--m-accent); }
 html.theme-bp .sq-switch:focus-visible { outline: 2px solid var(--m-accent); }
+html.theme-bp .sq-steps { color: var(--m-sub); }
+html.theme-bp .sq-steps b { color: var(--m-text, #fff); }
 html.theme-bp .sq-qr { border-radius: 16px; background: #fff; }
 html.theme-bp .sq-leave { color: var(--m-sub) !important; }
 html.theme-bp .sq-dot .dp-face { box-shadow: 0 0 0 2px #fff, 0 3px 10px #000; }

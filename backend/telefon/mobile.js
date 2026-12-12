@@ -1202,8 +1202,21 @@
   }
   render();
   /* Scurtăturile de pe iconița aplicației (manifest.webmanifest): mobile.html#sos și mobile.html#bilet. */
+  /* Tapul pe alerta gășcii (push de la backend/functions/src/gasca.js): mobile.html#harta=<loc> deschide harta cu drumul
+     până la locul prietenului. Vine și cu aplicația deja deschisă (hashchange, prin firebase-messaging-sw.js). */
+  function fromMapLink() {
+    const match = /^#harta=([\w-]{1,20})$/.exec(location.hash);
+    if (!match) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    closeSheet();
+    if (pointOf(match[1])) { ui.target = match[1]; ui.targetKind = "route"; $layer.innerHTML = ""; }
+    setTab("map");
+    return true;
+  }
+  window.addEventListener("hashchange", fromMapLink);
   if (location.hash === "#sos") { history.replaceState(null, "", location.pathname + location.search); openSos(); }
   else if (location.hash === "#bilet") { history.replaceState(null, "", location.pathname + location.search); setTab("ticket"); }
+  else fromMapLink();
   watchSos();
   window.vsAuth?.ready.then(loadSurprise).then(syncReminders);
   window.vsAuth?.onChange(syncReminders);

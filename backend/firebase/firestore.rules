@@ -22,9 +22,11 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid
                     && request.resource.data.role == "participant" && !("stats" in request.resource.data);
+      // squadAlerts: „Notificări de la gașcă” (comutatorul din Gașca mea), doar true sau false.
       allow update: if signedIn() && request.auth.uid == uid
                     && request.resource.data.role == resource.data.role
-                    && request.resource.data.get("stats", null) == resource.data.get("stats", null);
+                    && request.resource.data.get("stats", null) == resource.data.get("stats", null)
+                    && request.resource.data.get("squadAlerts", false) is bool;
       allow delete: if false;
     }
 

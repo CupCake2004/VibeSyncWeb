@@ -213,6 +213,12 @@ test("push messages carry an https link, a lifetime and string data", () => {
   assert.equal(note.webpush.headers.TTL, "120");
   assert.equal(note.webpush.headers.Urgency, "high");
   assert.equal(note.data.n, "3");
+  /* Alerta gășcii trăiește 2 ore, dar trebuie să ajungă imediat, și cu telefonul în repaus. */
+  const site = "https://hackstage2026.web.app";
+  assert.equal(push.message({ title: "T", body: "B", ttl: 7200 }, site).webpush.headers.Urgency, "normal");
+  const lost = push.message({ title: "T", body: "B", ttl: 7200, urgent: true, link: "/frontend/mobile.html#harta=food" }, site);
+  assert.equal(lost.webpush.headers.Urgency, "high");
+  assert.equal(lost.data.link, site + "/frontend/mobile.html#harta=food");
 });
 
 test("the daily cleanup drops old devices and SOS places left open", async () => {

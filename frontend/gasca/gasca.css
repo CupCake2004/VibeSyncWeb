@@ -30,6 +30,12 @@
 .sq-switch[aria-checked="true"] i { transform: translateX(20px); }
 .sq-switch:focus-visible { outline: 2px solid var(--m-accent); outline-offset: 3px; }
 
+/* „Notificări de la gașcă”: pe iPhone în Safari, pașii pentru ecranul principal. */
+.sq-alerts .m-name { display: flex; align-items: center; gap: 6px; }
+.sq-steps { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--m-sub); font-size: 13px; line-height: 1.4; }
+.sq-steps b { color: var(--m-text, #fff); font-weight: 650; }
+.sq-steps svg { vertical-align: -2px; }
+
 .sq-lost { margin-top: 2px; }
 .sq-invite summary { cursor: pointer; font-weight: 650; display: flex; align-items: center; gap: 8px; list-style: none; }
 .sq-invite summary::-webkit-details-marker { display: none; }

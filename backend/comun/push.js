@@ -7,12 +7,26 @@
      vsPush.supported()   browserul poate primi push și cheia e pusă
      vsPush.enable()      cere voie (chemat dintr-un tap), ia tokenul și îl trimite la funcția registerPush
      vsPush.disable()     scoate tokenul de pe server
-   O notificare primită cu pagina deschisă nu apare ca notificare de sistem: pagina primește evenimentul "vs-push". */
+     vsPush.blocked()     de ce nu merge push pe telefonul ăsta ("" = merge): "local" (cont doar în browser), "key" (lipsește
+                          messagingVapidKey), "ios-home" (iPhone în Safari: merge doar din aplicația de pe ecranul principal),
+                          "ios-old" (iOS mai vechi de 16.4), "browser" (browserul nu știe push), "denied" (voia a fost refuzată)
+   O notificare primită cu pagina deschisă nu apare ca notificare de sistem: pagina primește evenimentul "vs-push".
+   Un tap pe o notificare cu aplicația deschisă (firebase-messaging-sw.js) trimite paginii linkul: pagina sare la el
+   (de exemplu mobile.html#harta=<loc>), fără să deschidă încă o fereastră. */
 window.vsPush = (() => {
   const KEY = "vibesync-push-token";
   const config = () => window.VIBESYNC_FIREBASE || {};
   const supported = () => Boolean(config().messagingVapidKey) && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
   let ready = null;
+  const iOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = () => navigator.standalone === true || Boolean(window.matchMedia?.("(display-mode: standalone)").matches);
+  function blocked() {
+    if (window.vsAuth && window.vsAuth.mode !== "firebase") return "local";
+    const browser = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+    if (!browser) return iOS() ? (standalone() ? "ios-old" : "ios-home") : "browser";
+    if (!config().messagingVapidKey) return "key";
+    return Notification.permission === "denied" ? "denied" : "";
+  }
 
   function start() {
     if (ready) return ready;
@@ -66,5 +80,18 @@ window.vsPush = (() => {
     window.vsAuth.onChange(again);
   });
 
-  return { supported, enable, disable };
+  /* Tapul pe o notificare cu aplicația deja deschisă: service worker-ul ne trimite linkul. */
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", event => {
+      if (event.data?.vibesync !== "open" || typeof event.data.link !== "string") return;
+      let url;
+      try { url = new URL(event.data.link, location.href); } catch { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname) { if (location.hash === url.hash) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = url.hash; }
+      else location.href = url.href;
+    });
+    try { navigator.serviceWorker.startMessages(); } catch {}
+  }
+
+  return { supported, enable, disable, blocked };
 })();

@@ -7,6 +7,9 @@
      poți opri oricând arătarea locului tău. Prietenii apar și pe hartă, cu inițiala lor.
    - „M-am pierdut de gașcă” (și SOS → „M-am pierdut de grup”): toți ceilalți primesc alerta pe loc, cu locul tău,
      și o închid cu „L-am găsit”.
+   - „Notificări de la gașcă”: comutatorul cere voie la notificări (window.vsPush) și ține alegerea în cont; cu el pornit,
+     alerta unui prieten vine ca push și cu aplicația închisă, iar un tap deschide harta cu drumul până la el.
+     Pe iPhone push-ul merge doar din aplicația adăugată pe ecranul principal (iOS 16.4+): în Safari arătăm cum o adaugi.
    Datele: backend/gasca/gasca-api.js (Firestore). Stilul: frontend/gasca/gasca.css.
    mobile.js îl pornește: window.vsPhoneSquad(phone) → { view, click, mapDots, alerts, alertKey, onHere, lost }. */
 window.vsPhoneSquad = phone => {
@@ -84,6 +87,7 @@ window.vsPhoneSquad = phone => {
           <p class="m-meta">${sharing ? `Gașca te vede la ${esc(phone.spotName(phone.here()))}. Schimbă locul cu „Sunt aici” pe hartă.` : "Gașca nu vede unde ești."}</p></div>
           <button type="button" class="sq-switch" role="switch" aria-checked="${sharing}" data-act="sq-sharing" aria-label="Arată-mi locul gășcii"><i></i></button></div>
       </article>
+      ${alertsCard()}
       <button type="button" class="m-btn is-red sq-lost" data-act="sq-lost" ${ui.busy ? "disabled" : ""}>${ico("alert", 17)}M-am pierdut de gașcă</button>
       <details class="m-card sq-invite">
         <summary>${ico("plus", 16)} Adaugă prieteni</summary>
@@ -93,6 +97,38 @@ window.vsPhoneSquad = phone => {
       </details>
       <button type="button" class="m-link sq-leave" data-act="sq-leave">Ieși din gașcă</button>`;
   }
+  /* Comutatorul „Notificări de la gașcă”; unde push-ul nu merge, spunem de ce și ce poți face. */
+  const blocked = () => window.vsPush?.blocked?.() ?? "browser";
+  const pushOn = () => Boolean(data?.alerts) && "Notification" in window && Notification.permission === "granted" && !blocked();
+  const WHY = {
+    local: "Notificările push merg doar cu contul online VibeSync. Cât ești cu aplicația deschisă, alerta apare oricum aici.",
+    key: "Notificările push nu sunt pornite încă pentru VibeSync. Cât ești cu aplicația deschisă, alerta apare oricum aici.",
+    "ios-old": "Pe iPhone, notificările vin de la iOS 16.4 în sus. Actualizează telefonul din Configurări → General → Actualizare software.",
+    browser: "Browserul ăsta nu primește notificări push. Pe Android deschide VibeSync în Chrome; pe iPhone, adaugă-l pe ecranul principal.",
+    denied: "Ai oprit notificările pentru VibeSync. Pornește-le din setările telefonului (sau ale browserului), apoi revino aici.",
+  };
+  function alertsCard() {
+    const why = blocked(), on = pushOn();
+    const text = why === "ios-home" ? "Pe iPhone, notificările vin doar din aplicația VibeSync de pe ecranul principal."
+      : WHY[why] || (on ? "Primești notificare când cineva din gașcă se pierde, chiar și cu aplicația închisă."
+        : data.alerts ? "Pe telefonul ăsta nu ai dat încă voie la notificări. Pornește comutatorul." : "Află pe loc când cineva din gașcă se pierde, chiar și cu aplicația închisă.");
+    const steps = why === "ios-home" ? `<ol class="sq-steps">
+        <li>Apasă ${ico("share", 14)} <b>Partajează</b> în Safari.</li>
+        <li>Alege <b>Adaugă pe ecranul principal</b>.</li>
+        <li>Deschide VibeSync de pe ecran, intră în cont și pornește aici notificările.</li></ol>` : "";
+    const toggle = !why || why === "denied" ? `<button type="button" class="sq-switch" role="switch" aria-checked="${on}" data-act="sq-alerts" aria-label="Notificări când cineva din gașcă se pierde" ${ui.busy ? "disabled" : ""}><i></i></button>` : "";
+    return `<article class="m-card sq-share-card sq-alerts">
+        <div class="m-row"><div><p class="m-name">${ico("bell", 15)} Notificări de la gașcă</p>
+          <p class="m-meta">${esc(text)}</p></div>${toggle}</div>${steps}
+      </article>`;
+  }
+  async function alertsOn() {
+    if (blocked() === "denied") throw new Error(WHY.denied);
+    const ok = await window.vsPush.enable();   /* cere voie: trebuie chemat direct din tap (iOS altfel refuză) */
+    if (!ok) throw new Error(Notification.permission === "denied" ? WHY.denied : "Notificările nu au pornit. Încearcă din nou.");
+    await api("/" + data.code + "/alerts", { on: true });
+  }
+
   function inviteCard() {
     return `<article class="m-card is-invite">
       <span class="m-kicker m-accent">${ico("users", 15)} Invitație</span>
@@ -173,6 +209,12 @@ window.vsPhoneSquad = phone => {
         if (!data) return;
         const on = target.getAttribute("aria-checked") !== "true";
         return run(() => api("/" + data.code + "/where", { ...here(), sharing: on }), on ? "Gașca vede unde ești." : "Gașca nu mai vede unde ești.");
+      }
+      case "sq-alerts": {
+        if (!data) return;
+        const on = target.getAttribute("aria-checked") !== "true";
+        return on ? run(alertsOn, "Gata: află pe loc când cineva din gașcă se pierde.")
+          : run(() => api("/" + data.code + "/alerts", { on: false }), "Nu mai primești notificări de la gașcă.");
       }
       case "sq-lost": return lost(phone.here());
       case "sq-found": return run(() => api("/" + data.code + "/found"), "Alerta s-a închis. Ne bucurăm!");

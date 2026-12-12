@@ -103,7 +103,10 @@ Cameră a telefonului, prin alegerea unei poze.
 - **Gașca mea** (`backend/gasca/`): faci o gașcă și primești un cod de 6 caractere + cod QR (`mobile.html#gasca=COD`);
   până la 12 prieteni. Fiecare alege dacă își arată locul („Sunt aici” de pe hartă). Pe hartă apar fețele prietenilor, iar
   în Amintiri pozele lor au eticheta „Gașca ta”. „M-am pierdut de gașcă” (și SOS-ul de tip „pierdut”) anunță gașca cu
-  locul tău: vibrație, notificare și push (`onSquadUpdated`). Date: `squads/<COD>` și `squads/<COD>/members/<uid>`.
+  locul tău: vibrație și notificare în aplicație. Cine pornește „Notificări de la gașcă” (Gașca mea) primește și push, cu
+  aplicația închisă (`onSquadUpdated`, alegerea la `users/<uid>.squadAlerts`); un tap deschide harta cu drumul până la
+  prieten (`mobile.html#harta=<loc>`). Pe iPhone push-ul merge doar din aplicația adăugată pe ecranul principal
+  (iOS 16.4+); în Safari, cardul arată cum o adaugi. Date: `squads/<COD>` și `squads/<COD>/members/<uid>`.
 - **Remindere** (`backend/remindere/`): pentru fiecare concert salvat se calculează ora la care trebuie să pleci: de la
   concertul salvat dinainte (dacă se termină la timp) sau de unde ești, cu drumul pe jos și aglomerația, plus 0/5/10/15
   minute de rezervă. Apar în Notificări și în program („Pleci la 20:05”); se pot opri pe concert. Serverul trimite push la
@@ -196,7 +199,7 @@ de date din memorie (`backend/teste/firestore-fals.cjs`); `index.js` doar o leag
 | `sendSurprise` `retractSurprise` | apelate (organizator) | Concertul-surpriză, cu push la toți |
 | `setOccupancy` | apelată (organizator) | Ocuparea unei zone, din panou |
 | `occupancySensor` | HTTP `POST` | Senzorii de la porți: `{ zone, crowd }` sau `{ zones: {…} }`, și cozile `{ queues: { loc: minute } }`, cu antetul `X-VibeSync-Key` |
-| `onSquadUpdated` | Firestore | Gașca mea: push la ceilalți din gașcă când cineva s-a pierdut și când intră cineva nou |
+| `onSquadUpdated` | Firestore | Gașca mea: push când cineva s-a pierdut (doar celor cu „Notificări de la gașcă” pornit) și când intră cineva nou |
 | `tickReminders` | în fiecare minut | Push „Pleacă acum spre …” la ora plecării, o singură dată; sare peste reminderele mai vechi de 15 minute |
 | `sendWeatherAlert` `retractWeatherAlert` | apelate (organizator) | Alerta meteo (una activă), cu push la toți, și retragerea ei |
 | `registerPush` | apelată | Tokenul de notificări al dispozitivului, abonat la `festival` (și `organizers`) |

@@ -13,8 +13,9 @@ const TOPICS = { all: "festival", organizers: "organizers" };
 const deviceId = token => crypto.createHash("sha256").update(token).digest("hex").slice(0, 40);
 
 /* Mesajul FCM pentru web: titlul și textul, poza mare (image, opțională: Android și Chrome o arată sub text), linkul pe
-   care îl deschide un tap și cât timp mai are sens (ttl, în secunde). */
-function message({ title, body, link = "", image = "", tag = "", ttl = 3600, data = {} }, site) {
+   care îl deschide un tap și cât timp mai are sens (ttl, în secunde). urgent: livrare imediată și cu telefonul în repaus
+   (Urgency: high), ca la alerta „m-am pierdut de gașcă”; altfel, doar notificările scurte (ttl ≤ 10 min) sunt urgente. */
+function message({ title, body, link = "", image = "", tag = "", ttl = 3600, urgent = false, data = {} }, site) {
   const url = link ? new URL(link, site).toString() : site;
   const picture = image ? new URL(image, site).toString() : "";
   return {
@@ -22,7 +23,7 @@ function message({ title, body, link = "", image = "", tag = "", ttl = 3600, dat
     data: { link: url, tag, ...(picture ? { image: picture } : {}),
       ...Object.fromEntries(Object.entries(data).map(([key, value]) => [key, String(value)])) },
     webpush: {
-      headers: { TTL: String(ttl), Urgency: ttl <= 600 ? "high" : "normal" },
+      headers: { TTL: String(ttl), Urgency: urgent || ttl <= 600 ? "high" : "normal" },
       notification: { icon: new URL("/frontend/assets/mark.svg", site).toString(), image: picture || undefined, tag: tag || undefined, renotify: Boolean(tag) },
       fcmOptions: url.startsWith("https://") ? { link: url } : undefined,
     },

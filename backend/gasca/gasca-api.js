@@ -3,13 +3,15 @@
 /* Backend Gașca mea (Firestore, colecția squads): un grup de prieteni la festival, făcut dintr-un cod de 6 caractere
    (sau din codul QR care îl conține: mobile.html#gasca=COD). În gașcă:
      - fiecare își arată locul (dacă vrea): locul ales pe hartă cu „Sunt aici”, nu GPS-ul;
-     - „M-am pierdut de gașcă” anunță pe loc pe toți ceilalți (și cu push, prin funcția onSquadUpdated);
+     - „M-am pierdut de gașcă” anunță pe loc pe toți ceilalți; cine a pornit „Notificări de la gașcă” primește și push,
+       cu aplicația închisă (funcția onSquadUpdated din backend/functions/src/gasca.js);
      - pozele prietenilor apar primele în Amintiri, cu eticheta „Gașca ta”.
    Datele:
      squads/<COD>                 { name, owner, members: [uid…] (cel mult 12), createdAt, ping: null | { id, uid, name, spot, spotName, at } }
      squads/<COD>/members/<uid>   { name, spot, spotName, sharing, at }
      users/<uid>.squad            codul gașcii tale (ca s-o găsești și pe alt telefon)
-   Căile: GET /api/squad · POST /api/squad (fă o gașcă) · POST /api/squad/<COD>/join|leave|where|ping|found
+     users/<uid>.squadAlerts      true = vrei push când cineva din gașcă se pierde (alegerea ține de cont, nu de telefon)
+   Căile: GET /api/squad · POST /api/squad (fă o gașcă) · POST /api/squad/<COD>/join|leave|where|ping|found|alerts
    Regulile din backend/firebase/firestore.rules: doar membrii văd locurile; fiecare se pune sau se scoate doar pe el. */
 (() => {
   const lib = vsApi.lib;
@@ -18,7 +20,7 @@
   const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   /* fără 0/O și 1/I, ca să nu se încurce la dictat */
   const MAX = 12;
   const CODE = /^[A-Z2-9]{6}$/;
-  const squad = { code: "", data: null, members: [], ready: false, error: "", stop: [] };
+  const squad = { code: "", data: null, members: [], ready: false, error: "", stop: [], alerts: false };
 
   const me = () => {
     const account = lib.fb?.a?.currentUser, user = window.vsAuth?.user;   /* null cât Firebase încă pornește */
@@ -84,6 +86,21 @@
     if (!who) return;
     try { await store().setDoc(store().doc(lib.fb.db, "users", who.uid), { squad: code }, { merge: true }); } catch { /* rămâne pe telefon */ }
   };
+  /* „Notificări de la gașcă”: din cont (users/<uid>.squadAlerts), cu o copie pe telefon cât încă se citește contul. */
+  const ALERTS = "vibesync-squad-alerts:";
+  let alertsFor = "";
+  const writeAlerts = (uid, on) => { try { localStorage.setItem(ALERTS + uid, on ? "1" : "0"); } catch {} };
+  async function loadAlerts() {
+    const who = me();
+    if (!who) { alertsFor = ""; squad.alerts = false; return; }
+    if (alertsFor === who.uid) return;
+    alertsFor = who.uid;
+    try { squad.alerts = localStorage.getItem(ALERTS + who.uid) === "1"; } catch { squad.alerts = false; }
+    try {
+      const value = (await store().getDoc(store().doc(lib.fb.db, "users", who.uid))).data()?.squadAlerts;
+      if (typeof value === "boolean") { squad.alerts = value; writeAlerts(who.uid, value); }
+    } catch { /* fără rețea: rămâne copia de pe telefon */ }
+  }
   const ms = value => value?.toMillis ? value.toMillis() : value ? new Date(value).getTime() : 0;
 
   function publicSquad() {
@@ -98,7 +115,7 @@
         trail: item.sharing === false ? [] : trailOf(item) };
     });
     const ping = squad.data.ping && squad.data.ping.uid ? { ...squad.data.ping, at: ms(squad.data.ping.at), mine: squad.data.ping.uid === who?.uid } : null;
-    return { code: squad.code, name: squad.data.name || "Gașca mea", owner: squad.data.owner, members, ping, max: MAX };
+    return { code: squad.code, name: squad.data.name || "Gașca mea", owner: squad.data.owner, members, ping, max: MAX, alerts: squad.alerts };
   }
 
   /* ---------------- scrierile ---------------- */
@@ -194,9 +211,22 @@
     return reply(200, { ping: null });
   }
 
+  /* Pornește sau oprește push-ul pentru alertele gășcii. Voia de la telefon (vsPush.enable) o cere gasca.js, din tap. */
+  async function setAlerts(code, body) {
+    const who = me();
+    if (!who || code !== squad.code) return failure(409, "Nu ești în gașca asta.");
+    const on = body.on === true;
+    try { await store().setDoc(store().doc(lib.fb.db, "users", who.uid), { squadAlerts: on }, { merge: true }); }
+    catch { return failure(403, "Alegerea nu s-a putut salva. Încearcă din nou."); }
+    squad.alerts = on;
+    writeAlerts(who.uid, on);
+    emit();
+    return reply(200, { alerts: on });
+  }
+
   vsApi.route("squad", async ({ method, id, action, body }) => {
     if (method === "GET") {
-      await ensure();
+      await Promise.all([ensure(), loadAlerts()]);
       return reply(200, { squad: publicSquad(), ready: squad.ready });
     }
     if (!me()) return failure(401, "Intră în cont.");
@@ -208,6 +238,7 @@
     if (action === "where") return where(code, body);
     if (action === "ping") return ping(code, body);
     if (action === "found") return found(code);
+    if (action === "alerts") return setAlerts(code, body);
     return failure(404, "Nu există.");
   });
 
@@ -217,5 +248,5 @@
     friendIds: () => new Set(squad.code && squad.data ? (squad.data.members || []).filter(uid => uid !== me()?.uid) : []),
     normalize,
   };
-  window.vsAuth?.onChange(user => { if (!user) forget(); else if (!squad.code) lib.start().then(ensure).catch(() => {}); });
+  window.vsAuth?.onChange(user => { alertsFor = ""; if (!user) forget(); else if (!squad.code) lib.start().then(ensure).catch(() => {}); });
 })();
