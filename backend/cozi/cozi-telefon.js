@@ -110,5 +110,7 @@ window.vsPhoneQueues = phone => {
   setInterval(async () => { if (!document.hidden) { await load(); if (phone.showing()) phone.render(); } }, 60000);
   window.vsAuth?.ready.then(load).then(() => { if (phone.showing()) phone.render(); });
 
-  return { view, click, mapMarkers, tile, point: id => byId(id), name: id => byId(id)?.name || "" };
+  /* Cel mai bun loc de un anumit fel, cu drum și coadă (Trusa: „Apă și odihnă”). */
+  const nearest = kind => Q.nearest(list, from(), kind)[0] || null;
+  return { view, click, mapMarkers, tile, nearest, point: id => byId(id), name: id => byId(id)?.name || "" };
 };

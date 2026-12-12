@@ -34,7 +34,7 @@ const festivalModel = (() => {
     orbit: { name:"Public Space Theatre", price:229, entry:"Intrarea B", crowd:37, description:"Piața cu spirală de nisip, cu acces inclus în biletul general." },
     neon: { name:"Public Hype Play", price:229, entry:"Intrarea B", crowd:57, description:"Zona de public din fața clădirii cu dom verde." },
     deck: { name:"Public Essence Stage", price:229, entry:"Intrarea A", crowd:36, description:"Zona de public de pe promenada din nord-est." },
-    arena: { name:"Public NIBIRU Arena", price:229, entry:"Intrarea B", crowd:68, description:"Arena cu nisip în raze, cu acces din piațeta centrală." },
+    arena: { name:chosenFestival==="nibiru" ? "Public NIBIRU Arena" : "Public Beach Arena", price:229, entry:"Intrarea B", crowd:68, description:"Arena cu nisip în raze, cu acces din piațeta centrală." },
     chevron: { name:"Public Eclipse Music Spot", price:229, entry:"Intrarea B", crowd:29, description:"Zona mică de public din jurul music spot-ului Eclipse." },
     vip: { ...tickets.vip, name:"Zona VIP", crowd:42, description:"Terasa înălțată din vest, lângă câmpul Beach, Please! Stage, cu bar și toalete separate. Include și Golden Circle." },
   };

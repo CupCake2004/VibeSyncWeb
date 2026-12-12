@@ -12,10 +12,11 @@ const vsPeriods = require("../shared/perioade.js");
 const { Fail, requireOrganizer, iso } = require("./comun");
 const { TOPICS } = require("./push");
 
-/* Notificarea unui moment: titlul, festivalul din text, poza (cale din rădăcina site-ului) și linkul direct la cameră. */
+/* Notificarea unui moment: titlul, textul (cu numele Beach, Please! doar în zilele ediției; altfel oamenii pot fi la oricare
+   dintre festivaluri), poza (cale din rădăcina site-ului) și linkul direct la cameră. */
 function announce(id, startedAt, deadline) {
   const festival = vsPeriods.get(vsPeriods.festivalOn(vsMoments.slot(startedAt).date));
-  return { title: "⚡ E momentul VibeSync! ⚡", body: vsPeriods.sentence(`Ai 2 minute să arăți ce vezi acum la ${festival.name}`),
+  return { title: "⚡ E momentul VibeSync! ⚡", body: vsPeriods.sentence(`Ai 2 minute să arăți ce vezi acum la ${festival.from ? festival.name : "festival"}`),
     image: "/frontend/" + vsPeriods.photoFor(festival.id, id), link: "/frontend/mobile.html#moment", ttl: vsMoments.WINDOW / 1000,
     tag: id, data: { momentId: id, deadline: iso(deadline), festival: festival.id } };
 }

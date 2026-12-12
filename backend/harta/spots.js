@@ -55,3 +55,4 @@ const festivalSpots = (() => {
   };
   return {spots, aid, nearestAid, image, ratio:1086 / 1920, festivals};
 })();
+if (typeof module !== "undefined") module.exports = festivalSpots;

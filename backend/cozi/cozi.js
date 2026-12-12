@@ -23,7 +23,7 @@ const vsQueues = (() => {
   /* Locurile cu coadă (pozițiile sunt demonstrative, pe macheta fiecărui festival). */
   const BEACH = [
     { id: "bar-main", kind: "bar", name: "Barul de la Beach, Please! Stage", x: 29, y: 57, base: 9 },
-    { id: "bar-arena", kind: "bar", name: "Barul NIBIRU Arena", x: 50, y: 54, base: 6 },
+    { id: "bar-arena", kind: "bar", name: "Barul Beach Arena", x: 50, y: 54, base: 6 },
     { id: "bar-essence", kind: "bar", name: "Barul Essence", x: 73, y: 25, base: 4 },
     { id: "food-corner", kind: "food", name: "Food Corner", x: 56, y: 31, base: 11 },
     { id: "food-south", kind: "food", name: "Food trucks de pe faleză", x: 84, y: 40, base: 6 },
@@ -37,7 +37,7 @@ const vsQueues = (() => {
     { id: "gate-north", kind: "gate", name: "Intrarea de nord", x: 26, y: 10, base: 4 },
   ];
   const NIBIRU = BEACH.map(place => ({ ...place, ...({
-    "food-corner": { x: 38, y: 28 }, "bar-main": { x: 28, y: 56, name: "Barul de la scena principală" }, "gate-fast": { x: 86.5, y: 78, name: "Intrarea principală" },
+    "food-corner": { x: 38, y: 28 }, "bar-main": { x: 28, y: 56, name: "Barul de la scena principală" }, "bar-arena": { name: "Barul NIBIRU Arena" }, "gate-fast": { x: 86.5, y: 78, name: "Intrarea principală" },
     "food-south": { x: 83, y: 44 }, "wc-center": { x: 47, y: 44 }, "bar-essence": { x: 72, y: 25 },
   })[place.id] }));
   const places = festival => festival === "nibiru" ? NIBIRU : BEACH;

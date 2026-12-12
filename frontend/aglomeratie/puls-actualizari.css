@@ -5,3 +5,15 @@ div.pulse-bar { cursor: default; }
 div.pulse-bar:hover { translate: none; background: transparent; color: #c7c0cf; }
 .pulse-note { display: flex; align-items: center; gap: 6px; margin-top: auto !important; padding-top: 12px; color: #9e95ab !important; font-size: 12px !important; }
 .pulse-peak-sub { display: block; margin-top: 4px; color: #a99fb6; font-size: 12px; }
+.pulse-ai { grid-column: 1 / -1; display: grid; gap: 12px; }
+.pulse-ai-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.pulse-ai-head > strong { font-size:clamp(28px,4vw,50px); color:#c6ff00; white-space:nowrap; }
+.pulse-ai-head small { font-size: 12px; color: #a99fb6; }
+.pulse-ai-table { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:8px 12px; align-items:center; font-size:13px; }
+.pulse-ai-table > b { text-align:right; white-space:nowrap; }
+.pulse-ai-table small { font-weight:normal; opacity:.78; }
+.pulse-ai-suggestion { padding:12px; border-radius:10px; border:1px solid #ffffff24; background:#ffffff08; font-size:13px; }
+.pulse-ai-how { font-size:13px; line-height:1.5; }
+.pulse-ai-how summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:700; }
+.pulse-ai-how p { margin:0 0 8px; }
+@media (max-width:480px) { .pulse-ai-table { font-size:12px; gap:8px; } }

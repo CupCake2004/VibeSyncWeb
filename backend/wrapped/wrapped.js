@@ -112,7 +112,7 @@ const vsWrapped = (() => {
     for (const post of posts) {
       if (!post || post.authorId !== uid || post.pending) continue;
       const t = ms(post.createdAt);
-      if (t && festOf(t) === festival) list.push({ t, spot: places[post.stage] ? post.stage : "", post });
+      if (t && P.ofPost(post, dayOf(t)) === festival) list.push({ t, spot: places[post.stage] ? post.stage : "", post });
     }
     for (const item of here) {
       const t = ms(item?.t), spot = item?.s || item?.spot;

@@ -9,7 +9,8 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
 const root = path.join(__dirname, "..", "..");
-const python = ["python3", "python"].find(cmd => !spawnSync(cmd, ["--version"]).error);
+/* Pe Windows, „python3” poate fi doar scurtătura spre Microsoft Store: pornește, dar iese cu eroare. De aceea contează codul. */
+const python = ["python3", "python"].find(cmd => spawnSync(cmd, ["--version"]).status === 0);
 
 test("the green theme is up to date with the CSS it is generated from", { skip: !python && "Python lipsește" }, () => {
   const run = spawnSync(python, [path.join(root, "instrumente", "tema-verde.py"), "--check"], { cwd: root, encoding: "utf8" });

@@ -67,7 +67,7 @@
       .sort((a, b) => a.at.localeCompare(b.at));
     return { id: item.id, authorId: item.authorId, author: item.author, role: item.role, stage: item.stage, day: item.day,
       caption: item.caption, photo: item.photo, selfie: item.selfie || "", momentId: item.momentId || "", late: item.late || 0,
-      createdAt: iso(item.createdAt), likes: item.likes || [], reactions, comments: item.comments || [] };
+      festival: item.festival || "", createdAt: iso(item.createdAt), likes: item.likes || [], reactions, comments: item.comments || [] };
   }
   const signedIn = () => {
     const account = lib.fb.a.currentUser;
@@ -128,7 +128,8 @@
     if (moment && live.memories.docs.some(entry => entry.id === ref.id)) return failure(409, "Ai postat deja la momentul ăsta.");
     const base = `memories/${me.uid}/${ref.id}`;
     const [photo, selfie] = await Promise.all([put(base + ".jpg", body.image), withSelfie ? put(base + "-front.jpg", body.selfie) : ""]);
-    const post = { authorId: me.uid, author: me.name || "Participant", role: me.role === "organizer" ? "organizer" : "participant",
+    const festival = body.festival === "nibiru" || body.festival === "beach_please" ? body.festival : "";
+    const post = { ...(festival ? { festival } : {}), authorId: me.uid, author: me.name || "Participant", role: me.role === "organizer" ? "organizer" : "participant",
       stage: clean(body.stage, 20), day: clean(body.day, 4), caption: clean(body.caption, 300), photo, photoPath: base + ".jpg",
       ...(withSelfie ? { selfie, selfiePath: base + "-front.jpg" } : {}),
       momentId: moment ? moment.id : "", late: moment ? Math.max(0, Math.floor((Date.now() - ms(moment.deadline)) / 1000)) : 0,
@@ -147,7 +148,7 @@
       /* Regulile publicate în Firebase sunt cele vechi (fără selfie separat și reacții): poza pleacă la fel ca înainte,
          cu selfie-ul lipit în colț. După `firebase deploy --only firestore:rules`, merge varianta nouă. */
       const legacy = { ...post };
-      delete legacy.selfie; delete legacy.selfiePath; delete legacy.reactions;
+      delete legacy.selfie; delete legacy.selfiePath; delete legacy.reactions; delete legacy.festival;
       if (withSelfie) {
         await remove(base + ".jpg");
         legacy.photo = await put(base + ".jpg", await compose(body.image, body.selfie));

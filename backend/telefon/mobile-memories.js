@@ -4,9 +4,8 @@
    La un minut surpriză din fiecare oră (backend/amintiri/momente.js) toți primesc alerta: 2 minute ca să facă poza dublă,
    camera din spate și selfie-ul. Pozele celorlalți de la moment stau blurate până o pui pe a ta. Reacțiile sunt emoji,
    cu inițiala ta (selfie-ul nu devine poză de profil). Totul stă în Firebase (Firestore + Storage), prin api.js.
-   Fiecare festival își are perioada (backend/amintiri/perioade.js): la Beach, Please! se postează doar pe 7–11 iulie, la
-   NIBIRU în rest. Ecranul arată pozele festivalului ales în header; în afara perioadei lui nu se postează, iar alerta
-   momentului duce la festivalul de acum.
+   Se postează oricând, la festivalul ales în header (Beach, Please! sau NIBIRU); poza ține minte festivalul, iar ecranul
+   arată doar pozele lui (backend/amintiri/perioade.js, ofPost).
    Fișierele: mobile-memories.js (feed-ul, poarta, alerta, reacțiile, comentariile), memories-camera.js (camera),
    memories-profile.js (Amintirile mele: seria și calendarul oră cu oră). Poza dublă: backend/amintiri/dual-photo.js.
    Stilul: frontend/telefon/amintiri-telefon.css și frontend/amintiri/dual-photo.css.
@@ -28,9 +27,9 @@ window.vsPhoneMemories = phone => {
   const stageName = id => stages[id]?.name || "Alt loc";
   /* Perioadele: festivalul de acum (după ora serverului) și dacă la festivalul ales se poate posta azi. */
   const today = () => T.slot(serverNow()).date;
-  const nowFest = () => P.get(P.festivalOn(today()));
-  const postingOpen = () => P.canPost(FEST, today());
-  const inFest = post => P.festivalOn(T.hourOf(post).date) === FEST;
+  /* Se postează oricând, la festivalul ales în header: poza îl ține minte. */
+  const nowFest = () => P.get(FEST);
+  const inFest = post => P.ofPost(post, T.hourOf(post).date) === FEST;
   const momentPhoto = id => P.photoFor(nowFest().id, id || "");
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const buzz = (pattern = 10) => { try { navigator.userActivation?.hasBeenActive && navigator.vibrate?.(pattern); } catch { /* fără vibrație */ } };
@@ -173,20 +172,6 @@ window.vsPhoneMemories = phone => {
     return [...to].map((digit, index) => digit === from[index] ? digit
       : `<span class="mx-roll"><span class="mx-roll-in"><span aria-hidden="true">${from[index].trim() || "&nbsp;"}</span><span>${digit}</span></span></span>`).join("");
   }
-  /* În afara perioadei festivalului ales nu se postează: explicăm de ce și ducem la festivalul de acum. */
-  function closedNote() {
-    const here = P.get(FEST), now = nowFest();
-    const title = P.days(FEST) ? `La ${here.name} se postează doar pe ${P.rangeText(FEST)}.`
-      : P.sentence(`Pe ${P.rangeText(now.id)} pozele se pun la ${now.name}`);
-    /* Festivalul s-a încheiat: dacă ai poze de acolo, recapul tău e gata. */
-    const recap = user() && mine().some(inFest) ? `<button type="button" class="rc-card" data-act="mem-recap"><span aria-hidden="true">✨</span>
-      <span><b>Recapul tău de la ${esc(here.name)} e gata</b><small>Momentele, scena ta, ora ta și titlul tău.</small></span><i aria-hidden="true">→</i></button>` : "";
-    /* … și Wrapped-ul: drumul tău pe machetă, cu gașca. */
-    const wrapped = user() && typeof vsWrappedFilm !== "undefined" ? vsWrappedFilm.card({ festival: FEST, attr: 'data-act="mem-wrapped"', ready: true }) : "";
-    return `<div class="mx-closed" role="note">${ico("calendar", 22)}
-      <b>${esc(title)}</b><span>Acum e perioada ${esc(now.name)}: momentele de acum se postează acolo.</span>
-      <button type="button" class="mx-pill" data-act="mem-fest" data-id="${now.id}">Treci la ${esc(now.name)}</button></div>${wrapped}${recap}`;
-  }
   /* Wrapped-ul de la festivalul ales (backend/wrapped/): toate pozele (și ale gășcii), jurnalul locurilor de pe telefon. */
   function openWrapped() {
     if (typeof vsWrappedFilm === "undefined") return;
@@ -256,10 +241,10 @@ window.vsPhoneMemories = phone => {
     if (!mem.loaded) return '<p class="mx-empty">Se încarcă…</p>';
     if (mem.offline) return '<p class="mx-empty">Nu există legătură cu Firebase. Verifică internetul.<br><button type="button" class="mx-link" data-act="mem-retry">Încearcă din nou</button></p>';
     const own = myMomentPost();
-    if (mem.tab === "now" && postingOpen()) {
+    if (mem.tab === "now") {
       /* Pozele gășcii tale (backend/gasca) vin primele. */
       const mates = friends();
-      const list = mem.moment ? allPosts().filter(post => post.momentId === mem.moment.id && post !== own)
+      const list = mem.moment ? allPosts().filter(post => post.momentId === mem.moment.id && post !== own && inFest(post))
         .sort((a, b) => Number(mates.has(b.authorId)) - Number(mates.has(a.authorId))) : [];
       if (list.length) return list.map(postCard).join("");
       const text = !mem.moment ? "Încă nu a fost niciun moment azi. Pune o amintire până vine primul."
@@ -274,8 +259,7 @@ window.vsPhoneMemories = phone => {
     const list = allPosts().filter(post => post !== own && inFest(post))
       .map(post => ({ post, slot: T.hourOf(post) }))
       .sort((a, b) => T.hourStart(b.slot.date, b.slot.hour) - T.hourStart(a.slot.date, a.slot.hour) || Date.parse(b.post.createdAt) - Date.parse(a.post.createdAt));
-    /* Festivalul închis și fără poze: cardul de sus (closedNote) spune deja tot, deci nu-l repetăm aici. */
-    if (!list.length) return postingOpen() ? '<p class="mx-empty">Încă nu e nicio poză. Fii primul!</p>' : "";
+    if (!list.length) return '<p class="mx-empty">Încă nu e nicio poză. Fii primul!</p>';
     let key = "", html = "";
     for (const { post, slot: hour } of list) {
       const next = hour.date + "-" + hour.hour;
@@ -289,7 +273,6 @@ window.vsPhoneMemories = phone => {
     if (mem.view === "profile") return profile.view();
     const me = user();
     const count = mem.moment ? allPosts().filter(post => post.momentId === mem.moment.id).length : 0;
-    const open = postingOpen();
     const info = mem.moment && count ? `${plural(count, "poză", "poze")} la momentul de la ${T.time(mem.moment.startedAt)}` : "";
     /* Sus, ca pe site (Amintiri · Pozele festivalului): festivalul, câte poze și câți oameni, perioada; alături gașca și
        amintirile tale. Dedesubt, ce e doar pe telefon: momentul de acum, poza ta și pozele celorlalți. */
@@ -307,13 +290,14 @@ window.vsPhoneMemories = phone => {
           ${me ? `<button type="button" class="mx-me" data-act="mem-profile" aria-label="Amintirile mele">${vsDual.face(me.name, "is-32")}</button>` : ""}
         </div>
       </header>
-      ${open ? `<div class="mx-tabs" role="tablist" aria-label="Ce poze vezi" style="--i:${mem.tab === "now" ? 0 : 1}">
+      <div class="mx-tabs" role="tablist" aria-label="Ce poze vezi" style="--i:${mem.tab === "now" ? 0 : 1}">
         <button type="button" role="tab" data-act="mem-tab" data-id="now" aria-selected="${mem.tab === "now"}">Acum</button>
         <button type="button" role="tab" data-act="mem-tab" data-id="all" aria-selected="${mem.tab === "all"}">Oră cu oră</button>
         <span class="mx-tabs-line" aria-hidden="true"></span>
       </div>
       <div class="mx-status-row">${status()}${info ? `<p class="mx-next">${info}</p>` : ""}${mem.next ? `<p class="mx-next">Următorul moment: ${T.nextText(mem.next, serverNow())}</p>` : ""}</div>
-      ${slot()}` : closedNote()}
+      ${me ? `<button type="button" class="mx-pill mx-shoot" data-act="mem-new">${ico("camera", 18)}Fă o poză acum</button>` : ""}
+      ${slot()}
       <section class="mx-feed" aria-label="Postări">${feed()}</section>
     </div>`;
   }
@@ -415,12 +399,6 @@ window.vsPhoneMemories = phone => {
 
   /* ---------- captura: camera (memories-camera.js), apoi zborul pozei în „Momentul tău” ---------- */
   function startCapture(fromMoment) {
-    /* La festivalul ales nu e perioada lui: alerta momentului duce la festivalul de acum, direct la cameră. */
-    if (!postingOpen()) {
-      if (fromMoment) return phone.switchFestival(nowFest().id, "#moment");
-      toast(P.days(FEST) ? `La ${P.get(FEST).name} se postează doar pe ${P.rangeText(FEST)}.` : P.sentence(`Acum se postează la ${nowFest().name}`));
-      return;
-    }
     if (!user()) { mem.after = fromMoment ? "capture" : "new"; return openLogin("in"); }
     const moment = mem.moment;
     if (fromMoment && moment && postedTo(moment.id)) { toast("Ai postat deja la momentul ăsta."); return; }
@@ -447,7 +425,7 @@ window.vsPhoneMemories = phone => {
     const started = performance.now();
     const before = streak();
     const late = cap.momentId ? lateFor(cap.momentId) : 0;
-    mem.pending = { id: "pending-" + Date.now(), pending: true, authorId: me.uid, author: me.name, role: me.role, stage: cap.stage,
+    mem.pending = { id: "pending-" + Date.now(), pending: true, festival: FEST, authorId: me.uid, author: me.name, role: me.role, stage: cap.stage,
       day: M.today, caption: cap.caption, photo: cap.back, selfie: cap.front, momentId: cap.momentId, late,
       createdAt: new Date(serverNow()).toISOString(), likes: [], reactions: [], comments: [] };
     const intoSlot = Boolean(cap.momentId) && cap.momentId === mem.moment?.id;
@@ -473,7 +451,7 @@ window.vsPhoneMemories = phone => {
       if (intoSlot && late >= T.LATE_STAMP) setTimeout(() => target?.insertAdjacentHTML("beforeend", vsDual.stamp("Târziu", "is-slam")), 100);
     });
     try {
-      const post = await send("/api/memories", { image: cap.back, selfie: cap.front || "", caption: cap.caption, stage: cap.stage, day: M.today, momentId: cap.momentId });
+      const post = await send("/api/memories", { image: cap.back, selfie: cap.front || "", caption: cap.caption, stage: cap.stage, day: M.today, momentId: cap.momentId, festival: FEST });
       if (!post) throw new Error("Intră în cont ca să postezi.");
       /* Pozele din Firebase se încarcă întâi în fundal, ca înlocuirea să nu clipească. */
       await Promise.all([post.photo, post.selfie].filter(Boolean).map(src => { const image = new Image(); image.src = src; return image.decode().catch(() => {}); }));
@@ -570,7 +548,6 @@ window.vsPhoneMemories = phone => {
         dismissBanner();
         return startCapture(true);
       case "mem-tab": return setTab(id);
-      case "mem-fest": return phone.switchFestival(id);
       case "mem-retry": mem.loaded = false; return render();
       case "mem-profile": mem.view = "profile"; window.scrollTo(0, 0); return render();
       case "mem-feed": mem.view = "feed"; window.scrollTo(0, 0); return render();
@@ -622,11 +599,11 @@ window.vsPhoneMemories = phone => {
     return true;
   }
   const captureFromLink = () => { if (user() && mem.moment?.active && !postedTo(mem.moment.id) && !camera.isOpen()) startCapture(true); };
-  /* Notificarea e a festivalului de acum: dacă în header e ales celălalt, aplicația trece singură pe cel de acum. */
-  const toNowFest = () => { if (postingOpen()) return false; phone.switchFestival(nowFest().id, "#moment"); return true; };
-  const deepLink = fromLink() && !toNowFest();
+  /* Linkul #poza: Amintiri și direct camera (sau întâi intrarea în cont). */
+  if (location.hash === "#poza") { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => { phone.goTo("memories"); Promise.resolve(window.vsAuth?.ready).then(() => startCapture(false)); }, 0); }
+  const deepLink = fromLink();
   if (deepLink) setTimeout(() => phone.goTo("memories"), 0);
-  window.addEventListener("hashchange", () => { if (fromLink() && !toNowFest()) { phone.goTo("memories"); loadMoment().then(captureFromLink); } });
+  window.addEventListener("hashchange", () => { if (fromLink()) { phone.goTo("memories"); loadMoment().then(captureFromLink); } });
   loadPosts().then(loadMoment).then(() => { if (deepLink) captureFromLink(); });
 
   /* posts: pozele, pentru „Ce ai făcut” (pagina de pe site, amintiri/amintiri.js), care le pune pe machetă. */

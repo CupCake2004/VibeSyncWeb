@@ -20,6 +20,9 @@
   let queues = null;
   /* Vremea și alertele meteo (backend/meteo/meteo-telefon.js). */
   let weather = null;
+  /* Trusa de festival (backend/trusa/trusa-telefon.js), pornită mai jos. */
+  let kit = null;
+  let crowdSnapshot = null, forecastEnabled = false;
   const {spots: SPOTS, nearestAid, image: MAP_IMAGE, ratio: MAP_RATIO} = festivalSpots;
   const ico = (name, size = 18) => typeof icon === "function" ? icon(name, size) : "";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -52,7 +55,10 @@
   if (!Array.isArray(own.seen)) own.seen = [];
   const ui = {sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
-  const saveOwn = () => writeKey(OWN, own);
+  const SOS_SCOPED = "vibesync-phone-sos-festivals";
+  const savedSos = readKey(SOS_SCOPED);
+  own.sos = Object.hasOwn(savedSos, M.festival) ? savedSos[M.festival] : own.sos?.festival && own.sos.festival !== M.festival ? null : own.sos;
+  const saveOwn = () => { writeKey(OWN, own); writeKey(SOS_SCOPED, { ...readKey(SOS_SCOPED), [M.festival]: own.sos }); };
   const spotName = id => stages[id]?.name || SPOTS[id]?.name || queues?.name(id) || id;
   /* Un punct de pe hartă: un loc al festivalului sau un loc cu coadă (cozi live). */
   const pointOf = id => SPOTS[id] || queues?.point(id) || null;
@@ -227,9 +233,9 @@
     const active = Boolean(sosOpen(own.sos));
     $sos.hidden = !(active || festivalOpen());
     $sos.classList.toggle("is-active", active);
-    const unsent = active && own.sos?.status === "netrimis";
+    const unsent = active && !own.sos?.id;
     $sos.classList.toggle("is-discreet", active && !unsent && Boolean(own.sos?.discreet));
-    $sos.innerHTML = `${ico("alert",15)}<span>${!active ? "SOS" : unsent ? "Netrimis" : own.sos?.discreet ? "Trimis" : "SOS activ"}</span>`;
+    $sos.innerHTML = `${ico("alert",15)}<span>${!active ? "SOS" : unsent ? "Neconfirmat" : own.sos?.discreet ? "Trimis" : "SOS activ"}</span>`;
   }
 
   /* Pagina site-ului pe care o arată acum telefonul (Program, Bilete, Contul meu, Artiști, Ghid), sau "". */
@@ -293,6 +299,10 @@
     const from = ui.targetKind === "sos" && own.sos ? SPOTS[own.sos.spot] : here;
     /* grila liniei are proporțiile machetei, ca linia să nu se deformeze */
     const H = 100 * MAP_RATIO, at = p => `${p.x.toFixed(2)} ${(p.y * MAP_RATIO).toFixed(2)}`;
+    const forecast = forecastEnabled && typeof vsIntelligence !== "undefined" ? vsIntelligence.simulate({ festival:M.festival,
+      zones:Object.fromEntries(Object.entries(zones).map(([id,z])=>[id,{...z,crowd:crowdSnapshot?.zones?.[id]?.crowd ?? z.crowd}])),
+      stages, spots:SPOTS, shows:shows(), clock }) : null;
+    const heat = forecast ? Object.values(forecast.zones).map(z=>`<circle cx="${z.x}" cy="${z.y*MAP_RATIO}" r="${4+z.forecast/18}" fill="${M.crowdLevel(z.forecast).color}" opacity=".48"/><circle cx="${z.x}" cy="${z.y*MAP_RATIO}" r="${2+z.forecast/28}" fill="${M.crowdLevel(z.forecast).color}" opacity=".52"/>`).join("") : "";
     const d = target && from ? `M${at(from)} L${at(target)}` : "";
     const tone = ui.targetKind === "sos" ? "is-sos" : "";
     const line = d ? `<path class="m-route-glow ${tone}" d="${d}"/><path class="m-route ${tone}" d="${d}"/>` : "";
@@ -304,7 +314,7 @@
         <div class="m-map${ui.zoom > 1 ? " is-zoomed" : ""}" id="m-map" aria-label="Macheta festivalului văzută de sus">
           <div class="m-map-inner" style="--z:${ui.zoom}">
             <img src="${MAP_IMAGE}" alt="" width="1920" height="1086">
-            <svg viewBox="0 0 100 ${H.toFixed(2)}" aria-hidden="true">${line}</svg>
+            <svg viewBox="0 0 100 ${H.toFixed(2)}" aria-hidden="true">${heat}${line}</svg>
             ${markers}
             ${ui.mapFilter === "queue" && queues ? queues.mapMarkers() : ""}
             ${squad ? squad.mapDots() : ""}
@@ -316,15 +326,29 @@
           <i class="m-mini-view"></i>
           ${here ? `<b class="m-mini-me" style="--x:${here.x};--y:${here.y}"></b>` : ""}
         </button>
-        <div class="m-map-tools"><button type="button" data-act="zoom-in" aria-label="Mărește">+</button><button type="button" data-act="zoom-out" aria-label="Micșorează">−</button></div>
+        <div class="m-map-tools"><button type="button" data-act="forecast" aria-label="Prognoză +15 min (model)" aria-pressed="${forecastEnabled}">${ico("signal",19)}</button><button type="button" data-act="zoom-in" aria-label="Mărește">+</button><button type="button" data-act="zoom-out" aria-label="Micșorează">−</button></div>
       </div>
+      ${forecast ? '<p class="m-meta m-forecast-note">Prognoză +15 min (model) · verde / galben / roșu · nu este o măsurare reală.</p>' : ""}
       ${homeSections()}`;
+  }
+  async function refreshCrowd() {
+    if (document.hidden) return;
+    if(navigator.onLine===false){if(crowdSnapshot){crowdSnapshot=null;live.pulse=null;if(own.tab==="map")forecastEnabled?render():window.vsPhoneHome?.();}return;}
+    try {
+      const response = await vsApi("/api/pulse", {body:{updates:shared.updates,demand:shared.demand}});
+      if (!response.ok) return;
+      const data = await response.json();
+      const changed = JSON.stringify(crowdSnapshot?.zones) !== JSON.stringify(data.zones);
+      crowdSnapshot = data;
+      if (typeof window.vsPhoneHome === "function") { live.pulse = data; if (changed && own.tab === "map") forecastEnabled ? render() : window.vsPhoneHome(); }
+    } catch { crowdSnapshot=null;live.pulse=null;if(own.tab==="map")forecastEnabled?render():window.vsPhoneHome?.(); }
   }
   /* Sub hartă, ca pe pagina principală a site-ului: Ce urmează pe scene, cele șase scene, Pulsul festivalului și
      footer-ul festivalului. Le desenează codul site-ului (acasa/acasa.js, aglomeratie/puls.js), prin pagini-telefon.js. */
   const homeSections = () => `
       <div id="m-home" class="m-home">
-        <section id="festival-story" class="festival-story" aria-labelledby="festival-story-title"><div id="story-content"></div></section>
+        <!-- Programul e doar în tabul Program: aici rămâne cutia ascunsă, pe care o umple codul comun cu site-ul. -->
+        <section id="festival-story" hidden style="display:none"><div id="story-content"></div></section>
         <section id="festival-interlude" class="festival-interlude" aria-labelledby="festival-interlude-title">
           <h2 id="festival-interlude-title">Șase scene.<br><em>Un singur loc de explorat.</em></h2>
         </section>
@@ -631,6 +655,8 @@
     if (ui.more === "guide") return subPage("Mai multe", pageHead("guide"));
     if (ui.more === "live") return subPage("Mai multe", viewLive());
     if (ui.more === "cozi") return subPage("Mai multe", queues ? queues.view() : "");
+    if (ui.more === "routejournal") return subPage("Mai multe", viewRouteJournal());
+    if (ui.more === "trusa") return subPage("Mai multe", kit ? kit.view() : "");
     const live = shows().filter(show => show.status === "live");
     const week = typeof festivalWeek !== "undefined" ? festivalWeek : null;
     const guide = typeof pageIntro === "function" ? pageIntro("guide").heading : "Ghidul <span>festivalului</span>";
@@ -638,10 +664,11 @@
     const tiles = [
       ["artists", "music", week ? week.heading : "Artiștii <span>festivalului</span>", week ? `${esc(week.kind)} · ${esc(week.range)} · ${week.count} de artiști` : "Cine cântă la festival", "var(--m-accent)"],
       ["guide", "compass", guide, "Cum ajungi, camping, siguranță, întrebări", "var(--m-teal)"],
-      ["live", "equalizer", "Acum pe <span>scenă</span>", `${live.length} ${live.length === 1 ? "scenă cântă" : "scene cântă"} acum`, "#7df0b4"],
       ["surprise", "sparkle", "Concert-<span>surpriză</span>", surprise ? `${esc(surprise.artist)} · ${surprise.start}` : "Niciunul anunțat acum", "#d9a6ff"],
       ["gasca", "users", "Gașca <span>mea</span>", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod", "#ff9fd8"],
       ["cozi", "clock", "Cozi <span>acum</span>", queues ? queues.tile() : "Baruri, mâncare, toalete", "var(--m-gold)"],
+      ["trusa", "compass", "Trusa de <span>festival</span>", kit ? kit.tile() : "Unelte pentru festival", "#b6ff3b"],
+      ["routejournal", "route", "Jurnal <span>GPS</span>", "Statistici personale pentru Wrapped", "var(--m-teal)"],
     ];
     return `
       <div class="m-intro"><p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p><h1 class="m-title">Mai <span>multe</span></h1><p class="m-lead">${esc(FEST.name)} · ${clock}</p></div>
@@ -652,6 +679,30 @@
       ${weather ? weather.card() : ""}
       ${window.vsLang ? `<section class="m-card m-lang" aria-label="Limba · Language"><span><b>Limba aplicației</b><small translate="no">Română · English</small></span>${vsLang.switcher()}</section>` : ""}`;
   }
+  const routeOwner=()=>window.vsAuth?.user?.uid||"guest";
+  function viewRouteJournal(){
+    const tracker=window.vsRouteTracker,s=tracker?.read(M.festival,routeOwner());
+    if(!s)return '<p class="m-meta">Jurnalul GPS nu este disponibil.</p>';
+    return `<div class="m-intro"><h1 class="m-title">Jurnal <span>GPS</span></h1><p class="m-lead">Statistici personale pentru Wrapped</p></div>
+      <article class="m-card"><p class="m-name">Măsurători ale telefonului</p><p class="m-meta">Pornește doar dacă vrei. Coordonatele nu sunt salvate și nu pleacă la Firebase. Se păstrează numai statistici pe acest dispozitiv.</p>
+        <p class="m-meta">Stare: <b id="m-route-state">${esc(tracker.state())}</b></p>
+        <div class="m-row"><div><span class="m-label">GPS filtrat</span><p class="m-name" id="m-route-km">${(s.meters/1000).toFixed(2)} km</p></div><div><span class="m-label">Pași estimați</span><p class="m-name" id="m-route-steps">${Math.round(s.steps)}</p></div></div>
+        <p class="m-meta" id="m-route-samples">${s.samples} măsurători GPS · ${Math.round(s.coveredMs/60000)} min acoperite</p>
+        <p class="m-meta">Estimări, nu măsurători de precizie. Senzorii se opresc când aplicația nu mai este vizibilă. Jurnalul nu transmite SOS.</p>
+        <button class="m-btn" id="m-route-start" data-act="route-start" ${tracker.active()?"disabled":""}>Pornește jurnalul GPS</button>
+        <button class="m-btn is-ghost" id="m-route-stop" data-act="route-stop" ${tracker.active()?"":"disabled"}>Oprește jurnalul</button>
+        <button class="m-btn is-ghost" data-act="route-clear">Șterge statisticile locale</button></article>`;
+  }
+  function updateRouteJournal(){
+    const t=window.vsRouteTracker, label=root.querySelector("#m-route-state");if(!t||!label)return;
+    const s=t.read(M.festival,routeOwner());label.textContent=t.state();
+    root.querySelector("#m-route-km").textContent=(s.meters/1000).toFixed(2)+" km";
+    root.querySelector("#m-route-steps").textContent=Math.round(s.steps);
+    root.querySelector("#m-route-samples").textContent=`${s.samples} măsurători GPS · ${Math.round(s.coveredMs/60000)} min acoperite`;
+    root.querySelector("#m-route-start").disabled=t.active();root.querySelector("#m-route-stop").disabled=!t.active();
+  }
+  window.addEventListener("vs-route-tracker",updateRouteJournal);
+  window.vsAuth?.onChange(()=>window.vsRouteTracker?.stop());
   /* O pagină din Cont sau din Mai multe, cu butonul înapoi. */
   const subPage = (back, html) => `
     <button type="button" class="m-back" data-act="back">${ico("back",16)}${esc(back)}</button>${html}`;
@@ -683,11 +734,13 @@
      „Prim ajutor” din locul în care ești. Apăsările din același loc se adună într-un incident. */
   const sosTypes = {aid:"Prim ajutor", lost:"M-am pierdut de grup", security:"Securitate"};
   const sosStatus = {
-    nou: ["Trimis · echipa a fost anunțată", "m-gold"],
+    nou: ["Înregistrat în sistem · așteaptă echipa", "m-gold"],
     "echipa-trimisa": ["Echipa e pe drum", "m-accent"],
     rezolvat: ["Rezolvat", "m-teal"],
     anulat: ["Anulat", "m-muted"],
-    netrimis: ["Nu s-a putut trimite", "m-red"],
+    netrimis: ["Neconfirmat · retransmitere la reconectare", "m-red"],
+    "se-trimite": ["Se trimite · încă neconfirmat", "m-red"],
+    expirat: ["Retransmitere oprită · necesită reconfirmare", "m-red"],
   };
   const sosOpen = sos => sos && !["rezolvat","anulat"].includes(sos.status);
   const sosLine = sos => { const [label, tone] = sosStatus[sos.status] || sosStatus.nou; return `<span class="m-kicker ${tone}">${label}</span>`; };
@@ -699,18 +752,18 @@
       <article class="m-card is-sos">
         ${sosLine(sos)}
         <p class="m-name">SOS · ${esc(sosTypes[sos.type])}</p>
-        <p class="m-meta">${esc(spotName(sos.spot))} · trimis la ${esc(sos.at)}${sos.id ? ` · ${sos.count || 1} ${sos.count > 1 ? "persoane" : "persoană"}` : ""}</p>
+        <p class="m-meta">${esc(spotName(sos.spot))} · solicitat la ${esc(sos.at)}${sos.id ? ` · ${sos.count || 1} ${sos.count > 1 ? "persoane" : "persoană"}` : ""}</p>
         ${sos.stagePause ? `<p class="m-meta m-gold">Concertul de pe ${esc(spotName(sos.spot))} e oprit. Faceți loc echipei.</p>` : ""}
         <button type="button" class="m-link" data-act="sos">Vezi solicitarea ${ico("chevron",14)}</button>
       </article>`;
   }
   const BANNER_112 = `<div class="m-112"><b>Urgență gravă? Sună la 112.</b><span class="m-meta">SOS-ul de aici anunță echipa festivalului, nu înlocuiește 112.</span></div>`;
-  /* Fără semnal: 112 merge oricând; dacă festivalul are un număr pentru SMS (VIBESYNC_SETTINGS.sosSms), mesajul e gata scris. */
+  /* Dacă există un număr pentru SMS, compunem mesajul; nici apelul, nici SMS-ul nu sunt garantate fără semnal. */
   function noSignal(type, spot) {
     const sms = window.VIBESYNC_SETTINGS?.sosSms;
     const text = `SOS VibeSync · ${sosTypes[type] || sosTypes.aid} · ${spotName(spot)} · ${clock}`;
     return `<div class="m-nosignal"><b>Fără semnal?</b>
-        <span class="m-meta">Apelul la 112 merge și cu semnal slab.${sms ? " Sau trimite echipei un SMS gata scris, cu locul tău." : ""}</span>
+        <span class="m-meta">Încearcă 112 dacă există o rețea mobilă disponibilă. Dacă apelul nu reușește, cere ajutor direct personalului.${sms ? " Sau încearcă SMS către echipă, cu locul tău." : ""}</span>
         <a class="m-btn is-red" href="tel:112">${ico("alert",17)}Sună la 112</a>
         ${sms ? `<a class="m-btn is-ghost" href="sms:${esc(sms)}?&body=${encodeURIComponent(text)}">Trimite SMS echipei</a>` : ""}</div>`;
   }
@@ -719,6 +772,7 @@
     const sos = own.sos;
     if (sos) {
       const closed = !sosOpen(sos);
+      const pending = !sos.id && !closed;
       openSheet(`
         ${sheetHead("SOS · " + sosTypes[sos.type], sosLine(sos))}
         ${sos.stagePause ? `<div class="m-pause"><b>Concertul a fost oprit.</b><span>Organizatorul a cerut pauză pe ${esc(spotName(sos.spot))}. Faceți loc echipei de prim ajutor.</span></div>` : ""}
@@ -726,16 +780,18 @@
         <article class="m-card is-sos">
           <p class="m-meta">Locul: <b>${esc(spotName(sos.spot))}</b></p>
           ${sos.id ? `<p class="m-meta">${crowdLine(sos)}</p>` : ""}
-          ${sos.discreet && !closed ? '<p class="m-meta m-discreet-note">Alertă discretă: echipa vine fără să atragă atenția. Poți ține telefonul cu ecranul în jos.</p>' : ""}
-          <p class="m-meta">${sos.status === "netrimis" ? "Alerta nu a ajuns la echipă. Sună la 112 sau cere ajutorul celui mai apropiat membru al echipei."
+          ${sos.discreet && !closed ? '<p class="m-meta m-discreet-note">Telefonul rămâne discret, fără sunet și vibrații. ' + (pending || sos.direct ? "Protocolul discret al echipei nu este confirmat." : "Echipa a primit solicitarea discretă în sistem.") + '</p>' : ""}
+          <p class="m-meta">${pending ? "Nu există încă o confirmare de primire. Nu aștepta retransmiterea: sună la 112 sau cere ajutor direct personalului."
             : sos.status === "echipa-trimisa" ? "Echipa de prim ajutor vine spre voi. Rămâneți în locul ales, dacă puteți, și faceți-i loc."
             : sos.status === "rezolvat" ? "Echipa a închis solicitarea."
             : sos.status === "anulat" ? "Solicitarea a fost anulată."
-            : "Organizatorul vede alerta pe harta live și trimite echipa de prim ajutor."}</p>
+            : "Solicitarea este înregistrată pe server. Așteaptă confirmarea echipei."}</p>
+          ${pending ? `<p class="m-meta">${sos.storage === false ? "Stocarea durabilă nu este disponibilă pe acest telefon." : sos.status === "expirat" ? "Alerta este veche. Reconfirmă doar dacă situația persistă." : "Alerta rămâne local și se reîncearcă cât aplicația este deschisă."}</p>` : ""}
+          ${pending && sos.mesh ? `<p class="m-meta">${sos.relayed ? "Un telefon cu internet din apropiere a dus cererea mai departe. Aștept confirmarea serverului." : "Cererea a plecat și prin telefoanele VibeSync din jur, până ajunge la unul cu internet."}</p>` : ""}
         </article>
-        ${sos.status === "netrimis" ? `<button type="button" class="m-btn is-red" data-act="sos-retry">${ico("alert",17)}Încearcă din nou</button>${noSignal(sos.type, sos.spot)}` : ""}
+        ${pending ? `<button type="button" class="m-btn is-red" data-act="sos-retry" ${ui.sending ? "disabled" : ""}>${ico("alert",17)}Încearcă din nou</button>${noSignal(sos.type, sos.spot)}` : ""}
         ${closed ? "" : `<button type="button" class="m-btn is-ghost" data-act="sos-map">${ico("route",17)}Cel mai apropiat prim ajutor: ${esc(spotName(sos.aid))}</button>`}
-        <button type="button" class="m-btn is-ghost" data-act="${closed || sos.status === "netrimis" ? "sos-clear" : "sos-cancel"}">${closed || sos.status === "netrimis" ? "Închide" : "Am apăsat din greșeală"}</button>`, true);
+        <button type="button" class="m-btn is-ghost" data-act="${closed ? "sos-clear" : pending ? "sos-stop" : "sos-cancel"}" ${ui.sending ? "disabled" : ""}>${closed ? "Închide" : pending ? "Oprește retransmiterea" : "Am apăsat din greșeală"}</button>`, true);
       return;
     }
     if (!ui.sosSpot) ui.sosSpot = own.here;
@@ -750,6 +806,8 @@
       </button>
       <label class="m-discreet"><input type="checkbox" id="m-sos-discreet"${ui.sosDiscreet ? " checked" : ""}>
         <span><b>Discret</b><small>Fără sunet și vibrație. Echipa se apropie fără să atragă atenția (hărțuire, cineva te urmărește).</small></span></label>
+      <button type="button" class="m-btn is-ghost" data-act="sos-gps">${ico("pin",17)}Atașează poziția GPS (opțional)</button>
+      <p class="m-meta">${esc(gpsMessage || "GPS-ul este transmis doar organizatorilor, dacă alegi să îl atașezi.")}</p>
       <details class="m-more-sos">
         <summary>Alt loc sau altă problemă</summary>
         <div class="m-choice" role="group" aria-label="Ce s-a întâmplat?">
@@ -766,28 +824,85 @@
     own.sos.status = incident.status;
     own.sos.count = incident.count;
     own.sos.stagePause = incident.stagePause;
+    if (["rezolvat","anulat"].includes(incident.status)) { delete own.sos.cancelToken; delete own.sos.cancelHash; }
   }
+  let nextSosAttempt = 0;
+  let sosGps = null, gpsMessage = "";
+  function locateSosGps() {
+    if (!navigator.geolocation) { gpsMessage = "GPS indisponibil. Alege reperul pe hartă."; return openSos(); }
+    gpsMessage = "Se caută poziția GPS…"; openSos();
+    navigator.geolocation.getCurrentPosition(({coords, timestamp}) => {
+      sosGps = {lat:coords.latitude, lon:coords.longitude, accuracy:coords.accuracy, capturedAt:timestamp};
+      gpsMessage = `GPS atașat · precizie estimată ±${Math.round(coords.accuracy)} m`;
+      if (!own.sos && $layer.querySelector(".m-sos-big")) openSos();
+    }, () => {
+      sosGps = null; gpsMessage = "GPS indisponibil. Alege reperul pe hartă.";
+      if (!own.sos && $layer.querySelector(".m-sos-big")) openSos();
+    }, {enableHighAccuracy:true,timeout:10000,maximumAge:20000});
+  }
+  const updateSosView = () => { const open = Boolean($layer.querySelector(".m-sheet .is-sos, .m-sos-big")); render(); if (open) openSos(); };
   async function sendSos(type, spot, discreet = false) {
-    ui.sending = true;
-    own.sos = {type, spot, aid:nearestAid(spot), at:clock, status:"nou", count:1, discreet};
+    if (ui.sending || sosOpen(own.sos)) return;
+    own.sos = {type, spot, aid:nearestAid(spot), at:clock, status:"netrimis", count:1, discreet, festival:M.festival,
+      requestId:vsOffline.id(), cancelToken:vsOffline.cancelToken(), createdAt:Date.now(), attempts:0};
+    if (sosGps && Date.now()-sosGps.capturedAt<120000) own.sos.location = sosGps;
+    sosGps = null; gpsMessage = "";
+    saveOwn();
+    own.sos.storage = await vsOffline.save(own.sos);
+    saveOwn(); updateSosView();
+    return attemptSos(true);
+  }
+  /* Fără internet: cererea pleacă și prin telefoanele din jur (doar în aplicația Android, cu rețeaua pornită), cel mult o dată
+     la 30 de secunde. Serverul o recunoaște după requestId, deci nu se numără de două ori. */
+  let relayedAt = 0;
+  async function relaySos(pending) {
+    if (!window.vsMesh?.on || Date.now() - relayedAt < 30000) return;
+    relayedAt = Date.now();
     try {
-      const response = await vsApi("/api/sos", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({type, spot, spotName:spotName(spot), festivalTime:clock, discreet})});
+      pending.cancelHash ||= await vsOffline.cancelHash(pending.cancelToken);
+      const sent = await kit?.relaySos({type:pending.type, spot:pending.spot, spotName:spotName(pending.spot), festivalTime:pending.at, festival:M.festival,
+        discreet:Boolean(pending.discreet), requestId:pending.requestId, cancelHash:pending.cancelHash, location:pending.location});
+      if (!sent || own.sos !== pending) return;
+      pending.mesh = true; if (sent.location) pending.location = sent.location;
+      saveOwn(); updateSosView();
+    } catch (error) { console.warn("SOS prin rețea:", error.message); }
+  }
+  async function attemptSos(manual = false) {
+    const pending = own.sos;
+    if (!pending || pending.id || ui.sending || !sosOpen(pending)) return;
+    if (!pending.requestId) { pending.requestId = vsOffline.id(); pending.createdAt = Date.now(); pending.festival = M.festival; }
+    if (!pending.cancelToken) pending.cancelToken = vsOffline.cancelToken();
+    if (Date.now() - pending.createdAt > vsOffline.MAX_AGE) {
+      if (!manual) { if (pending.status !== "expirat") { pending.status = "expirat"; delete pending.location; saveOwn(); await vsOffline.save(pending); updateSosView(); } return; }
+      pending.createdAt = Date.now();
+    }
+    if (navigator.onLine === false) { pending.status = "netrimis"; saveOwn(); await vsOffline.save(pending); if (manual) updateSosView(); relaySos(pending); return; }
+    if (!manual && Date.now() < nextSosAttempt) return;
+    ui.sending = true; pending.status = "se-trimite"; pending.attempts = (pending.attempts || 0) + 1;
+    saveOwn(); await vsOffline.save(pending); updateSosView();
+    let expiry;
+    try {
+      if (!pending.cancelHash) { pending.cancelHash = await vsOffline.cancelHash(pending.cancelToken); saveOwn(); await vsOffline.save(pending); }
+      const response = await Promise.race([vsApi("/api/sos", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({type:pending.type, spot:pending.spot, spotName:spotName(pending.spot), festivalTime:pending.at,
+          festival:M.festival, discreet:pending.discreet, requestId:pending.requestId, cancelHash:pending.cancelHash, method:pending.location ? "gps" : "map", location:pending.location})}),
+        new Promise((_, reject) => { expiry = setTimeout(() => reject(new Error("SOS încă neconfirmat")), 35000); })]);
       if (!response.ok) throw new Error(String(response.status));
       const incident = await response.json();
+      if (!incident.id || !incident.reportId) throw new Error("Lipsește confirmarea serverului.");
+      if (own.sos !== pending) return;
       applyIncident(incident);
       own.sos.reportId = incident.reportId;
-      if (!discreet) buzz();
+      own.sos.direct = Boolean(incident.direct);
+      delete own.sos.location;
+      saveOwn(); await vsOffline.remove(pending.requestId);
+      if (!pending.discreet) buzz();
+      if (pending.type === "lost" && squad?.has()) squad.lost(pending.spot);
     } catch {
-      own.sos.status = "netrimis";
+      if (own.sos === pending) { pending.status = "netrimis"; relaySos(pending); nextSosAttempt = Date.now() + Math.min(60000, 5000 * 2 ** Math.min(pending.attempts, 4)); await vsOffline.save(pending); }
+    } finally {
+      clearTimeout(expiry); ui.sending = false; saveOwn(); updateSosView(); watchSos();
     }
-    ui.sending = false;
-    saveOwn();
-    render();
-    openSos();
-    watchSos();
-    /* „M-am pierdut de grup”: și gașca primește alerta, cu locul ales. */
-    if (type === "lost" && squad?.has()) squad.lost(spot);
   }
   /* Telefonul verifică la 3 secunde: starea echipei, câți au raportat, dacă s-a oprit concertul. */
   let sosTimer = 0;
@@ -800,6 +915,7 @@
         if (!response.ok) return;
         const incident = await response.json();
         const before = own.sos;
+        if (!before || before.id !== incident.id) return;
         if (incident.status === before.status && incident.count === before.count && incident.stagePause === before.stagePause) return;
         const teamSent = incident.status === "echipa-trimisa" && before.status !== "echipa-trimisa";
         const paused = incident.stagePause && !before.stagePause;
@@ -807,8 +923,8 @@
         saveOwn();
         /* Și ca notificare de sistem, ca să o vezi și cu telefonul în buzunar (fără sunet la o alertă discretă). */
         const sosNote = (title, body) => window.vsPush?.notify({title, body, tag:"sos-" + own.sos.id, link:"/frontend/mobile.html#sos", silent:Boolean(own.sos.discreet)});
-        if (teamSent) { buzz(); toast("Echipa de prim ajutor e pe drum."); sosNote("🚑 Echipa e pe drum", `Vine spre ${spotName(own.sos.spot)}. Rămâi unde ești.`); }
-        else if (paused) { buzz(); toast("Concertul a fost oprit. Faceți loc echipei."); sosNote("⏸ Concertul a fost oprit", "Faceți loc echipei de prim ajutor."); }
+        if (teamSent) { if (!own.sos.discreet) buzz(); toast("Echipa de prim ajutor e pe drum."); sosNote("🚑 Echipa e pe drum", `Vine spre ${spotName(own.sos.spot)}. Rămâi unde ești.`); }
+        else if (paused) { if (!own.sos.discreet) buzz(); toast("Concertul a fost oprit. Faceți loc echipei."); sosNote("⏸ Concertul a fost oprit", "Faceți loc echipei de prim ajutor."); }
         else if (incident.status === "rezolvat") { toast("Solicitarea a fost rezolvată."); sosNote("✅ Solicitarea a fost rezolvată", "Echipa a închis alerta ta SOS."); }
         const sheetOpen = Boolean($layer.querySelector(".m-sheet"));
         render();
@@ -818,11 +934,19 @@
     }, 3000);
   }
   async function cancelSos() {
-    if (!own.sos?.id) return;
+    if (!own.sos?.id || ui.sending || ui.canceling) return false;
+    ui.canceling=true;
+    let timeout;
     try {
-      await vsApi(`/api/sos/${encodeURIComponent(own.sos.id)}/cancel`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({reportId:own.sos.reportId})});
-    } catch { /* organizatorul vede în continuare incidentul și îl poate închide */ }
+      const response = await Promise.race([vsApi(`/api/sos/${encodeURIComponent(own.sos.id)}/cancel`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({reportId:own.sos.reportId,cancelToken:own.sos.cancelToken})}),
+        new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("Anulare neconfirmată")),25000);})]);
+      if (!response.ok) throw new Error(String(response.status));
+      return true;
+    } catch { toast("Anularea nu a fost confirmată. Solicitarea poate fi încă activă."); return false; }
+    finally { clearTimeout(timeout); ui.canceling=false; }
   }
+  window.addEventListener("online", () => { nextSosAttempt = 0; attemptSos(); });
+  setInterval(() => { if (!document.hidden) attemptSos(); }, 5000);
 
   /* ---------- concertul-surpriză ---------- */
   function openInvite() {
@@ -1008,6 +1132,7 @@
     if (act?.startsWith("sq-")) { squad?.click(act, target); return; }
     if (act?.startsWith("q-")) { queues?.click(act, target); return; }
     if (act?.startsWith("wx-")) { weather?.click(act, target); return; }
+    if (act?.startsWith("k-")) { kit?.click(act, target); return; }
     if (target.dataset.tab && !act) { closeSheet(); if (pageDialog?.open) pageDialog.close(); return setTab(target.dataset.tab); }
     if ("more" in target.dataset && !act) {
       if (target.dataset.more === "surprise") return openInvite();
@@ -1027,6 +1152,9 @@
     if (target.dataset.spot && !act) { ui.selected = target.dataset.spot; render(); return spotSheet(target.dataset.spot); }
     switch (act) {
       case "close": return closeSheet();
+      case "route-start": return window.vsRouteTracker?.start(M.festival,routeOwner());
+      case "route-stop": return window.vsRouteTracker?.stop();
+      case "route-clear": if(confirm("Ștergi statisticile GPS și de mișcare salvate pe acest dispozitiv?"))window.vsRouteTracker?.clear(M.festival,routeOwner());return;
       case "fest":
         return openSheet(`
           ${sheetHead("Alege festivalul", "Festival")}
@@ -1076,6 +1204,7 @@
         own.here = target.dataset.spot; saveOwn(); ui.target = ""; $layer.innerHTML = ""; ui.selected = "";
         window.vsWrappedLog?.add(own.here);   /* drumul tău pentru Wrapped, doar pe telefon */
         squad?.onHere(own.here);
+        kit?.onHere(own.here);
         syncReminders();
         toast(`Locul tău: ${spotName(own.here)}`); return render();
       case "save": {
@@ -1113,24 +1242,31 @@
       case "sos-now":
         if (ui.sending) return;
         return sendSos("aid", ui.sosSpot || own.here);
+      case "forecast": forecastEnabled = !forecastEnabled; return render();
       case "sos-send": {
         if (ui.sending) return;
         const spot = root.querySelector("#m-sos-spot")?.value || own.here;
         ui.sosSpot = spot;
         return sendSos(ui.sosType, spot);
       }
-      case "sos-retry": return sendSos(own.sos.type, own.sos.spot, Boolean(own.sos.discreet));
+      case "sos-retry": return attemptSos(true);
+      case "sos-gps": return locateSosGps();
       case "sos-map":
         $layer.innerHTML = ""; ui.target = own.sos.aid; ui.targetKind = "sos"; return setTab("map");
       case "sos-cancel":
-        cancelSos();
-      /* fallthrough */
+        return cancelSos().then(ok => { if (ok) { clearSosLocal(); toast("Solicitarea a fost anulată."); } });
+      case "sos-stop":
+        if (ui.sending || !own.sos || !confirm("Oprești retransmiterea? Dacă o încercare anterioară a ajuns la server, solicitarea poate să rămână activă.")) return;
+        return vsOffline.remove(own.sos.requestId).then(() => { clearSosLocal(); toast("Retransmiterea a fost oprită; primirea anterioară nu este exclusă."); });
       case "sos-clear":
-        clearInterval(sosTimer);
-        own.sos = null; ui.sosSpot = ""; if (ui.targetKind === "sos") { ui.target = ""; ui.targetKind = ""; }
-        saveOwn(); closeSheet(); toast(act === "sos-cancel" ? "Solicitarea a fost anulată." : "Solicitarea a fost închisă."); return render();
+        clearSosLocal(); toast("Solicitarea a fost închisă."); return;
     }
   });
+  function clearSosLocal() {
+    clearInterval(sosTimer);
+    own.sos = null; ui.sosSpot = ""; if (ui.targetKind === "sos") { ui.target = ""; ui.targetKind = ""; }
+    saveOwn(); closeSheet(); render();
+  }
   root.addEventListener("change", event => {
     if (event.target.id !== "m-sos-spot") return;
     ui.sosSpot = event.target.value;
@@ -1183,6 +1319,26 @@
     root, esc, ico, openSheet, closeSheet, sheetHead, toast, render, renderTabs, spots: SPOTS, spotName, here: () => own.here,
     goToSpot,
     openSquad: () => { closeSheet(); setTab("account", "gasca"); },
+  }) : null;
+
+  /* Trusa de festival (backend/trusa): busola spre cort, modul 3%, rețeaua fără semnal, nota comună și restul. */
+  kit = typeof window.vsPhoneKit === "function" ? window.vsPhoneKit({
+    root, esc, ico, toast, render, spots: SPOTS, spotName, here: () => own.here, festival: M.festival, shows, goToSpot,
+    savedIds: () => [...shared.saved], ticket: myTicket, openSos, sendSos: type => { sendSos(type, own.here); openSos(); },
+    openSquad: () => setTab("account", "gasca"),
+    back: () => {
+      if ($layer.firstChild) { closeSheet(); return true; }
+      if (pageDialog?.open) { pageDialog.close(); return true; }
+      if (ui.sub || ui.more) { ui.sub = ""; ui.more = ""; window.scrollTo(0, 0); render(true); return true; }
+      if (own.tab !== "map") { setTab("map"); return true; }
+      return false;
+    },
+    showKit: () => { setTab("more"); ui.more = "trusa"; render(true); },
+    nearestWater: () => queues?.nearest("water") || null,
+    heat: () => weather?.heat() ?? null,
+    showing: () => own.tab === "more" && ui.more === "trusa" && !$layer.firstChild,
+    /* Un telefon din apropiere a dus cererea la server; cererea noastră rămâne și ea în coadă, cu același număr. */
+    sosRelayed: id => { if (own.sos?.requestId !== id || own.sos.id) return; own.sos.relayed = true; saveOwn(); updateSosView(); nextSosAttempt = 0; attemptSos(); },
   }) : null;
 
   /* Trimiterea SOS-ului: butonul se ține apăsat 2 secunde (cu degetul, mouse-ul sau Enter/Space), ca să nu plece
@@ -1275,12 +1431,17 @@
   window.addEventListener("hashchange", () => {
     /* Tap pe notificarea SOS (vsPush.notify, link mobile.html#sos) cu aplicația deschisă: se deschide SOS-ul. */
     if (location.hash === "#sos") { history.replaceState(null, "", location.pathname + location.search); return openSos(); }
-    fromMapLink();
+    if (!kit?.hash()) fromMapLink();
   });
   if (location.hash === "#sos") { history.replaceState(null, "", location.pathname + location.search); openSos(); }
   else if (location.hash === "#bilet") { history.replaceState(null, "", location.pathname + location.search); setTab("account", "ticket"); }
-  else fromMapLink();
+  else if (!kit?.hash()) fromMapLink();
   watchSos();
+  refreshCrowd(); setInterval(refreshCrowd, 20000);
+  vsOffline.latest(M.festival).then(record => {
+    if (!own.sos && record) { own.sos = record; saveOwn(); updateSosView(); }
+    if (own.sos && !own.sos.id) attemptSos();
+  });
   /* Ține minte modificările de program de acum, ca notificarea să vină doar pentru cele noi (program/schimbari.js). */
   if (typeof announceChanges === "function") announceChanges();
   window.vsAuth?.ready.then(loadSurprise).then(syncReminders);

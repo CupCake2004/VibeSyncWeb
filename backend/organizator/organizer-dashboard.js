@@ -88,11 +88,27 @@ function queuesBox() {
 async function loadOrgSos() {
   try {
     const response = await vsApi("/api/sos", { cache:"no-store" });
-    orgSos = { loaded:true, list: response.ok ? await response.json() : [] };
+    if(!response.ok)throw new Error("SOS indisponibil");
+    orgSos = { loaded:true, list:(await response.json()).filter(item=>!item.festival||item.festival===festivalModel.festival),offline:false };
   } catch {
-    orgSos = { loaded:true, list:[], offline:true };
+    orgSos = { ...orgSos, loaded:true, offline:true };
   }
   if (state.role==="organizer" && state.page==="dashboard") renderOrgDashboard();
+}
+
+function intelligenceBox(venue,shows,activeSos){
+  const model=typeof forecastSnapshot==="function"?forecastSnapshot(venue,shows):null;if(!model)return "";
+  const rec=model.recommendation, suspended=orgSos.offline||!orgSos.loaded||activeSos.length>0;
+  const rows=Object.entries(model.zones).sort((a,b)=>b[1].forecast-a[1].forecast);
+  return `<section class="od-box" id="od-intelligence"><div class="od-box-head"><h3>Festival Intelligence</h3><span class="od-empty">Crowd Vibe Score ${model.score}/100 · peste 15 minute ${model.factors.soon}/100</span></div>
+    <table class="od-table"><thead><tr><th>Zonă</th><th>Vibe</th><th>Acum</th><th>Peste 15 min</th><th>Oameni/m²</th><th>Risc</th><th>Coadă (Little)</th></tr></thead><tbody>${rows.map(([id,z])=>`<tr><th scope="row">${esc(venue[id].name)}</th><td class="od-num">${z.vibe}</td><td>${z.now}%</td><td>${z.forecast}%</td><td>${perSquare(z.densitySoon)}</td><td><span class="od-level" style="--c:${RISK_LABEL[z.riskSoon][1]}">${RISK_LABEL[z.riskSoon][0]}</span></td><td>${z.queueEstimate??"—"} min</td></tr>`).join("")}</tbody></table>
+    ${suspended?'<p class="od-empty">Propunerile de redistribuire sunt suspendate: există un incident SOS activ sau conexiunea SOS nu este confirmată.</p>':rec?`<p class="od-empty"><b>Propunere simulată:</b> ${esc(venue[rec.from].name)} → ${esc(venue[rec.to].name)} · diferență ${rec.difference} p.p. · lot virtual limitat la ${rec.quota} persoane. Organizatorul trebuie să verifice situația reală; nimic nu se publică automat.</p>`:'<p class="od-empty">Modelul nu identifică o alternativă suficient de liberă.</p>'}
+    <p class="od-empty">Prognoza, densitatea și cozile vin din ${model.agents} de oameni virtuali, pornind de la ocuparea de acum. Riscul: galben de la 2 oameni/m², roșu de la 4,5.</p></section>`;
+}
+function sosLabBox(){
+  if(typeof vsSosLab==="undefined")return "";const r=vsSosLab.demo();if(!r.ok)return "";
+  return `<details class="od-box"><summary><b>Laborator SOS · multilaterare 3D</b></summary><p class="od-empty">Simulare matematică cu ${r.anchors} repere virtuale și distanțe sintetice. Nu folosește senzori sau incidente reale.</p>
+    <table class="od-table"><tbody><tr><th scope="row">Poziție estimată (x, y, z)</th><td>${r.position.x.toFixed(2)}, ${r.position.y.toFixed(2)}, ${r.position.z.toFixed(2)} m</td></tr><tr><th scope="row">Reziduu RMS al modelului</th><td>${r.residual.toFixed(3)} m</td></tr><tr><th scope="row">Eroare față de ținta virtuală</th><td>${r.error.toFixed(3)} m</td></tr></tbody></table><p class="od-empty">Valorile de mai sus sunt numai pentru laborator; nu reprezintă o precizie validată în festival.</p></details>`;
 }
 
 function renderOrgDashboard() {
@@ -129,13 +145,13 @@ function renderOrgDashboard() {
 
     <section class="od-kpis" aria-label="Pe scurt">
       <button type="button" class="od-kpi${busy.length ? " is-warn" : ""}" data-action="od-jump" data-value="od-crowd"><small>Zone aglomerate</small><b>${busy.length}</b><span>${busy.length ? busy.map(id => zones[id].name).join(", ") : "Nicio zonă peste 75%"}</span></button>
-      <button type="button" class="od-kpi${newSos.length ? " is-alert" : ""}" data-action="od-jump" data-value="od-sos"><small>Alerte SOS active</small><b>${orgSos.loaded ? activeSos.length : "…"}</b><span>${newSos.length ? newSos.length+" nepreluate" : "Toate preluate"}</span></button>
+      <button type="button" class="od-kpi${newSos.length ? " is-alert" : ""}" data-action="od-jump" data-value="od-sos"><small>Alerte SOS active</small><b>${orgSos.offline?"—":orgSos.loaded?activeSos.length:"…"}</b><span>${orgSos.offline?"Conexiune SOS neconfirmată":newSos.length?newSos.length+" nepreluate":orgSos.loaded?"Toate preluate":"Se încarcă…"}</span></button>
       <button type="button" class="od-kpi" data-action="od-jump" data-value="od-program"><small>Pe scene acum</small><b>${live.length}</b><span>${changes.length} ${changes.length===1 ? "modificare publicată" : "modificări publicate"}</span></button>
       <button type="button" class="od-kpi" data-nav="tickets"><small>Bilete vândute</small><b>${orgNumber(sold)}</b><span>${openMessages.length} mesaje deschise${urgent ? " · "+urgent+" urgente" : ""}</span></button>
     </section>
 
     <section class="od-box" id="od-crowd" tabindex="-1">
-      <div class="od-box-head"><h3>Aglomerație pe zone</h3><button type="button" class="secondary-button" data-action="od-crowd-map">Vezi harta aglomerației</button></div>
+      <div class="od-box-head"><h3>Aglomerație pe zone</h3><div class="od-buttons"><a class="secondary-button" href="harta-vie.html">Harta vie 3D</a><button type="button" class="secondary-button" data-action="od-crowd-map">Vezi harta aglomerației</button></div></div>
       <table class="od-table"><thead><tr><th>Zonă</th><th>Ocupare</th><th></th><th>Nivel</th><th>Intrare</th><th>Live</th></tr></thead>
         <tbody>${sorted.map(crowdRow).join("")}</tbody></table>
       <p class="od-empty">Coloana „Live” trimite ocuparea în Firebase: participanții o văd imediat în Pulsul festivalului. În festival, valorile vin automat de la scanările brățărilor la intrările în zone.</p>
@@ -144,17 +160,22 @@ function renderOrgDashboard() {
         <tbody>${ORG_GATES.map(gate => `<tr><th scope="row">${gate.name}</th><td class="od-num${gate.queue>=8 ? " is-warn" : ""}">${gate.queue} min</td><td class="od-num">${gate.scans}</td><td class="od-num">${gate.open} din ${gate.lanes}</td></tr>`).join("")}</tbody></table>
     </section>
 
+    ${intelligenceBox(venue,shows,activeSos)}
+    ${sosLabBox()}
+
     <section class="od-box" id="od-sos" tabindex="-1">
       <div class="od-box-head"><h3>SOS</h3><a class="secondary-button" href="organizator.html">Deschide panoul SOS</a></div>
       ${!orgSos.loaded ? '<p class="od-empty">Se încarcă…</p>'
         : orgSos.offline ? '<p class="od-empty">Nu există legătură cu Firebase. Verifică internetul.</p>'
-        : activeSos.length ? `<table class="od-table"><thead><tr><th>Loc</th><th>Tip</th><th>Persoane</th><th>Stare</th></tr></thead><tbody>${activeSos.map(item => `<tr><th scope="row">${item.spotName}</th><td>${item.typeLabel}${item.forOther ? " · "+item.forOther+" pentru altcineva" : ""}${item.discreet ? " · <b>discret</b>" : ""}</td><td class="od-num">${item.count}</td><td>${item.status==="nou" ? '<b class="od-new">Nepreluată</b>' : "Echipă trimisă"}</td></tr>`).join("")}</tbody></table>`
+        : activeSos.length ? `<table class="od-table"><thead><tr><th>Loc</th><th>Tip</th><th>Persoane</th><th>Stare</th></tr></thead><tbody>${activeSos.map(item => `<tr><th scope="row">${esc(item.spotName)}</th><td>${esc(item.typeLabel)}${item.forOther ? " · "+Number(item.forOther)+" pentru altcineva" : ""}${item.discreet ? " · <b>discret</b>" : ""}</td><td class="od-num">${Number(item.count)}</td><td>${item.status==="nou" ? '<b class="od-new">Nepreluată</b>' : "Echipă trimisă"}</td></tr>`).join("")}</tbody></table>`
         : '<p class="od-empty">Nicio alertă activă.</p>'}
     </section>
 
     ${typeof weatherBox==="function" ? weatherBox() : ""}
 
     ${queuesBox()}
+
+    ${typeof happyHourBox==="function" ? happyHourBox() : ""}
 
     ${surpriseBox()}
 

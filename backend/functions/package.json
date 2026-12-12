@@ -6,7 +6,7 @@
   "engines": { "node": "22" },
   "scripts": {
     "shared": "node scripts/copy-shared.cjs",
-    "test": "node scripts/copy-shared.cjs && node --test ../teste/",
+    "test": "node scripts/run-tests.cjs",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log"
   },

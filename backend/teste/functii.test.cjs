@@ -34,7 +34,7 @@ test("tickMoment writes the hour's moment once, when it starts, and notifies eve
   assert.match(t.sent.topics[0].link, /mobile\.html#moment$/);
   /* Notificarea are poza orei, a festivalului din perioada de acum (decembrie: NIBIRU). */
   assert.match(t.sent.topics[0].image, /^\/frontend\/assets\/macheta-nibiru\/img\/.+\.webp$/);
-  assert.match(t.sent.topics[0].body, /NIBIRU/);
+  assert.match(t.sent.topics[0].body, /la festival\.$/);
   assert.equal(t.sent.topics[0].data.festival, "nibiru");
   const saved = t.data(`moments/${auto.id}`);
   assert.equal(saved.source, "auto");

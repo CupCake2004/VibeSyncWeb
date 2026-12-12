@@ -142,6 +142,8 @@ html.theme-bp .toast svg { color: #91e6c2; }
 html.theme-bp .live-summary { border-radius: 7px; }
 html.theme-bp .detail-panel.sheet-open::before { border-radius: 4px; background: #677456; }
 }
+html.theme-bp .nav-live { text-decoration: none; color: #b6ff3b; }
+html.theme-bp .nav-live:hover { color: #dcffa0; }
 /* harta/harta.css */
 html.theme-bp .page.festival-page { --map-inset: clamp(22px, 3.9vw, 68px); }
 html.theme-bp .festival-page > .intro h1 { text-shadow: 0 3px 24px #171910ab; }
@@ -1835,6 +1837,9 @@ html.theme-bp .pg-been { border-radius: 99px; }
 html.theme-bp div.pulse-bar:hover { background: transparent; color: #c3cab9; }
 html.theme-bp .pulse-note { color: #9da790 !important; }
 html.theme-bp .pulse-peak-sub { color: #a7b299; }
+html.theme-bp .pulse-ai-head > strong { color: #c6ff00; }
+html.theme-bp .pulse-ai-head small { color: #a7b299; }
+html.theme-bp .pulse-ai-suggestion { border-radius: 10px; border: 1px solid #ffffff24; background: #ffffff08; }
 /* surpriza/surpriza-actualizari.css */
 html.theme-bp .sp-empty { color: #ebf6db !important; }
 html.theme-bp .sp-hint { color: #b8c3a7 !important; }

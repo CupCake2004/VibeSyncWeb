@@ -17,6 +17,60 @@ function localPulse(venue,shows) {
     busiestStage:{stage:busiestStage[0],crowd:busiestStage[1]}, next:next && {name:next.name,stage:next.stage,start:next.start}, live:false };
 }
 
+/* Ce trimit telefoanele din Trusă: mișcarea („Energia ta”) și nivelul sonor („Unde se aude bine”). Intră în Crowd Vibe
+   Score doar cât sunt proaspete (15, respectiv 30 de minute). */
+const pulseSignals = { at:0, energy:[], sound:[] };
+function pulseAverage(list, key, value, field, fresh) {
+  const good = list.filter(item => item[key]===value && Date.now()-item.at<=fresh && Number.isFinite(item[field]));
+  return good.length ? good.reduce((sum, item) => sum+item[field], 0)/good.length : null;
+}
+function currentSignals() {
+  const motion = {}, db = {};
+  for (const id of Object.keys(stages)) {
+    const energy = pulseAverage(pulseSignals.energy, "stage", id, "value", 15*60e3), level = pulseAverage(pulseSignals.sound, "spot", id, "level", 30*60e3);
+    if (energy!==null) motion[id] = energy/100*vsKit.VIBE.maxMotion;
+    if (level!==null) db[id] = level;
+  }
+  return { motion, db };
+}
+async function loadPulseSignals() {
+  if (Date.now()-pulseSignals.at<30e3 || typeof vsApi!=="function") return;
+  pulseSignals.at = Date.now();
+  const read = async path => { try { const r = await vsApi(path); return r.ok ? (await r.json()).list : []; } catch { return []; } };
+  const [energy, sound] = [await read("/api/energy"), await read("/api/sound")];
+  const changed = JSON.stringify([energy, sound])!==JSON.stringify([pulseSignals.energy, pulseSignals.sound]);
+  Object.assign(pulseSignals, { energy, sound });
+  if (changed && nodes["pulse-content"]?.isConnected && nodes["pulse-content"].firstChild) renderFestivalPulse(conditions(), allShows());
+}
+function forecastSnapshot(venue, shows) {
+  if (typeof vsIntelligence === "undefined") return null;
+  const M = festivalModel;
+  const spots = typeof festivalSpots !== "undefined" ? festivalSpots.spots : {};
+  return vsIntelligence.simulate({ festival:M.festival, zones:venue, stages:M.stages, spots, shows, clock:M.clock, signals:currentSignals() });
+}
+
+const RISK_LABEL = { mic:["Liber","#86eac1"], mediu:["Aglomerat","#f6c981"], mare:["Risc de blocaj","#ff9ba7"] };
+const perSquare = value => value.toFixed(1).replace(".", ",");
+function intelligenceCard(venue, shows) {
+  loadPulseSignals();
+  const model = forecastSnapshot(venue, shows);
+  if (!model) return "";
+  const rank = Object.entries(model.zones).sort((a,b)=>b[1].vibe-a[1].vibe);
+  const rec = model.recommendation, { red, yellow, soon, measured } = model.factors;
+  return `<article class="pulse-card pulse-ai">
+    <div class="pulse-ai-head"><div><h3>Festival Intelligence</h3><small>Crowd Vibe Score · ${esc(pageFestivalName())} · acum și peste ${model.horizon} minute</small></div><strong>${model.score}<small>/100</small></strong></div>
+    <p class="pulse-note">Peste ${model.horizon} minute: ${soon}/100 · ${red ? red+(red===1 ? " zonă cu risc de blocaj" : " zone cu risc de blocaj") : "nicio zonă cu risc de blocaj"}${yellow ? `, ${yellow} ${yellow===1 ? "aglomerată" : "aglomerate"}` : ""}.</p>
+    <div class="pulse-ai-table"><span>Zonă</span><span>Vibe</span><span>Ocupare</span><span>Oameni/m²</span>${rank.map(([id,z])=>`<span>${esc(venue[id].name)}</span><b>${z.vibe}</b><b>${z.now}% → ${z.forecast}%</b><b style="color:${RISK_LABEL[z.riskSoon][1]}" title="${RISK_LABEL[z.riskSoon][0]}">${perSquare(z.density)} → ${perSquare(z.densitySoon)}</b>`).join("")}</div>
+    ${rec ? `<p class="pulse-ai-suggestion"><strong>Unde e mai liber:</strong> ${esc(venue[rec.to].name)}, cu ${rec.difference} puncte sub ${esc(venue[rec.from].name)}. Organizatorul poate trimite o ofertă Happy Hour.</p>` : ""}
+    <details class="pulse-ai-how"><summary>Cum se calculează</summary>
+      <p><b>Crowd Vibe Score</b> = (0,40 · ρ/4,5 + 0,35 · σ/11 + 0,25 · (L − 60)/45) × 100, unde ρ = oameni pe m², σ = cât de tare se mișcă telefoanele, L = decibelii. ${measured ? "Acum intră și date de la telefoane." : "Acum nu trimite niciun telefon mișcare sau sunet, deci contează doar densitatea."}</p>
+      <p><b>Riscul:</b> verde sub 2 oameni/m², galben de la 2, roșu de la 4,5. Ocuparea de 100% înseamnă 5 oameni/m².</p>
+      <p><b>Coada:</b> Legea lui Little, T = oamenii din rând împărțiți la câți sunt serviți pe minut.</p></details>
+    <p class="pulse-note">Prognoza simulează ${model.agents} de oameni virtuali. Nu se folosește pentru decizii medicale sau de siguranță.</p>
+  </article>`;
+}
+const pageFestivalName = () => festivalModel.festival==="nibiru" ? "NIBIRU" : "Beach, Please!";
+
 function renderFestivalPulse(venue,shows) {
   const local = localPulse(venue,shows);
   /* The backend's numbers when they match the current schedule; the zone bars always use the same occupancy as the rest. */
@@ -42,7 +96,7 @@ function renderFestivalPulse(venue,shows) {
           <div class="pulse-bars">${crowds.map(([id,name])=>`<div class="pulse-bar">
             <span>${name}</span><strong>${venue[id].crowd}%</strong><span class="pulse-track" aria-hidden="true"><span style="--fill:${venue[id].crowd}%;--bar-color:${crowdLevel(venue[id].crowd).color}"></span></span>
           </div>`).join("")}</div>
-          <p class="pulse-note">${icon("signal",13)} ${data.live ? "Date live de la intrările în zone." : "Estimare pe baza intrărilor în zone."} Se actualizează automat.</p>
+          <p class="pulse-note">${icon("signal",13)} ${data.live ? "Date de la organizator sau senzori, unde sunt disponibile." : "Estimare; datele live nu sunt confirmate."} Se actualizează automat.</p>
         </article>
         <article class="pulse-card pulse-peak">
           <h3>Cea mai ocupată scenă</h3>
@@ -68,6 +122,8 @@ function renderFestivalPulse(venue,shows) {
           <div class="metric-average" role="meter" aria-label="Ocupare medie a zonelor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${data.averageOccupancy}"><span style="--bar:${data.averageOccupancy}%"></span></div>
           <div class="metric-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
         </article>
+        ${intelligenceCard(venue,shows)}
       </div>
     </div>`;
 }
+window.addEventListener("vs-live", event => { if (["energy","soundReports"].includes(event.detail?.name)) { pulseSignals.at = 0; loadPulseSignals(); } });

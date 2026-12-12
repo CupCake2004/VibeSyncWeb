@@ -77,6 +77,8 @@ window.vsPush = (() => {
     return activated(found || await navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: SCOPE }));
   }
   async function notify({ title, body = "", tag = "", link = "", image = "", silent = false } = {}) {
+    /* În aplicația Android, notificarea o arată telefonul. */
+    if (window.vsNative?.on) return window.vsNative.ask("notify", { title, body }).then(() => true, () => false);
     if (!title || !("Notification" in window) || Notification.permission !== "granted") return false;
     const options = { body, icon: new URL("/frontend/assets/app/icon-192.png", location.origin).href,
       badge: new URL("/frontend/assets/mark.svg", location.origin).href,

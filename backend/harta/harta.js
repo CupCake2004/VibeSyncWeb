@@ -209,17 +209,19 @@ function renderMap() {
       ? button("hide-preview-route","Ascunde traseul","secondary-button compact","close")
       : button("program-stage","Programul meu","secondary-button compact","calendar","saved")}`;
   }
-  const legend = isMemory ? [["#c396ff","Scene cu arhivă"],["#a29ac0","Alte repere"]] : state.crowd
+  const predicted = state.forecast && !isMemory && typeof forecastSnapshot === "function" ? forecastSnapshot(conditions(),allShows()) : null;
+  const mapConditions = predicted ? Object.fromEntries(Object.entries(conditions()).map(([id,z])=>[id,{...z,crowd:predicted.zones[id]?.forecast ?? z.crowd}])) : conditions();
+  const legend = isMemory ? [["#c396ff","Scene cu arhivă"],["#a29ac0","Alte repere"]] : state.crowd || predicted
     ? [["#83e6b7","Redusă"],["#f3bd78","Moderată"],["#f28a9c","Ridicată"]]
     : [["#bd91ff","Scene"],["#f3c47c","Golden Circle"],["#8c91eb","Acces general"],["#7bd9ab","Prim ajutor"]];
   if (route && !isMemory) legend.push(["#a0ffde","Traseu"]);
   nodes["map-legend"].innerHTML = `<div class="legend-items">${legend.map(([color,label])=>`<span class="legend-item"><i class="legend-dot" style="--legend:${color}"></i>${label}</span>`).join("")}</div>
-    <div class="map-actions">${isMemory ? "" : `<button class="map-action" type="button" data-action="crowd" aria-pressed="${state.crowd}">${icon("signal",14)} Aglomerație</button>`}
+    <div class="map-actions">${isMemory ? "" : `<button class="map-action" type="button" data-action="crowd" aria-pressed="${state.crowd && !state.forecast}">${icon("signal",14)} Aglomerație</button><button class="map-action" type="button" data-action="forecast" aria-pressed="${Boolean(state.forecast)}">${icon("signal",14)} Prognoză +15 min (model)</button><a class="map-action" href="harta-vie.html">${icon("layers",14)} Harta vie 3D</a>`}
     ${isMemory || state.role==="organizer" ? "" : button("sos","SOS","map-action sos","alert")}</div>`;
   map.update({
     selected: state.selected,
-    crowd: !isMemory && state.crowd,
-    conditions: conditions(),
+    crowd: !isMemory && (state.crowd || Boolean(predicted)),
+    conditions: mapConditions,
     memories: isMemory ? Object.keys(stages).filter(id=>id in festivalPlaces) : [],
     ticket: isMemory ? "general" : state.ticket,
     route: isMemory ? null : route,

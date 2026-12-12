@@ -106,5 +106,7 @@ window.vsPhoneWeather = phone => {
   setInterval(async () => { if (!document.hidden) { await load(); phone.refresh(); } }, 10 * 60 * 1000);
   window.vsAuth?.ready.then(load).then(() => phone.refresh());
 
-  return { banner, card, alerts, alertKey, click };
+  /* Câte grade se simt acum, sau null fără prognoză (Trusa: „Apă și odihnă”). */
+  const heat = () => data.forecast?.now?.feels ?? data.forecast?.now?.temp ?? null;
+  return { banner, card, alerts, alertKey, click, heat };
 };

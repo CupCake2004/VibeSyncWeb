@@ -702,6 +702,13 @@ const vsWrappedFilm = (() => {
     /* Pe înțelesul tuturor: pași și terenuri de fotbal. */
     const steps = Math.round(meters / .75 / 100) * 100, pitches = Math.max(1, Math.round(meters / 105));
     rounded(c, M, H - 760, W - 2 * M, 5, 2.5); c.fillStyle = pal.ink; c.globalAlpha = clamp((local - 900) / 300); c.fill(); c.globalAlpha = 1;
+    if(w.stats.motion?.samples>=3 || w.stats.motion?.steps>0){
+      const sensor=w.stats.motion;
+      y=rise(c,L("JURNAL PERSONAL · SENZORI"),M,H-675,{size:42,weight:800,color:pal.ink,at:900,local});
+      if(sensor.samples>=3)y=rise(c,`${num(sensor.meters/1000,2)} km · ${L("GPS filtrat")}`,M,y+125,{size:fit(c,`${num(sensor.meters/1000,2)} km · ${L("GPS filtrat")}`,W-2*M,85,900),weight:900,color:pal.ink,at:1000,local});
+      if(sensor.steps>0)y=rise(c,`≈ ${num(sensor.steps)} ${L("pași estimați")}`,M,y+94,{size:62,weight:800,color:pal.ink,at:1150,local});
+      rise(c,L("Doar intervalele înregistrate pe telefon"),M,y+82,{size:37,weight:600,color:pal.ink,at:1350,local,width:W-2*M,max:2,lh:44});return;
+    }
     y = rise(c, `≈ ${num(steps)}`, M, H - 560, { size: fit(c, `≈ ${num(steps)}`, W - 2 * M, 160, 900), weight: 900, color: pal.ink, at: 1000, local });
     y = rise(c, L("pași"), M, y + 76, { size: 60, weight: 900, color: pal.ink, at: 1100, local });
     rise(c, english() ? `as long as ${plural(pitches, "football pitch", "football pitches")} end to end`
@@ -1413,6 +1420,7 @@ const vsWrappedFilm = (() => {
     const friends = (squad?.members || []).filter(member => !member.me).map(member => ({ uid: member.uid, name: member.name, trail: member.trail || [] }));
     const log = window.vsWrappedLog?.read?.() || { here: [], events: [] };
     let wrapped = vsWrapped.build({ festival, uid: user?.uid || "", name: user?.name || "", posts, log, friends, places: set.spots, names });
+    if(!wrapped.empty && window.vsRouteTracker) wrapped.stats.motion=vsRouteTracker.read(festival,user?.uid||"guest",wrapped.days.map(d=>d.date));
     if (wrapped.empty) wrapped = vsWrapped.demo({ festival, uid: user?.uid || "demo-me", name: user?.name || "", places: set.spots, names });
     return { wrapped, image: set.image };
   }

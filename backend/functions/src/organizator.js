@@ -56,7 +56,8 @@ async function setOccupancy(ctx, auth, body) {
   const zone = clean(body?.zone, 20);
   if (!ZONES.includes(zone)) throw new Fail("not-found", "Zona nu există.");
   const crowd = crowdOf(body.crowd);
-  await ctx.db.doc(`occupancy/${zone}`).set({ crowd, updatedAt: ctx.ts(ctx.now()), source: "organizer", by: who.uid });
+  const festival = ["beach_please", "nibiru"].includes(body.festival) ? body.festival : "";
+  await ctx.db.doc(`occupancy/${festival ? festival + "_" : ""}${zone}`).set({ crowd, updatedAt: ctx.ts(ctx.now()), source: "organizer", by: who.uid });
   return { zone, crowd };
 }
 
@@ -80,7 +81,8 @@ async function occupancySensor(ctx, key, body) {
   const saved = {};
   for (const [zone, value] of entries) {
     saved[zone] = crowdOf(value);
-    batch.set(ctx.db.doc(`occupancy/${zone}`), { crowd: saved[zone], updatedAt: stamp, source: "sensor", by: "sensor" });
+    const festival = ["beach_please", "nibiru"].includes(body.festival) ? body.festival : "";
+    batch.set(ctx.db.doc(`occupancy/${festival ? festival + "_" : ""}${zone}`), { crowd: saved[zone], updatedAt: stamp, source: "sensor", by: "sensor" });
   }
   const lines = {};
   for (const [id, value] of queues) {

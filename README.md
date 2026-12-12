@@ -11,19 +11,95 @@ Aplicația festivalului (Beach, Please! / NIBIRU), împărțită în două păr�
 Pitch-ul pe criteriile juriului (impact, funcționalitate, originalitate, aplicabilitate, prezentare), cu scenariul
 demo-ului și lista de verificare dinainte: [JURIZARE.md](JURIZARE.md).
 
+## Ce face fiecare funcție, unde este și unde merge
+
+Aplicația are trei fețe, cu același cont și aceeași bază de date:
+
+- **Telefon** (`frontend/mobile.html`, în browser): participantul la festival.
+- **Android** (folderul `android/`): aceeași aplicație de telefon, plus ce nu poate un browser (Bluetooth între telefoane, NFC, barometru, busolă, lanternă).
+- **Web** (`frontend/index.html`, pe laptop): participantul acasă sau organizatorul la birou.
+
+Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e acolo.
+
+### Participant
+
+| Funcție | Ce face | Unde apeși (telefon) | Telefon | Android | Web |
+|---|---|---|---|---|---|
+| Harta | Scenele, locurile, drumul până acolo | Hartă | da | da | da, cu film la derulare |
+| Program | Concertele zilei, salvare, concerte mutate | Program | da | da | da |
+| Amintiri: fac o poză | Poză dublă (spate + selfie), o dată pe oră sau oricând | Amintiri → Fă o poză | da | da | – (codul QR te trimite pe telefon) |
+| Amintiri: văd pozele | Pozele festivalului, pe zile, ore și scene | Amintiri | da | da | văd |
+| Amintiri: reacții | Emoji la poza cuiva | Amintiri → emoji-ul de pe poză | da | da | da |
+| Amintiri: comentarii | Scriu la poza cuiva | Amintiri → poza | da | da | văd |
+| Bilete și plată | Cumperi, upgrade, plată prin Stripe (mod de test) | Bilete | da | da | da |
+| Contul meu | Bilet cu cod QR, notificări, gașca | Cont | da | da | da |
+| Gașca mea | Prietenii pe hartă, „M-am pierdut” | Cont → Gașca mea | da | da | – |
+| SOS | Ține apăsat 2 secunde; anunță echipa | SOS, sus | da | da, și fără internet, prin alte telefoane | demonstrație |
+| Cozi | Cea mai scurtă coadă, cu drum cu tot | Mai multe → Cozi acum | da | da | în panoul organizatorului |
+| Wrapped și Recap | Festivalul tău ca film | Amintiri | da | da | da |
+| Harta vie 3D | Mulțimea pe ore, lumini pe muzică, testul de haos | – | – | – | Meniu → Harta vie 3D |
+
+**În total, 52 de funcții:** 24 pentru participant, 18 unelte în Trusă, 10 pentru organizator. Programul apare o singură dată pe telefon, în tabul Program.
+
+**Festival Intelligence** (`backend/aglomeratie/intelligence.js`, `puls.js`) dă fiecărei zone un Crowd Vibe Score, acum și peste 15 minute, la ambele festivaluri: E = (0,40·ρ/4,5 + 0,35·σ/11 + 0,25·(L−60)/45)·100, cu ρ = oameni/m² (100% ocupare = 5), σ = mișcarea telefoanelor și L = decibelii, când telefoanele le trimit. Riscul: galben de la 2 oameni/m², roșu de la 4,5. Coada: Legea lui Little. Prognoza simulează 1.200 de oameni virtuali; nu sunt oameni numărați și nu e AI.
+
+### Trusa de festival (telefon: Mai multe → Trusa de festival)
+
+| Unealtă | Ce face | În browser | În aplicația Android |
+|---|---|---|---|
+| Cort și mașină | Salvezi locul, o săgeată te duce înapoi | GPS și busolă | plus barometru și câmp magnetic |
+| Modul 3% | Ecran negru cu biletul, cortul și SOS | da | scade și luminozitatea |
+| Rețea fără semnal | Mesaje și SOS din telefon în telefon | – | da |
+| Drum sigur | Pleci în grup spre camping sau gară | da, cu cont | da, cu cont |
+| Pierdute și găsite | Anunțuri și mesaje | da, cu cont | plus telefonul pierdut, auzit prin Bluetooth |
+| Detectarea căderii | Te întreabă dacă ești bine, apoi deschide SOS | da, cu ecranul aprins | plus confirmare din barometru |
+| Apă și odihnă | Îți spune când să bei apă | da | da |
+| Show sincronizat | Ecranul și lanterna pe ritmul muzicii | lanterna doar în Chrome pe Android | da |
+| Simte basul | Basul devine vibrație | vibrație simplă; iPhone nu vibrează | puterea urmează basul |
+| Energia ta | Prinde momentele când sari, votezi scena | da | da |
+| Setlistul serii | La ce concerte ai fost | da | da |
+| Unde se aude bine | Măsoară sunetul din loc în loc | da | da |
+| Replay multi-unghi | Unește filmările prietenilor după sunet | da | da |
+| Nota comună | Cine a plătit și cine cui dă, semnat | cod QR sau link | plus NFC și Bluetooth |
+| Contact rapid | Dai contactul | cod QR | plus atingerea telefoanelor (NFC) |
+| Geamănul muzical | Cine are gusturi ca tine | da, cu cont | da, cu cont |
+| Mesaj în nisip | Se deschide doar unde l-ai lăsat (~30 m) | da | da |
+| Scena secretă | Se deblochează când 3 din gașcă sunt împreună | da | plus verificare prin Bluetooth |
+
+### Organizator (web, cont cu rol de organizator)
+
+| Funcție | Ce face | Unde |
+|---|---|---|
+| Panou | Aglomerație, SOS, cozi, program, bilete | Panou |
+| Momentul VibeSync | Îl pornești pentru tot festivalul | Panou → Pornește momentul acum |
+| Impact | Poze, oameni, interacțiuni; raport pentru artist | Impact |
+| SOS live | Alertele, pe hartă, cu starea echipei | SOS |
+| Alertă meteo, concert-surpriză | Ajung pe toate telefoanele | Panou |
+| Happy Hour | Propune oferta când o coadă trece de 12 minute | Panou → Happy Hour |
+| Harta vie 3D | Risc în oameni/m², evacuare, lupta scenelor | Panou → Harta vie 3D |
+
+### Reguli de știut
+
+- **Pozele se fac doar de pe telefon.** Se postează oricând, la festivalul ales sus (Beach, Please! sau NIBIRU); ai nevoie de cont. Pozele de la un moment stau blurate până postezi și tu.
+- **Simulat:** mulțimea, riscul, evacuarea și triangularea din Harta vie, biletele vândute și cozile fără raport.
+- **Real, din Firebase:** conturile, pozele, reacțiile, comentariile, SOS-ul, gașca, alertele organizatorului.
+- **Nemăsurat pe teren:** precizia SOS de 1–1,5 m (țintă, atinsă doar în simulare). Rețeaua Bluetooth a fost testată între două telefoane virtuale.
+
 ## Structura
 
 ```
 VibeSync/
 ├── index.html              intrarea: trimite la frontend/index.html (pe Firebase o face și firebase.json)
 ├── JURIZARE.md             pitch-ul pe criteriile juriului și scenariul demo-ului
-├── sw.js                   service worker retras; stă în rădăcină ca să-l găsească browserele vechi
+├── sw.js                   service worker Offline-First; cache pentru interfață și hărțile de bază
 ├── firebase-messaging-sw.js  service worker-ul notificărilor push (Firebase îl caută în rădăcină)
+├── android/                aplicația Android (Kotlin): Bluetooth între telefoane, NFC, senzori; are README propriu
 ├── firebase.json           Firebase Hosting, Cloud Functions + căile spre regulile din backend/firebase/
 ├── frontend/
 │   ├── index.html          site-ul web (participant) și interfața de administrare (organizator)
 │   ├── mobile.html         varianta de telefon
 │   ├── organizator.html    panoul SOS live al organizatorului
+│   ├── harta-vie.html      Harta vie 3D: mulțimea, risc, lumini pe muzică, testul de haos
 │   ├── manifest.webmanifest
 │   ├── assets/             imagini, clipuri, cadrele machetei
 │   └── <funcție>/          CSS-ul (și efectele vizuale) fiecărei funcții
@@ -58,8 +134,28 @@ VibeSync/
 | `remindere/` | Reminderele „pleacă acum”: ora plecării din programul salvat, drum și aglomerație (+ remindere-api.js) |
 | `cozi/` | Cozile live la baruri, mâncare, toalete, apă, intrări: organizator, senzori și participanți (+ cozi-api.js) |
 | `meteo/` | Vremea la Costinești (Open-Meteo) și alertele meteo trimise de organizator (+ meteo-api.js) |
+| `trusa/` | Trusa de festival (18 unelte), rețeaua dintre telefoane, Happy Hour, Harta vie 3D; calculele sunt în nucleu.js, testate în Node |
 | `limba/` | Limba aplicației: română sau engleză, cu butoanele RO / EN (traducerea se face direct în pagină) |
 | `wrapped/` | Wrapped-ul de festival: datele (wrapped.js, testat în Node), filmul pe carduri (wrapped-film.js) și jurnalul „Sunt aici” de pe telefon (wrapped-jurnal.js) |
+
+## Strat nou: Festival Intelligence și Zero-Signal (PWA)
+
+- **SOS:** solicitarea are un identificator aleatoriu stabil, persistă în IndexedDB (rezervă localStorage) înainte de trimitere, iar serverul scrie un bon de primire atomic cu incidentul. Retrimiterile nu trebuie să crească numărul de persoane. Solicitările noi folosesc o cheie privată de anulare; serverul păstrează numai hash-ul, iar scrierea directă nu poate anula solicitări protejate. Lista completă este rezervată organizatorilor, care citesc separat incidentele active și istoricul. Pe telefon, „neconfirmat” nu înseamnă „trimis”; aplicația reîncearcă la reconectare cât rămâne deschisă, cel mult 15 minute, apoi cere reconfirmare. Există un timeout pentru conexiuni blocate. Alerta nu înlocuiește 112 și nu poate garanta livrarea fără o cale de comunicație.
+- **GPS:** opțional, cu permisiunea utilizatorului. Precizia și timpul măsurării vin din browser; coordonatele ajung în `sosLocations`, accesibilă doar organizatorilor, nu în incidentul public. Jobul zilnic `cleanup` elimină coordonatele mai vechi de 24h; anularea le șterge. Punctele medicale de pe machetă rămân demonstrative, nu sunt o hartă de intervenție calibrată.
+- **Offline-First:** `sw.js` pune în cache paginile, scripturile, stilurile și cele două machete de bază după prima vizită online. Nu pune în cache apelurile Firebase, plățile sau clipurile mari. Service worker-ul FCM are scope separat. Stocarea offline nu reprezintă o rețea mesh sau o confirmare de primire.
+- **Festival Intelligence:** `backend/aglomeratie/intelligence.js` simulează 500–2.000 agenți (implicit 1.200) în scenarii deterministe pe baza programului și ocupării; Quadtree, prognoză la 15 minute, Vibe Score ponderat și estimare demonstrativă a cozilor. Prognoza e vizibilă în Puls și pe hartă, dar nu modifică ocuparea măsurată sau regulile de intervenție.
+- **Radar Gașca:** direcție pe machetă și timp estimat de mers din ultimul punct declarat, cu marcaj pentru informații vechi. Nu este GPS live, BLE sau UWB.
+- **Canal local WebRTC (experimental):** în Gașca mea, schimb manual de ofertă/răspuns pentru conexiuni DataChannel pe o rețea locală accesibilă, până la 6 legături și retransmitere de mesaje cu TTL de 3 salturi. Necesită testare pe telefoane; nu folosește SOS și nu garantează livrarea.
+- **CRDT local:** notițe de întâlnire sincronizate opțional între peer-uri folosind același cod și festival; reunire deterministă, deduplicare, 32 de notițe recente, fără sincronizarea celor mai vechi de două ore. Nu este autentificare și nu se transmit SOS sau coordonate.
+- **Jurnal GPS/Wrapped:** Mai multe → Jurnal GPS; măsurători de geolocație filtrate Kalman, respingerea salturilor, contorizare aproximativă a mișcării; local se păstrează doar statistici agregate, separate per cont/festival, nu coordonate. Se oprește când aplicația nu mai este vizibilă. Wrapped integrează statisticile disponibile pentru zilele sale reale.
+- **WebXR AR (experimental):** marcaj virtual ancorat în spațiul sesiunii AR pentru un reper selectat. Nu este direcție sau poziție reală a prietenului; disponibil numai dacă browserul și dispozitivul suportă WebXR.
+- **Dynamic Happy Hour:** scenariu de planificare pentru organizator, cu presiune estimată din ocupare/prognoză, Quadtree și cozi. Propunerile se suspendă dacă SOS nu este confirmat sau există un incident activ. Nicio ofertă comercială nu se emite automat. Valorile de ocupare din cache sau mai vechi de 20 min devin estimări.
+- **Laborator SOS 3D:** multilaterare ponderată cu 4+ repere și reziduu RMS; scenariul folosește distanțe sintetice și detectează geometria degenerată. Nu este conectat la alertele reale și nu demonstrează precizia hardware din incintă.
+- **Izolarea festivalurilor:** SOS și ocuparea nouă folosesc identificatori separați pentru Beach, Please! și NIBIRU. Incidentele istorice fără câmpul festival rămân vizibile; valorile vechi de ocupare sunt rezervă pentru Beach, Please!.
+
+Testare: `node backend/functions/scripts/run-tests.cjs` sau `npm --prefix backend/functions test`. Pentru reguli, pe un mediu cu loopback permis: `firebase emulators:exec --only firestore --project demo-vibesync "node backend/teste/sos-rules-emulator.cjs"`. Nu trimite un SOS de test către proiectul real. Pentru utilizare live, publică împreună Cloud Functions, regulile Firestore și Hosting, după validarea pe două telefoane; versiunile vechi ale funcțiilor nu cunosc bonurile de primire sau câmpurile noi.
+
+Nearby Connections, Wi-Fi RTT, UWB și mesh multi-hop hardware necesită integrare nativă și testare în incintă. Nu sunt incluse în această versiune PWA.
 
 ## Momentul VibeSync
 
@@ -68,13 +164,12 @@ festivalului din perioada de acum** (alta în fiecare oră), și are **2 minute*
 selfie, puse împreună („poza dublă”). Pozele celorlalți de la momentul curent stau blurate până postezi și tu. Cine
 întârzie poate posta oricum, cu ștampila „Târziu”. Organizatorul poate porni un moment oricând.
 
-- **Perioadele** (`backend/amintiri/perioade.js`): la **Beach, Please!** se postează doar pe **7–11 iulie**, în fiecare
-  an (exact 5 căsuțe, una pe zi, ale ultimei ediții începute); **NIBIRU** ține tot restul anului (calendar pe luni). O
-  poză aparține festivalului din ziua în care a fost făcută, deci baza de date nu are câmp nou. Pe festivalul închis,
-  telefonul spune când se postează acolo și te trece la festivalul de acum.
+- **Festivalul pozei** (`backend/amintiri/perioade.js`, `ofPost`): se postează oricând, la festivalul ales în aplicație,
+  iar poza îl ține minte în câmpul `festival`. Pozele vechi, fără câmp, merg după ziua lor: 7–11 iulie la Beach, Please!,
+  restul anului la NIBIRU.
 - **Fără poză de profil**: selfie-ul rămâne doar în poza dublă. Peste tot (profil, autori, reacții, comentarii) apare
   inițiala numelui.
-- **Pe calculator doar se privește**: pagina Amintiri are două taburi, „Pozele festivalului” (zi cu zi, oră cu oră, pe
+- **Pe calculator se privește și se reacționează (pozele și comentariile se fac din telefon)**: pagina Amintiri are două taburi, „Pozele festivalului” (zi cu zi, oră cu oră, pe
   scene; la Beach, Please! cele 5 zile) și „Ce ai făcut”. Pozele, reacțiile și comentariile se fac din telefon (codul QR
   de pe pagină deschide camera). Organizatorul poate pune de pe calculator o poză „Oficial” și poate șterge postări.
 - **Notificarea**: poza se vede în Chrome pe Android și Windows; pe iPhone și pe Mac apar doar titlul și textul (așa
@@ -228,3 +323,11 @@ firebase deploy --only functions,firestore
 - **Senzori:** la `config/sensors` în Firestore (din consolă) pune `keyHash` = amprenta SHA-256 (hex) a cheii pe care o
   primesc senzorii, de exemplu `printf '%s' 'cheia' | shasum -a 256`. Fără document, intrarea pentru senzori e închisă.
 - Jurnalul funcțiilor: `firebase functions:log`.
+
+## Trusa de festival, Harta vie și aplicația Android
+
+- **Trusa de festival** (telefon: Mai multe → Trusa de festival; cod în `backend/trusa/`): cort și mașină (GPS, pași și busolă, unite cu un filtru Kalman), modul 3%, rețea fără semnal, drum sigur, pierdute și găsite, detectarea căderii, apă și odihnă, show sincronizat, simte basul, energia ta, setlist, unde se aude bine, replay multi-unghi cu montaj, nota comună semnată, contact rapid, geamănul muzical, mesaj în nisip, scena secretă.
+- **Harta vie 3D** (`frontend/harta-vie.html`): mulțimea pe ore, lumini și sunet spațial după muzică, Crowd Vibe Score, risc în oameni/m² (2 și 4,5), testul de haos cu evacuare, triangulare și drumul echipei medicale. Mulțimea e simulată; energia, sunetul, pozele și SOS-urile sunt reale când vin din Firebase.
+- **Happy Hour** (panoul organizatorului): propune singur o ofertă când la un bar se stă peste 12 minute și altul e liber; pleacă doar după ce organizatorul apasă Trimite.
+- **Aplicația Android** (`android/`, cu README propriu): site-ul, plus Bluetooth între telefoane, NFC, barometru, busolă, lanternă.
+- Calculele sunt în `backend/trusa/nucleu.js`, testate de `backend/teste/trusa.test.cjs`. Regulile noi din Firestore se testează cu `firebase emulators:exec --only firestore --project demo-vibesync "node backend/teste/trusa-rules-emulator.cjs"`. Funcțiile care citesc de pe server merg abia după ce regulile și `cleanup` sunt publicate.

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08080b">
+  <title>VibeSync · Harta vie</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="harta/harta-vie.css">
+  <link rel="stylesheet" href="limba/limba.css">
+  <script src="../backend/limba/limba.js"></script>
+  <script src="../backend/limba/en.js"></script>
+  <script src="../backend/comun/vibesync-settings.js"></script>
+  <script src="../backend/comun/firebase-config.js"></script>
+  <script src="../backend/cont/auth-local-seed.js"></script>
+  <script src="../backend/cont/auth.js"></script>
+  <script src="../backend/comun/api.js"></script>
+  <script src="../backend/comun/offline.js"></script>
+  <script src="../backend/sos/sos-api.js"></script>
+  <script src="../backend/amintiri/momente.js"></script>
+  <script src="../backend/amintiri/perioade.js"></script>
+  <script src="../backend/amintiri/amintiri-api.js"></script>
+  <script src="../backend/trusa/nucleu.js"></script>
+  <script src="../backend/trusa/trusa-api.js"></script>
+  <script src="../backend/comun/festival.js" defer></script>
+  <script src="../backend/harta/spots.js" defer></script>
+  <script src="../backend/harta/vendor/three-r170.js" defer></script>
+  <script src="../backend/trusa/harta-vie.js" defer></script>
+</head>
+<body>
+  <header class="hv-head">
+    <a href="index.html" aria-label="Înapoi la site">←</a>
+    <h1>Harta vie</h1>
+    <select id="hv-fest" aria-label="Festivalul"><option value="beach_please">Beach, Please!</option><option value="nibiru">NIBIRU</option></select>
+    <button type="button" id="hv-full">Tot ecranul</button>
+  </header>
+  <main class="hv">
+    <section class="hv-map" aria-label="Harta festivalului">
+      <ol id="hv-tug" aria-label="Lupta scenelor"></ol>
+      <div class="hv-frame"><canvas id="hv-canvas" aria-label="Harta 3D. Trage ca să rotești, folosește rotița ca să te apropii."></canvas><div id="hv-labels"></div>
+        <p id="hv-peak" role="status" hidden></p><button type="button" id="hv-home" hidden>Toată harta</button></div>
+    </section>
+    <section class="hv-time" aria-label="Mașina timpului">
+      <button type="button" id="hv-play">Pornește seara</button>
+      <output id="hv-clock" for="hv-time">19:45</output>
+      <input type="range" id="hv-time" aria-label="Ora">
+    </section>
+    <aside class="hv-side">
+      <section><h2>Pe scene acum</h2><ul id="hv-now" class="hv-list"></ul></section>
+      <section id="hv-sos" class="hv-danger" hidden></section>
+      <section><h2>Lupta scenelor</h2><p>Bara de sus compară Crowd Vibe Score: densitate, mișcare și sunet, din 100.</p><p id="hv-source"></p></section>
+      <section><h2>Lumini după muzică</h2>
+        <div class="hv-row"><button type="button" data-sound="off">Oprit</button><button type="button" data-sound="demo">Ritm demo</button><button type="button" data-sound="mic">Microfon</button><button type="button" data-sound="file">O piesă</button></div>
+        <input type="file" id="hv-file" accept="audio/*" hidden><p id="hv-note" role="status"></p></section>
+      <section><h2>Ce se vede</h2>
+        <div class="hv-row"><button type="button" id="hv-people">Oameni</button><button type="button" id="hv-hex">Risc de aglomerație</button><button type="button" id="hv-acoustic">Unde se aude bine</button><button type="button" id="hv-trail">Traseul meu și pozele</button></div><p id="hv-risk"></p><p id="hv-sound-text"></p><p id="hv-trail-text"></p></section>
+      <section class="hv-danger"><h2>Testul de haos</h2><button type="button" id="hv-chaos">Simulează un incident</button><div id="hv-plan"></div></section>
+      <p class="hv-foot">Mulțimea, riscul și evacuarea sunt simulări pentru antrenament. Nu înlocuiesc planul oficial de siguranță.</p>
+    </aside>
+  </main>
+</body>
+</html>

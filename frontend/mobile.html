@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="program/program-efecte.css">
   <link rel="stylesheet" href="acasa/acasa-efecte.css">
   <link rel="stylesheet" href="acasa/acasa-actualizari.css">
+  <link rel="stylesheet" href="aglomeratie/puls-actualizari.css">
   <link rel="stylesheet" href="comun/actualizari.css">
   <link rel="stylesheet" href="telefon/telefon.css">
   <link rel="stylesheet" href="telefon/telefon-plus.css">
@@ -64,6 +65,7 @@
   <link rel="stylesheet" href="telefon/pagini-telefon.css">
   <link rel="stylesheet" href="cont/login.css">
   <link rel="stylesheet" href="limba/limba.css">
+  <link rel="stylesheet" href="telefon/trusa.css">
   <link rel="stylesheet" href="telefon/textura-telefon.css">
   <link rel="stylesheet" href="telefon/tema-verde-telefon.css">
   <link rel="stylesheet" href="harta/stage-view.css">
@@ -73,6 +75,7 @@
   <script src="../backend/cont/auth-local-seed.js"></script>
   <script src="../backend/cont/auth.js"></script>
   <script src="../backend/comun/api.js"></script>
+<script src="../backend/comun/offline.js"></script>
   <script src="../backend/bilete/stripe-plata.js"></script>
   <script src="../backend/comun/push.js"></script>
   <script src="../backend/sos/sos-api.js"></script>
@@ -88,6 +91,15 @@
   <script src="../backend/cozi/cozi-api.js"></script>
   <script src="../backend/meteo/meteo.js"></script>
   <script src="../backend/meteo/meteo-api.js"></script>
+  <!-- Trusa de festival: legătura cu aplicația Android, calculele, serverul, rețeaua dintre telefoane și uneltele -->
+  <script src="../backend/trusa/nativ.js"></script>
+  <script src="../backend/trusa/nucleu.js"></script>
+  <script src="../backend/trusa/trusa-api.js"></script>
+  <script src="../backend/trusa/retea.js" defer></script>
+  <script src="../backend/trusa/unelte-drum.js" defer></script>
+  <script src="../backend/trusa/unelte-muzica.js" defer></script>
+  <script src="../backend/trusa/unelte-prieteni.js" defer></script>
+  <script src="../backend/trusa/trusa-telefon.js" defer></script>
   <script src="comun/icons.js"></script>
   <script src="../backend/cont/login-gate.js" defer></script>
   <script src="../backend/comun/festival.js" defer></script>
@@ -97,9 +109,14 @@
   <script src="../backend/amintiri/recap-poveste.js" defer></script>
   <script src="../backend/wrapped/wrapped.js" defer></script>
   <script src="../backend/wrapped/wrapped-jurnal.js" defer></script>
+  <script src="../backend/wrapped/route-tracker.js" defer></script>
   <script src="../backend/wrapped/wrapped-film.js" defer></script>
   <script src="../backend/amintiri/qr.js" defer></script>
   <script src="../backend/gasca/gasca.js" defer></script>
+  <script src="../backend/gasca/radar.js" defer></script>
+  <script src="../backend/gasca/webxr-radar.js" defer></script>
+  <script src="../backend/comun/crdt-local.js" defer></script>
+  <script src="../backend/comun/peer-local.js" defer></script>
   <script src="../backend/cozi/cozi-telefon.js" defer></script>
   <script src="../backend/meteo/meteo-telefon.js" defer></script>
   <script src="../backend/telefon/memories-camera.js" defer></script>
@@ -122,6 +139,7 @@
   <script src="../backend/amintiri/amintiri.js" defer></script>
   <script src="../backend/acasa/acasa.js" defer></script>
   <script src="../backend/aglomeratie/puls.js" defer></script>
+<script src="../backend/aglomeratie/intelligence.js" defer></script>
   <script src="../backend/telefon/pagini-telefon.js" defer></script>
   <script src="../backend/telefon/mobile.js" defer></script>
   <script src="harta/stage-view.js" defer></script>

@@ -12,5 +12,13 @@ const path = require("node:path");
 const backend = path.join(__dirname, "..", "..");
 const dir = path.join(__dirname, "..", "shared");
 fs.mkdirSync(dir, { recursive: true });
-for (const file of ["amintiri/momente.js", "amintiri/perioade.js", "comun/festival.js", "artisti/saptamana.js", "bilete/oferte.js"])
-  fs.copyFileSync(path.join(backend, file), path.join(dir, path.basename(file)));
+for (const file of ["amintiri/momente.js", "amintiri/perioade.js", "comun/festival.js", "artisti/saptamana.js", "bilete/oferte.js"]) {
+  const source=fs.readFileSync(path.join(backend,file)), target=path.join(dir,path.basename(file));
+  const same=()=>{try{return fs.readFileSync(target).equals(source);}catch{return false;}};
+  if(same())continue;
+  const temp=target+"."+process.pid+"."+require("node:crypto").randomBytes(5).toString("hex")+".tmp";
+  try {
+    fs.writeFileSync(temp,source,{flag:"wx"});
+    try {fs.renameSync(temp,target);}catch(error){if(!same())throw error;}
+  } finally {try{fs.unlinkSync(temp);}catch{}}
+}

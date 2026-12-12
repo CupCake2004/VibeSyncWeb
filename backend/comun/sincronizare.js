@@ -17,6 +17,7 @@ async function refreshLive() {
     live.offline = false;
   } catch {
     live.offline = true;
+    live.pulse = null;
   }
   const first = !live.loaded;
   live.loaded = true;
@@ -24,5 +25,5 @@ async function refreshLive() {
   if (!first && before===JSON.stringify([live.surprise,live.pulse])) return;
   if (state.page==="program" || (state.role==="organizer" && state.page==="dashboard")) renderStandalone();
   else if (state.entry) { renderFestivalStory(conditions(),allShows()); renderFestivalPulse(conditions(),allShows()); renderSecondary(); }
-  else if (state.page==="map") renderSecondary();
+  else if (state.page==="map") { renderSecondary(); if (state.forecast || state.crowd) renderMap(); }
 }

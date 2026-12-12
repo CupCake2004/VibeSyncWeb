@@ -17,8 +17,8 @@ const stageLabel = id => stages[id]?.name || "Alt loc";
 const feedFestival = () => vsPeriods.get(pageFestival().id);
 const feedToday = () => vsMoments.slot(Date.now() + (typeof moState !== "undefined" ? moState.offset : 0)).date;
 const feedDate = post => vsMoments.hourOf(post).date;
-/* Pozele unui festival: cele făcute în perioada lui. */
-const feedPostsOf = id => feedState.posts.filter(post => vsPeriods.festivalOn(feedDate(post)) === id);
+/* Pozele unui festival: cele postate cât era el ales (cele vechi, după ziua lor). */
+const feedPostsOf = id => feedState.posts.filter(post => vsPeriods.ofPost(post, feedDate(post)) === id);
 
 async function loadFeed() {
   try {
@@ -36,14 +36,13 @@ async function loadFeed() {
 }
 
 /* ---------- zilele ---------- */
-/* Căsuțele: la Beach, Please! cele 5 zile fixe; la NIBIRU, azi (dacă e perioada lui) și ultimele zile cu poze. */
+/* Căsuțele: azi și ultimele zile cu poze. La Beach, Please!, cât nu s-a postat nimic în afara ediției, cele 5 zile ale ei. */
 function feedDays(fest, posts) {
   const today = feedToday();
-  const fixed = vsPeriods.days(fest.id, today);
-  if (fixed) return fixed;
-  const dates = new Set(posts.map(feedDate));
-  if (vsPeriods.festivalOn(today)===fest.id) dates.add(today);
-  return [...dates].sort().slice(-7);
+  const fixed = vsPeriods.days(fest.id, today) || [];
+  const dates = new Set([...posts.map(feedDate), today]);
+  if (fixed.includes(today)) return fixed;
+  return [...new Set([...fixed, ...dates])].sort().slice(-7);
 }
 /* Ziua aleasă: cea de dinainte, dacă e încă în listă; altfel azi; altfel ultima zi cu poze; altfel prima. */
 function feedPickDay(days, posts) {
@@ -121,13 +120,6 @@ function feedDayBody(fest, date, posts) {
       <div class="ph-grid">${group.map(feedCard).join("")}</div></section>`).join("")}`;
 }
 
-/* Festivalul ales nu e în perioada lui: spunem al cui e rândul și ducem acolo (ca alegerea din header). */
-function feedOtherPeriod(fest) {
-  const now = vsPeriods.get(vsPeriods.festivalOn(feedToday()));
-  return `<p class="mo-strip">${icon("calendar",15)}<span>Acum e perioada <b>${feedEsc(now.name)}</b></span>
-    <button type="button" class="text-button" data-feed="festival" data-id="${now.id}">Vezi pozele de la ${feedEsc(now.name)}</button></p>`;
-}
-
 /* Organizatorul publică o poză „Oficial” (apare la ora la care o pune). Participanții postează doar de pe telefon. */
 function feedComposer() {
   const draft = feedState.draft;
@@ -155,7 +147,6 @@ function renderFeed(tabs) {
   const days = feedDays(fest, posts);
   const picked = feedPickDay(days, posts);
   feedState.date = picked;
-  const isNow = vsPeriods.festivalOn(feedToday())===fest.id;
   const people = new Set(posts.map(post => post.authorId)).size;
   const ofDay = picked ? posts.filter(post => feedDate(post)===picked) : [];
   const stageOptions = [["all","Toate scenele"], ...Object.entries(stages).map(([id, stage]) => [id, stage.name]), ["other","Alt loc"]];
@@ -171,7 +162,7 @@ function renderFeed(tabs) {
           ${feedState.loaded && !feedState.offline ? `<span><b>${posts.length}</b>${posts.length===1 ? "poză" : "poze"}</span><span><b>${people}</b>${people===1 ? "om" : "oameni"}</span>` : ""}
           ${vsPeriods.days(fest.id) ? `<span class="is-range">${icon("calendar",14)}${feedEsc(vsPeriods.rangeText(fest.id))}</span>` : ""}
         </div>
-        ${isNow ? moStrip() : feedOtherPeriod(fest)}
+        ${moStrip()}
       </div>
       ${moOrganizer() ? feedComposer() : moPhoneCard()}
     </header>
@@ -240,7 +231,7 @@ document.addEventListener("submit", async event => {
   feedState.error = "";
   rerenderFeed();
   try {
-    const post = await feedSend("/api/memories", { image:draft.image, caption:draft.caption, stage:draft.stage, day:festivalModel.today });
+    const post = await feedSend("/api/memories", { festival:feedFestival().id, image:draft.image, caption:draft.caption, stage:draft.stage, day:festivalModel.today });
     if (post) {
       feedState.posts.unshift(post);
       feedState.draft = { image:"", caption:"", stage:draft.stage };

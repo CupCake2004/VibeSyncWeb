@@ -35,7 +35,7 @@ function myEvening() {
     photo:stagePhoto(show.stage), text:`Concert salvat în programul tău · ${show.start}–${show.end}`, place:show.stage, concert:true }));
   const festival = pageFestival().id;
   const posts = (typeof feedState!=="undefined" && user ? feedState.posts : []).filter(post => post.authorId===user.uid && spots[post.stage]
-    && vsPeriods.festivalOn(vsMoments.hourOf(post).date)===festival).map(post => ({
+    && vsPeriods.ofPost(post, vsMoments.hourOf(post).date)===festival).map(post => ({
     id:"p-"+post.id, time:clock(post.createdAt), title:post.caption || "Poza ta", where:stages[post.stage]?.name || "Festival",
     x:spots[post.stage].x, y:spots[post.stage].y, photo:post.photo, text:post.caption || "Poză făcută de tine la Momentul VibeSync.", place:post.stage, post:post.id }));
   return [...saved, ...posts].sort((a, b) => a.time.localeCompare(b.time));

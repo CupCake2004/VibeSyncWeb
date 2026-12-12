@@ -300,3 +300,5 @@ html.mx-cam-open, html.mx-cam-open body { overflow: hidden; }
   .mx-cam, .mx-banner, .mx-viewer, .mx-roll-in, .mx-c-row.is-new, .mx-cam-count { animation: none !important; }
   .mx-tabs-line, .mx-cam.is-leaving { transition: none !important; }
 }
+/* Butonul mare de poză, mereu la vedere. */
+.mx-shoot { justify-self: stretch; width: 100%; min-height: 52px; justify-content: center; gap: 8px; font-size: 16px; }

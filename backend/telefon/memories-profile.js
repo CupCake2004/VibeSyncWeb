@@ -46,13 +46,12 @@ window.vsPhoneProfile = ctx => {
     return `<button type="button" class="mx-day has-photo${cls}" data-act="mem-day" data-id="${date}" aria-label="${day} ${month}: ${items.length} ${items.length === 1 ? "poză" : "poze"}">
       <img src="${esc(items[0].photo)}" alt="" loading="lazy">${top}<b>${day}</b>${items.length > 1 ? `<i>${items.length}</i>` : ""}</button>`;
   }
-  /* Beach, Please!: cele 5 zile ale festivalului, una lângă alta. */
+  /* În zilele ediției Beach, Please!: cele 5 zile, una lângă alta. În rest, luna întreagă, ca la NIBIRU. */
   function fixedDays(dates, now, days) {
     return `<div class="mx-cal-head"><h2 id="mx-cal-title">Zilele ${esc(FEST.name)}</h2><span class="mx-cal-range">${esc(P.rangeText(FEST.id))} ${dates[0].slice(0, 4)}</span></div>
-      <div class="mx-grid is-fixed">${dates.map(date => dayTile(date, now, days.get(date), { weekday: P.label(date).weekday })).join("")}</div>
-      <p class="mx-cal-note">La ${esc(FEST.name)} se postează doar în zilele astea.</p>`;
+      <div class="mx-grid is-fixed">${dates.map(date => dayTile(date, now, days.get(date), { weekday: P.label(date).weekday })).join("")}</div>`;
   }
-  /* NIBIRU: luna întreagă; zilele altui festival (Beach, Please!) sunt marcate și nu se deschid. */
+  /* Luna întreagă, cu pozele tale de la festivalul ales. */
   function monthDays(now, days) {
     const month = state.month || now.slice(0, 7);
     const [year, number] = month.split("-").map(Number);
@@ -61,8 +60,7 @@ window.vsPhoneProfile = ctx => {
     const tiles = [];
     for (let day = 1; day <= length; day++) {
       const date = `${month}-${T.pad(day)}`;
-      const owner = P.festivalOn(date);
-      tiles.push(dayTile(date, now, days.get(date), { other: owner !== FEST.id ? P.get(owner).name : "" }));
+      tiles.push(dayTile(date, now, days.get(date)));
     }
     return `<div class="mx-cal-head">
         <h2 id="mx-cal-title">Amintirile tale</h2>
@@ -103,7 +101,7 @@ window.vsPhoneProfile = ctx => {
       ${typeof vsWrappedFilm !== "undefined" ? vsWrappedFilm.card({ festival: FEST.id, attr: 'data-act="mem-wrapped"' }) : ""}
       ${list.length ? `<button type="button" class="rc-card" data-act="mem-recap"><span aria-hidden="true">✨</span>
         <span><b>Recapul tău de la ${esc(FEST.name)}</b><small>Momentele, scena ta, ora ta și titlul tău. Gata de distribuit.</small></span><i aria-hidden="true">→</i></button>` : ""}
-      <section class="mx-cal" aria-labelledby="mx-cal-title">${fixed ? fixedDays(fixed, now, days) : monthDays(now, days)}</section>
+      <section class="mx-cal" aria-labelledby="mx-cal-title">${fixed?.includes(now) ? fixedDays(fixed, now, days) : monthDays(now, days)}</section>
       <p class="mx-foot">Doar tu vezi Amintirile tale.</p>
       <button type="button" class="m-btn is-ghost" data-act="mem-signout">${ico("logout", 17)}Ieși din cont</button>
     </div>`;

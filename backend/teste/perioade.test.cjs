@@ -23,19 +23,18 @@ test("Beach, Please! comes back every year; the boxes show the latest edition th
   assert.equal(periods.festivalOn("2027-07-07"), "beach_please");
   assert.equal(periods.festivalOn("2027-07-11"), "beach_please");
   assert.equal(periods.festivalOn("2027-07-12"), "nibiru");
-  assert.equal(periods.canPost("beach_please", "2027-07-09"), true);
   assert.equal(periods.edition("beach_please", "2027-07-06"), 2026);   /* înainte de ediția nouă: pozele de anul trecut */
   assert.equal(periods.edition("beach_please", "2027-07-07"), 2027);
   assert.deepEqual(periods.days("beach_please", "2027-08-01"), ["2027-07-07", "2027-07-08", "2027-07-09", "2027-07-10", "2027-07-11"]);
   assert.equal(periods.label("2027-07-07").weekday, "Mie");
 });
 
-test("you can post at Beach, Please! only on its days, and at NIBIRU only outside them", () => {
-  assert.equal(periods.canPost("beach_please", "2026-07-09"), true);
-  assert.equal(periods.canPost("beach_please", "2026-12-06"), false);
-  assert.equal(periods.canPost("nibiru", "2026-07-09"), false);
-  assert.equal(periods.canPost("nibiru", "2026-12-06"), true);
-  assert.equal(periods.canPost("unknown", "2026-12-06"), true);      /* un festival necunoscut e tratat ca NIBIRU */
+test("a photo belongs to the festival chosen when it was posted; old photos go by their day", () => {
+  assert.equal(periods.ofPost({ festival: "beach_please" }, "2026-12-12"), "beach_please");
+  assert.equal(periods.ofPost({ festival: "nibiru" }, "2026-07-09"), "nibiru");
+  assert.equal(periods.ofPost({ festival: "" }, "2026-07-09"), "beach_please");
+  assert.equal(periods.ofPost({}, "2026-12-06"), "nibiru");
+  assert.equal(periods.ofPost({ festival: "altul" }, "2026-12-06"), "nibiru");
 });
 
 test("labels and ranges are written in Romanian", () => {

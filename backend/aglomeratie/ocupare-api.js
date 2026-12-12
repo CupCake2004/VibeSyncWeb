@@ -4,7 +4,7 @@
      GET /api/occupancy      POST /api/occupancy/<zonă>      GET /api/pulse */
 (() => {
   const lib = vsApi.lib;
-  const { live, reply, failure, iso, watch, model } = lib;
+  const { live, reply, failure, iso, ms, watch, model } = lib;
   const watchOccupancy = () => {
     const { collection } = lib.fb.store;
     return watch("occupancy", () => collection(lib.fb.db, "occupancy"));
@@ -19,18 +19,23 @@
     let docs = [];
     try { await watchOccupancy(); docs = live.occupancy?.docs || []; } catch { docs = []; }
     const base = model()?.zones || {};
+    const festival = model()?.festival || "beach_please";
     const result = {};
     for (const [id, zone] of Object.entries(base)) {
-      const item = docs.find(entry => entry.id === id && Number.isInteger(entry.crowd));
-      result[id] = item ? { crowd: item.crowd, source: item.source || "organizer", updatedAt: iso(item.updatedAt) }
-        : { crowd: zone.crowd, source: "estimare", updatedAt: "" };
+      const item = docs.find(entry => entry.id === festival + "_" + id && Number.isInteger(entry.crowd))
+        || (festival === "beach_please" ? docs.find(entry => entry.id === id && Number.isInteger(entry.crowd)) : null);
+      const age=item?Date.now()-ms(item.updatedAt):Infinity;
+      const fresh=item&&!live.occupancy?.offline&&Number.isFinite(age)&&age>=-60000&&age<=20*60*1000;
+      result[id] = fresh ? { crowd: item.crowd, source: item.source || "organizer", updatedAt: iso(item.updatedAt), cached:false }
+        : { crowd: zone.crowd, source: "estimare", updatedAt: "", ...(item?{lastCrowd:item.crowd,lastUpdatedAt:iso(item.updatedAt),cached:true}: {}) };
     }
     return result;
   }
   /* Prin funcția setOccupancy (senzorii scriu prin occupancySensor); direct, dacă funcțiile nu răspund. */
   async function setOccupancy(zone, body) {
     if (!(model()?.zones || {})[zone]) return failure(404, "Zona nu există.");
-    const saved = await lib.server("setOccupancy", { zone, crowd: body.crowd }, { direct: () => setOccupancyDirect(zone, body) });
+    const festival = model()?.festival || "beach_please";
+    const saved = await lib.server("setOccupancy", { zone, crowd: body.crowd, festival }, { direct: () => setOccupancyDirect(zone, body) });
     return saved.ok ? reply(200, await occupancyNow()) : saved;
   }
   async function setOccupancyDirect(zone, body) {
@@ -38,7 +43,7 @@
     if (!Number.isFinite(crowd) || crowd < 0 || crowd > 100) return failure(400, "Ocuparea e între 0 și 100.");
     const { doc, setDoc, serverTimestamp } = lib.fb.store;
     try {
-      await setDoc(doc(lib.fb.db, "occupancy", zone), { crowd, updatedAt: serverTimestamp(), source: "organizer", by: lib.fb.a.currentUser?.uid || "" });
+      await setDoc(doc(lib.fb.db, "occupancy", (model()?.festival || "beach_please") + "_" + zone), { crowd, updatedAt: serverTimestamp(), source: "organizer", by: lib.fb.a.currentUser?.uid || "" });
     } catch (error) {
       if (error.code === "permission-denied") return failure(403, "Doar organizatorul actualizează ocuparea.");
       throw error;
@@ -76,7 +81,7 @@
       busiest: { zone: busiestId, stage: stageOfZone(busiestId), crowd: zones[busiestId]?.crowd || 0 },
       busiestStage: { stage: busiestStage[0], crowd: busiestStage[1] },
       next: next && { id: next.id, name: next.name, stage: next.stage, start: next.start },
-      zones, live: Object.values(occupancy).some(item => item.source !== "estimare"),
+      zones, live: Object.values(occupancy).some(item => item.source !== "estimare" && !item.cached),
       surprise: (lib.surprise?.current() || null),
     });
   }

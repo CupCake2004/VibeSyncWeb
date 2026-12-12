@@ -27,6 +27,20 @@
   const lastCount = new Map();
   const fresh = new Set();
   let firstLoad = true;
+  const gpsCache = new Map();
+  window.vsAuth?.onChange(() => { gpsCache.clear(); render(); });
+  async function showGps(id) {
+    const uid = window.vsAuth?.user?.uid;
+    try {
+      await vsApi.lib.start();
+      const { collection, query, where, getDocs } = vsApi.lib.fb.store;
+      const snap = await getDocs(query(collection(vsApi.lib.fb.db,"sosLocations"),where("incidentId","==",id)));
+      if (!uid || window.vsAuth?.user?.uid !== uid || window.vsAuth?.user?.role !== "organizer") return;
+      if (snap.metadata.fromCache) throw new Error("Date neconfirmate.");
+      gpsCache.set(id, snap.docs.map(d=>d.data()).filter(g=>Number.isFinite(g.capturedAt) && Number.isFinite(new Date(g.capturedAt).getTime())).sort((a,b)=>b.capturedAt-a.capturedAt).slice(0,8));
+    } catch { gpsCache.set(id, null); }
+    render();
+  }
 
   $map.insertAdjacentHTML("beforeend", aid.map(id => `<span class="aid" style="--x:${spots[id].x};--y:${spots[id].y}" title="${esc(spots[id].name)}">+</span>`).join(""));
   const $pins = document.createElement("div");
@@ -78,6 +92,7 @@
           </div>
           <div class="place">${esc(mix || item.typeLabel)}${item.forOther ? ` · ${item.forOther} pentru altcineva` : ""}${helper ? ` · cel mai aproape: ${esc(helper)}` : ""}</div>
           <div class="muted">Prima apăsare ${ago(item.createdAt)} · ultima ${ago(item.lastReportAt)}${item.festivalTime ? ` · ora festivalului ${esc(item.festivalTime)}` : ""}</div>
+          ${active(item) ? `<button type="button" class="btn is-ghost" data-gps="${esc(item.id)}">Verifică pozițiile GPS autorizate</button>${gpsCache.has(item.id) ? (gpsCache.get(item.id) === null ? '<div class="muted">Pozițiile GPS nu pot fi verificate acum.</div>' : gpsCache.get(item.id).length ? gpsCache.get(item.id).map(g=>`<div class="muted">GPS: ${Number(g.lat).toFixed(5)}, ${Number(g.lon).toFixed(5)} · ±${Math.round(g.accuracy)} m · ${esc(ago(new Date(g.capturedAt).toISOString()))}</div>`).join("") : '<div class="muted">Nicio poziție GPS atașată.</div>') : ""}` : ""}
           ${active(item) ? `<div class="actions">
             ${item.status === "nou" ? `<button type="button" class="btn" data-status="echipa-trimisa" data-id="${item.id}">Trimite echipa</button>` : `<button type="button" class="btn" data-status="rezolvat" data-id="${item.id}">Marchează rezolvat</button>`}
             ${isStage ? `<button type="button" class="btn ${item.stagePause ? "is-ghost" : "is-gold"}" data-pause="${item.stagePause ? "0" : "1"}" data-id="${item.id}">${item.stagePause ? "Reia concertul" : "Cere pauză pe scenă"}</button>` : ""}
@@ -109,7 +124,8 @@
     try {
       const response = await vsApi("/api/sos", {cache:"no-store"});
       if (!response.ok) throw new Error(String(response.status));
-      const next = await response.json();
+      const selectedFestival = localStorage.getItem("vibesync-festival") === "nibiru" ? "nibiru" : "beach_please";
+      const next = (await response.json()).filter(item => !item.festival || item.festival === selectedFestival);
       let alarm = false;
       fresh.clear();
       for (const item of next) {
@@ -177,6 +193,8 @@
   }
 
   document.addEventListener("click", event => {
+    const gps = event.target.closest("[data-gps]");
+    if (gps) return showGps(gps.dataset.gps);
     const status = event.target.closest("[data-status]");
     if (status) return send(status.dataset.id, "status", {status:status.dataset.status});
     const pause = event.target.closest("[data-pause]");

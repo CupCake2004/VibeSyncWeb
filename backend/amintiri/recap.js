@@ -41,7 +41,7 @@ const vsRecap = (() => {
   function build({ posts = [], uid = "", name = "", festival = P.DEFAULT, saved = 0, stages = {} } = {}) {
     const fest = P.get(festival);
     const mine = posts.filter(post => post && post.authorId === uid && !post.pending
-      && P.festivalOn(T.hourOf(post).date) === fest.id);
+      && P.ofPost(post, T.hourOf(post).date) === fest.id);
     const moments = mine.filter(post => post.momentId);
     const onTime = moments.filter(post => !post.late).length;
     const perStage = new Map(), perHour = Array(24).fill(0), days = new Set();

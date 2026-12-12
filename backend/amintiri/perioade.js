@@ -1,10 +1,10 @@
 "use strict";
 
-/* Perioadele festivalurilor: CÂND se postează la fiecare festival și ce poză are notificarea Momentului VibeSync.
-     Beach, Please!   7–11 iulie, în fiecare an (5 zile): doar atunci se pun poze acolo.
+/* Perioadele festivalurilor: CÂND e ediția fiecăruia și ce poză are notificarea Momentului VibeSync.
+     Beach, Please!   ediția e pe 7–11 iulie, în fiecare an (5 zile).
      NIBIRU           tot restul anului (stațiunea e deschisă tot anul).
-   O poză aparține festivalului din perioada în care a fost făcută (ziua ei, ora României), deci baza de date nu are
-   nevoie de un câmp nou. Același fișier îl folosesc telefonul, site-ul, serverul (copiat în backend/functions/shared de
+   Se postează oricând, la festivalul ales în aplicație: poza îl ține minte (câmpul `festival`). Pozele vechi, fără câmp,
+   aparțin festivalului din perioada în care au fost făcute (ziua lor, ora României): vezi ofPost(). Același fișier îl folosesc telefonul, site-ul, serverul (copiat în backend/functions/shared de
    scripts/copy-shared.cjs) și testele din backend/teste/perioade.test.cjs. Datele sunt „AAAA-LL-ZZ”, ca în momente.js. */
 const vsPeriods = (() => {
   const shots = (base, names) => names.map(name => `assets/${base}/img/${name}-front.webp`);
@@ -44,8 +44,8 @@ const vsPeriods = (() => {
     if (!valid(date)) return DEFAULT;
     return Object.values(FESTIVALS).find(festival => within(festival, date))?.id || DEFAULT;
   }
-  /* Se poate posta la festivalul ales în ziua asta? (la Beach, Please! doar 7–11 iulie, la NIBIRU în rest) */
-  const canPost = (id, date) => festivalOn(date) === get(id).id;
+  /* Al cui festival e o poză: cel ales când a fost postată; la pozele vechi, cel din ziua lor. */
+  const ofPost = (post, date) => FESTIVALS[post?.festival] ? post.festival : festivalOn(date);
   /* Anul ediției de arătat: ultima care a început până azi (pe 6 decembrie 2026: 2026, cu pozele ei; din 7 iulie 2027: 2027). */
   function edition(id, today = todayUtc()) {
     const festival = get(id), date = valid(today) ? today : todayUtc(), year = Number(date.slice(0, 4));
@@ -80,7 +80,7 @@ const vsPeriods = (() => {
   /* Punctul de la final, fără să-l dubleze după „Beach, Please!”: sentence("… la Beach, Please!") nu mai adaugă „.”. */
   const sentence = text => /[.!?…]$/.test(text) ? text : text + ".";
 
-  return { FESTIVALS, DEFAULT, get, festivalOn, canPost, edition, days, label, rangeText, photoFor, shift, sentence };
+  return { FESTIVALS, DEFAULT, get, festivalOn, ofPost, edition, days, label, rangeText, photoFor, shift, sentence };
 })();
 
 if (typeof module !== "undefined") module.exports = vsPeriods;

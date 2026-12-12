@@ -178,10 +178,10 @@ function renderProgramPage() {
     </section>`;
 
   nodes["standalone-content"].innerHTML = `<div class="pg">
-    <section class="pg-now-section" aria-labelledby="pg-now-title">
+    ${programOnPhone() ? "" : `<section class="pg-now-section" aria-labelledby="pg-now-title">
       <div class="pg-head"><h2 id="pg-now-title">Acum pe <em>scenă.</em></h2></div>
-      ${programOnPhone() ? `<ul class="pg-now-list">${liveRows}</ul>` : `<div class="pg-live">${liveCards}</div>`}
-    </section>
+      <div class="pg-live">${liveCards}</div>
+    </section>`}
     <div class="pg-notices">${surpriseBlock}${changesBlock}</div>
     <section class="pg-grid-section" aria-labelledby="pg-grid-title">
       <div class="pg-head"><h2 id="pg-grid-title">Orarul <em>serii.</em></h2></div>

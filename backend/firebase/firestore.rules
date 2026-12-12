@@ -37,24 +37,30 @@ service cloud.firestore {
     // Calea principală e prin funcțiile sosReport / sosCancel / sosUpdate (Admin SDK, ocolesc regulile); regulile de mai jos
     // păstrează scrierea directă ca rezervă, ca o cerere de ajutor să plece și când funcțiile nu răspund.
     function report(incident, id) { return /databases/$(database)/documents/sos/$(incident)/reports/$(id); }
-    function validCounts(counts) {
-      return counts.keys().hasOnly(["aid", "lost", "security"])
-        && counts.aid is int && counts.lost is int && counts.security is int;
-    }
+    function sosDoc(id) { return /databases/$(database)/documents/sos/$(id); }
+    function cancelProtected(id) { return id.matches('^[a-f0-9]{32}$'); }
 
     match /sos/{incident} {
-      allow read: if true;
+      function validCounts(counts) {
+        return counts.keys().hasOnly(["aid", "lost", "security"])
+          && counts.aid is int && counts.lost is int && counts.security is int
+          && counts.aid >= 0 && counts.lost >= 0 && counts.security >= 0;
+      }
+      allow get: if true;
+      allow list: if isOrganizer();
 
       // Prima apăsare dintr-un loc creează incidentul, împreună cu apăsarea ei.
-      allow create: if request.resource.data.keys().hasOnly(["spot", "spotName", "festivalTime", "status", "stagePause", "count", "counts",
-                         "forOther", "lastReport", "cancelled", "createdAt", "updatedAt", "lastReportAt"])
+      allow create: if request.resource.data.keys().hasOnly(["spot", "spotName", "festival", "festivalTime", "status", "stagePause", "count", "counts",
+                         "forOther", "discreet", "lastReport", "cancelled", "createdAt", "updatedAt", "lastReportAt"])
         && text(request.resource.data.spot, 40) && request.resource.data.spot.size() > 0
+        && request.resource.data.get("festival", "") in ["", "beach_please", "nibiru"]
         && text(request.resource.data.spotName, 80) && text(request.resource.data.festivalTime, 5)
         && request.resource.data.status == "nou" && request.resource.data.stagePause == false
         && request.resource.data.count == 1 && validCounts(request.resource.data.counts)
         && request.resource.data.counts[getAfter(report(incident, request.resource.data.lastReport)).data.type] == 1
         && request.resource.data.counts.aid + request.resource.data.counts.lost + request.resource.data.counts.security == 1
         && request.resource.data.forOther == (getAfter(report(incident, request.resource.data.lastReport)).data.who == "other" ? 1 : 0)
+        && request.resource.data.get("discreet", 0) == (getAfter(report(incident, request.resource.data.lastReport)).data.get("discreet", false) ? 1 : 0)
         && !exists(report(incident, request.resource.data.lastReport))
         && request.resource.data.cancelled == ""
         && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
@@ -62,7 +68,7 @@ service cloud.firestore {
 
       allow update: if
         // O apăsare nouă în același loc: +1 la total și la tipul ei.
-        (onlyChanged(["count", "counts", "forOther", "lastReport", "lastReportAt", "updatedAt"])
+        (onlyChanged(["count", "counts", "forOther", "discreet", "lastReport", "lastReportAt", "updatedAt"])
           && resource.data.status in ["nou", "echipa-trimisa"]
           && request.resource.data.count == resource.data.count + 1
           && !exists(report(incident, request.resource.data.lastReport))
@@ -72,9 +78,11 @@ service cloud.firestore {
           && request.resource.data.counts[getAfter(report(incident, request.resource.data.lastReport)).data.type]
              == resource.data.counts[getAfter(report(incident, request.resource.data.lastReport)).data.type] + 1
           && request.resource.data.forOther == resource.data.forOther + (getAfter(report(incident, request.resource.data.lastReport)).data.who == "other" ? 1 : 0)
+          && request.resource.data.get("discreet", 0) == resource.data.get("discreet", 0) + (getAfter(report(incident, request.resource.data.lastReport)).data.get("discreet", false) ? 1 : 0)
           && request.resource.data.updatedAt == request.time && request.resource.data.lastReportAt == request.time)
         // Participantul își retrage apăsarea: -1, iar apăsarea lui se șterge în același timp.
         || (onlyChanged(["count", "counts", "forOther", "cancelled", "status", "updatedAt"])
+          && !cancelProtected(request.resource.data.cancelled)
           && exists(report(incident, request.resource.data.cancelled))
           && !existsAfter(report(incident, request.resource.data.cancelled))
           && request.resource.data.count == resource.data.count - 1
@@ -98,23 +106,66 @@ service cloud.firestore {
       // de aceea poate s-o retragă.
       match /reports/{id} {
         allow read: if isOrganizer();
-        allow get: if true;
-        allow create: if request.resource.data.keys().hasOnly(["type", "who", "method", "at"])
+        allow get: if !cancelProtected(id) || isOrganizer();
+        allow create: if request.resource.data.keys().hasOnly(["type", "who", "method", "discreet", "at"])
           && request.resource.data.type in ["aid", "lost", "security"]
           && request.resource.data.who in ["self", "other"]
           && request.resource.data.method in ["gps", "map", "code"]
+          && request.resource.data.get("discreet", false) is bool
           && request.resource.data.at == request.time
           && getAfter(/databases/$(database)/documents/sos/$(incident)).data.lastReport == id;
-        allow delete: if getAfter(/databases/$(database)/documents/sos/$(incident)).data.cancelled == id;
+        allow delete: if !cancelProtected(id) && getAfter(/databases/$(database)/documents/sos/$(incident)).data.cancelled == id;
         allow update: if false;
       }
     }
 
     // Ce incident e deschis acum în fiecare loc, ca apăsările de acolo să ajungă în același incident.
     match /sosOpen/{spot} {
-      allow read: if true;
+      function openKey(data) { return data.get("festival", "") == "" ? data.spot : data.festival + "_" + data.spot; }
+      allow get: if true;
+      allow list: if isOrganizer();
       allow write: if request.resource.data.keys().hasOnly(["incidentId"]) && text(request.resource.data.incidentId, 40)
-        && existsAfter(/databases/$(database)/documents/sos/$(request.resource.data.incidentId));
+        && existsAfter(sosDoc(request.resource.data.incidentId))
+        && openKey(getAfter(sosDoc(request.resource.data.incidentId)).data) == spot
+        && getAfter(sosDoc(request.resource.data.incidentId)).data.status in ["nou", "echipa-trimisa"];
+    }
+
+    // Bon de primire idempotent: aceeași apăsare retransmisă nu creează un incident nou.
+    match /sosRequests/{id} {
+      allow get: if id.matches('^[a-f0-9]{32}$');
+      allow list, update, delete: if false;
+      allow create: if id.matches('^[a-f0-9]{32}$')
+        && request.resource.data.keys().hasOnly(["incidentId", "reportId", "at"])
+        && text(request.resource.data.incidentId, 40) && request.resource.data.reportId == id
+        && request.resource.data.at == request.time
+        && !exists(report(request.resource.data.incidentId, id))
+        && existsAfter(report(request.resource.data.incidentId, id))
+        && getAfter(/databases/$(database)/documents/sos/$(request.resource.data.incidentId)).data.lastReport == id;
+    }
+    // Cheia privată de anulare este păstrată numai sub formă de hash (niciun client nu o poate citi).
+    match /sosCancelKeys/{id} {
+      allow read, update, delete: if false;
+      allow create: if cancelProtected(id)
+        && request.resource.data.keys().hasOnly(["incidentId", "hash", "at"])
+        && text(request.resource.data.incidentId, 40)
+        && request.resource.data.hash is string && request.resource.data.hash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.at == request.time
+        && !exists(report(request.resource.data.incidentId, id)) && existsAfter(report(request.resource.data.incidentId, id))
+        && getAfter(sosDoc(request.resource.data.incidentId)).data.lastReport == id;
+    }
+    // GPS opțional al participantului: nu este inclus în documentele SOS publice.
+    match /sosLocations/{id} {
+      allow read: if isOrganizer();
+      allow create: if request.resource.data.keys().hasOnly(["incidentId", "lat", "lon", "accuracy", "capturedAt", "createdAt"])
+        && text(request.resource.data.incidentId, 40)
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lon is number && request.resource.data.lon >= -180 && request.resource.data.lon <= 180
+        && request.resource.data.accuracy is number && request.resource.data.accuracy > 0 && request.resource.data.accuracy <= 100000
+        && request.resource.data.capturedAt is number && request.resource.data.createdAt == request.time
+        && !exists(report(request.resource.data.incidentId, id)) && existsAfter(report(request.resource.data.incidentId, id))
+        && getAfter(/databases/$(database)/documents/sos/$(request.resource.data.incidentId)).data.lastReport == id;
+      allow update: if false;
+      allow delete: if resource == null || isOrganizer() || (!cancelProtected(id) && getAfter(/databases/$(database)/documents/sos/$(resource.data.incidentId)).data.cancelled == id);
     }
 
     // ---------------- Momentul VibeSync ----------------
@@ -131,8 +182,8 @@ service cloud.firestore {
 
     // ---------------- Concert-surpriză ----------------
     // Îl citește oricine (apare în program și ca notificare); îl trimite și îl retrage doar organizatorul.
-    function validTime(value) { return value is string && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'); }
     match /surprises/{id} {
+      function validTime(value) { return value is string && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'); }
       allow read: if true;
       allow create: if isOrganizer()
         && request.resource.data.keys().hasOnly(["artist", "stage", "start", "end", "genre", "note", "active", "sentAt", "by"])
@@ -154,7 +205,7 @@ service cloud.firestore {
     match /occupancy/{zone} {
       allow read: if true;
       allow write: if isOrganizer()
-        && zone in ["gold", "general", "orbit", "neon", "deck", "arena", "chevron", "vip"]
+        && zone.matches('^((beach_please|nibiru)_)?(gold|general|orbit|neon|deck|arena|chevron|vip)$')
         && request.resource.data.keys().hasOnly(["crowd", "updatedAt", "source", "by"])
         && request.resource.data.crowd is int && request.resource.data.crowd >= 0 && request.resource.data.crowd <= 100
         && request.resource.data.updatedAt == request.time
@@ -165,12 +216,12 @@ service cloud.firestore {
     // squads/<COD>: un grup de prieteni (cel mult 12). Cine știe codul (6 caractere, din codul QR al unui prieten) poate
     // citi gașca ca să intre; fiecare se pune sau se scoate doar pe el. Alerta „m-am pierdut” (ping) o pune un membru
     // pentru el și o închide oricare membru. Locurile membrilor (members/<uid>) le văd doar membrii.
-    function squadPing(p) {
-      return p == null || (p.keys().hasOnly(["id", "uid", "name", "spot", "spotName", "at"])
-        && p.uid == request.auth.uid && text(p.id, 20) && text(p.name, 60) && text(p.spot, 20) && text(p.spotName, 60)
-        && p.at == request.time);
-    }
     match /squads/{code} {
+      function squadPing(p) {
+        return p == null || (p.keys().hasOnly(["id", "uid", "name", "spot", "spotName", "at"])
+          && p.uid == request.auth.uid && text(p.id, 20) && text(p.name, 60) && text(p.spot, 20) && text(p.spotName, 60)
+          && p.at == request.time);
+      }
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn() && code.matches('^[A-Z2-9]{6}$')
@@ -258,53 +309,221 @@ service cloud.firestore {
         && request.resource.data.at is timestamp && request.resource.data.sent == false;
     }
 
+    // ---------------- Trusa de festival ----------------
+    // Colecțiile din backend/trusa/trusa-api.js. Regula comună: fiecare scrie doar în numele lui.
+
+    // Drum sigur: îl văd doar conturile; intri și ieși doar pe tine, cel mult 8 oameni, până la 15 minute după plecare.
+    match /walks/{id} {
+      function fest(value) { return value in ["beach_please", "nibiru"]; }
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["festival", "to", "from", "leaveAt", "note", "owner", "members", "names", "arrived", "createdAt"])
+        && fest(request.resource.data.festival) && request.resource.data.owner == request.auth.uid
+        && text(request.resource.data.to, 40) && request.resource.data.to.size() > 0 && text(request.resource.data.from, 60) && text(request.resource.data.note, 120)
+        && request.resource.data.leaveAt is timestamp && request.resource.data.leaveAt > request.time - duration.value(5, 'm')
+        && request.resource.data.leaveAt < request.time + duration.value(13, 'h')
+        && request.resource.data.members == [request.auth.uid] && request.resource.data.arrived == []
+        && request.resource.data.names.keys().hasOnly([request.auth.uid]) && text(request.resource.data.names[request.auth.uid], 30)
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && (
+        (onlyChanged(["members", "names"])
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()) == [request.auth.uid].toSet()
+          && resource.data.members.toSet().difference(request.resource.data.members.toSet()).size() == 0
+          && request.resource.data.members.size() <= 8 && request.time < resource.data.leaveAt + duration.value(15, 'm')
+          && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid])
+          && text(request.resource.data.names[request.auth.uid], 30))
+        || (onlyChanged(["members", "names"])
+          && resource.data.members.toSet().difference(request.resource.data.members.toSet()) == [request.auth.uid].toSet()
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0
+          && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid]))
+        || (onlyChanged(["arrived"]) && request.auth.uid in resource.data.members
+          && request.resource.data.arrived.toSet().difference(resource.data.arrived.toSet()) == [request.auth.uid].toSet()
+          && resource.data.arrived.toSet().difference(request.resource.data.arrived.toSet()).size() == 0));
+      allow delete: if signedIn() && (resource.data.owner == request.auth.uid || isOrganizer());
+      // Locul pe drum: îl văd doar cei din grup, cel mult 3 ore de la plecare (funcția cleanup le șterge zilnic).
+      function inWalk() {
+        let walk = get(/databases/$(database)/documents/walks/$(id)).data;
+        return signedIn() && request.auth.uid in walk.members && request.time < walk.leaveAt + duration.value(3, 'h');
+      }
+      match /places/{uid} {
+        allow read: if inWalk();
+        allow create, update: if inWalk() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["lat", "lon", "accuracy", "at"])
+          && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+          && request.resource.data.lon is number && request.resource.data.lon >= -180 && request.resource.data.lon <= 180
+          && request.resource.data.accuracy is number && request.resource.data.accuracy >= 0 && request.resource.data.at == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // Pierdute și găsite: lista e publică; mesajele le citesc doar cei doi oameni din ele.
+    match /lostItems/{id} {
+      function fest(value) { return value in ["beach_please", "nibiru"]; }
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["festival", "kind", "what", "spot", "spotName", "note", "uid", "name", "open", "createdAt"])
+        && fest(request.resource.data.festival) && request.resource.data.kind in ["lost", "found"]
+        && text(request.resource.data.what, 60) && request.resource.data.what.size() >= 3 && text(request.resource.data.spot, 20)
+        && text(request.resource.data.spotName, 60) && text(request.resource.data.note, 160) && text(request.resource.data.name, 30)
+        && request.resource.data.uid == request.auth.uid && request.resource.data.open == true && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && onlyChanged(["open"]) && request.resource.data.open == false
+        && (resource.data.uid == request.auth.uid || isOrganizer());
+      allow delete: if isOrganizer();
+      match /messages/{message} {
+        allow read: if signedIn() && request.auth.uid in resource.data.pair;
+        // Unul dintre cei doi e mereu cel care a pus anunțul.
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(["pair", "uid", "name", "text", "at"])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.pair is list && request.resource.data.pair.size() == 2
+          && request.resource.data.pair[0] is string && request.resource.data.pair[1] == request.auth.uid && request.resource.data.pair[0] != request.auth.uid
+          && get(/databases/$(database)/documents/lostItems/$(id)).data.uid in request.resource.data.pair
+          && text(request.resource.data.name, 30) && text(request.resource.data.text, 200) && request.resource.data.text.size() > 0
+          && request.resource.data.at == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // Geamănul muzical: apari în listă doar dacă vrei, și te poți șterge oricând.
+    match /twins/{uid} {
+      function fest(value) { return value in ["beach_please", "nibiru"]; }
+      function percent(value) { return value is int && value >= 0 && value <= 100; }
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["festival", "name", "shows", "energy", "spot", "at"])
+        && text(request.resource.data.get("spot", ""), 20) && fest(request.resource.data.festival) && text(request.resource.data.name, 30)
+        && request.resource.data.shows is list && request.resource.data.shows.size() <= 40
+        && percent(request.resource.data.energy) && request.resource.data.at == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+      match /waves/{from} {
+        allow list: if signedIn() && request.auth.uid == uid;
+        allow get: if signedIn() && request.auth.uid in [uid, from];
+        allow create, update: if signedIn() && request.auth.uid == from && from != uid
+          && request.resource.data.keys().hasOnly(["name", "at"]) && text(request.resource.data.name, 30) && request.resource.data.at == request.time;
+        allow delete: if signedIn() && request.auth.uid in [uid, from];
+      }
+    }
+    // Mesaj în nisip cu poză: textul e criptat pe telefon cu locul în care a fost lăsat. Fără listă: doar cine are linkul.
+    match /capsules/{id} {
+      allow get: if true;
+      allow list, update: if false;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(["owner", "data", "at"])
+        && request.resource.data.owner == request.auth.uid && text(request.resource.data.data, 600000) && request.resource.data.at == request.time;
+      allow delete: if signedIn() && (resource.data.owner == request.auth.uid || isOrganizer());
+    }
+
+    // Energia scenelor și cum se aude: o măsurătoare pe om și loc, cel mult una la 20 de secunde.
+    match /energy/{id} {
+      function fest(value) { return value in ["beach_please", "nibiru"]; }
+      function percent(value) { return value is int && value >= 0 && value <= 100; }
+      allow read: if true;
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(["festival", "stage", "value", "at"])
+        && fest(request.resource.data.festival) && request.resource.data.stage in ["main", "orbit", "neon", "deck", "arena", "chevron"]
+        && id == request.resource.data.festival + "_" + request.resource.data.stage + "_" + request.auth.uid
+        && percent(request.resource.data.value) && request.resource.data.at == request.time
+        && (resource == null || request.time > resource.data.at + duration.value(20, 's'));
+      allow delete: if false;
+    }
+    match /soundReports/{id} {
+      function fest(value) { return value in ["beach_please", "nibiru"]; }
+      function spotId(value) { return value is string && value.matches('^[a-zA-Z]{2,20}$'); }
+      function percent(value) { return value is int && value >= 0 && value <= 100; }
+      allow read: if true;
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(["festival", "spot", "level", "score", "at"])
+        && fest(request.resource.data.festival) && spotId(request.resource.data.spot)
+        && id == request.resource.data.festival + "_" + request.resource.data.spot + "_" + request.auth.uid
+        && request.resource.data.level is int && request.resource.data.level >= 0 && request.resource.data.level <= 130
+        && percent(request.resource.data.score) && request.resource.data.at == request.time
+        && (resource == null || request.time > resource.data.at + duration.value(5, 's'));
+      allow delete: if false;
+    }
+
+    // Happy Hour: oferta o trimite și o retrage doar organizatorul; fiecare o ia o singură dată.
+    match /vouchers/{id} {
+      function fest(value) { return value in ["beach_please", "nibiru"]; }
+      function spotId(value) { return value is string && value.matches('^[a-zA-Z]{2,20}$'); }
+      allow read: if true;
+      allow create: if isOrganizer()
+        && request.resource.data.keys().hasOnly(["festival", "from", "to", "toName", "title", "percent", "code", "until", "active", "sentAt", "by"])
+        && fest(request.resource.data.festival) && spotId(request.resource.data.from) && request.resource.data.to is string && request.resource.data.to.matches('^[a-zA-Z0-9-]{2,30}$')
+        && text(request.resource.data.toName, 60) && text(request.resource.data.title, 80) && text(request.resource.data.code, 12)
+        && request.resource.data.percent is int && request.resource.data.percent >= 1 && request.resource.data.percent <= 50
+        && request.resource.data.until is timestamp && request.resource.data.until < request.time + duration.value(3, 'h')
+        && request.resource.data.active == true && request.resource.data.sentAt == request.time && request.resource.data.by == request.auth.uid;
+      allow update: if isOrganizer() && onlyChanged(["active"]) && request.resource.data.active == false;
+      allow delete: if false;
+      match /claims/{uid} {
+        allow read: if isOrganizer() || (signedIn() && request.auth.uid == uid);
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(["at"]) && request.resource.data.at == request.time
+          && get(/databases/$(database)/documents/vouchers/$(id)).data.active == true
+          && get(/databases/$(database)/documents/vouchers/$(id)).data.until > request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // Telefonul pierdut: codurile declarate pierdute le pot citi telefoanele care ascultă; unde a fost auzit vede doar proprietarul.
+    match /beacons/{id} {
+      allow read: if signedIn() && (resource.data.owner == request.auth.uid || resource.data.lost == true);
+      allow create: if signedIn() && id.matches('^[a-f0-9]{16}$')
+        && request.resource.data.keys().hasOnly(["owner", "label", "lost", "at"]) && request.resource.data.owner == request.auth.uid
+        && text(request.resource.data.label, 40) && request.resource.data.lost == false && request.resource.data.at == request.time;
+      allow update: if signedIn() && resource.data.owner == request.auth.uid && onlyChanged(["label", "lost", "at"])
+        && text(request.resource.data.label, 40) && request.resource.data.lost is bool && request.resource.data.at == request.time;
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      match /sightings/{uid} {
+        allow read: if signedIn() && get(/databases/$(database)/documents/beacons/$(id)).data.owner == request.auth.uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && get(/databases/$(database)/documents/beacons/$(id)).data.lost == true
+          && request.resource.data.keys().hasOnly(["lat", "lon", "accuracy", "at"])
+          && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+          && request.resource.data.lon is number && request.resource.data.lon >= -180 && request.resource.data.lon <= 180
+          && request.resource.data.accuracy is number && request.resource.data.accuracy >= 0 && request.resource.data.at == request.time;
+        allow delete: if signedIn() && get(/databases/$(database)/documents/beacons/$(id)).data.owner == request.auth.uid;
+      }
+    }
+
     // ---------------- Amintiri ----------------
     // O postare = poza din spate (photo) și, opțional, selfie-ul separat (selfie), ca aplicația să le poată schimba între ele.
     // Reacțiile FaceMoji: reactions.<uid> = { kind, face, name, at }; fiecare cont își pune, schimbă sau șterge doar reacția lui.
-    function validReaction(r) {
-      return r.keys().hasOnly(["kind", "face", "name", "at"])
-        && r.kind in ["like", "smile", "wow", "love", "laugh", "bolt"]
-        && text(r.face, 1000) && text(r.name, 60) && text(r.at, 40);
-    }
 
     match /memories/{id} {
+      function validReaction(r) {
+        return r.keys().hasOnly(["kind", "face", "name", "at"])
+          && r.kind in ["like", "smile", "wow", "love", "laugh", "bolt"]
+          && text(r.face, 1000) && text(r.name, 60) && text(r.at, 40);
+      }
+      function newPost(post, uid) {
+        return post.keys().hasOnly(["festival", "authorId", "author", "role", "stage", "day", "caption", "photo", "photoPath",
+               "selfie", "selfiePath", "momentId", "late", "createdAt", "likes", "reactions", "comments"])
+          && post.get("festival", "") in ["", "beach_please", "nibiru"]
+          && post.authorId == uid && post.createdAt == request.time
+          && text(post.author, 60) && text(post.stage, 20) && text(post.day, 4) && text(post.caption, 300) && text(post.photo, 1000)
+          && post.photoPath == "memories/" + uid + "/" + id + ".jpg"
+          && text(post.get("selfie", ""), 1000) && post.get("selfiePath", "") in ["", "memories/" + uid + "/" + id + "-front.jpg"]
+          && text(post.momentId, 20) && (post.momentId == "" || id == post.momentId + "_" + uid)
+          && post.late is int && post.late >= 0
+          && post.likes.size() == 0 && post.comments.size() == 0 && post.get("reactions", {}).size() == 0;
+      }
+      // Like / unlike: doar propriul uid intră sau iese din listă.
+      function toggled(before, after) {
+        return after.difference(before).union(before.difference(after)) == [request.auth.uid].toSet();
+      }
+      // FaceMoji: doar cheia contului care trimite se schimbă (se pune, se înlocuiește sau se șterge).
+      function ownReaction(before, after, uid) {
+        return after.diff(before).affectedKeys().hasOnly([uid]) && (!(uid in after) || validReaction(after[uid]));
+      }
+      // Comentariu: se adaugă unul la sfârșit, scris de contul care trimite.
+      function ownComment(before, after) {
+        let last = after[before.size()];
+        return after.size() == before.size() + 1 && (before.size() == 0 || after[0:before.size()] == before)
+          && last.authorId == request.auth.uid && text(last.text, 300) && (last.role == "participant" || isOrganizer());
+      }
       allow read: if true;
-
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(["authorId", "author", "role", "stage", "day", "caption", "photo", "photoPath",
-             "selfie", "selfiePath", "momentId", "late", "createdAt", "likes", "reactions", "comments"])
-        && request.resource.data.authorId == request.auth.uid
-        && text(request.resource.data.author, 60) && text(request.resource.data.stage, 20) && text(request.resource.data.day, 4)
-        && text(request.resource.data.caption, 300) && text(request.resource.data.photo, 1000)
-        && request.resource.data.photoPath == "memories/" + request.auth.uid + "/" + id + ".jpg"
-        && text(request.resource.data.get("selfie", ""), 1000)
-        && request.resource.data.get("selfiePath", "") in ["", "memories/" + request.auth.uid + "/" + id + "-front.jpg"]
-        && (request.resource.data.role == "participant" || (request.resource.data.role == "organizer" && isOrganizer()))
-        && text(request.resource.data.momentId, 20)
-        && (request.resource.data.momentId == "" || id == request.resource.data.momentId + "_" + request.auth.uid)
-        && request.resource.data.late is int && request.resource.data.late >= 0
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.likes.size() == 0 && request.resource.data.comments.size() == 0
-        && request.resource.data.get("reactions", {}).size() == 0;
-
-      allow update: if signedIn() && (
-        // Like / unlike: doar propriul uid intră sau iese din listă.
-        (onlyChanged(["likes"])
-          && request.resource.data.likes.toSet().difference(resource.data.likes.toSet())
-               .union(resource.data.likes.toSet().difference(request.resource.data.likes.toSet())) == [request.auth.uid].toSet())
-        // FaceMoji: doar cheia contului care trimite se schimbă (se pune, se înlocuiește sau se șterge).
-        || (onlyChanged(["reactions"])
-          && request.resource.data.reactions.diff(resource.data.get("reactions", {})).affectedKeys().hasOnly([request.auth.uid])
-          && (!(request.auth.uid in request.resource.data.reactions)
-              || validReaction(request.resource.data.reactions[request.auth.uid])))
-        // Comentariu: se adaugă unul la sfârșit, scris de contul care trimite.
-        || (onlyChanged(["comments"])
-          && request.resource.data.comments.size() == resource.data.comments.size() + 1
-          && request.resource.data.comments[0:resource.data.comments.size()] == resource.data.comments
-          && request.resource.data.comments[resource.data.comments.size()].authorId == request.auth.uid
-          && text(request.resource.data.comments[resource.data.comments.size()].text, 300)
-          && (request.resource.data.comments[resource.data.comments.size()].role == "participant" || isOrganizer()))
-      );
+      allow create: if signedIn() && newPost(request.resource.data, request.auth.uid)
+        && (request.resource.data.role == "participant" || (request.resource.data.role == "organizer" && isOrganizer()));
+      allow update: if signedIn() && onlyChanged(["likes"]) && toggled(resource.data.likes.toSet(), request.resource.data.likes.toSet());
+      allow update: if signedIn() && onlyChanged(["reactions"])
+        && ownReaction(resource.data.get("reactions", {}), request.resource.data.reactions, request.auth.uid);
+      allow update: if signedIn() && onlyChanged(["comments"]) && ownComment(resource.data.comments, request.resource.data.comments);
 
       // Autorul își șterge postarea; organizatorul poate șterge orice postare (moderare).
       allow delete: if signedIn() && (resource.data.authorId == request.auth.uid || isOrganizer());

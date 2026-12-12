@@ -51,15 +51,26 @@ async function cleanup(ctx) {
   const now = ctx.now();
   const old = await ctx.db.collectionGroup("devices").where("updatedAt", "<", ctx.ts(now - DEVICE_AGE)).get();
   await Promise.all(old.docs.map(item => item.ref.delete()));
+  const gps = await ctx.db.collection("sosLocations").where("createdAt", "<", ctx.ts(now - 24*3600*1000)).get();
+  await Promise.all(gps.docs.map(item => item.ref.delete()));
+  /* Drum sigur: grupurile de ieri, cu locurile lor pe drum. */
+  const walks = await ctx.db.collection("walks").where("leaveAt", "<", ctx.ts(now - 24*3600*1000)).get();
+  for (const walk of walks.docs) {
+    const places = await walk.ref.collection("places").get();
+    await Promise.all(places.docs.map(item => item.ref.delete()));
+    await walk.ref.delete();
+  }
   const open = await ctx.db.collection("sosOpen").get();
   let closed = 0;
   for (const pointer of open.docs) {
-    const incident = await ctx.db.doc(`sos/${pointer.data().incidentId}`).get();
-    const data = incident.exists ? incident.data() : null;
-    if (!data || !["nou", "echipa-trimisa"].includes(data.status) || now - toMs(data.updatedAt) > SOS_OPEN) {
-      await pointer.ref.delete();
-      closed += 1;
-    }
+    const removed = await ctx.db.runTransaction(async tx => {
+      const current=await tx.get(pointer.ref); if(!current.exists)return false;
+      const incident=await tx.get(ctx.db.doc(`sos/${current.data().incidentId}`));
+      const data=incident.exists?incident.data():null;
+      if(data && ["nou","echipa-trimisa"].includes(data.status) && now-toMs(data.updatedAt)<=SOS_OPEN)return false;
+      tx.delete(pointer.ref);return true;
+    });
+    if(removed)closed++;
   }
   return { devices: old.docs.length, sosOpen: closed };
 }

@@ -328,3 +328,6 @@ h1 span { color: #c39cff; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+/* Harta vie 3D, din meniu: singurul link spre altă pagină, marcat ca nou. */
+.nav-live { text-decoration: none; white-space: nowrap; color: #b6ff3b; }
+.nav-live:hover { color: #dcffa0; }

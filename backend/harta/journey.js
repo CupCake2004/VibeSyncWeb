@@ -33,7 +33,7 @@
   const beachZones = [
     { id:"main_stage", x:23, y:67, bp:"A · Beach, Please! Stage", title:"Beach, Please! <em>Stage.</em>",
       info:"Scena principală, la capătul peluzei mari: ecranul uriaș, turnurile de lumini și tot publicul în fața ei." },
-    { id:"arena", x:54, y:62, bp:"C · NIBIRU Arena", title:"NIBIRU <em>Arena.</em>",
+    { id:"arena", x:54, y:62, bp:"C · Beach Arena", title:"Beach <em>Arena.</em>",
       info:"A doua scenă mare, jos în mijlocul machetei, între palmieri, cu câte o zonă VIP pe fiecare latură." },
     { id:"hype_play", x:72.5, y:66, bp:"E · Hype Play", title:"Hype <em>Play.</em>",
       info:"Clădirea colorată cu semnul „hype”: jocuri, tobogane și platforme, lângă intrarea de jos." },

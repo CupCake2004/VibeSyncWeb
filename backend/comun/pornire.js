@@ -49,11 +49,13 @@ const actions = {
   "tour-next": () => scrollToTourStop(state.tourIndex+1),
   "close-panel": closePanel,
   "crowd": () => {
+    if (state.forecast) { state.forecast = false; state.crowd = true; } else
     state.crowd = !state.crowd;
     persistDemo();
     renderMap();
     document.querySelector('[data-action="crowd"]')?.focus({ preventScroll: true });
   },
+  "forecast": () => { state.forecast = !state.forecast; renderMap(); document.querySelector('[data-action="forecast"]')?.focus({ preventScroll:true }); },
   "program-stage": changeStageFilter,
   "locate-zone": id=>locate(id,true),
   "show-stage": id => {

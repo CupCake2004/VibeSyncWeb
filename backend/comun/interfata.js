@@ -8,7 +8,8 @@ function renderHeader() {
     ? [["dashboard","Panou","layers"],["map","Harta live","map"],["program","Program și schimbări","calendar"],["tickets","Bilete","ticket"],["inbox","Mesaje","mail"],["memories","Amintiri","camera"],["impact","Impact","trend"],["sos","SOS","alert"]]
     : [["map","Hartă","map"],["program","Program","calendar"],["artists","Artiști","music"],["shop","Bilete","ticket"],["guide","Ghid","compass"],["memories","Amintiri","camera"],["account","Contul meu","user"]];
   nodes.navigation.innerHTML = navigation.map(([id,label,symbol])=>`
-    <button type="button" class="nav-button" data-nav="${id}" ${state.page===id ? 'aria-current="page"' : ""}>${icon(symbol,16)}${label}</button>`).join("");   /* the landing page is the map (the model), so "Hartă" is marked there too */
+    <button type="button" class="nav-button" data-nav="${id}" ${state.page===id ? 'aria-current="page"' : ""}>${icon(symbol,16)}${label}</button>`).join("")
+    + `<a class="nav-button nav-live" href="harta-vie.html">${icon("layers",16)}Harta vie 3D</a>`;   /* the landing page is the map (the model), so "Hartă" is marked there too */
   /* Fără comutator și fără clopoțel: rolul vine din contul conectat (Participant sau Organizator).
      SOS-ul participantului stă aici, ca să fie la un clic de pe orice pagină. */
   const account = window.vsAuth?.user;

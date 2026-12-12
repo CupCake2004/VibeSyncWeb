@@ -79,7 +79,7 @@ function moPhoneCard() {
   </figure>`;
 }
 
-/* ---------- poza mare: reacțiile (cine, cu ce) și comentariile, doar de citit ---------- */
+/* ---------- poza mare: reacțiile (cine, cu ce), butoanele de reacție și comentariile de citit ---------- */
 function moOpen(id) {
   const post = feedState.posts.find(item => item.id === id);
   if (!post) return;
@@ -91,7 +91,8 @@ function moOpen(id) {
   const reactions = post.reactions || [];
   const comments = post.comments || [];
   const html = `<div class="mo-lb">
-    <div class="mo-lb-photo">${vsDual.html(post, { eager: true, stamp, alt: post.caption || `Poza lui ${post.author}` })}</div>
+    <div class="mo-lb-photo">${vsDual.html(post, { eager: true, stamp, alt: post.caption || `Poza lui ${post.author}`,
+      quick: { mine: me ? reactions.find(reaction => reaction.uid === me.uid)?.kind || "" : "", attrs: kind => `data-mo="react" data-id="${moEsc(post.id)}" data-kind="${kind}"` } })}</div>
     <div class="mo-lb-side">
       <p class="mo-lb-meta">${post.momentId ? `⚡ Momentul VibeSync · ${moEsc(MT.lateText(post.late))}` : "Amintire din galerie"}</p>
       ${post.caption ? `<p class="mo-lb-caption">${moEsc(post.caption)}</p>` : ""}
@@ -105,7 +106,7 @@ function moOpen(id) {
         ${comments.length ? `<ul class="mo-comments">${comments.map(comment => `<li>${vsDual.face(comment.author, "is-32")}<p><b>${moEsc(comment.author)}${comment.role === "organizer" ? ' <em class="fd-official">Oficial</em>' : ""}</b> <small>${comment.at ? MT.ago(comment.at, moNow()) : ""}</small><br>${moEsc(comment.text)}</p></li>`).join("")}</ul>`
           : '<p class="mo-hint">Încă niciun comentariu.</p>'}
       </section>
-      <p class="mo-hint mo-hint-phone">${icon("camera", 14)} Reacționezi și comentezi din aplicația de pe telefon.</p>
+      <p class="mo-hint mo-hint-phone">${icon("camera", 14)} De pe laptop poți reacționa. Pozele și comentariile se fac de pe telefon.</p>
       ${me?.role === "organizer" ? `<button type="button" class="text-button mo-delete" data-mo="delete" data-id="${moEsc(post.id)}">Șterge postarea</button>` : ""}
     </div>
   </div>`;
@@ -114,6 +115,22 @@ function moOpen(id) {
 /* Poza mare deschisă se reîmprospătează când vin reacții sau comentarii noi. */
 function moRefreshOpen() {
   if (moLightbox && nodes.dialog.open && nodes.dialog.querySelector(".mo-lb")) moOpen(moLightbox);
+}
+
+/* ---------- reacția de pe laptop: aceeași rută ca pe telefon; a doua apăsare pe același emoji o scoate ---------- */
+async function moReact(id, kind) {
+  const me = moUser(), post = feedState.posts.find(item => item.id === id);
+  if (!post) return;
+  if (!me) return showToast("Intră în cont ca să reacționezi.");
+  const before = post.reactions || [];
+  if (before.find(reaction => reaction.uid === me.uid)?.kind === kind) kind = "";
+  const others = before.filter(reaction => reaction.uid !== me.uid);
+  post.reactions = kind ? [...others, { uid: me.uid, kind, name: me.name, at: new Date().toISOString() }] : others;
+  moRefreshOpen();
+  try {
+    const next = await feedSend(`/api/memories/${id}/react`, { kind });
+    if (next?.reactions) { post.reactions = next.reactions; moRefreshOpen(); }
+  } catch (problem) { post.reactions = before; moRefreshOpen(); showToast(feedEsc(problem.message)); }
 }
 
 /* ---------- organizatorul șterge o postare ---------- */
@@ -134,6 +151,7 @@ async function moDelete(id) {
 document.addEventListener("click", event => {
   const target = event.target.closest?.("[data-mo]");
   if (target?.dataset.mo === "delete") moDelete(target.dataset.id);
+  if (target?.dataset.mo === "react") moReact(target.dataset.id, target.dataset.kind);
 });
 nodes.dialog.addEventListener("close", () => { moLightbox = ""; });
 
