@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macheta VibeSync</title>
+<meta name="claude:search" content="Machetă navigabilă cu structura aplicației VibeSync: site, telefon și panoul organizatorului. Fiecare ecran arată doar titlul, subtitlul și titlurile secțiunilor, în ordinea din aplicație, într-un cadru de browser sau de telefon. Un meniu lateral și butoane înainte/înapoi trec prin toate ecranele; o vedere de ansamblu le arată pe toate odată. Seamănă cu un wireframe sau o hartă a site-ului.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0f0a;--panel:#151810;--panel2:#1b1f15;--ink:#eef6e2;--sub:#b9c2ab;--mute:#7f8973;--line:#2e3526;--line2:#3d4632;--lime:#d2fa8e;--lime-ink:#13150f;--red:#ff6b5e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+em{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
+
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:20px 14px 32px;background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;padding:4px 8px 16px}
+.brand i{width:22px;height:22px;border-radius:50%;background:var(--lime);box-shadow:inset -6px -6px 0 #9bc95a}
+.brand b{font-weight:800}.brand span{color:var(--lime)}
+.menu a{display:flex;align-items:center;min-height:40px;padding:8px 10px;border-radius:9px;color:var(--sub);font-size:15px;line-height:1.25}
+.menu a:hover{background:var(--panel2);color:var(--ink)}
+.menu a[aria-current=page]{background:var(--lime);color:var(--lime-ink);font-weight:700}
+.menu a.sub{padding-left:26px;font-size:14px;min-height:36px}
+.menu h2{margin:18px 10px 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.menu .all{font-weight:650;color:var(--ink);border:1px solid var(--line2)}
+
+main{padding:28px clamp(16px,3vw,40px) 48px;display:grid;gap:20px;align-content:start}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pager a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid var(--line2);border-radius:999px;color:var(--sub);font-size:15px}
+.pager a:hover{color:var(--ink);border-color:var(--lime)}
+.pager .grp{color:var(--mute);font-size:13px}
+
+/* cadru de browser */
+.win{border:1px solid var(--line2);border-radius:14px;background:var(--panel);overflow:hidden;max-width:1180px;width:100%;margin:0 auto}
+.bar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#11130d}
+.bar .logo{font-weight:800;letter-spacing:-.02em;margin-right:8px}
+.bar .logo span{color:var(--lime)}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.bar nav a,.bar .tool{padding:7px 11px;border-radius:8px;font-size:14px;color:var(--sub);white-space:nowrap}
+.bar nav a:hover{background:var(--panel2);color:var(--ink)}
+.bar nav a[aria-current=page]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--lime)}
+.bar .tool{border:1px solid var(--line2)}
+.sos{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;background:var(--red);color:#1a0705;font-weight:800;font-size:14px}
+.page{padding:clamp(20px,3vw,36px)}
+
+/* titlul ecranului */
+.head h1{margin:0;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.03em;font-weight:750}
+.head p{margin:10px 0 0;color:var(--sub);font-size:17px;max-width:70ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tabs span{padding:7px 12px;border:1px solid var(--line2);border-radius:999px;font-size:14px;color:var(--sub)}
+.tabs span:first-child{border-color:var(--lime);color:var(--ink)}
+.back{display:inline-flex;align-items:center;min-height:36px;margin-bottom:10px;color:var(--sub);font-size:15px}
+.back:hover{color:var(--ink)}
+
+/* secțiunile */
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px}
+.box{border:1.5px dashed var(--line2);border-radius:12px;padding:18px 18px 20px;background:var(--panel2);display:grid;gap:8px;align-content:start;min-height:120px}
+.box .tag{font-size:13px;color:var(--lime);font-weight:600}
+.box h3{margin:0;font-size:21px;line-height:1.15;letter-spacing:-.015em;font-weight:700}
+.box>p{margin:0;color:var(--sub);font-size:15px}
+.box ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.box li{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--panel)}
+.box li b{display:block;font-weight:600;font-size:15px}
+.box li small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.box .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.box .chips span{padding:5px 10px;border-radius:999px;border:1px solid var(--line2);font-size:13px;color:var(--sub)}
+.box .go{justify-self:start;margin-top:4px;padding:8px 13px;border-radius:999px;border:1px solid var(--lime);color:var(--lime);font-size:14px;font-weight:600}
+.box .go:hover{background:var(--lime);color:var(--lime-ink)}
+.box.hl{border-color:var(--lime);border-style:solid}
+
+/* cadru de telefon */
+.phone{width:min(100%,400px);margin:0 auto;border:10px solid #23281c;border-radius:44px;background:var(--panel);overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;height:min(820px,86vh);min-height:620px;position:relative}
+.ptop{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 8px}
+.ptop .logo{font-weight:800;letter-spacing:-.02em}.ptop .logo span{color:var(--lime)}
+.pbody{overflow-y:auto;padding:8px 16px 20px}
+.pbody .head h1{font-size:32px}
+.pbody .head p{font-size:15px}
+.pbody .secs{grid-template-columns:minmax(0,1fr);margin-top:18px;gap:10px}
+.pbody .box{min-height:0;padding:14px 14px 16px}
+.pbody .box h3{font-size:18px}
+.ptabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:#11130d;padding:6px 4px 12px}
+.ptabs a{display:grid;justify-items:center;gap:4px;padding:8px 2px;font-size:12.5px;color:var(--mute);text-align:center;line-height:1.2}
+.ptabs a::before{content:"";width:22px;height:22px;border-radius:7px;border:1.5px solid currentColor}
+.ptabs a[aria-current=page]{color:var(--lime);font-weight:700}
+.sheet{position:absolute;inset:auto 0 0 0;background:var(--panel2);border-top:1px solid var(--line2);border-radius:24px 24px 0 0;padding:12px 18px 26px;display:grid;gap:12px}
+.sheet::before{content:"";width:44px;height:5px;border-radius:9px;background:var(--line2);justify-self:center}
+.sheet .k{color:var(--sub);font-size:14px}
+.sheet h3{margin:0;font-size:28px;letter-spacing:-.02em}
+.sheet .x{justify-self:end;margin-top:-8px;color:var(--sub);font-size:14px}
+.dim{position:absolute;inset:0;background:#0009}
+
+/* ansamblul */
+.ov h1{margin:0;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.03em}
+.ovg{display:grid;gap:12px;margin-top:22px}
+.ovg h2{margin:22px 0 0;font-size:22px;letter-spacing:-.01em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.card{display:grid;gap:8px;align-content:start;border:1px solid var(--line2);border-radius:12px;padding:16px;background:var(--panel)}
+.card:hover{border-color:var(--lime)}
+.card b{font-size:18px;letter-spacing:-.01em}
+.card small{color:var(--sub);font-size:13px}
+.card ol{margin:2px 0 0;padding-left:20px;display:grid;gap:3px;color:var(--sub);font-size:14px}
+.card ol li::marker{color:var(--mute)}
+
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px 12px}
+  .menu{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .menu h2{flex-basis:100%;margin:10px 4px 2px}
+  .menu a,.menu a.sub{padding:8px 12px;min-height:40px;border:1px solid var(--line);font-size:14px}
+  .brand{padding:0 4px 8px}
+}
+@media(max-width:600px){.bar{justify-content:space-between}.bar nav{order:3;flex-basis:100%}}
+@media (prefers-reduced-motion:no-preference){.screen{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i aria-hidden="true"></i><b>Vibe<span>Sync</span></b></div>
+    <nav class="menu" id="menu" aria-label="Ecranele"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+<script>
+{
+/* Structura, preluată din aplicație: titlul (t), subtitlul (st), secțiunile în ordine.
+   Secțiune: t titlu, st subtitlu, tag eticheta de deasupra, sub titlurile din interior [titlu, subtitlu],
+   chips etichete de navigare, go [eticheta, ecranul spre care duce]. */
+const GROUPS = [["site","Site"],["tel","Telefon"],["org","Organizator"]];
+const SITE_NAV = [["site-harta","Hartă"],["site-program","Program"],["site-artisti","Artiști"],["site-bilete","Bilete"],["site-ghid","Ghid"],["site-amintiri","Amintiri"],["site-cont","Contul meu"]];
+const TEL_NAV = [["tel-harta","Hartă"],["tel-bilet","Bilet"],["tel-amintiri","Amintiri"],["tel-notificari","Notificări"],["tel-mai-multe","Mai multe"]];
+const ORG_NAV = [["org-panou","Panou"],["org-harta","Harta live"],["org-program","Program și schimbări"],["org-bilete","Bilete"],["org-mesaje","Mesaje"],["org-amintiri","Amintiri"],["org-impact","Impact"],["org-sos","SOS"]];
+
+const MEMORIES = {tabs:["Pozele festivalului","Ce ai făcut"], secs:[
+  {t:"Pozele <em>festivalului.</em>", st:"Amintiri · Beach, Please!"},
+  {t:"Seara <em>ta.</em>", sub:[["Seara ta, ca un <em>film.</em>","Filmul serii tale · ≈ 1 min"]]},
+]};
+
+const S = [
+  /* ---------- site, participant ---------- */
+  {id:"site-harta", g:"site", name:"Hartă", t:"Harta <em>festivalului</em>", st:"Alege o scenă sau pornește în tur.", secs:[
+    {t:"Festivalul tău, <em>sincronizat.</em>", st:"Beach, Please! · Costinești"},
+    {t:"Hartă 3D", sub:[["Acum pe scene"],["Cum se vede de aici?"],["Salvează-mi seara"],["SOS"]]},
+    {t:"Ce urmează <em>pe scene.</em>", st:"Programul serii"},
+    {t:"Șase scene. <em>Un singur loc de explorat.</em>"},
+    {t:"Pulsul <em>festivalului.</em>", st:"La ora 19:45", sub:[["Ocuparea zonelor"],["Cea mai ocupată scenă"],["Scene active"],["Concerte în seara asta"],["Ocupare medie"]]},
+    {t:"Concert-surpriză.", go:["Program","site-program"]},
+    {t:"Harta <em>amintirilor.</em>", go:["Amintiri","site-amintiri"]},
+  ]},
+  {id:"site-program", g:"site", name:"Program", t:"Programul <em>festivalului</em>", st:"Day 4 · Duminică, 11 iulie · 6 scene", secs:[
+    {t:"Acum pe <em>scenă.</em>"},
+    {t:"Concert-surpriză"},
+    {t:"Modificări de program"},
+    {t:"Orarul <em>serii.</em>"},
+    {t:"Planul <em>tău.</em>", go:["Pe unde ai fost","site-amintiri"]},
+  ]},
+  {id:"site-artisti", g:"site", name:"Artiști", t:"Artiștii <em>festivalului</em>", st:"5 zile · 7–11 iulie · 81 de artiști · 6 scene",
+    tabs:["Day 0 · 7 iulie","Day 1 · 8 iulie","Day 2 · 9 iulie","Day 3 · 10 iulie","Day 4 · 11 iulie"], secs:[
+    {tag:"Day 0", t:"Miercuri, <em>7 iulie.</em>", st:"Seara de deschidere"},
+    {tag:"Day 1", t:"Joi, <em>8 iulie.</em>", st:"Noaptea lui Playboi Carti"},
+    {tag:"Day 2", t:"Vineri, <em>9 iulie.</em>", st:"Noaptea lui Yeat"},
+    {tag:"Day 3", t:"Sâmbătă, <em>10 iulie.</em>", st:"Future și Quavo"},
+    {tag:"Day 4", t:"Duminică, <em>11 iulie.</em>", st:"Seara de azi"},
+  ]},
+  {id:"site-bilete", g:"site", name:"Bilete", t:"Alege-ți <em>biletul</em>", st:"Abonament 5 zile · 7–11 iulie 2027 · sau bilet de o zi · plata în 8 rate fără dobândă",
+    tabs:["Abonament 5 zile","Bilet de o zi"], secs:[
+    {t:"General Access"},{t:"General Access Plus"},{t:"Golden Circle"},{t:"VIP"},{t:"Ultra VIP"},{t:"Camping"},
+    {t:"Compară <em>biletele.</em>"},
+  ]},
+  {id:"site-ghid", g:"site", name:"Ghid", t:"Ghidul <em>festivalului</em>", secs:[
+    {t:"Cum ajungi", sub:[["Parcări <em>live</em>"],["Cum <em>ajungi.</em>"],["Și <em>altfel.</em>"]]},
+    {t:"Program autobuze"},
+    {t:"Camping", sub:[["Dormi lângă <em>festival.</em>","La 200 m de porți"],["Ce găsești <em>acolo.</em>"]]},
+    {t:"VIP", sub:[["Festivalul, <em>de sus.</em>","Locuri limitate"]]},
+    {t:"Ce trebuie să știi", sub:[["Ai voie cu"],["Nu ai voie cu"]]},
+    {t:"Întrebări frecvente"},
+    {t:"Știri", sub:[["Pe scurt"]]},
+    {t:"Contact", sub:[["Scrie-<em>ne.</em>","Contactează-ne"]]},
+  ]},
+  {id:"site-amintiri", g:"site", name:"Amintiri", t:"Harta <em>amintirilor</em>", ...MEMORIES},
+  {id:"site-cont", g:"site", name:"Contul meu", t:"Contul <em>meu</em>", st:"Biletele, brățara cashless, comenzile și notificările tale", secs:[
+    {t:"Profil"},
+    {t:"Biletele mele", go:["Vezi biletul","site-bilet"]},
+    {t:"Delegare"},
+    {t:"Brățara cashless", sub:[["Istoric"]]},
+    {t:"Comenzi și rate"},
+    {t:"Notificări"},
+  ]},
+  {id:"site-bilet", g:"site", name:"Biletul meu", child:"site-cont", nav:"site-cont", t:"Biletul <em>meu</em>", st:"Beach, Please! · 7–11 iulie 2027 · Day 0–Day 4", secs:[
+    {t:"Ziua <em>ta.</em>", st:"Din momentul în care intri, până la ultimul set."},
+    {t:"Ce <em>include.</em>", st:"Biletul tău, lângă celelalte categorii."},
+  ]},
+
+  /* ---------- telefon ---------- */
+  {id:"tel-harta", g:"tel", name:"Hartă", t:"Harta <em>festivalului</em>", st:"Ești la Beach, Please! Stage. Atinge un loc ca să vezi ce e acolo.", secs:[
+    {t:"Ce arată harta", chips:["Toate","Scene","Cozi","Mâncare","Utile"]},
+    {t:"Macheta festivalului văzută de sus"},
+    {t:"Toată macheta"},
+  ]},
+  {id:"tel-bilet", g:"tel", name:"Bilet", t:"Biletul <em>tău</em>", st:"Arată codul la intrare. Luminozitatea ecranului ajută.", secs:[
+    {t:"Beach, Please! · 7–11 iulie · Day 0–4"},
+    {t:"Upgrade"},
+    {t:"Cum se vede de aici?"},
+  ]},
+  {id:"tel-amintiri", g:"tel", name:"Amintiri", t:"Amintiri", st:"Beach, Please! · pozele se pun pe 7–11 iulie", secs:[
+    {t:"Amintirile mele"},
+    {t:"Ce poze vezi"},
+    {t:"Postări"},
+  ]},
+  {id:"tel-notificari", g:"tel", name:"Notificări", t:"Notificările <em>tale</em>", st:"Ce s-a schimbat în seara ta.", secs:[
+    {t:"Salvează-mi seara"},
+    {t:"Planul tău"},
+    {t:"Concert-surpriză · anunțat de organizator"},
+    {t:"Schimbări în program"},
+    {t:"Remindere în seara asta"},
+    {t:"Demo"},
+  ]},
+  {id:"tel-mai-multe", g:"tel", name:"Mai multe", t:"Festivalul <em>acum</em>", st:"Beach, Please! · 19:45 · 5 scene cântă", secs:[
+    {t:"Șase scene.<br><em>Un singur loc.</em>"},
+    {t:"Acum pe scene", st:"Cine cântă acum și următorul concert din programul tău", go:["Acum pe scene","tel-acum"]},
+    {t:"Programul serii", st:"Toate concertele, filtre pe scene, programul tău salvat", go:["Programul serii","tel-program"]},
+    {t:"Concert-surpriză", st:"Anunțat de organizator, primești notificare"},
+    {t:"Gașca mea", st:"Prietenii tăi pe hartă, alertă când te pierzi", go:["Gașca mea","tel-gasca"]},
+    {t:"Cozi acum", st:"Cea mai scurtă coadă de lângă tine", go:["Cozi acum","tel-cozi"]},
+    {t:"Harta de după festival", st:"Revezi seara: scenele, pozele grupului, piesele salvate", go:["Amintiri","tel-amintiri"]},
+    {t:"Limba aplicației", st:"Română · English"},
+  ]},
+  {id:"tel-acum", g:"tel", name:"Acum pe scene", child:"tel-mai-multe", nav:"tel-mai-multe", back:"Mai multe", t:"Acum, <em>19:45</em>", st:"5 scene live", secs:[
+    {t:"Următorul din programul tău"},
+  ]},
+  {id:"tel-program", g:"tel", name:"Programul serii", child:"tel-mai-multe", nav:"tel-mai-multe", back:"Mai multe", t:"Programul <em>serii</em>", st:"Day 4 · Duminică, 11 iulie · 6 scene · 1 salvate", secs:[
+    {t:"Filtru program"},
+    {t:"Concert-surpriză"},
+  ]},
+  {id:"tel-gasca", g:"tel", name:"Gașca mea", child:"tel-mai-multe", nav:"tel-mai-multe", back:"Mai multe", t:"Gașca <em>mea</em>", st:"Prietenii tăi, pe aceeași hartă.", secs:[
+    {t:"Ai un cod de la un prieten?"},
+  ]},
+  {id:"tel-cozi", g:"tel", name:"Cozi acum", child:"tel-mai-multe", nav:"tel-mai-multe", back:"Mai multe", t:"Cozile <em>acum</em>", st:"Cea mai scurtă coadă de lângă Beach, Please! Stage, cu tot cu drum.", secs:[
+    {t:"Ce cauți"},
+  ]},
+  {id:"tel-sos", g:"tel", name:"SOS", child:"tel-harta", nav:"tel-harta", sheet:{t:"SOS", k:"Cere ajutor"}},
+
+  /* ---------- organizator ---------- */
+  {id:"org-panou", g:"org", name:"Panou", t:"Panou <em>organizator</em>", st:"Aglomerație, SOS, program și bilete, pe o singură pagină.", secs:[
+    {t:"Acum", st:"Day 4 · Duminică, 11 iulie 2027 · ora 19:45"},
+    {t:"Aglomerație pe zone"},
+    {t:"SOS", go:["SOS","org-sos"]},
+    {t:"Vremea și alerte meteo"},
+    {t:"Cozi live", st:"Nicio coadă peste 12 minute"},
+    {t:"Concert-surpriză"},
+    {t:"Momentul VibeSync"},
+    {t:"Program și schimbări", go:["Program și schimbări","org-program"]},
+    {t:"Bilete și mesaje", go:["Bilete","org-bilete"]},
+  ]},
+  {id:"org-harta", g:"org", name:"Harta live", t:"Centrul de <em>control</em>", st:"Ocuparea zonelor și modificările de program.", secs:[
+    {t:"Harta festivalului"},
+    {t:"Modifică programul", sub:[["Variante propuse"]]},
+    {t:"Compară variantele"},
+    {t:"Ocuparea zonelor"},
+    {t:"Modificări de program", st:"1 modificare publicată"},
+    {t:"Programul pe scene"},
+  ]},
+  {id:"org-program", g:"org", name:"Program și schimbări", t:"Program <em>pe scene</em>", st:"Day 4 · Duminică, 11 iulie · Modificări de program", secs:[
+    {t:"Modificări de program", st:"1 modificare publicată"},
+    {t:"Beach, Please! Stage"},{t:"Space Theatre"},{t:"Hype Play"},{t:"Essence Stage"},{t:"Beach Arena"},{t:"Eclipse Music Spot"},
+  ]},
+  {id:"org-bilete", g:"org", name:"Bilete", t:"Bilete <em>și porți</em>", st:"Vânzări pe tip de bilet, canale, porțile live și cashless · date demo", secs:[
+    {t:"38.417 de oameni sunt înăuntru.", st:"LIVE Beach, Please! · ziua 3 din 5 · 19:45"},
+    {t:"Vânzări pe tip de bilet", st:"6 tipuri"},
+    {t:"De unde vin biletele"},
+    {t:"Vânzări în ultimele 30 de zile", st:"bilete / zi"},
+    {t:"Porțile, live", st:"LIVE"},
+    {t:"Cashless pe brățară"},
+    {t:"Vânzări în timp real", st:"LIVE"},
+  ]},
+  {id:"org-mesaje", g:"org", name:"Mesaje", t:"Mesaje <em>primite</em>", st:"Participanți, parteneri, presă, artiști, voluntari, vendori și echipe, într-un singur loc", secs:[
+    {t:"Nerezolvate"},{t:"Urgente sau prioritare"},{t:"Timp mediu de răspuns"},{t:"Rezolvate azi"},
+    {t:"Filtrează mesajele"},
+    {t:"Răspuns rapid"},
+  ]},
+  {id:"org-amintiri", g:"org", name:"Amintiri", t:"Harta <em>amintirilor</em>", ...MEMORIES},
+  {id:"org-impact", g:"org", name:"Impact", t:"Impactul <em>VibeSync</em>", st:"Implicarea publicului, scenele și rapoartele pentru artiști, din datele live.", secs:[
+    {t:"Implicarea publicului", st:"Se actualizează singură la fiecare poză, reacție sau comentariu nou."},
+    {t:"Testează pe loc"},
+    {t:"Momentele VibeSync"},
+    {t:"Implicarea pe scene"},
+    {t:"Raport pentru artiști", st:"15.197 salvări în program · date demo · poze și interacțiuni live"},
+  ]},
+  {id:"org-sos", g:"org", name:"SOS", t:"Incidente SOS", st:"Se actualizează singur la 2 secunde. Apăsările din același loc formează un incident; cele cu mai multe persoane sunt sus.",
+    bar:{back:["← Înapoi la panou","org-panou"], tools:["SOS LIVE","Doar active","Sunet la alertă nouă"]}, secs:[
+    {t:"Harta live"},
+    {t:"Alerte SOS"},
+  ]},
+];
+
+const byId = Object.fromEntries(S.map(s => [s.id, s]));
+const plain = html => html.replace(/<br>/g," ").replace(/<[^>]+>/g,"");
+const $menu = document.getElementById("menu");
+const $main = document.getElementById("main");
+
+$menu.innerHTML = `<a class="all" href="#toate" data-id="toate">Toate ecranele</a>` + GROUPS.map(([g, label]) =>
+  `<h2>${label}</h2>` + S.filter(s => s.g === g).map(s => `<a href="#${s.id}" data-id="${s.id}" class="${s.child ? "sub" : ""}">${s.name}</a>`).join("")).join("");
+
+const box = x => `<section class="box">
+  ${x.tag ? `<span class="tag">${x.tag}</span>` : ""}
+  <h3>${x.t}</h3>
+  ${x.st ? `<p>${x.st}</p>` : ""}
+  ${x.sub ? `<ul>${x.sub.map(([t, st]) => `<li><b>${t}</b>${st ? `<small>${st}</small>` : ""}</li>`).join("")}</ul>` : ""}
+  ${x.chips ? `<div class="chips">${x.chips.map(c => `<span>${c}</span>`).join("")}</div>` : ""}
+  ${x.go ? `<a class="go" href="#${x.go[1]}">${x.go[0]} →</a>` : ""}
+</section>`;
+
+const head = s => `<div class="head">
+  ${s.back ? `<a class="back" href="#${s.child}">← ${s.back}</a>` : ""}
+  <h1>${s.t}</h1>${s.st ? `<p>${s.st}</p>` : ""}
+  ${s.tabs ? `<div class="tabs">${s.tabs.map(t => `<span>${t}</span>`).join("")}</div>` : ""}
+</div>`;
+const body = s => head(s) + `<div class="secs">${(s.secs || []).map(box).join("")}</div>`;
+
+function browser(s, nav, sosTo) {
+  const current = s.nav || s.id;
+  const bar = s.bar
+    ? `<a class="tool" href="#${s.bar.back[1]}">${s.bar.back[0]}</a><span class="logo">Vibe<span>Sync</span> · Organizator</span><nav></nav>${s.bar.tools.map((t, i) => i ? `<span class="tool">${t}</span>` : `<span class="sos">${t}</span>`).join("")}`
+    : `<span class="logo">Vibe<span>Sync</span></span>
+       <nav aria-label="Meniul ecranului">${nav.map(([id, label]) => `<a href="#${id}" ${id === current ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+       ${sosTo ? `<a class="sos" href="#${sosTo}">SOS</a>` : ""}`;
+  return `<div class="win"><div class="bar">${bar}</div><div class="page">${body(s)}</div></div>`;
+}
+
+function phone(s) {
+  const current = s.nav || s.id;
+  const base = s.sheet ? byId[s.child] : s;
+  const sheet = s.sheet ? `<div class="dim"></div><div class="sheet" role="dialog" aria-label="${s.sheet.t}"><a class="x" href="#${s.child}">Închide</a><span class="k">${s.sheet.k}</span><h3>${s.sheet.t}</h3></div>` : "";
+  return `<div class="phone">
+    <div class="ptop"><span class="logo">Vibe<span>Sync</span></span><a class="sos" href="#tel-sos">SOS</a></div>
+    <div class="pbody">${body(base)}</div>
+    <nav class="ptabs" aria-label="Meniul de jos">${TEL_NAV.map(([id, label]) => `<a href="#${id}" ${id === current ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+    ${sheet}
+  </div>`;
+}
+
+function overview() {
+  return `<div class="ov screen"><h1>Toate <em>ecranele</em></h1><div class="ovg">${GROUPS.map(([g, label]) => `
+    <h2>${label}</h2>
+    <div class="cards">${S.filter(s => s.g === g).map(s => `<a class="card" href="#${s.id}">
+      <b>${s.name}</b>${s.t && plain(s.t) !== s.name ? `<small>${plain(s.t)}</small>` : ""}
+      ${s.secs ? `<ol>${s.secs.map(x => `<li>${plain(x.t)}</li>`).join("")}</ol>` : `<small>${s.sheet.k}</small>`}
+    </a>`).join("")}</div>`).join("")}</div></div>`;
+}
+
+const ORDER = S.map(s => s.id);
+const GLABEL = Object.fromEntries(GROUPS);
+function pager(id) {
+  const i = ORDER.indexOf(id);
+  const link = (j, dir) => {
+    if (j < 0 || j >= ORDER.length) return `<span></span>`;
+    const s = S[j];
+    return `<a href="#${s.id}"><span class="grp">${GLABEL[s.g]}</span> ${dir < 0 ? "← " + s.name : s.name + " →"}</a>`;
+  };
+  return `<div class="pager">${link(i - 1, -1)}${link(i + 1, 1)}</div>`;
+}
+
+function show() {
+  const id = location.hash.slice(1);
+  const s = byId[id];
+  for (const a of $menu.querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.id === (s ? id : "toate"));
+  for (const a of $menu.querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
+  if (!s) { $main.innerHTML = overview(); document.title = "Macheta VibeSync"; return; }
+  const frame = s.g === "tel" ? phone(s) : browser(s, s.g === "site" ? SITE_NAV : ORG_NAV, s.g === "site" ? "site-harta" : "");
+  $main.innerHTML = pager(id) + `<div class="screen">${frame}</div>`;
+  document.title = `${s.name} · Macheta VibeSync`;
+  $main.querySelector(".pbody")?.scrollTo(0, 0);
+  window.scrollTo(0, 0);
+}
+
+addEventListener("hashchange", show);
+addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea,select") || e.altKey || e.metaKey || e.ctrlKey) return;
+  const i = ORDER.indexOf(location.hash.slice(1));
+  if (e.key === "ArrowRight") location.hash = ORDER[Math.min(ORDER.length - 1, i + 1)];
+  if (e.key === "ArrowLeft" && i > 0) location.hash = ORDER[i - 1];
+});
+show();
+}
+</script>
+</body>
+</html>

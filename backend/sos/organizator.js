@@ -74,6 +74,7 @@
             <b class="count">${people(item.count)}</b>
             ${item.count >= MAJOR && active(item) ? '<span class="major">Incident major</span>' : ""}
             ${item.stagePause ? '<span class="paused">Pauză pe scenă</span>' : ""}
+            ${item.discreet ? `<span class="paused is-discreet" title="Apropiați-vă fără să atrageți atenția">Discret${item.discreet > 1 ? " · " + item.discreet : ""}</span>` : ""}
           </div>
           <div class="place">${esc(mix || item.typeLabel)}${item.forOther ? ` · ${item.forOther} pentru altcineva` : ""}${helper ? ` · cel mai aproape: ${esc(helper)}` : ""}</div>
           <div class="muted">Prima apăsare ${ago(item.createdAt)} · ultima ${ago(item.lastReportAt)}${item.festivalTime ? ` · ora festivalului ${esc(item.festivalTime)}` : ""}</div>

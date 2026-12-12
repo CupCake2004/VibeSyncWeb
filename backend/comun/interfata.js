@@ -14,7 +14,7 @@ function renderHeader() {
   const account = window.vsAuth?.user;
   const isOrganizer = account?.role==="organizer";
   nodes["account-control"].innerHTML = account
-    ? `${isOrganizer ? "" : button("sos","SOS","sos-header","alert")}
+    ? `
       <span class="account-chip" title="${esc(account.email)}">${icon(isOrganizer ? "sliders" : "user",14)}<span>${esc(account.name)}<small class="role-badge ${isOrganizer ? "is-organizer" : ""}">${isOrganizer ? "Organizator" : "Participant"}</small></span></span>
       ${button("sign-out",'<span class="hdr-label">Ieși</span>',"text-button account-out","logout")}`
     : button("open-login",'<span class="hdr-label">Intră în cont</span>',"secondary-button account-in","user");

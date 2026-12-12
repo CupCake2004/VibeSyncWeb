@@ -65,6 +65,8 @@ h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.02em; }
 .count { font-size: 22px; font-variant-numeric: tabular-nums; }
 .major { font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #2a0b10; background: var(--red); padding: 4px 8px; border-radius: 99px; }
 .paused { font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #2a1d05; background: var(--gold); padding: 4px 8px; border-radius: 99px; }
+/* Alertă discretă: echipa se apropie fără să atragă atenția. */
+.paused.is-discreet { color: #f6f1fb; background: #4b3467; }
 .btn.is-gold { background: var(--gold); color: #2a1d05; box-shadow: none; }
 .empty { border: 1px dashed var(--stroke); border-radius: 16px; padding: 18px; color: var(--sub); }
 .banner { border-radius: 14px; padding: 12px 14px; background: color-mix(in srgb, var(--red) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--red) 40%, var(--stroke)); color: var(--text); font-size: 13.5px; }

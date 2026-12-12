@@ -6,7 +6,9 @@
      e activ, intră în același incident (sosOpen/<loc> ține incidentul deschis al locului).
    - sosCancel: participantul își retrage apăsarea; id-ul apăsării îl știe doar telefonul care a trimis-o.
      Tipul apăsării se citește de pe server (înainte era ținut în telefon).
-   - sosUpdate (organizatorul): trimite echipa, închide, cere pauză pe scenă. */
+   - sosUpdate (organizatorul): trimite echipa, închide, cere pauză pe scenă.
+   O apăsare poate fi „discretă” (hărțuire, cineva te urmărește): telefonul nu face zgomot, iar echipa vede incidentul
+   marcat și primește sfatul să se apropie fără să atragă atenția. `discreet` numără apăsările discrete din incident. */
 const { Fail, clean, toMs, requireOrganizer, STAGE_NAMES } = require("./comun");
 const { TOPICS } = require("./push");
 
@@ -22,7 +24,8 @@ function publicIncident(id, item) {
   const at = value => value ? new Date(toMs(value)).toISOString() : new Date().toISOString();
   return { id, spot: item.spot, spotName: item.spotName, count: item.count || 0, forOther: item.forOther || 0, counts, type,
     typeLabel: TYPES[type], festivalTime: item.festivalTime || "", createdAt: at(item.createdAt), updatedAt: at(item.updatedAt),
-    lastReportAt: at(item.lastReportAt || item.updatedAt), status: item.status, stagePause: Boolean(item.stagePause) };
+    lastReportAt: at(item.lastReportAt || item.updatedAt), status: item.status, stagePause: Boolean(item.stagePause),
+    discreet: item.discreet || 0 };
 }
 
 async function sosReport(ctx, body) {
@@ -31,6 +34,7 @@ async function sosReport(ctx, body) {
   if (!TYPES[type] || !spot || !/^[\w-]+$/.test(spot)) throw new Fail("invalid-argument", "Lipsește tipul sau locul.");
   const who = body.who === "other" ? "other" : "self";
   const method = ["gps", "map", "code"].includes(body.method) ? body.method : "map";
+  const discreet = body.discreet === true;
   const spotName = clean(body.spotName || spot, 80);
   const now = ctx.now();
   const pointer = ctx.db.doc(`sosOpen/${spot}`);
@@ -46,30 +50,32 @@ async function sosReport(ctx, body) {
     if (!current) ref = ctx.db.collection("sos").doc();
     const report = ref.collection("reports").doc();
     const stamp = ctx.ts(now);
-    tx.set(report, { type, who, method, at: stamp });
+    tx.set(report, { type, who, method, discreet, at: stamp });
     let next;
     if (current) {
       const counts = { aid: 0, lost: 0, security: 0, ...current.counts };
       counts[type] += 1;
       const change = { count: current.count + 1, counts, forOther: (current.forOther || 0) + (who === "other" ? 1 : 0),
-        lastReport: report.id, lastReportAt: stamp, updatedAt: stamp };
+        discreet: (current.discreet || 0) + (discreet ? 1 : 0), lastReport: report.id, lastReportAt: stamp, updatedAt: stamp };
       tx.update(ref, change);
       next = { ...current, ...change };
     } else {
       const counts = { aid: 0, lost: 0, security: 0, [type]: 1 };
       next = { spot, spotName, festivalTime: clean(body.festivalTime, 5), status: "nou", stagePause: false, count: 1, counts,
-        forOther: who === "other" ? 1 : 0, lastReport: report.id, cancelled: "", createdAt: stamp, updatedAt: stamp, lastReportAt: stamp };
+        forOther: who === "other" ? 1 : 0, discreet: discreet ? 1 : 0, lastReport: report.id, cancelled: "", createdAt: stamp,
+        updatedAt: stamp, lastReportAt: stamp };
       tx.set(ref, next);
       tx.set(pointer, { incidentId: ref.id });
     }
     return { id: ref.id, reportId: report.id, incident: next, fresh: !current };
   });
   const { incident } = result;
-  if (result.fresh || ESCALATE.has(incident.count)) {
+  if (result.fresh || ESCALATE.has(incident.count) || (discreet && incident.discreet === 1)) {
     const place = incident.spotName || STAGE_NAMES[spot] || spot;
     await ctx.push.topic(TOPICS.organizers, {
-      title: result.fresh ? `🆘 SOS · ${TYPES[type]}` : `🆘 ${incident.count} persoane cer ajutor`,
-      body: `${place}${who === "other" ? " · pentru altcineva" : ""}${incident.festivalTime ? " · " + incident.festivalTime : ""}`,
+      title: discreet ? `🆘 SOS discret · ${TYPES[type]}` : result.fresh ? `🆘 SOS · ${TYPES[type]}` : `🆘 ${incident.count} persoane cer ajutor`,
+      body: `${place}${who === "other" ? " · pentru altcineva" : ""}${incident.festivalTime ? " · " + incident.festivalTime : ""}`
+        + (discreet ? " · apropiați-vă fără să atrageți atenția" : ""),
       link: "/frontend/organizator.html", tag: "sos-" + result.id, ttl: 600, data: { incidentId: result.id },
     });
   }
@@ -90,6 +96,7 @@ async function sosCancel(ctx, body) {
     counts[kind.type] = Math.max(0, counts[kind.type] - 1);
     const count = Math.max(0, data.count - 1);
     const change = { count, counts, forOther: Math.max(0, (data.forOther || 0) - (kind.who === "other" ? 1 : 0)),
+      discreet: Math.max(0, (data.discreet || 0) - (kind.discreet ? 1 : 0)),
       cancelled: reportId, status: count === 0 && data.status === "nou" ? "anulat" : data.status, updatedAt: ctx.ts(ctx.now()) };
     tx.delete(report);
     tx.update(ref, change);

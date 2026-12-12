@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13150f">
+  <title>VibeSync · Acasă</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="stil.css">
+  <style>
+    .hero {
+      position: relative;
+      display: grid;
+      align-items: end;
+      min-height: min(78vh, 640px);
+      overflow: hidden;
+      border-bottom: 1px solid var(--stroke-soft);
+    }
+    .hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 60% 50%;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, #0d0f0ae6 0%, #0d0f0aa8 45%, #0d0f0a1f 100%),
+        linear-gradient(0deg, var(--bg) 0%, transparent 35%);
+    }
+    .hero-inner { position: relative; z-index: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 64px 24px 56px; }
+    .hero h1 { font-size: clamp(40px, 6vw, 64px); }
+    .hero h1 em { display: block; color: #e9f7d6; }
+    .hero .lead { color: #c9d0bd; }
+    .hero-meta { margin: 16px 0 0; color: #dfe6d2; font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+    .next { list-style: none; margin: 0; padding: 0; }
+    .next li { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 16px; padding: 16px 20px; }
+    .next li + li { border-top: 1px solid var(--stroke-soft); }
+    .next time { color: var(--lime-soft); font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .next strong { display: block; font-size: 17px; }
+    .next small { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
+
+    .stage { padding: 20px; }
+    .stage h3 { display: flex; align-items: center; gap: 10px; }
+    .stage p { margin: 8px 0 0; color: var(--sub); font-size: 14px; }
+    .stage small { display: block; margin-top: 14px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 640px) {
+      .hero { min-height: 560px; }
+      .hero-inner { padding: 48px 16px 40px; }
+      .next li { grid-template-columns: 56px 1fr; padding: 14px 16px; }
+      .next li .chip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="32" height="32"><span>Vibe<span>Sync</span></span></a>
+      <nav class="nav" aria-label="Navigare">
+        <a href="index.html" aria-current="page">Acasă</a>
+        <a href="program.html">Program</a>
+        <a href="bilete.html">Bilete</a>
+        <a href="profil.html">Profil</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="titlu">
+    <img src="assets/macheta.webp" alt="" width="2400" height="1357">
+    <div class="hero-inner">
+      <p class="eyebrow">Beach, Please! · Costinești</p>
+      <h1 id="titlu">Festivalul tău, <em class="serif">sincronizat.</em></h1>
+      <p class="hero-meta">7–11 iulie 2027 · 6 scene · 15 concerte pe seară</p>
+      <p class="lead">Vezi cine cântă și unde, salvează-ți concertele și ține-ți biletul la îndemână. Totul într-un singur loc.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="program.html">Vezi programul <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="bilete.html">Alege biletul</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="page" style="padding-top: 24px">
+    <section class="section" aria-labelledby="urmeaza-titlu" style="margin-top: 32px">
+      <div class="section-head">
+        <div>
+          <h2 id="urmeaza-titlu">Ce urmează</h2>
+          <p>Primele concerte de duminică, 11 iulie.</p>
+        </div>
+        <a class="link" href="program.html">Tot programul →</a>
+      </div>
+      <ol class="next card" id="next"></ol>
+    </section>
+
+    <section class="section" aria-labelledby="scene-titlu">
+      <div class="section-head">
+        <div>
+          <h2 id="scene-titlu">Scenele</h2>
+          <p>Șase scene, de la scena principală la music spot-ul de pe peluză.</p>
+        </div>
+      </div>
+      <div class="grid grid-3" id="stages"></div>
+    </section>
+  </main>
+
+  <footer class="foot">VibeSync · Beach, Please! 2027, Costinești</footer>
+
+  <script src="demo.js"></script>
+  <script>
+    (() => {
+      const { stages, schedule, esc } = VS;
+
+      const upcoming = schedule.filter(show => !show.cancelled).slice(0, 5);
+      document.getElementById("next").innerHTML = upcoming.map(show => {
+        const stage = stages[show.stage];
+        return `<li>
+          <time>${esc(show.start)}</time>
+          <div><strong>${esc(show.artist)}</strong><small><i class="dot" style="--c:${stage.color}"></i>${esc(stage.name)}</small></div>
+          <span class="chip">${esc(show.genre)}</span>
+        </li>`;
+      }).join("");
+
+      document.getElementById("stages").innerHTML = Object.entries(stages).map(([id, stage]) => {
+        const count = schedule.filter(show => show.stage === id && !show.cancelled).length;
+        return `<article class="card stage">
+          <h3><i class="dot" style="--c:${stage.color}"></i>${esc(stage.name)}</h3>
+          <p>${esc(stage.about)}</p>
+          <small>${count} ${count === 1 ? "concert" : "concerte"} în seara asta</small>
+        </article>`;
+      }).join("");
+    })();
+  </script>
+</body>
+</html>

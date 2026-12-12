@@ -226,3 +226,19 @@ test("the daily cleanup drops old devices and SOS places left open", async () =>
   assert.deepEqual(await conturi.cleanup(t.ctx), { devices: 1, sosOpen: 1 });
   assert.equal(t.data("sosOpen/orbit").incidentId, open.id);
 });
+
+test("a discreet SOS is marked for the team, tells them to approach quietly, and is counted out when withdrawn", async () => {
+  const t = makeContext(start);
+  const first = await sos.sosReport(t.ctx, { type: "security", spot: "neon", spotName: "Hype Play", discreet: true });
+  assert.equal(first.discreet, 1);
+  assert.equal(t.data(`sos/${first.id}/reports/${first.reportId}`).discreet, true);
+  const note = t.sent.topics.at(-1);
+  assert.match(note.title, /discret/);
+  assert.match(note.body, /fără să atrageți atenția/);
+  const loud = await sos.sosReport(t.ctx, { type: "aid", spot: "neon" });
+  assert.equal(loud.discreet, 1);
+  assert.equal(loud.count, 2);
+  const back = await sos.sosCancel(t.ctx, { incidentId: first.id, reportId: first.reportId });
+  assert.equal(back.discreet, 0);
+  assert.equal(back.count, 1);
+});

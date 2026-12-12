@@ -1,0 +1,263 @@
+/* Stilul comun al paginilor din demo/: tema verde Beach, Please!, fără legături spre restul aplicației. */
+:root {
+  --bg: #13150f;
+  --panel: #1b1e15;
+  --surface: #23271b;
+  --stroke: #323727;
+  --stroke-soft: #2a2e21;
+  --text: #f2f6eb;
+  --sub: #a7ae9a;
+  --muted: #8a937b;
+  --lime: #bce683;
+  --lime-soft: #d3fb94;
+  --lime-ink: #18200e;
+  --mint: #75e4ad;
+  --gold: #f1c573;
+  --red: #ff8d9d;
+  --radius: 16px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 70% 50% at 85% 0%, #2c3b1955, transparent 70%),
+    var(--bg);
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lime-soft); outline-offset: 2px; }
+::selection { color: #fff; background: #80a744; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Antetul */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--stroke-soft);
+  background: #181b12f2;
+  backdrop-filter: blur(10px);
+}
+.top-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -.02em;
+  text-decoration: none;
+}
+.brand img { width: 32px; height: 32px; }
+.brand span span { color: var(--lime-soft); }
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav a {
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .2s, background .2s;
+}
+.nav a:hover { color: #e9fdc8; }
+.nav a[aria-current="page"] { color: #e3fcbf; background: #2c3520; box-shadow: inset 0 0 0 1px #46562f; }
+
+/* Pagina */
+.page { max-width: 1120px; margin: 0 auto; padding: 48px 24px 80px; }
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: #cef196;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--lime); }
+h1, h2, h3 { margin: 0; letter-spacing: -.03em; line-height: 1.1; }
+h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 800; }
+h1 span { color: var(--lime-soft); }
+h2 { font-size: 26px; font-weight: 750; }
+h3 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+em.serif { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; letter-spacing: -.02em; }
+.lead { max-width: 60ch; margin: 14px 0 0; color: var(--sub); font-size: 17px; }
+.section { margin-top: 56px; }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.section-head p { margin: 6px 0 0; color: var(--sub); }
+.link { color: var(--lime-soft); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.link:hover { text-decoration: underline; }
+
+/* Butoane */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform .2s var(--ease), background .2s, border-color .2s;
+}
+.btn:active { transform: scale(.98); }
+.btn-primary { color: var(--lime-ink); background: var(--lime); }
+.btn-primary:hover { background: var(--lime-soft); }
+.btn-ghost { border-color: #46503a; background: #171a12cc; }
+.btn-ghost:hover { border-color: #88a660; }
+.btn[disabled] { color: var(--muted); background: var(--surface); border-color: var(--stroke); cursor: not-allowed; }
+
+/* Carduri și liste */
+.card {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, #1f2418, #171a12 80%);
+}
+.grid { display: grid; gap: 16px; }
+.grid-3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: #ebfdcf;
+  background: #3a4727;
+}
+.chip.mint { color: #89f1bd; background: #15372c; }
+.chip.gold { color: #ffd590; background: #49351d; }
+.chip.red { color: #ff9ba8; background: #442533; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--lime)); flex: none; }
+
+.empty {
+  padding: 28px;
+  border: 1px dashed var(--stroke);
+  border-radius: var(--radius);
+  color: var(--sub);
+  text-align: center;
+}
+.empty p { margin: 0 0 14px; }
+
+/* Segment (comutator) */
+.segment {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: #15180f;
+}
+.segment button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+.segment button:hover { color: #effdd8; }
+.segment button[aria-pressed="true"] { color: #e3fcbf; background: #354124; box-shadow: inset 0 0 0 1px #516536; }
+
+/* Formulare */
+.field { display: grid; gap: 6px; }
+.field span { color: var(--sub); font-size: 13px; font-weight: 600; }
+.field input, .field select {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+  background: #0f110b;
+}
+.field input:focus { border-color: #88a660; outline: none; box-shadow: 0 0 0 3px #bce68322; }
+
+/* Dialog */
+dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--stroke);
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: 0 30px 80px #000a;
+}
+dialog::backdrop { background: #070805b8; backdrop-filter: blur(3px); }
+.dialog-body { padding: 24px; }
+.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+/* Mesajul scurt de jos */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border: 1px solid #46562f;
+  border-radius: 12px;
+  color: #e9fdc8;
+  background: #222a17;
+  box-shadow: 0 12px 30px #0008;
+  font-size: 14px;
+  font-weight: 600;
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.foot {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px;
+  border-top: 1px solid var(--stroke-soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .top-inner { gap: 12px; padding: 10px 16px; }
+  .brand > span { display: none; }
+  .nav a { padding: 8px 10px; }
+  .page { padding: 32px 16px 64px; }
+  .section { margin-top: 40px; }
+  .section-head { flex-direction: column; align-items: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

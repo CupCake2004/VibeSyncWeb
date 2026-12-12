@@ -9,6 +9,9 @@ html.theme-bp .m-brand span span { color: var(--m-accent); }
 html.theme-bp .m-clock { color: var(--m-sub); }
 html.theme-bp .m-sos { border: 0; border-radius: 99px; background: var(--m-red); color: #2a0b10 !important; }
 html.theme-bp .m-sos.is-active { box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-red) 35%, transparent); }
+html.theme-bp .m-safety { border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--m-red) 70%, transparent); background: color-mix(in srgb, var(--m-red) 14%, var(--m-surface)); color: var(--m-red) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+html.theme-bp .m-safety.is-active { background: var(--m-red); color: #2a0b10 !important; border-color: var(--m-red); }
+html.theme-bp .m-safety.is-discreet { background: var(--m-surface); color: var(--m-sub) !important; border-color: var(--m-stroke); }
 html.theme-bp .m-title em { color: var(--m-accent); }
 html.theme-bp .m-lead { color: var(--m-sub); }
 html.theme-bp .m-label { color: var(--m-muted); }
@@ -96,6 +99,13 @@ html.theme-bp .m-menu-icon { border-radius: 12px; background: color-mix(in srgb,
 html.theme-bp .m-back { border: 0; background: none; color: var(--m-accent) !important; }
 html.theme-bp .m-spot.is-sos i { background: var(--m-red); }
 html.theme-bp .m-sos-big { border: 0; border-radius: 18px; background: var(--m-red); color: #2a0b10 !important; box-shadow: 0 0 0 4px rgba(255, 90, 110, .22); }
+html.theme-bp .m-hold-bar { background: #2a0b10; }
+html.theme-bp .m-discreet { border: 1px solid var(--m-stroke); border-radius: 14px; background: var(--m-surface); }
+html.theme-bp .m-discreet input { accent-color: var(--m-accent); }
+html.theme-bp .m-discreet small { color: var(--m-sub); }
+html.theme-bp .m-discreet-note { color: var(--m-sub); }
+html.theme-bp .m-nosignal { border: 1px dashed color-mix(in srgb, var(--m-red) 55%, var(--m-stroke)); border-radius: 14px; }
+html.theme-bp .m-nosignal b { color: var(--m-red); }
 html.theme-bp .m-more-sos { border: 1px solid var(--m-stroke); border-radius: 14px; }
 html.theme-bp .m-more-sos summary { color: var(--m-sub); }
 html.theme-bp .m-more-sos summary::after { color: var(--m-muted); }

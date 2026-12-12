@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13150f">
+  <title>VibeSync · Program</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="stil.css">
+  <style>
+    .day { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+    .day .chip { padding: 5px 12px; border-radius: 999px; font-size: 14px; }
+    .day em { color: #e3ead8; font-size: 20px; }
+
+    .filters { display: flex; gap: 8px; margin: 32px 0 20px; overflow-x: auto; scrollbar-width: none; }
+    .filters button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--stroke);
+      border-radius: 999px;
+      background: #171a12;
+      color: var(--sub);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .filters button:hover { color: var(--text); border-color: #4a553a; }
+    .filters button[aria-pressed="true"] { color: #e3fcbf; border-color: #6d8648; background: #2c3520; }
+
+    .list { list-style: none; margin: 0; padding: 0; }
+    .row { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 20px; padding: 18px 20px; }
+    .row + .row { border-top: 1px solid var(--stroke-soft); }
+    .row time { font-variant-numeric: tabular-nums; }
+    .row time b { display: block; color: var(--lime-soft); font-size: 20px; font-weight: 750; }
+    .row time span { color: var(--muted); font-size: 13px; }
+    .row h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .row p { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; color: var(--sub); font-size: 14px; }
+    .row.cancelled h3 span { color: var(--muted); text-decoration: line-through; }
+    .save {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid #46503a;
+      border-radius: 999px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .save:hover { border-color: #88a660; }
+    .save[aria-pressed="true"] { color: var(--lime-ink); background: var(--lime); border-color: var(--lime); }
+    .save svg { width: 16px; height: 16px; }
+    .save[aria-pressed="true"] svg { fill: currentColor; }
+    .count { color: var(--sub); font-size: 14px; }
+    .count:not(:empty) { padding: 4px 10px; border: 1px solid var(--stroke); border-radius: 999px; }
+    .count b { color: var(--text); }
+
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 64px 1fr; gap: 12px; padding: 16px; }
+      .row time span { display: none; }
+      .row .save, .row .chip.red { grid-column: 2; justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="32" height="32"><span>Vibe<span>Sync</span></span></a>
+      <nav class="nav" aria-label="Navigare">
+        <a href="index.html">Acasă</a>
+        <a href="program.html" aria-current="page">Program</a>
+        <a href="bilete.html">Bilete</a>
+        <a href="profil.html">Profil</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <p class="eyebrow">Beach, Please! · Costinești</p>
+    <h1>Programul <span>festivalului</span></h1>
+    <div class="day">
+      <span class="chip">Day 4</span>
+      <em class="serif">Duminică, 11 iulie</em>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="filters" id="filters" role="group" aria-label="Filtrează după scenă"></div>
+    <ol class="list card" id="list"></ol>
+  </main>
+
+  <footer class="foot">VibeSync · Beach, Please! 2027, Costinești</footer>
+
+  <script src="demo.js"></script>
+  <script>
+    (() => {
+      const { stages, schedule, esc, saved, toggleSaved, toast } = VS;
+      const heart = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+      let filter = "all";
+
+      function renderFilters() {
+        const options = [["all", "Toate scenele", null], ...Object.entries(stages).map(([id, stage]) => [id, stage.name, stage.color])];
+        document.getElementById("filters").innerHTML = options.map(([id, label, color]) =>
+          `<button type="button" data-filter="${id}" aria-pressed="${id === filter}">${color ? `<i class="dot" style="--c:${color}"></i>` : ""}${esc(label)}</button>`).join("");
+      }
+
+      function renderList() {
+        const mine = saved();
+        const shows = schedule.filter(show => filter === "all" || show.stage === filter);
+        document.getElementById("list").innerHTML = shows.map(show => {
+          const stage = stages[show.stage];
+          const on = mine.includes(show.id);
+          const action = show.cancelled
+            ? '<span class="chip red">Anulat</span>'
+            : `<button type="button" class="save" data-save="${show.id}" aria-pressed="${on}">${heart}${on ? "Salvat" : "Salvează"}</button>`;
+          return `<li class="row${show.cancelled ? " cancelled" : ""}">
+            <time><b>${esc(show.start)}</b><span>până la ${esc(show.end)}</span></time>
+            <div>
+              <h3><span>${esc(show.artist)}</span><span class="chip">${esc(show.genre)}</span></h3>
+              <p><i class="dot" style="--c:${stage.color}"></i>${esc(stage.name)}</p>
+            </div>
+            ${action}
+          </li>`;
+        }).join("");
+        const n = mine.length;
+        document.getElementById("count").innerHTML = n ? `<b>${n}</b> ${n === 1 ? "concert salvat" : "concerte salvate"}` : "";
+      }
+
+      document.getElementById("filters").addEventListener("click", event => {
+        const button = event.target.closest("[data-filter]");
+        if (!button) return;
+        filter = button.dataset.filter;
+        renderFilters();
+        renderList();
+      });
+
+      document.getElementById("list").addEventListener("click", event => {
+        const button = event.target.closest("[data-save]");
+        if (!button) return;
+        const show = schedule.find(item => item.id === button.dataset.save);
+        const on = toggleSaved(show.id);
+        renderList();
+        document.querySelector(`[data-save="${show.id}"]`)?.focus();
+        toast(on ? `${show.artist} e în concertele tale.` : `${show.artist} a fost scos din concertele tale.`);
+      });
+
+      renderFilters();
+      renderList();
+    })();
+  </script>
+</body>
+</html>

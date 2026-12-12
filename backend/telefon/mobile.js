@@ -44,7 +44,7 @@
   if (!Array.isArray(own.muted)) own.muted = [];
   if (!TAB_IDS.includes(own.tab)) own.tab = "map";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", more:"", sending:false};
+  const ui = {filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const saveOwn = () => writeKey(OWN, own);
   const spotName = id => stages[id]?.name || SPOTS[id]?.name || queues?.name(id) || id;
@@ -204,15 +204,18 @@
     <header class="m-top">
       <div class="m-brand"><img src="assets/mark.svg" alt=""><span>Vibe<span>Sync</span></span></div>
       <button type="button" class="m-fest" data-act="fest" aria-haspopup="dialog"><small>Festival</small><span>${esc(FEST.name)}</span>${ico("down",14)}</button>
-      <button type="button" class="m-sos" data-act="sos" aria-label="SOS, cere ajutor">${ico("alert",16)}SOS</button>
     </header>
     <main class="m-main" id="m-main" tabindex="-1"></main>
     <nav class="m-tabs" aria-label="Meniu"></nav>
+    <button type="button" class="m-safety" data-act="sos" aria-label="Siguranță: SOS, cere ajutor" hidden></button>
     <div class="m-layer"></div>`;
   const $main = root.querySelector("#m-main");
   const $tabs = root.querySelector(".m-tabs");
   const $layer = root.querySelector(".m-layer");
-  const $sos = root.querySelector(".m-sos");
+  const $sos = root.querySelector(".m-safety");
+  /* SOS-ul nu mai stă în bara de sus: e butonul „Siguranță” de jos, cât festivalul e deschis (16:00–04:00, ora din
+     aplicație), și rămâne vizibil cât ai o cerere de ajutor activă. */
+  const festivalOpen = () => { const now = minutes(clock); return now >= minutes("16:00") || now < minutes("04:00"); };
 
   /* Cinci butoane jos; Amintiri e la mijloc, ca butonul de cameră. */
   const TABS = [["map","Hartă","map"],["ticket","Bilet","ticket"],["memories","Amintiri","camera"],["alerts","Notificări","bell"],["more","Mai multe","layers"]];
@@ -221,7 +224,12 @@
     const moment = memories?.alertDot();
     $tabs.innerHTML = TABS.map(([id, label, symbol]) => `
       <button type="button" class="m-tab${id === "memories" ? " is-camera" : ""}${id === "memories" && moment ? " is-moment" : ""}" data-tab="${id}" ${own.tab === id ? 'aria-current="page"' : ""}>${id === "memories" ? `<span class="m-tab-cam">${ico(symbol,22)}</span>` : ico(symbol,22)}${label}${id === "alerts" && dot ? '<span class="m-dot" aria-label="notificare nouă"></span>' : ""}</button>`).join("");
-    $sos.classList.toggle("is-active", Boolean(sosOpen(own.sos)));
+    const active = Boolean(sosOpen(own.sos));
+    $sos.hidden = !(active || festivalOpen());
+    $sos.classList.toggle("is-active", active);
+    const unsent = active && own.sos?.status === "netrimis";
+    $sos.classList.toggle("is-discreet", active && !unsent && Boolean(own.sos?.discreet));
+    $sos.innerHTML = `${ico("alert",16)}${!active ? "Siguranță" : unsent ? "SOS netrimis" : own.sos?.discreet ? "Alertă trimisă" : "SOS activ"}`;
   }
 
   function render(animate = false) {
@@ -677,6 +685,16 @@
       </article>`;
   }
   const BANNER_112 = `<div class="m-112"><b>Urgență gravă? Sună la 112.</b><span class="m-meta">SOS-ul de aici anunță echipa festivalului, nu înlocuiește 112.</span></div>`;
+  /* Fără semnal: 112 merge oricând; dacă festivalul are un număr pentru SMS (VIBESYNC_SETTINGS.sosSms), mesajul e gata scris. */
+  function noSignal(type, spot) {
+    const sms = window.VIBESYNC_SETTINGS?.sosSms;
+    const text = `SOS VibeSync · ${sosTypes[type] || sosTypes.aid} · ${spotName(spot)} · ${clock}`;
+    return `<div class="m-nosignal"><b>Fără semnal?</b>
+        <span class="m-meta">Apelul la 112 merge și cu semnal slab.${sms ? " Sau trimite echipei un SMS gata scris, cu locul tău." : ""}</span>
+        <a class="m-btn is-red" href="tel:112">${ico("alert",17)}Sună la 112</a>
+        ${sms ? `<a class="m-btn is-ghost" href="sms:${esc(sms)}?&body=${encodeURIComponent(text)}">Trimite SMS echipei</a>` : ""}</div>`;
+  }
+  const holdHint = "Ține apăsat 2 secunde";
   function openSos() {
     const sos = own.sos;
     if (sos) {
@@ -688,13 +706,14 @@
         <article class="m-card is-sos">
           <p class="m-meta">Locul: <b>${esc(spotName(sos.spot))}</b></p>
           ${sos.id ? `<p class="m-meta">${crowdLine(sos)}</p>` : ""}
+          ${sos.discreet && !closed ? '<p class="m-meta m-discreet-note">Alertă discretă: echipa vine fără să atragă atenția. Poți ține telefonul cu ecranul în jos.</p>' : ""}
           <p class="m-meta">${sos.status === "netrimis" ? "Alerta nu a ajuns la echipă. Sună la 112 sau cere ajutorul celui mai apropiat membru al echipei."
             : sos.status === "echipa-trimisa" ? "Echipa de prim ajutor vine spre voi. Rămâneți în locul ales, dacă puteți, și faceți-i loc."
             : sos.status === "rezolvat" ? "Echipa a închis solicitarea."
             : sos.status === "anulat" ? "Solicitarea a fost anulată."
             : "Organizatorul vede alerta pe harta live și trimite echipa de prim ajutor."}</p>
         </article>
-        ${sos.status === "netrimis" ? `<button type="button" class="m-btn is-red" data-act="sos-retry">${ico("alert",17)}Încearcă din nou</button>` : ""}
+        ${sos.status === "netrimis" ? `<button type="button" class="m-btn is-red" data-act="sos-retry">${ico("alert",17)}Încearcă din nou</button>${noSignal(sos.type, sos.spot)}` : ""}
         ${closed ? "" : `<button type="button" class="m-btn is-ghost" data-act="sos-map">${ico("route",17)}Cel mai apropiat prim ajutor: ${esc(spotName(sos.aid))}</button>`}
         <button type="button" class="m-btn is-ghost" data-act="${closed || sos.status === "netrimis" ? "sos-clear" : "sos-cancel"}">${closed || sos.status === "netrimis" ? "Închide" : "Am apăsat din greșeală"}</button>`, true);
       return;
@@ -703,10 +722,14 @@
     openSheet(`
       ${sheetHead("SOS", "Cere ajutor")}
       ${BANNER_112}
-      <button type="button" class="m-sos-big" data-act="sos-now" ${ui.sending ? "disabled" : ""}>
+      ${navigator.onLine === false ? noSignal("aid", ui.sosSpot) : ""}
+      <button type="button" class="m-sos-big" data-hold="aid" ${ui.sending ? "disabled" : ""}>
         <b>${ui.sending ? "Se trimite…" : "Cineva e rănit aici"}</b>
-        <span>Trimite prim ajutor la ${esc(spotName(ui.sosSpot))}</span>
+        <span class="m-hold-hint">${holdHint} · prim ajutor la ${esc(spotName(ui.sosSpot))}</span>
+        <i class="m-hold-bar" aria-hidden="true"></i>
       </button>
+      <label class="m-discreet"><input type="checkbox" id="m-sos-discreet"${ui.sosDiscreet ? " checked" : ""}>
+        <span><b>Discret</b><small>Fără sunet și vibrație. Echipa se apropie fără să atragă atenția (hărțuire, cineva te urmărește).</small></span></label>
       <details class="m-more-sos">
         <summary>Alt loc sau altă problemă</summary>
         <div class="m-choice" role="group" aria-label="Ce s-a întâmplat?">
@@ -715,7 +738,7 @@
         <label class="m-field" for="m-sos-spot">Unde ești?
           <select id="m-sos-spot">${Object.keys(SPOTS).map(id => `<option value="${id}" ${id === ui.sosSpot ? "selected" : ""}>${esc(spotName(id))}</option>`).join("")}</select>
         </label>
-        <button type="button" class="m-btn is-red" data-act="sos-send" ${ui.sending ? "disabled" : ""}>${ico("alert",17)}Trimite SOS</button>
+        <button type="button" class="m-btn is-red m-hold" data-hold="pick" ${ui.sending ? "disabled" : ""}>${ico("alert",17)}<span class="m-hold-hint">${holdHint} ca să trimiți</span><i class="m-hold-bar" aria-hidden="true"></i></button>
       </details>`, true);
   }
   function applyIncident(incident) {
@@ -724,17 +747,17 @@
     own.sos.count = incident.count;
     own.sos.stagePause = incident.stagePause;
   }
-  async function sendSos(type, spot) {
+  async function sendSos(type, spot, discreet = false) {
     ui.sending = true;
-    own.sos = {type, spot, aid:nearestAid(spot), at:clock, status:"nou", count:1};
+    own.sos = {type, spot, aid:nearestAid(spot), at:clock, status:"nou", count:1, discreet};
     try {
       const response = await vsApi("/api/sos", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({type, spot, spotName:spotName(spot), festivalTime:clock})});
+        body:JSON.stringify({type, spot, spotName:spotName(spot), festivalTime:clock, discreet})});
       if (!response.ok) throw new Error(String(response.status));
       const incident = await response.json();
       applyIncident(incident);
       own.sos.reportId = incident.reportId;
-      buzz();
+      if (!discreet) buzz();
     } catch {
       own.sos.status = "netrimis";
     }
@@ -1049,7 +1072,7 @@
         ui.sosSpot = spot;
         return sendSos(ui.sosType, spot);
       }
-      case "sos-retry": return sendSos(own.sos.type, own.sos.spot);
+      case "sos-retry": return sendSos(own.sos.type, own.sos.spot, Boolean(own.sos.discreet));
       case "sos-map":
         $layer.innerHTML = ""; ui.target = own.sos.aid; ui.targetKind = "sos"; return setTab("map");
       case "sos-cancel":
@@ -1113,6 +1136,53 @@
     openSquad: () => { closeSheet(); ui.more = "gasca"; if (own.tab !== "more") setTab("more"); else render(); },
   }) : null;
 
+  /* Trimiterea SOS-ului: butonul se ține apăsat 2 secunde (cu degetul, mouse-ul sau Enter/Space), ca să nu plece
+     alerte din buzunar. Ridicat mai devreme, nu se trimite nimic. */
+  let hold = null;
+  function holdStart(button) {
+    if (hold || button.disabled || ui.sending) return;
+    const hint = button.querySelector(".m-hold-hint"), base = hint?.textContent || "";
+    const started = Date.now();
+    button.classList.add("is-holding");
+    const tick = setInterval(() => {
+      const left = Math.max(0, 2 - (Date.now() - started) / 1000);
+      if (hint) hint.textContent = left > 0 ? `Mai ține ${left.toFixed(1).replace(".", ",")} s…` : "Se trimite…";
+    }, 100);
+    const done = setTimeout(() => {
+      holdStop(false);
+      const discreet = Boolean(root.querySelector("#m-sos-discreet")?.checked);
+      ui.sosDiscreet = discreet;
+      if (button.dataset.hold === "pick") {
+        const spot = root.querySelector("#m-sos-spot")?.value || own.here;
+        ui.sosSpot = spot;
+        return sendSos(ui.sosType, spot, discreet);
+      }
+      return sendSos("aid", ui.sosSpot || own.here, discreet);
+    }, 2000);
+    hold = { button, hint, base, tick, done };
+  }
+  function holdStop(cancelled = true) {
+    if (!hold) return;
+    clearInterval(hold.tick); clearTimeout(hold.done);
+    hold.button.classList.remove("is-holding");
+    if (cancelled && hold.hint) hold.hint.textContent = hold.base;
+    hold = null;
+  }
+  root.addEventListener("pointerdown", event => {
+    const b = event.target.closest("[data-hold]");
+    if (!b) return;
+    event.preventDefault();
+    try { b.setPointerCapture(event.pointerId); } catch {}     /* degetul poate aluneca pe text: butonul rămâne apăsat */
+    holdStart(b);
+  });
+  for (const type of ["pointerup", "pointercancel"]) root.addEventListener(type, () => holdStop(), true);
+  /* Doar ieșirea de pe buton oprește trimiterea, nu trecerea de pe textul lui pe margine. */
+  root.addEventListener("pointerleave", event => { if (hold && event.target === hold.button) holdStop(); }, true);
+  root.addEventListener("keydown", event => { const b = event.target.closest?.("[data-hold]"); if (b && (event.key === "Enter" || event.key === " ") && !event.repeat) { event.preventDefault(); holdStart(b); } });
+  root.addEventListener("keyup", event => { if (event.key === "Enter" || event.key === " ") holdStop(); });
+  root.addEventListener("contextmenu", event => { if (event.target.closest("[data-hold]")) event.preventDefault(); });
+  root.addEventListener("change", event => { if (event.target.id === "m-sos-discreet") ui.sosDiscreet = event.target.checked; });
+
   window.vsAuth?.onChange?.(() => { if (own.tab === "ticket") render(); });
   /* Zona ta vine din biletele plătite (contul de pe server). */
   window.addEventListener("vs-account", () => {
@@ -1129,6 +1199,9 @@
       .catch(error => toast((error.message || "Plata nu e confirmată încă.") + " Reîncarcă pagina."));
   }
   render();
+  /* Scurtăturile de pe iconița aplicației (manifest.webmanifest): mobile.html#sos și mobile.html#bilet. */
+  if (location.hash === "#sos") { history.replaceState(null, "", location.pathname + location.search); openSos(); }
+  else if (location.hash === "#bilet") { history.replaceState(null, "", location.pathname + location.search); setTab("ticket"); }
   watchSos();
   window.vsAuth?.ready.then(loadSurprise).then(syncReminders);
   window.vsAuth?.onChange(syncReminders);

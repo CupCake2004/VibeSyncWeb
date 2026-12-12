@@ -148,7 +148,7 @@ function renderOrgDashboard() {
       <div class="od-box-head"><h3>SOS</h3><a class="secondary-button" href="organizator.html">Deschide panoul SOS</a></div>
       ${!orgSos.loaded ? '<p class="od-empty">Se încarcă…</p>'
         : orgSos.offline ? '<p class="od-empty">Nu există legătură cu Firebase. Verifică internetul.</p>'
-        : activeSos.length ? `<table class="od-table"><thead><tr><th>Loc</th><th>Tip</th><th>Persoane</th><th>Stare</th></tr></thead><tbody>${activeSos.map(item => `<tr><th scope="row">${item.spotName}</th><td>${item.typeLabel}${item.forOther ? " · "+item.forOther+" pentru altcineva" : ""}</td><td class="od-num">${item.count}</td><td>${item.status==="nou" ? '<b class="od-new">Nepreluată</b>' : "Echipă trimisă"}</td></tr>`).join("")}</tbody></table>`
+        : activeSos.length ? `<table class="od-table"><thead><tr><th>Loc</th><th>Tip</th><th>Persoane</th><th>Stare</th></tr></thead><tbody>${activeSos.map(item => `<tr><th scope="row">${item.spotName}</th><td>${item.typeLabel}${item.forOther ? " · "+item.forOther+" pentru altcineva" : ""}${item.discreet ? " · <b>discret</b>" : ""}</td><td class="od-num">${item.count}</td><td>${item.status==="nou" ? '<b class="od-new">Nepreluată</b>' : "Echipă trimisă"}</td></tr>`).join("")}</tbody></table>`
         : '<p class="od-empty">Nicio alertă activă.</p>'}
     </section>
 

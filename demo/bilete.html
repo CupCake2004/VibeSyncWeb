@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13150f">
+  <title>VibeSync · Bilete</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="stil.css">
+  <style>
+    .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; color: var(--sub); }
+    .sub .chip { padding: 5px 12px; border-radius: 999px; font-size: 14px; }
+    .sub em { color: #e3ead8; font-size: 20px; }
+
+    .tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 36px; }
+    .ticket { position: relative; display: flex; flex-direction: column; padding: 24px; overflow: hidden; }
+    .ticket::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); opacity: .85; }
+    .ticket.hot { border-color: #5d8a4d; box-shadow: 0 0 0 1px #75e4ad33; }
+    .ticket-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .price { margin: 18px 0 0; font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
+    .price small { color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+    .perks { flex: 1; list-style: none; margin: 16px 0 22px; padding: 0; color: #d5dccb; font-size: 14px; }
+    .perks li { display: flex; gap: 10px; padding: 4px 0; }
+    .perks li::before { content: "✓"; color: var(--mint); font-weight: 700; }
+    .ticket .btn { align-self: start; }
+
+    .note { margin-top: 24px; color: var(--muted); font-size: 14px; }
+    .note a { color: var(--lime-soft); }
+
+    .qty { display: flex; align-items: center; gap: 12px; }
+    .qty button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--stroke);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 20px;
+      line-height: 1;
+    }
+    .qty button:disabled { opacity: .4; cursor: not-allowed; }
+    .qty output { min-width: 24px; font-size: 20px; font-weight: 750; text-align: center; font-variant-numeric: tabular-nums; }
+    .summary { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--stroke-soft); }
+    .summary strong { font-size: 24px; letter-spacing: -.02em; }
+    .dialog-body h2 { font-size: 22px; }
+    .dialog-body > p { margin: 6px 0 20px; color: var(--sub); font-size: 14px; }
+    .stack { display: grid; gap: 16px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="32" height="32"><span>Vibe<span>Sync</span></span></a>
+      <nav class="nav" aria-label="Navigare">
+        <a href="index.html">Acasă</a>
+        <a href="program.html">Program</a>
+        <a href="bilete.html" aria-current="page">Bilete</a>
+        <a href="profil.html">Profil</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <p class="eyebrow">Beach, Please! · Costinești</p>
+    <h1>Alege-ți <span>biletul</span></h1>
+    <div class="sub">
+      <span class="chip">Abonament 5 zile</span>
+      <em class="serif">7–11 iulie 2027</em>
+    </div>
+
+    <div class="tickets" id="tickets"></div>
+    <p class="note" id="note">Plata online nu e încă disponibilă: biletul rezervat apare în <a href="profil.html">profilul tău</a>.</p>
+  </main>
+
+  <dialog id="buy" aria-labelledby="buy-title">
+    <form method="dialog" class="dialog-body" id="buy-form">
+      <h2 id="buy-title"></h2>
+      <p id="buy-sub"></p>
+      <div class="stack">
+        <label class="field"><span>Numele de pe bilet</span><input id="buy-name" name="name" autocomplete="name" required></label>
+        <div class="field">
+          <span id="qty-label">Câte bilete</span>
+          <div class="qty" role="group" aria-labelledby="qty-label">
+            <button type="button" data-step="-1" aria-label="Mai puține">−</button>
+            <output id="qty" aria-live="polite">1</output>
+            <button type="button" data-step="1" aria-label="Mai multe">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="summary"><span>Total</span><strong id="total"></strong></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" value="cancel" id="buy-cancel">Renunță</button>
+        <button type="submit" class="btn btn-primary" value="ok" id="buy-submit">Rezervă biletul</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="foot">VibeSync · Beach, Please! 2027, Costinești</footer>
+
+  <script src="demo.js"></script>
+  <script>
+    (() => {
+      const { tickets, store, esc, lei, toast, myTickets, profile } = VS;
+      const dialog = document.getElementById("buy");
+      const MAX = 4;
+      let current = null, qty = 1;
+
+      document.getElementById("tickets").innerHTML = tickets.map(t => `
+        <article class="card ticket${t.hot ? " hot" : ""}" style="--c:${t.color}">
+          <div class="ticket-head">
+            <h2 style="font-size:20px">${esc(t.name)}</h2>
+            ${t.soldOut ? '<span class="chip red">Sold out</span>' : t.hot ? '<span class="chip mint">Cel mai ales</span>' : ""}
+          </div>
+          <p class="price">${lei(t.price)} <small>/ ${esc(t.unit)}</small></p>
+          <ul class="perks">${t.perks.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+          ${t.soldOut
+            ? '<button type="button" class="btn" disabled>Epuizat</button>'
+            : `<button type="button" class="btn btn-primary" data-buy="${t.id}">Cumpără</button>`}
+        </article>`).join("");
+
+      function update() {
+        document.getElementById("qty").textContent = qty;
+        document.getElementById("total").textContent = lei(current.price * qty);
+        dialog.querySelector('[data-step="-1"]').disabled = qty <= 1;
+        dialog.querySelector('[data-step="1"]').disabled = qty >= MAX;
+        document.getElementById("buy-submit").textContent = qty === 1 ? "Rezervă biletul" : "Rezervă biletele";
+      }
+
+      document.getElementById("tickets").addEventListener("click", event => {
+        const button = event.target.closest("[data-buy]");
+        if (!button) return;
+        current = tickets.find(t => t.id === button.dataset.buy);
+        qty = 1;
+        document.getElementById("buy-title").textContent = current.name;
+        document.getElementById("buy-sub").textContent = `${current.unit === "5 nopți" ? "Camping, 5 nopți" : "Abonament 5 zile, 7–11 iulie 2027"} · ${lei(current.price)} bucata`;
+        document.getElementById("buy-name").value = profile().name || "";
+        update();
+        dialog.showModal();
+        document.getElementById("buy-name").focus();
+      });
+
+      dialog.addEventListener("click", event => {
+        const step = event.target.closest("[data-step]");
+        if (step) { qty = Math.min(MAX, Math.max(1, qty + Number(step.dataset.step))); update(); }
+        if (event.target === dialog || event.target.id === "buy-cancel") dialog.close();
+      });
+
+      document.getElementById("buy-form").addEventListener("submit", event => {
+        const name = document.getElementById("buy-name").value.trim();
+        if (!name) { event.preventDefault(); document.getElementById("buy-name").focus(); return; }
+        const code = "BP27-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        store.set("tickets", [...myTickets(), { id: current.id, name: current.name, holder: name, qty, total: current.price * qty, unit: current.unit, code, at: Date.now() }]);
+        toast(`Ai rezervat ${qty === 1 ? "un bilet" : qty + " bilete"} ${current.name}. Îl găsești în profil.`);
+      });
+    })();
+  </script>
+</body>
+</html>

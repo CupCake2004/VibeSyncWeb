@@ -1540,6 +1540,12 @@ html.theme-bp .nw-letter.is-done small { color: #b7c1a8; }
 html.theme-bp .nw-letter-off { border: 1px solid #ffffff1f; border-radius: 99px; background: none; color: #d1d8c9; }
 html.theme-bp .nw-letter-off:hover { border-color: #ffffff44; color: #fff; }
 html.theme-bp #page-title:focus { outline: none; }
+html.theme-bp .inf-safety-head { border: 1px solid #ff8d9d40; border-radius: 22px; background: radial-gradient(circle at 100% 0%, #ff5a6e1f, transparent 60%), linear-gradient(160deg, #1d1418, #0d100c); }
+html.theme-bp .inf-safety-head h2 em { color: #ff8d9d; }
+html.theme-bp .inf-safety-lead { color: var(--sub); }
+html.theme-bp .inf-safety-actions .primary-button { background: #ff5a6e; border-color: #ff7a8a; color: #2a0b10; }
+html.theme-bp .inf-safety-card { border: 1px solid #ffffff12; border-radius: 18px; background: linear-gradient(160deg, #1a1f14, #0f110c); }
+html.theme-bp .inf-safety-card p { color: var(--sub); }
 /* bilete/magazin.css */
 html.theme-bp .shop-bar { border: 1px solid #ffffff14; border-radius: 16px; background: #0e100bcc; }
 html.theme-bp .shop-toggle { color: #d8e1cd; }

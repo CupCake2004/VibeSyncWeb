@@ -23,7 +23,7 @@
       id: item.id, spot: item.spot, spotName: item.spotName, count: item.count || 0, forOther: item.forOther || 0,
       counts, type: mainType, typeLabel: TYPES[mainType], festivalTime: item.festivalTime || "",
       createdAt: iso(item.createdAt), updatedAt: iso(item.updatedAt), lastReportAt: iso(item.lastReportAt || item.updatedAt),
-      status: item.status, stagePause: Boolean(item.stagePause),
+      status: item.status, stagePause: Boolean(item.stagePause), discreet: item.discreet || 0,
     };
   }
   const sortIncidents = list => list.sort((a, b) =>
@@ -43,7 +43,9 @@
     return lib.server("sosUpdate", { incidentId: id, action, status: body.status, pause: body.pause }, { direct: () => sosActionDirect(id, action, body) });
   }
 
-  /* Un participant cere ajutor. Într-o tranzacție: dacă în același loc e deja un incident activ, se adaugă la el. */
+  /* Un participant cere ajutor. Într-o tranzacție: dacă în același loc e deja un incident activ, se adaugă la el.
+     Pe calea aceasta (funcțiile nu răspund) regulile Firestore primesc doar câmpurile vechi: o alertă discretă ajunge
+     ca alertă obișnuită, dar ajunge. */
   async function reportSosDirect(body) {
     const type = body.type;
     const spot = clean(body.spot, 40);

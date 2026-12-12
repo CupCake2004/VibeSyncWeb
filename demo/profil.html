@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13150f">
+  <title>VibeSync · Profil</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="stil.css">
+  <style>
+    .me { display: flex; align-items: center; gap: 22px; margin-top: 28px; padding: 26px; }
+    .avatar {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      color: var(--lime-ink);
+      background: linear-gradient(135deg, #d4fb86, #7fcf3a);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .me h2 { font-size: 24px; }
+    .me p { margin: 4px 0 0; color: var(--sub); }
+    .bar { width: min(280px, 100%); height: 6px; margin-top: 14px; border-radius: 99px; background: #2a2f20; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #75e4ad, #bce683); transition: width .4s var(--ease); }
+    .me small { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .stat { padding: 18px 20px; }
+    .stat b { display: block; font-size: 26px; letter-spacing: -.03em; }
+    .stat span { color: var(--sub); font-size: 14px; }
+
+    .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; margin-top: 40px; align-items: start; }
+    .panel { padding: 24px; }
+    .panel h2 { font-size: 20px; margin-bottom: 18px; }
+    .form { display: grid; gap: 16px; }
+    .form .btn { justify-self: start; margin-top: 4px; }
+
+    .items { list-style: none; margin: 0; padding: 0; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; }
+    .item + .item { border-top: 1px solid var(--stroke-soft); }
+    .item strong { display: block; }
+    .item small { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 3px; color: var(--sub); font-size: 13px; }
+    .item code { color: var(--lime-soft); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+    .remove {
+      flex: none;
+      padding: 7px 12px;
+      border: 1px solid var(--stroke);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .remove:hover { color: var(--red); border-color: #6a3a45; }
+    .panel + .panel { margin-top: 16px; }
+
+    @media (max-width: 820px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .me { flex-direction: column; align-items: start; padding: 20px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:last-child { grid-column: 1 / -1; }
+      .panel { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="32" height="32"><span>Vibe<span>Sync</span></span></a>
+      <nav class="nav" aria-label="Navigare">
+        <a href="index.html">Acasă</a>
+        <a href="program.html">Program</a>
+        <a href="bilete.html">Bilete</a>
+        <a href="profil.html" aria-current="page">Profil</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <p class="eyebrow">Beach, Please! · Costinești</p>
+    <h1>Profilul <span>meu</span></h1>
+
+    <section class="card me" aria-label="Datele tale">
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <div>
+        <h2 id="me-name"></h2>
+        <p id="me-email"></p>
+        <div class="bar" aria-hidden="true"><i id="me-bar"></i></div>
+        <small id="me-progress"></small>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="card stat"><b id="stat-tickets">0</b><span>bilete</span></div>
+      <div class="card stat"><b id="stat-saved">0</b><span>concerte salvate</span></div>
+      <div class="card stat"><b id="stat-spent">0 lei</b><span>total rezervat</span></div>
+    </div>
+
+    <div class="cols">
+      <section class="card panel" aria-labelledby="date-titlu">
+        <h2 id="date-titlu">Datele tale</h2>
+        <form class="form" id="profile-form" novalidate>
+          <label class="field"><span>Nume</span><input name="name" autocomplete="name" required></label>
+          <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+          <label class="field"><span>Telefon</span><input name="phone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx"></label>
+          <button type="submit" class="btn btn-primary">Salvează</button>
+        </form>
+      </section>
+
+      <div>
+        <section class="card panel" aria-labelledby="bilete-titlu">
+          <h2 id="bilete-titlu">Biletele mele</h2>
+          <div id="tickets"></div>
+        </section>
+        <section class="card panel" aria-labelledby="concerte-titlu">
+          <h2 id="concerte-titlu">Concertele mele</h2>
+          <div id="saved"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">VibeSync · Beach, Please! 2027, Costinești</footer>
+
+  <script src="demo.js"></script>
+  <script>
+    (() => {
+      const { stages, schedule, store, esc, lei, initials, toast, saved, toggleSaved, myTickets, profile } = VS;
+      const form = document.getElementById("profile-form");
+
+      function renderMe() {
+        const p = profile();
+        const filled = ["name", "email", "phone"].filter(key => (p[key] || "").trim()).length;
+        const pct = Math.round(filled / 3 * 100);
+        document.getElementById("avatar").textContent = initials(p.name);
+        document.getElementById("me-name").textContent = p.name || "Fără nume";
+        document.getElementById("me-email").textContent = p.email || "Adaugă un e-mail";
+        document.getElementById("me-bar").style.width = pct + "%";
+        document.getElementById("me-progress").textContent = pct === 100 ? "Profil complet" : `Profil completat ${pct}%${p.phone ? "" : " · adaugă telefonul"}`;
+      }
+
+      function renderTickets() {
+        const list = myTickets();
+        const box = document.getElementById("tickets");
+        box.innerHTML = list.length
+          ? `<ul class="items">${list.map((t, i) => `<li class="item">
+              <div>
+                <strong>${esc(t.name)}${t.qty > 1 ? " × " + t.qty : ""}</strong>
+                <small><code>${esc(t.code)}</code><span>${esc(t.holder)}</span><span>${lei(t.total)}</span></small>
+              </div>
+              <button type="button" class="remove" data-ticket="${i}">Anulează</button>
+            </li>`).join("")}</ul>`
+          : '<div class="empty"><p>Nu ai încă niciun bilet.</p><a class="btn btn-primary" href="bilete.html">Alege un bilet</a></div>';
+        document.getElementById("stat-tickets").textContent = list.reduce((sum, t) => sum + t.qty, 0);
+        document.getElementById("stat-spent").textContent = lei(list.reduce((sum, t) => sum + t.total, 0));
+      }
+
+      function renderSaved() {
+        const ids = saved();
+        const shows = schedule.filter(show => ids.includes(show.id));
+        document.getElementById("saved").innerHTML = shows.length
+          ? `<ul class="items">${shows.map(show => `<li class="item">
+              <div>
+                <strong>${esc(show.artist)}</strong>
+                <small><span>${esc(show.start)}–${esc(show.end)}</span><i class="dot" style="--c:${stages[show.stage].color}"></i><span>${esc(stages[show.stage].name)}</span></small>
+              </div>
+              <button type="button" class="remove" data-show="${show.id}">Scoate</button>
+            </li>`).join("")}</ul>`
+          : '<div class="empty"><p>Salvează concertele care te interesează și le vezi aici.</p><a class="btn btn-ghost" href="program.html">Deschide programul</a></div>';
+        document.getElementById("stat-saved").textContent = shows.length;
+      }
+
+      const p = profile();
+      for (const key of ["name", "email", "phone"]) form.elements[key].value = p[key] || "";
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = form.elements.name.value.trim();
+        if (!name) { form.elements.name.focus(); toast("Scrie-ți numele."); return; }
+        const email = form.elements.email.value.trim();
+        if (email && !form.elements.email.checkValidity()) { form.elements.email.focus(); toast("E-mailul nu pare corect."); return; }
+        store.set("profile", { name, email, phone: form.elements.phone.value.trim() });
+        renderMe();
+        toast("Datele tale au fost salvate.");
+      });
+
+      document.getElementById("tickets").addEventListener("click", event => {
+        const button = event.target.closest("[data-ticket]");
+        if (!button) return;
+        const list = myTickets();
+        const [gone] = list.splice(Number(button.dataset.ticket), 1);
+        store.set("tickets", list);
+        renderTickets();
+        toast(`Rezervarea ${gone.code} a fost anulată.`);
+      });
+
+      document.getElementById("saved").addEventListener("click", event => {
+        const button = event.target.closest("[data-show]");
+        if (!button) return;
+        toggleSaved(button.dataset.show);
+        renderSaved();
+      });
+
+      renderMe();
+      renderTickets();
+      renderSaved();
+    })();
+  </script>
+</body>
+</html>

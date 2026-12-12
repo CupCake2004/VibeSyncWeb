@@ -1,9 +1,9 @@
 "use strict";
 
-/* Pagina Ghid: cum ajungi (harta de acces), autobuze, camping, VIP, reguli, întrebări, știri, contact. */
+/* Pagina Ghid: cum ajungi (harta de acces), autobuze, camping, VIP, reguli, siguranță (SOS), întrebări, știri, contact. */
 
 const INFO_TABS = [
-  ["acces","Cum ajungi","route"], ["autobuze","Program autobuze","clock"], ["camping","Camping","tree"], ["vip","VIP","crown"], ["reguli","Ce trebuie să știi","check"],
+  ["acces","Cum ajungi","route"], ["autobuze","Program autobuze","clock"], ["camping","Camping","tree"], ["vip","VIP","crown"], ["reguli","Ce trebuie să știi","check"], ["siguranta","Siguranță","alert"],
   ["faq","Întrebări frecvente","bell"], ["stiri","Știri","layers"], ["contact","Contact","mail"],
 ];
 
@@ -327,6 +327,27 @@ function renderGuidePage() {
         <article class="inf-list is-ok"><h3>${icon("check",18)} Ai voie cu</h3><ul>${ALLOWED.map(([symbol, item]) => `<li><span>${icon(symbol,20)}<i>${icon("check",11)}</i></span>${item}</li>`).join("")}</ul></article>
         <article class="inf-list is-no"><h3>${icon("close",18)} Nu ai voie cu</h3><ul>${FORBIDDEN.map(([symbol, item]) => `<li><span>${icon(symbol,20)}<i>${icon("close",11)}</i></span>${item}</li>`).join("")}</ul></article>
       </div>
+    </section>`;
+  } else if (infoState.tab==="siguranta") {
+    /* SOS-ul nu mai stă în bara de sus a site-ului: aici e locul lui, lângă ce trebuie să știi despre siguranță.
+       Pe hartă rămâne în context (la punctele de prim ajutor și în uneltele hărții), iar pe telefon e butonul „Siguranță”. */
+    const SAFETY = [
+      ["cross", "Prim ajutor", "Cabina de pe aleea de est, între NIBIRU Arena și plajă, și centrul medical din vest, lângă Zona VIP. Ambulanța stă la centrul medical."],
+      ["shield", "Pe telefon: butonul Siguranță", "Stă jos pe ecran cât festivalul e deschis. Ții apăsat 2 secunde ca să trimiți, ca să nu plece o alertă din buzunar."],
+      ["eyeoff", "Discret", "Pentru hărțuire sau când cineva te urmărește: alerta pleacă fără sunet și vibrație, iar echipa se apropie fără să atragă atenția."],
+      ["users", "Te-ai pierdut de grup", "Alege „M-am pierdut de grup”: anunță echipa și, dacă ai o gașcă în aplicație, prietenii tăi văd unde ești."],
+      ["signal", "Fără semnal", "Pe telefon apare „Sună la 112”, care merge și cu semnal slab. Echipele festivalului au veste reflectorizante la fiecare poartă."],
+      ["route", "După ce ai trimis", "Vezi când pornește echipa spre tine și drumul până la cel mai apropiat punct de prim ajutor. Poți retrage cererea dacă nu mai e nevoie."],
+    ];
+    body = `<section class="inf-section inf-safety">
+      <div class="inf-safety-head">
+        <div><h2>Ai nevoie de <em>ajutor?</em></h2>
+          <p class="inf-safety-lead">SOS-ul anunță echipa festivalului: alegi ce s-a întâmplat și unde ești, iar echipa pornește spre tine. Nu înlocuiește 112.</p></div>
+        <div class="inf-safety-actions">${button("sos","Cere ajutor (SOS)","primary-button","alert")}
+          <a class="secondary-button" href="tel:112">${icon("alert",15)}Urgență gravă: 112</a></div>
+      </div>
+      <div class="inf-safety-grid">${SAFETY.map(([symbol, title, text], index) => `<article class="inf-safety-card" style="--i:${index}">
+        <span class="inf-card-icon">${icon(symbol,20)}</span><h3>${title}</h3><p>${text}</p></article>`).join("")}</div>
     </section>`;
   } else if (infoState.tab==="faq") {
     const query = infoState.faqQuery.trim().toLowerCase();
