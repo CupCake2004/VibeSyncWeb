@@ -83,7 +83,7 @@ input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--a
 input[type="range"] { accent-color: var(--accent); padding: 0; }
 .check { display: inline-flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
 .error { color: var(--red); font-size: 14px; }
-.note { color: var(--sub); font-size: 14px; background: var(--surface); border-radius: 12px; padding: 12px 14px; border-left: 3px solid var(--accent); }
+.note { color: var(--sub); font-size: 14px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--stroke)); border-radius: 12px; padding: 12px 14px; }
 
 /* ---------- tabelul (Program, Artiști) ---------- */
 .table-wrap { overflow-x: auto; border: 1px solid var(--stroke); border-radius: var(--r); background: var(--panel); }
