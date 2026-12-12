@@ -52,7 +52,7 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 | SOS | Ține apăsat 2 secunde; anunță echipa | SOS, sus | da | da, și fără internet, prin alte telefoane | demonstrație |
 | Cozi | Cea mai scurtă coadă, cu drum cu tot | Mai multe → Cozi acum | da | da | în panoul organizatorului |
 | Wrapped și Recap | Festivalul tău ca film | Amintiri | da | da | da |
-| Harta vie 3D | Mulțimea pe ore, lumini pe muzică, testul de haos | – | – | – | Meniu → Harta vie 3D |
+| Harta vie 3D | Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese la un incident | – | – | – | Meniu → Harta vie 3D |
 
 **În total, 52 de funcții:** 24 pentru participant, 18 unelte în Trusă, 10 pentru organizator. Programul apare o singură dată pe telefon, în tabul Program.
 
@@ -91,7 +91,7 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 | SOS live | Alertele, pe hartă, cu starea echipei | SOS |
 | Alertă meteo, concert-surpriză | Ajung pe toate telefoanele | Panou |
 | Happy Hour | Propune oferta când o coadă trece de 12 minute | Panou → Happy Hour |
-| Harta vie 3D | Risc în oameni/m², evacuare, lupta scenelor | Panou → Harta vie 3D |
+| Harta vie 3D | Locurile prea pline (oameni/m²), ora cea mai aglomerată, ieșirile la un incident | Panou → Harta vie 3D |
 
 ### Reguli de știut
 
@@ -115,7 +115,7 @@ VibeSync/
 │   ├── index.html          site-ul web (participant) și interfața de administrare (organizator)
 │   ├── mobile.html         varianta de telefon
 │   ├── organizator.html    panoul SOS live al organizatorului
-│   ├── harta-vie.html      Harta vie 3D: mulțimea, risc, lumini pe muzică, testul de haos
+│   ├── harta-vie.html      Harta vie 3D: mulțimea pe ore, locurile periculoase, simularea unui incident
 │   ├── manifest.webmanifest
 │   ├── assets/             imagini, clipuri, cadrele machetei
 │   └── <funcție>/          CSS-ul (și efectele vizuale) fiecărei funcții
@@ -343,7 +343,7 @@ firebase deploy --only functions,firestore
 ## Trusa de festival, Harta vie și aplicația Android
 
 - **Trusa de festival** (telefon: Mai multe → Trusa de festival; cod în `backend/trusa/`): cort și mașină (GPS, pași și busolă, unite cu un filtru Kalman), modul 3%, rețea fără semnal, drum sigur, pierdute și găsite, detectarea căderii, apă și odihnă, show sincronizat, simte basul, energia ta, setlist, unde se aude bine, replay multi-unghi cu montaj, nota comună semnată, contact rapid, geamănul muzical, mesaj în nisip, scena secretă.
-- **Harta vie 3D** (`frontend/harta-vie.html`): mulțimea pe ore, lumini și sunet spațial după muzică, Crowd Vibe Score, risc în oameni/m² (2 și 4,5), testul de haos cu evacuare, triangulare și drumul echipei medicale. Mulțimea e simulată; energia, sunetul, pozele și SOS-urile sunt reale când vin din Firebase.
+- **Harta vie 3D** (`frontend/harta-vie.html`): trei moduri, pe fotografia machetei. **1. Mulțimea:** câți oameni sunt la fiecare scenă, oră cu oră, cu lumini și sunet spațial după muzică. **2. Locuri periculoase:** risc în oameni/m² (galben de la 2, roșu de la 4,5) și ora cea mai aglomerată. **3. Un incident:** apeși pe hartă, iar ieșirile, triangularea și drumul echipei medicale se recalculează. Tastele 1, 2, 3 schimbă modul. Crowd Vibe Score apare la o scenă când telefoanele de acolo trimit mișcare sau sunet. Mulțimea e simulată; energia, sunetul, pozele și SOS-urile sunt reale când vin din Firebase.
 - **Happy Hour** (panoul organizatorului): propune singur o ofertă când la un bar se stă peste 12 minute și altul e liber; pleacă doar după ce organizatorul apasă Trimite.
 - **Aplicația Android** (`android/`, cu README propriu): site-ul, plus Bluetooth între telefoane, NFC, barometru, busolă, lanternă.
 - Calculele sunt în `backend/trusa/nucleu.js`, testate de `backend/teste/trusa.test.cjs`. Regulile noi din Firestore se testează cu `firebase emulators:exec --only firestore --project demo-vibesync "node backend/teste/trusa-rules-emulator.cjs"`. Funcțiile care citesc de pe server merg abia după ce regulile și `cleanup` sunt publicate.

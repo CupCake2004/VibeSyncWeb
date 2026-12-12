@@ -30,32 +30,38 @@
 <body>
   <header class="hv-head">
     <a href="index.html" aria-label="Înapoi la site">←</a>
-    <h1>Harta vie</h1>
+    <div><h1>Harta vie</h1><p>Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese.</p></div>
     <select id="hv-fest" aria-label="Festivalul"><option value="beach_please">Beach, Please!</option><option value="nibiru">NIBIRU</option></select>
     <button type="button" id="hv-full">Tot ecranul</button>
   </header>
   <main class="hv">
+    <nav class="hv-modes" aria-label="Ce vrei să vezi">
+      <button type="button" data-mode="people"><i>1</i><b>Mulțimea</b><span>Unde e lumea, oră cu oră</span></button>
+      <button type="button" data-mode="danger"><i>2</i><b>Locuri periculoase</b><span>Unde e prea înghesuit</span></button>
+      <button type="button" data-mode="incident"><i>3</i><b>Un incident</b><span>Pe unde iese lumea</span></button>
+    </nav>
     <section class="hv-map" aria-label="Harta festivalului">
-      <ol id="hv-tug" aria-label="Lupta scenelor"></ol>
-      <div class="hv-frame"><canvas id="hv-canvas" aria-label="Harta 3D. Trage ca să rotești, folosește rotița ca să te apropii."></canvas><div id="hv-labels"></div>
-        <p id="hv-peak" role="status" hidden></p><button type="button" id="hv-home" hidden>Toată harta</button></div>
+      <canvas id="hv-canvas" aria-label="Macheta festivalului. Trage ca să te miști, folosește rotița ca să te apropii."></canvas><div id="hv-labels"></div>
+      <p id="hv-peak" role="status" hidden></p><button type="button" id="hv-home" hidden>Toată harta</button>
     </section>
-    <section class="hv-time" aria-label="Mașina timpului">
+    <section class="hv-time" aria-label="Ora serii">
       <button type="button" id="hv-play">Pornește seara</button>
       <output id="hv-clock" for="hv-time">19:45</output>
-      <input type="range" id="hv-time" aria-label="Ora">
+      <div><input type="range" id="hv-time" aria-label="Ora"><p id="hv-hours" aria-hidden="true"></p></div>
     </section>
     <aside class="hv-side">
-      <section><h2>Pe scene acum</h2><ul id="hv-now" class="hv-list"></ul></section>
-      <section id="hv-sos" class="hv-danger" hidden></section>
-      <section><h2>Lupta scenelor</h2><p>Bara de sus compară Crowd Vibe Score: densitate, mișcare și sunet, din 100.</p><p id="hv-source"></p></section>
-      <section><h2>Lumini după muzică</h2>
-        <div class="hv-row"><button type="button" data-sound="off">Oprit</button><button type="button" data-sound="demo">Ritm demo</button><button type="button" data-sound="mic">Microfon</button><button type="button" data-sound="file">O piesă</button></div>
-        <input type="file" id="hv-file" accept="audio/*" hidden><p id="hv-note" role="status"></p></section>
-      <section><h2>Ce se vede</h2>
-        <div class="hv-row"><button type="button" id="hv-people">Oameni</button><button type="button" id="hv-hex">Risc de aglomerație</button><button type="button" id="hv-acoustic">Unde se aude bine</button><button type="button" id="hv-trail">Traseul meu și pozele</button></div><p id="hv-risk"></p><p id="hv-sound-text"></p><p id="hv-trail-text"></p></section>
-      <section class="hv-danger"><h2>Testul de haos</h2><button type="button" id="hv-chaos">Simulează un incident</button><div id="hv-plan"></div></section>
-      <p class="hv-foot">Mulțimea, riscul și evacuarea sunt simulări pentru antrenament. Nu înlocuiesc planul oficial de siguranță.</p>
+      <section id="hv-sos" hidden></section>
+      <section id="hv-say" aria-live="polite"></section>
+      <section id="hv-list"></section>
+      <section id="hv-legend"></section>
+      <section id="hv-more">
+        <button type="button" id="hv-music">Aprinde luminile pe muzică</button>
+        <details><summary>Alte opțiuni</summary>
+          <div class="hv-row"><button type="button" data-sound="mic">Lumini după microfon</button><button type="button" data-sound="file">Lumini după o piesă</button><button type="button" id="hv-acoustic">Unde se aude bine</button><button type="button" id="hv-trail">Traseul meu și pozele</button></div>
+          <input type="file" id="hv-file" accept="audio/*" hidden><p id="hv-sound-text"></p><p id="hv-trail-text"></p></details>
+        <p id="hv-note" role="status"></p>
+      </section>
+      <p class="hv-foot">Oamenii sunt simulați din programul serii, nu numărați. Nu înlocuiește planul oficial de siguranță.</p>
     </aside>
   </main>
 </body>

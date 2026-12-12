@@ -17,7 +17,7 @@ Documentul urmează criteriile în ordinea ponderii: ce arătăm la fiecare, und
 |---|---|---|
 | Impact | 30% | Pagina **Impact** (organizator): implicarea live, scenele, raportul pentru fiecare artist |
 | Funcționalitate | 25% | Totul merge pe Firebase, live, pe două ecrane: telefonul participantului și panoul organizatorului (alertă meteo, cozi, gașcă, remindere); aplicația Android merge și fără semnal |
-| Originalitate | 20% | Momentul VibeSync sincronizat pe tot festivalul, poza dublă, Wrapped-ul cu drumul tău pe machetă, gașca pe hartă, Harta vie 3D cu testul de haos, SOS din telefon în telefon |
+| Originalitate | 20% | Momentul VibeSync sincronizat pe tot festivalul, poza dublă, Wrapped-ul cu drumul tău pe machetă, gașca pe hartă, Harta vie 3D care arată unde devine periculos și pe unde iese lumea, SOS din telefon în telefon |
 | Aplicabilitate | 15% | Fără server propriu, fără instalare din magazin, costuri mici, în română și engleză, se mută pe orice festival |
 | Prezentare | 10% | Scenariul de 4 minute de mai jos, cu juriul care postează din sală |
 
@@ -129,8 +129,8 @@ Ce merge cap-coadă, pe date reale:
   demonstrație: invitația pe e-mail nu pleacă încă.
 - **SOS fără semnal**: cererea trece din telefon în telefon până la unul cu internet. Serverul o recunoaște după numărul
   ei, deci nu se numără de două ori.
-- **Harta vie 3D**: festivalul pe ecran mare, peste macheta fotografică. Mulțimea se mută după program, luminile urmează
-  muzica, iar testul de haos recalculează ieșirile și drumul echipei medicale când pui un incident pe hartă.
+- **Harta vie 3D**: festivalul pe ecran mare, peste macheta fotografică. Are trei moduri: mulțimea, oră cu oră; locurile
+  periculoase, în oameni pe metru pătrat; un incident, care recalculează ieșirile și drumul echipei medicale când apeși pe hartă.
 - **Replay multi-unghi**: filmările prietenilor se potrivesc singure după sunet și devin un montaj.
 - **Simte basul**: basul devine vibrație, pentru cine nu aude.
 - **Recapul-poveste**: nu o statistică seacă, ci festivalul tău spus în slide-uri, cu un titlu pe care îl distribui.
@@ -168,7 +168,7 @@ loc și de scenă, și produce date pentru organizator, artiști și parteneri.
 | 0:30–1:15 | **Participantul** (pe ecran, telefonul): macheta care se construiește, harta 3D, programul meu cu „Pleci la 20:05”, un concert mutat cu alternativa lui, gașca pe hartă, cea mai scurtă coadă. |
 | 1:15–2:15 | **Momentul VibeSync, live.** Organizatorul apasă „Pornește momentul acum”. Juriul scanează codul QR de pe ecran și postează. Pozele celorlalți se deblochează după postare. |
 | 2:15–3:15 | **Impactul.** Pagina Impact: cifrele s-au schimbat cu pozele juriului. Raportul pentru artist: „Copiază raportul”, gata de trimis managementului. |
-| 3:15–3:45 | **Organizatorul în festival.** SOS live, alerta meteo propusă din prognoză care apare pe telefon în aceeași secundă. **Harta vie 3D:** „Ritm demo”, apoi „Simulează un incident” și un clic pe hartă. Wrapped-ul unui participant, ca final de festival: drumul pe machetă și clipul gata de distribuit. |
+| 3:15–3:45 | **Organizatorul în festival.** SOS live, alerta meteo propusă din prognoză care apare pe telefon în aceeași secundă. **Harta vie 3D:** „Locuri periculoase” și „Vezi ora cea mai aglomerată”, apoi „Un incident” și un clic pe hartă (sau tastele 2 și 3). Wrapped-ul unui participant, ca final de festival: drumul pe machetă și clipul gata de distribuit. |
 | 3:45–4:00 | **De ce acum:** merge pe Firebase, fără server, fără instalare, iar pe Android și fără semnal, în română și engleză, se mută pe orice festival. |
 
 Regula de aur: demo-ul arată întâi ce produce aplicația (pozele juriului devin cifre), apoi cum e făcută.

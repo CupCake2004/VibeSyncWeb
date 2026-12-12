@@ -1,82 +1,148 @@
-/* Harta vie (frontend/harta-vie.html): harta mare în stânga, comenzile în dreapta; pe telefon, una sub alta. */
-:root { --bg: #08080b; --panel: #131216; --line: #2a2730; --text: #f4f1f7; --sub: #aaa4b1; --tone: #b6ff3b; --ink: #0c1403; color-scheme: dark; }
+/* Harta vie (frontend/harta-vie.html): macheta mare în stânga, concluzia și legenda în dreapta; pe ecran îngust, una sub alta.
+   Pe hartă stau doar numele și numerele; tot ce se citește e în dreapta. */
+:root { --bg: #0b0a0d; --panel: #151318; --line: #2b2831; --text: #f6f3f8; --sub: #b4aebb; --tone: #b6ff3b; --ink: #0c1403; --good: #54e08a; --warn: #ffb020; --bad: #ff3b55; color-scheme: dark; }
 .is-nibiru { --tone: #b788ec; --ink: #0b0215; }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; background: var(--bg); color: var(--text); font: 15px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; }
+/* Pe ecran mare (proiector) totul crește odată cu ecranul. */
+html { font-size: 16px; }
+@media (min-width: 901px) { html { font-size: clamp(15px, min(2vh, 1.16vw), 24px); } }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--bg); color: var(--text); font: 1rem/1.4 "Inter", "Segoe UI", system-ui, sans-serif; }
 button, select, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+button, summary { cursor: pointer; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+:focus-visible { outline: 3px solid var(--tone); outline-offset: 2px; }
 
-.hv-head { display: flex; align-items: center; gap: 14px; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; border-bottom: 1px solid var(--line); }
-.hv-head h1 { margin: 0 auto 0 0; font-size: 20px; letter-spacing: -.02em; }
-.hv-head a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--panel); text-decoration: none; color: inherit; font-size: 18px; }
-.hv-head select, .hv-head button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.hv-head { display: flex; align-items: center; gap: 14px; padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 4px; }
+.hv-head div { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; }
+.hv-head h1 { font-size: 1.5rem; font-weight: 750; letter-spacing: -.02em; }
+.hv-head p { color: var(--sub); }
+.hv-head a { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--panel); text-decoration: none; color: inherit; font-size: 1.125rem; }
+.hv-head select, .hv-head button { flex: none; min-height: 2.75rem; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 
-.hv { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr) auto; gap: 14px 18px; padding: 14px 18px 18px; min-height: 0; height: calc(100svh - 65px); }
-.hv-map { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
-.hv-frame { position: relative; border-radius: 18px; overflow: hidden; background: #08080b center / cover; }
-.hv-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-.hv-frame canvas:active { cursor: grabbing; }
+.hv { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 620px); grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px 20px; padding: 10px 20px 16px; height: calc(100svh - 2.75rem - 16px); min-height: 520px; }
+
+/* cele trei moduri */
+.hv-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hv-modes button { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; padding: 10px 14px; border: 0; border-radius: 14px; background: var(--panel); text-align: left; }
+.hv-modes i { grid-row: 1 / 3; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #ffffff14; font-style: normal; font-weight: 750; }
+.hv-modes b { font-size: 1.125rem; line-height: 1.2; letter-spacing: -.01em; }
+.hv-modes span { color: var(--sub); font-size: 0.875rem; line-height: 1.25; }
+.hv-modes button:hover { background: #1e1b23; }
+.hv-modes [aria-pressed="true"], .hv-modes [aria-pressed="true"]:hover { background: var(--tone); color: var(--ink); }
+.hv-modes [aria-pressed="true"] i { background: var(--ink); color: var(--tone); }
+.hv-modes [aria-pressed="true"] span { color: inherit; }
+
+/* macheta */
+.hv-map { position: relative; min-height: 0; border-radius: 16px; overflow: hidden; background: #0b0a0d center / cover; }
+.hv-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.hv-map canvas:active { cursor: grabbing; }
+.hv-map canvas.is-aim { cursor: crosshair; }
 .no-3d canvas { display: none; }
-
-/* bara „Lupta scenelor”: fiecare scenă ocupă cât scorul ei */
-#hv-tug { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; height: 52px; }
-#hv-tug li { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: color-mix(in srgb, var(--c) 78%, #08080b); color: #0b0b0f; transition: flex-grow .6s cubic-bezier(.2, .8, .2, 1); overflow: hidden; }
-#hv-tug li:first-child { border-radius: 14px 4px 4px 14px; background: var(--c); }
-#hv-tug li:last-child { border-radius: 4px 14px 14px 4px; }
-#hv-tug b { font-size: 22px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-#hv-tug .is-thin { justify-content: center; padding: 0 4px; }
-#hv-tug .is-thin span { display: none; }
-#hv-tug span { font-size: 13px; font-weight: 650; line-height: 1.15; }
-
-/* numele de pe hartă */
+#hv-home { position: absolute; left: 14px; bottom: 14px; min-height: 2.75rem; padding: 0 16px; border: 0; border-radius: 12px; background: #0b0a0de6; }
+#hv-peak { position: absolute; left: 50%; top: 14px; translate: -50% 0; padding: 10px 18px; border-radius: 12px; background: var(--tone); color: var(--ink); font-weight: 750; }
 #hv-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.hv-label { position: absolute; left: 0; top: 0; visibility: hidden; padding: 10px 6px; border: 0; background: none; pointer-events: auto; will-change: transform; }
-.hv-label span { display: block; padding: 5px 12px; border-radius: 99px; background: #08080be0; color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 -2px 0 var(--c); }
-.hv-label:hover span { background: var(--c); color: #0b0b0f; }
-.hv-label.is-extra { display: none; }
-.is-chaos .hv-label.is-extra { display: block; }
+.hv-label { position: absolute; left: 0; top: 0; visibility: hidden; padding: 0; border: 0; background: none; pointer-events: auto; will-change: transform; }
+.hv-label span { display: block; padding: 5px 11px 6px; border-radius: 9px; background: #0b0a0dd9; color: #fff; font-size: 0.875rem; line-height: 1.2; text-align: center; white-space: nowrap; }
+.hv-label b { display: block; font-weight: 700; }
+.hv-label small { display: block; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.hv-label.is-quiet span { padding: 3px 8px 4px; background: #0b0a0d99; color: #e4dfe8; font-size: 0.7812rem; }
+.hv-label.is-quiet b { font-weight: 550; }
+.hv-label.is-top { z-index: 1; }
+.hv-label.is-top b { font-size: 1.0625rem; }
+.hv-label.is-warn span { background: var(--warn); color: #241500; }
+.hv-label.is-bad span { background: var(--bad); color: #fff; }
+.hv-label.is-good span { background: var(--good); color: #04210f; }
+.hv-label.is-medic span { background: #fff; color: #14121a; }
 .hv-photo { display: flex; pointer-events: none; }
 .hv-photo img { width: 54px; height: 70px; object-fit: cover; border: 3px solid #fff; border-radius: 4px; margin-left: -18px; box-shadow: 0 6px 16px #000a; }
 .hv-photo img:nth-child(1) { margin: 0; rotate: -6deg; }
 .hv-photo img:nth-child(3) { rotate: 7deg; }
-#hv-home { position: absolute; left: 14px; bottom: 14px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: #08080be0; }
-#hv-peak { position: absolute; left: 50%; top: 16px; translate: -50% 0; margin: 0; padding: 10px 18px; border-radius: 99px; background: var(--tone); color: var(--ink); font-weight: 750; }
-[hidden] { display: none !important; }
-.hv-frame canvas.is-aim { cursor: crosshair; }
 
-.hv-time { grid-column: 1; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 16px; }
-.hv-time button { min-height: 48px; min-width: 150px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--tone); color: var(--ink); font-weight: 700; }
-.hv-time output { font-size: 34px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.hv-time input { width: 100%; height: 36px; accent-color: var(--tone); }
+/* ora */
+.hv-time { grid-column: 1; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 18px; }
+.hv-time button { min-height: 3.25rem; min-width: 10.25rem; padding: 0 18px; border: 0; border-radius: 14px; background: var(--tone); color: var(--ink); font-size: 1.0625rem; font-weight: 700; }
+.hv-time output { min-width: 6rem; font-size: 2.375rem; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.hv-time input { display: block; width: 100%; height: 30px; margin: 0; appearance: none; background: none; cursor: pointer; }
+.hv-time input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--track, #3a3641); }
+.hv-time input::-moz-range-track { height: 10px; border-radius: 5px; background: var(--track, #3a3641); }
+.hv-time input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; border: 4px solid var(--bg); background: #fff; }
+.hv-time input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--bg); background: #fff; }
+#hv-hours { position: relative; height: 1.2rem; margin: 0 12px; color: var(--sub); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+#hv-hours span { position: absolute; translate: -50% 0; }
 
-.hv-side { grid-column: 2; grid-row: 1 / -1; overflow-y: auto; display: grid; align-content: start; gap: 22px; padding-right: 4px; }
-.hv-side h2 { margin: 0 0 10px; font-size: 15px; }
-.hv-side p { margin: 8px 0 0; color: var(--sub); font-size: 13px; }
-.hv-side ul, .hv-side ol { margin: 0; padding: 0; list-style: none; }
-.hv-list { display: grid; gap: 8px; }
-.hv-list b { display: block; }
-.hv-list span { color: var(--sub); font-size: 13px; }
-.hv-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.hv-side button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.hv-side button[aria-pressed="true"] { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 18%, var(--panel)); }
-.hv-danger #hv-chaos { width: 100%; border-color: #7a2c3a; color: #ff9ba7; font-weight: 700; }
-.hv-danger #hv-chaos[aria-pressed="true"] { background: #ff5a6e; color: #2a0b10; border-color: #ff5a6e; }
-.hv-danger .hv-big { margin: 14px 0 0; color: var(--text); font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
-.hv-danger ul { display: grid; gap: 6px; margin: 12px 0; font-size: 14px; }
-.hv-danger li i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--c); }
-.hv-danger .is-bad { color: #ff9ba7; }
-.hv-foot { padding-bottom: 8px; }
+/* dreapta: concluzia, lista, legenda */
+.hv-side { grid-column: 2; grid-row: 1 / -1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3a3641 transparent; display: flex; flex-direction: column; gap: clamp(12px, 2.3vh, 28px); padding: clamp(14px, 2.3vh, 28px) clamp(18px, 1.6vw, 28px); border-radius: 16px; background: var(--panel); }
+.hv-side > * { flex: none; }
+.hv-side h2 { font-size: 1.85rem; font-weight: 750; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+.hv-side h3 { margin-bottom: 8px; font-size: 1rem; font-weight: 700; }
+#hv-say p { margin-top: 10px; color: var(--sub); font-size: 1.08rem; }
+#hv-say p b { color: var(--text); }
+.hv-side button { min-height: 2.875rem; padding: 0 16px; border: 1px solid #3a3641; border-radius: 12px; background: #211e27; }
+.hv-side button:hover { border-color: #5a5464; }
+.hv-side button[aria-pressed="true"] { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 20%, var(--panel)); }
+#hv-say button, #hv-music { width: 100%; margin-top: 12px; font-weight: 650; }
+#hv-music { margin: 0; }
+#hv-more, #hv-more[hidden] + .hv-foot { margin-top: auto; }
+#hv-more summary { padding: 12px 0 4px; color: var(--sub); font-size: 0.9375rem; }
+#hv-more p { margin-top: 8px; color: var(--sub); font-size: 0.875rem; }
+#hv-more p:empty { display: none; }
+.hv-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.hv-row button { padding: 0 12px; font-size: 0.9062rem; }
+.hv-foot { color: var(--sub); font-size: 0.8438rem; }
 
-@media (max-width: 900px) {
-  .hv { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; height: auto; }
-  .hv-frame { height: 62svh; }
-  #hv-tug { height: 44px; }
-  #hv-tug li { padding: 0 8px; justify-content: center; }
-  #hv-tug span { display: none; }
-  #hv-tug li:first-child span { display: block; }
-  .hv-side { grid-column: 1; grid-row: auto; overflow: visible; }
-  .hv-time { grid-template-columns: auto 1fr; }
-  .hv-time input { grid-column: 1 / -1; }
-  .hv-time output { justify-self: end; }
+/* 1. scenele, de la cea mai plină la cea mai goală */
+.hv-stages { display: grid; gap: clamp(6px, 1.2vh, 12px); }
+.hv-stages li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; }
+.hv-stages b { font-size: 1rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-stages small { margin-left: 8px; color: var(--sub); font-size: 0.875rem; font-weight: 400; }
+.hv-stages strong { font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.hv-stages u { grid-column: 1 / -1; height: 7px; margin-top: 4px; border-radius: 4px; background: #2b2831; overflow: hidden; }
+.hv-stages u::after { content: ""; display: block; width: calc(var(--w) * 1%); height: 100%; border-radius: 4px; background: var(--tone); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.hv-stages em { grid-column: 1 / -1; color: var(--sub); font-size: 0.8438rem; font-style: normal; }
+
+/* legenda: semnul de pe hartă și ce înseamnă */
+.hv-key { --sign: 3.4rem; display: grid; gap: clamp(8px, 1.8vh, 20px); font-size: 1.12rem; }
+.hv-key.is-small { --sign: 1.8rem; gap: .5rem; font-size: 1rem; }
+.hv-key li { display: grid; grid-template-columns: var(--sign) 1fr; gap: 14px; align-items: center; line-height: 1.25; }
+.hv-key li > i { justify-self: center; display: block; }
+.hv-key b { font-weight: 700; }
+.hv-key small { display: block; color: var(--sub); font-size: .86em; }
+.k-dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--c); }
+.k-road { width: 100%; height: 13px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--c) 0 7px, color-mix(in srgb, var(--c) 45%, #0b0a0d) 7px 13px); }
+.k-zone { width: calc(var(--sign) * .72); height: calc(var(--sign) * .72); border-radius: 50%; border: 3px solid var(--bad); background: #ff3b5540; }
+/* un metru pătrat, cu oamenii din el */
+.k-square { position: relative; width: var(--sign); height: var(--sign); border: 2px solid var(--c); border-radius: 6px; background: color-mix(in srgb, var(--c) 26%, #0b0a0d); }
+.k-square u { position: absolute; width: 22%; height: 22%; border-radius: 50%; background: #fff; translate: -50% -50%; }
+
+#hv-sos { padding: 14px 16px; border-radius: 12px; background: #4a0f1b; }
+#hv-sos li { font-size: 0.9375rem; }
+
+@media (max-height: 760px) and (min-width: 901px) {
+  .hv-modes button { padding-block: 7px; }
+  .hv-side h2 { font-size: 1.65rem; }
 }
+@media (max-width: 1180px) { .hv-head p { display: none; } .hv-modes span { display: none; } .hv-modes i { grid-row: 1; } }
+@media (max-width: 900px) {
+  .hv-head { padding-inline: 14px; gap: 10px; }
+  .hv-head h1 { font-size: 20px; }
+  .hv-head button { display: none; }
+  .hv-head select { max-width: 46vw; }
+  .hv { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; min-height: 0; padding: 8px 14px 20px; gap: 12px; }
+  .hv-modes { gap: 6px; }
+  .hv-modes button { grid-template-columns: 1fr; padding: 10px 6px; text-align: center; min-height: 52px; }
+  .hv-modes i { display: none; }
+  .hv-modes b { font-size: 15px; }
+  .hv-map { aspect-ratio: 16 / 11; max-height: 62svh; width: 100%; }
+  .hv-map canvas { touch-action: pan-y; }
+  .hv-label span { padding: 3px 7px 4px; font-size: 12px; }
+  .hv-label small { font-size: 12px; }
+  .hv-label.is-top b { font-size: 13px; }
+  .hv-label.is-quiet { display: none; }
+  .hv-time { grid-template-columns: auto 1fr; gap: 10px 14px; }
+  .hv-time output { justify-self: end; }
+  .hv-time div { grid-column: 1 / -1; }
+  .hv-side { grid-column: 1; grid-row: auto; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .hv-stages u::after { transition: none; } }
