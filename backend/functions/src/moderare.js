@@ -51,18 +51,31 @@ function keyHint({ user, secret }) {
   return `API user arată bine (un număr de ${user.length} cifre), iar API secret are ${secret.length} caractere. Copiază-le din nou pe amândouă, din același cont; dacă ai generat un secret nou, cel vechi nu mai merge.`;
 }
 
-/* O poză. „Prea multe cereri” (429) se încearcă din nou, din ce în ce mai rar: altfel a doua poză din aceeași postare ar
-   trece neverificată. Cheile merg în corpul cererii, nu în adresă, ca să nu ajungă în jurnale. */
+/* O poză. O luăm noi din Storage și o trimitem ca fișier: când Sightengine o descărca singur de la adresa ei, uneori îi expira
+   timpul și poza rămânea neverificată. Limita de cereri (429) și erorile trecătoare se încearcă din nou, din ce în ce mai rar.
+   Cheile merg în corpul cererii, nu în adresă, ca să nu ajungă în jurnale. */
+const RETRY = /timeout|timed out|could not download|internal|temporar|fetch failed|network/i;
 async function check(ctx, url, request = fetch, wait = pause) {
   const account = await keys(ctx);
   if (!account || !url) return null;
   for (let tries = 0; ; tries++) {
-    const response = await request("https://api.sightengine.com/1.0/check.json", { method: "POST",
-      body: new URLSearchParams({ models: "offensive-2.0,nudity-2.1,gore-2.0", url, api_user: account.user, api_secret: account.secret }) });
-    if (response.status === 429 && tries < 6) { await wait(1100 * (tries + 1)); continue; }
-    const result = await response.json();
-    if (result.status !== "success") throw new Error(result.error?.message || "Sightengine nu a răspuns");
-    return verdict(result);
+    try {
+      const photo = await request(url);
+      if (photo.status !== 200) throw new Error("Poza nu s-a putut citi din Storage (" + photo.status + ")");
+      const body = new FormData();
+      body.set("models", "offensive-2.0,nudity-2.1,gore-2.0");
+      body.set("api_user", account.user);
+      body.set("api_secret", account.secret);
+      body.set("media", await photo.blob(), "poza.jpg");
+      const response = await request("https://api.sightengine.com/1.0/check.json", { method: "POST", body });
+      if (response.status === 429) throw Object.assign(new Error("Sightengine primește prea multe cereri deodată"), { again: 6 });
+      const result = await response.json();
+      if (result.status !== "success") throw new Error(result.error?.message || "Sightengine nu a răspuns");
+      return verdict(result);
+    } catch (error) {
+      if (tries >= (error.again || (RETRY.test(error.message) ? 2 : 0))) throw error;
+      await wait(1100 * (tries + 1));
+    }
   }
 }
 const setStatus = (ctx, on) => ctx.db.doc("status/moderation").set({ on, provider: PROVIDER, checkedAt: ctx.ts(ctx.now()) });
@@ -86,8 +99,28 @@ async function moderatePost(ctx, id, data, request = fetch, wait = pause) {
   return { blocked: false };
 }
 
-/* Butonul din Organizator → Implicare: merge cheia? Apoi trece prin filtru postările care n-au fost verificate (cele făcute cât
-   moderarea era oprită sau cât Sightengine nu răspundea), cel mult 12 la o apăsare. */
+/* Trece prin filtru postările care n-au fost verificate încă (făcute cât moderarea era oprită sau cât Sightengine nu răspundea). */
+async function sweep(ctx, query, max, request, wait) {
+  const waiting = [];
+  for (const post of (await query.get()).docs) if (!(await ctx.db.doc(`moderationChecks/${post.id}`).get()).exists) waiting.push(post);
+  let checked = 0, removed = 0, failed = 0;
+  for (const post of waiting.slice(0, max)) {
+    const result = await moderatePost(ctx, post.id, post.data(), request, wait);
+    if (!result) { if (++failed >= 3) break; continue; }   /* o poză care dă greș nu le oprește pe celelalte */
+    checked++; if (result.blocked) removed++;
+  }
+  return { checked, removed, left: waiting.length - checked };
+}
+
+/* Automat, la 10 minute: fiecare postare e verificată imediat ce apare (onMemoryCreated); aici se prind, fără niciun buton,
+   cele din ultima zi la care verificarea n-a mers din prima. */
+async function tickModeration(ctx, request = fetch, wait = pause) {
+  if (!(await keys(ctx))) return null;
+  const recent = ctx.db.collection("memories").where("createdAt", ">", ctx.ts(ctx.now() - 24 * 3600 * 1000)).orderBy("createdAt", "desc").limit(40);
+  return sweep(ctx, recent, 20, request, wait);
+}
+
+/* Butonul din Organizator → Implicare: merg cheile? Apoi verifică pe loc tot ce a rămas, cel mult 12 la o apăsare. */
 async function checkModeration(ctx, auth, body, request = fetch, wait = pause) {
   await requireOrganizer(ctx, auth, "Doar organizatorul verifică moderarea.");
   const blocked = async () => (await ctx.db.collection("moderationLog").orderBy("at", "desc").limit(10).get()).docs
@@ -100,16 +133,8 @@ async function checkModeration(ctx, auth, body, request = fetch, wait = pause) {
     return { on: false, reason, checked: 0, removed: 0, left: 0, blocked: await blocked() };
   }
   await setStatus(ctx, true);
-  const posts = (await ctx.db.collection("memories").orderBy("createdAt", "desc").limit(100).get()).docs;
-  const waiting = [];
-  for (const post of posts) if (!(await ctx.db.doc(`moderationChecks/${post.id}`).get()).exists) waiting.push(post);
-  let checked = 0, removed = 0;
-  for (const post of waiting.slice(0, 12)) {
-    const result = await moderatePost(ctx, post.id, post.data(), request, wait);
-    if (!result) break;
-    checked++; if (result.blocked) removed++;
-  }
-  return { on: true, reason: "", checked, removed, left: waiting.length - checked, blocked: await blocked() };
+  const result = await sweep(ctx, ctx.db.collection("memories").orderBy("createdAt", "desc").limit(100), 12, request, wait);
+  return { on: true, reason: "", ...result, blocked: await blocked() };
 }
 
-module.exports = { moderatePost, checkModeration, verdict, check, LIMITS };
+module.exports = { moderatePost, checkModeration, tickModeration, verdict, check, LIMITS };

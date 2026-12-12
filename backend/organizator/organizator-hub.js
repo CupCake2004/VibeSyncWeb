@@ -604,7 +604,7 @@
     const state = data.moderation, result = ui.moderation;
     const why = result?.reason === "keys" ? "Lipsesc cheile Sightengine (config/moderation din Firestore)." : result?.reason ? "Sightengine a răspuns: " + result.reason : "";
     return `<div class="card"><h3>Moderarea pozelor <span class="pill ${state?.on ? "is-ok" : "is-gold"}">${state?.on ? "Pornită" : "Oprită"}</span></h3>
-      <p class="muted">${state?.on ? `Fiecare poză nouă e verificată pe server cu ${esc(state.provider)}: simboluri de ură, nuditate și violență. Ce nu trece dispare singur.` : "Pe server nu se verifică încă pozele. Rămân filtrul de nuditate de pe telefon și raportările."}</p>
+      <p class="muted">${state?.on ? `Automat, la fiecare postare: poza e verificată pe server cu ${esc(state.provider)} (simboluri de ură, nuditate, violență) și, dacă nu trece, dispare singură. Butonul e doar pentru o verificare pe loc.` : "Pe server nu se verifică încă pozele. Rămân filtrul de nuditate de pe telefon și raportările."}</p>
       ${why ? `<p class="gate-error" role="alert">${esc(why)}</p>` : result ? `<p class="sub" role="status">Verificate acum: ${result.checked}. Scoase: ${result.removed}.${result.left ? ` Au mai rămas ${result.left}: apasă din nou.` : ""}</p>` : ""}
       ${(result?.blocked || []).slice(0, 5).map(item => `<p class="muted">${esc(ago(ms(item.at)))} · ${esc(item.name || "Cont șters")} · ${esc(item.why)}</p>`).join("")}
       <div class="row"><button type="button" class="btn" data-act="moderation" ${ui.moderating ? "disabled" : ""}>${ico("shield")}${ui.moderating ? "Se verifică… (până la 2 minute)" : "Verifică moderarea"}</button></div></div>`;

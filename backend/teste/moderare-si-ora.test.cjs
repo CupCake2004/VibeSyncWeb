@@ -15,6 +15,9 @@ const clean = { status: "success", offensive: { nazi: .01, middle_finger: .02 },
 const hate = { ...clean, offensive: { nazi: .97 } };
 const reply = (body, status = 200) => ({ status, json: async () => body });
 const noWait = async () => {};
+/* Poza vine din Storage (cererea fără corp; conținutul ei e chiar adresa), apoi pleacă la Sightengine ca fișier. */
+const service = answer => async (url, options) => options?.body ? answer(await options.body.get("media").text(), options.body)
+  : { status: 200, blob: async () => new Blob([url]) };
 async function ready(keys = true) {
   const t = makeContext();
   await t.ctx.db.doc("users/org").set({ role: "organizer" });
@@ -26,7 +29,7 @@ test("a hate symbol removes the post, leaves a trace and tells the author; a cle
   const t = await ready();
   await t.ctx.db.doc("memories/bun").set({ authorId: "u1", author: "Ana", photo: "https://x/bun.jpg", selfie: "" });
   await t.ctx.db.doc("memories/rau").set({ authorId: "u2", author: "Dan", photo: "https://x/ok.jpg", selfie: "https://x/rau.jpg" });
-  const request = async (url, options) => { assert.ok(!url.includes("api_secret")); return reply(options.body.get("url").includes("rau") ? hate : clean); };
+  const request = service(photo => reply(photo.includes("rau") ? hate : clean));
   assert.equal((await moderare.moderatePost(t.ctx, "bun", t.data("memories/bun"), request, noWait)).blocked, false);
   assert.equal((await moderare.moderatePost(t.ctx, "rau", t.data("memories/rau"), request, noWait)).blocked, true);
   assert.ok(t.data("memories/bun"));
@@ -37,40 +40,63 @@ test("a hate symbol removes the post, leaves a trace and tells the author; a cle
 test("the rate limit is waited out, so the second photo of a post is still checked", async () => {
   const t = await ready();
   let calls = 0, waits = 0;
-  const request = async () => ++calls < 3 ? reply({ status: "failure", error: { message: "rate" } }, 429) : reply(hate);
+  const request = service(() => ++calls < 3 ? reply({ status: "failure", error: { message: "rate" } }, 429) : reply(hate));
   assert.equal((await moderare.check(t.ctx, "https://x/a.jpg", request, async () => { waits++; })).blocked, true);
   assert.equal(waits, 2);
 });
 
 test("the organizer's check reports the real state and works through the posts that were never checked", async () => {
   const off = await ready(false);
-  const none = await moderare.checkModeration(off.ctx, org, {}, async () => reply(clean), noWait);
+  const none = await moderare.checkModeration(off.ctx, org, {}, service(() => reply(clean)), noWait);
   assert.deepEqual([none.on, none.reason, off.data("status/moderation").on], [false, "keys", false]);
 
   const wrong = await ready();
-  const bad = await moderare.checkModeration(wrong.ctx, org, {}, async () => reply({ status: "failure", error: { message: "Incorrect API user or API secret" } }, 401), noWait);
+  const bad = await moderare.checkModeration(wrong.ctx, org, {}, service(() => reply({ status: "failure", error: { message: "Incorrect API user or API secret" } }, 401)), noWait);
   assert.deepEqual([bad.on, wrong.data("status/moderation").on], [false, false]);
   assert.match(bad.reason, /^Incorrect API user or API secret\. La sightengineUser e un text cu litere/);
   /* mesajul ajută, dar nu arată cheile */
   await wrong.ctx.db.doc("config/moderation").set({ sightengineUser: "eu@exemplu.ro", sightengineSecret: "abcSECRETxyz" });
-  const mail = await moderare.checkModeration(wrong.ctx, org, {}, async () => reply({ status: "failure", error: { message: "Incorrect API user or API secret" } }, 401), noWait);
+  const mail = await moderare.checkModeration(wrong.ctx, org, {}, service(() => reply({ status: "failure", error: { message: "Incorrect API user or API secret" } }, 401)), noWait);
   assert.match(mail.reason, /adresă de e-mail/);
   assert.ok(!mail.reason.includes("abcSECRETxyz") && !mail.reason.includes("eu@exemplu.ro"));
   /* puse invers și cu spații: se folosesc corect */
   await wrong.ctx.db.doc("config/moderation").set({ sightengineUser: " abcSECRETxyz\n", sightengineSecret: " 123456 " });
   let used = null;
-  await moderare.check(wrong.ctx, "https://x/a.jpg", async (url, options) => { used = [options.body.get("api_user"), options.body.get("api_secret")]; return reply(clean); }, noWait);
+  await moderare.check(wrong.ctx, "https://x/a.jpg", service((photo, body) => { used = [body.get("api_user"), body.get("api_secret")]; return reply(clean); }), noWait);
   assert.deepEqual(used, ["123456", "abcSECRETxyz"]);
 
   const t = await ready();
   await assert.rejects(moderare.checkModeration(t.ctx, { uid: "u1", token: {} }, {}), error => error.code === "permission-denied");
   await t.ctx.db.doc("memories/a").set({ authorId: "u1", photo: "https://x/a.jpg", createdAt: new Date(1) });
   await t.ctx.db.doc("memories/b").set({ authorId: "u2", photo: "https://x/rau.jpg", createdAt: new Date(2) });
-  const request = async (url, options) => reply(options.body.get("url").includes("rau") ? hate : clean);
+  const request = service(photo => reply(photo.includes("rau") ? hate : clean));
   const first = await moderare.checkModeration(t.ctx, org, {}, request, noWait);
   assert.deepEqual([first.on, first.checked, first.removed, first.left, first.blocked.length], [true, 2, 1, 0, 1]);
   assert.equal((await moderare.checkModeration(t.ctx, org, {}, request, noWait)).checked, 0);
   assert.equal(t.data("status/moderation").on, true);
+});
+
+test("a passing error is tried again, and one photo that keeps failing does not stop the others", async () => {
+  const t = await ready();
+  let first = true;
+  const once = service(() => { if (first) { first = false; return reply({ status: "failure", error: { message: "Could not download media. Timeout was reached." } }); } return reply(clean); });
+  assert.equal((await moderare.check(t.ctx, "https://x/a.jpg", once, noWait)).blocked, false);
+  for (const [id, at] of [["a", 3], ["stricata", 2], ["c", 1]]) await t.ctx.db.doc("memories/" + id).set({ authorId: "u1", photo: `https://x/${id}.jpg`, createdAt: new Date(at) });
+  const request = service(photo => photo.includes("stricata") ? reply({ status: "failure", error: { message: "Timeout was reached" } }) : reply(clean));
+  const result = await moderare.checkModeration(t.ctx, org, {}, request, noWait);
+  assert.deepEqual([result.checked, result.left], [2, 1]);
+});
+
+test("posts that missed the check are picked up by themselves, without the button", async () => {
+  const t = await ready();
+  const ago = hours => t.ctx.ts(t.ctx.now() - hours * 3600000);
+  await t.ctx.db.doc("memories/noua").set({ authorId: "u1", photo: "https://x/rau.jpg", createdAt: ago(1) });
+  await t.ctx.db.doc("memories/veche").set({ authorId: "u1", photo: "https://x/rau.jpg", createdAt: ago(30) });
+  const request = service(photo => reply(photo.includes("rau") ? hate : clean));
+  assert.deepEqual(await moderare.tickModeration(t.ctx, request, noWait), { checked: 1, removed: 1, left: 0 });
+  assert.equal(t.data("memories/noua"), undefined);
+  assert.ok(t.data("memories/veche"));
+  assert.equal(await moderare.tickModeration((await ready(false)).ctx, request, noWait), null);
 });
 
 test("a photo of a moment already written by the server counts for the moment", async () => {

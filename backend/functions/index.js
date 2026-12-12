@@ -18,7 +18,7 @@
      createCheckout  confirmCheckout  myAccount  refundWallet  setTicketHolder
                             plățile cu Stripe (sandbox, src/plata.js): bilete, upgrade, brățara, contul
    HTTP:      occupancySensor (senzorii de la porțile zonelor)
-   Programate: tickMoment și tickReminders (în fiecare minut), cleanup (zilnic, 05:00)
+   Programate: tickMoment și tickReminders (în fiecare minut), tickModeration (la 10 minute: pozele rămase neverificate), cleanup (zilnic, 05:00)
    Firestore: onMemoryCreated / onMemoryUpdated / onMemoryDeleted, onUserWritten,
               onSquadUpdated (Gașca mea: push la „m-am pierdut” și când intră cineva) */
 const { initializeApp } = require("firebase-admin/app");
@@ -122,6 +122,7 @@ exports.occupancySensor = onRequest({ cors: false }, async (req, res) => {
 
 exports.tickMoment = onSchedule({ schedule: "* * * * *", timeZone: "Europe/Bucharest", retryCount: 0 }, () => momente.tickMoment(ctx()));
 exports.tickReminders = onSchedule({ schedule: "* * * * *", timeZone: "Europe/Bucharest", retryCount: 0 }, () => remindere.tickReminders(ctx()));
+exports.tickModeration = onSchedule({ schedule: "every 10 minutes", timeZone: "Europe/Bucharest", timeoutSeconds: 300, retryCount: 0 }, () => moderare.tickModeration(ctx()));
 exports.cleanup = onSchedule({ schedule: "0 5 * * *", timeZone: "Europe/Bucharest" }, () => conturi.cleanup(ctx()));
 
 /* Moderarea așteaptă la rând când Sightengine limitează cererile, deci are timp mai mult decât celelalte. */
