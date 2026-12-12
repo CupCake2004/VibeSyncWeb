@@ -46,6 +46,8 @@ setGlobalOptions({ region: REGION, maxInstances: 20 });
 /* Parametri la deploy (firebase deploy îi cere prima dată și îi salvează în backend/functions/.env.<proiect>). */
 const ORGANIZER_EMAILS = defineString("ORGANIZER_EMAILS", { default: "admin@vibesync.local",
   description: "Adresele care primesc rolul de organizator, despărțite prin virgulă" });
+const STAFF_EMAILS = defineString("STAFF_EMAILS", { default: "staff@vibesync.local",
+  description: "Conturile de staff care intră în echipă fără codul echipei (contul demo)" });
 const SITE_URL = defineString("SITE_URL", { default: "https://hackstage2026.web.app",
   description: "Adresa publică a site-ului (linkurile din notificări)" });
 /* Cheia secretă Stripe, de test (sk_test_…): firebase functions:secrets:set STRIPE_SECRET_KEY.
@@ -92,7 +94,7 @@ exports.sendWeatherAlert = callable(({ auth, data }) => meteo.sendWeatherAlert(c
 exports.retractWeatherAlert = callable(({ auth, data }) => meteo.retractWeatherAlert(ctx(), auth, data));
 exports.setOccupancy = callable(({ auth, data }) => organizator.setOccupancy(ctx(), auth, data));
 exports.registerPush = callable(({ auth, data }) => registerPush(ctx(), auth, data));
-exports.syncRole = callable(({ auth }) => conturi.syncRole(ctx(), auth, ORGANIZER_EMAILS.value()));
+exports.syncRole = callable(({ auth }) => conturi.syncRole(ctx(), auth, ORGANIZER_EMAILS.value(), STAFF_EMAILS.value()));
 const stripe = () => plata.makeStripe(STRIPE_SECRET_KEY.value());
 const paying = { secrets: [STRIPE_SECRET_KEY] };
 exports.createCheckout = callable(({ auth, data }) => plata.createCheckout(ctx(), stripe(), auth, data, siteOrigins()), paying);

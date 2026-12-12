@@ -12,7 +12,7 @@ const { TOPICS } = require("./push");
 
 const emailsFrom = value => String(value || "").split(/[,\s]+/).map(item => item.trim().toLowerCase()).filter(Boolean);
 
-async function syncRole(ctx, auth, organizerEmails) {
+async function syncRole(ctx, auth, organizerEmails, staffEmails = "") {
   const who = caller(auth);
   const ref = ctx.db.doc(`users/${who.uid}`);
   const snap = await ref.get();
@@ -24,7 +24,13 @@ async function syncRole(ctx, auth, organizerEmails) {
   /* Tokenul are alt rol decât baza de date: îl punem acum, aplicația își reîmprospătează tokenul. */
   const refresh = who.claim !== role;
   if (refresh) await ctx.auth.setCustomUserClaims(who.uid, { role });
-  return { role, refresh };
+  /* Conturile de staff fără cod (STAFF_EMAILS, de exemplu contul demo „staff”): intră direct în echipă (staff/<uid>). */
+  const staff = Boolean(who.email && emailsFrom(staffEmails).includes(who.email));
+  if (staff) {
+    const member = ctx.db.doc(`staff/${who.uid}`);
+    if (!(await member.get()).exists) await member.set({ name: "Staff demo", code: "DEMO", zone: "general", joinedAt: ctx.ts(ctx.now()) });
+  }
+  return staff ? { role, refresh, staff } : { role, refresh };
 }
 
 async function onUserWritten(ctx, uid, before, after) {

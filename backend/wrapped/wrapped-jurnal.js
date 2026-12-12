@@ -15,16 +15,19 @@ window.vsWrappedLog = (() => {
   function write(log) {
     try { localStorage.setItem(KEY, JSON.stringify({ here: log.here.slice(-MAX), events: log.events.slice(-MAX_EVENTS) })); } catch {}
   }
+  /* Doar în zilele biletului (backend/bilete/permis.js → vsPass.recording). */
+  const festival = () => { try { return localStorage.getItem("vibesync-festival") || "beach_please"; } catch { return "beach_please"; } };
+  const allowed = () => !window.vsPass?.recording || window.vsPass.recording(festival()).ok;
   /* Același loc apăsat din nou în 10 minute nu mai e o oprire nouă. */
   function add(spot, at = Date.now()) {
-    if (!spot) return;
+    if (!spot || !allowed()) return;
     const log = read(), last = log.here[log.here.length - 1];
     if (last && last.s === spot && at - last.t < 10 * 60e3) return;
     log.here.push({ s: String(spot).slice(0, 20), t: at });
     write(log);
   }
   function event(item) {
-    if (!item?.id) return;
+    if (!item?.id || !allowed()) return;
     const log = read();
     if (log.events.some(entry => entry.id === item.id && entry.k === item.k)) return;
     log.events.push(item);
@@ -40,5 +43,5 @@ window.vsWrappedLog = (() => {
     if (ping?.id && ping.at && ping.spot) event({ k: "lost", id: ping.id, uid: ping.uid || "", name: ping.name || "", s: ping.spot, t: ping.at });
   });
 
-  return { add, event, read, clear };
+  return { add, event, read, clear, allowed };
 })();

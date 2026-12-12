@@ -10,7 +10,13 @@
 window.vsCamera = (() => {
   const TF = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
   const COCO = "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js";
-  const DEMO = "assets/festival-film.mp4";
+  /* Camerele „live” din dispecerat: fiecare e un flux video care rulează în buclă (la festival, adresa camerei IP; aici,
+     filmări de la festival). Un clip nou: pune-l în frontend/assets/camere/ și adaugă-l în listă. */
+  const CAMERAS = [
+    { id: "cam1", name: "Camera 1 · publicul din fața scenei", src: "assets/perspective-preview/beach-please-frontal-general.mp4", zone: "general" },
+    { id: "cam2", name: "Camera 2 · aproape de scenă", src: "assets/perspective-preview/beach-please-front-aproape.mp4", zone: "gold" },
+    { id: "cam3", name: "Camera 3 · festivalul de sus", src: "assets/festival-film.mp4", zone: "general" },
+  ];
   const SEND_EVERY = 10_000;
   const KEY = "vibesync-camera";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -49,7 +55,7 @@ window.vsCamera = (() => {
       <div class="cam-view" id="cam-view">
         <video id="cam-video" playsinline muted loop></video><canvas id="cam-canvas"></canvas>
         ${cam.running ? `<div class="cam-count"><b id="cam-n">${cam.count}</b>oameni · <span id="cam-p">${crowd}</span>%</div>`
-          : `<div class="cam-empty">Alege o sursă: camera acestui calculator, o filmare de-a ta de la festival sau clipul demo.</div>`}
+          : `<div class="cam-empty">Alege o cameră live din festival, camera acestui calculator sau o filmare de-a ta.</div>`}
       </div>
       <div class="card" style="padding:14px">
         <label class="field">Zona pe care o vede camera<select id="cam-zone">${zones.map(([id, name]) => `<option value="${id}"${id === cam.zone ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label>
@@ -60,7 +66,7 @@ window.vsCamera = (() => {
           ${cam.running ? `<button type="button" class="btn is-red" data-cam="stop">Oprește</button>` : `
           <button type="button" class="btn is-primary" data-cam="webcam">Camera</button>
           <label class="btn">Filmarea mea<input type="file" accept="video/*" id="cam-file" hidden></label>
-          <button type="button" class="btn is-ghost" data-cam="demo">Clipul demo</button>`}
+          <label class="field" style="flex:1 1 100%">Camerele live din festival<select id="cam-live"><option value="">Alege o cameră…</option>${CAMERAS.map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join("")}</select></label>`}
         </div>
         <p id="cam-status" class="${cam.error ? "error" : "muted"}">${esc(cam.error || cam.status || "Recunoașterea rulează pe calculatorul tău. Imaginea nu se trimite nicăieri, doar numărul de oameni.")}</p>
         ${cam.sent ? `<p class="muted">Trimis de ${cam.sent} ori în sesiunea asta.</p>` : ""}
@@ -87,7 +93,7 @@ window.vsCamera = (() => {
       if (source === "webcam") {
         cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
       } else {
-        cam.objectUrl = source === "file" ? URL.createObjectURL(file) : DEMO;
+        cam.objectUrl = source === "file" ? URL.createObjectURL(file) : (CAMERAS.find(item => item.id === source) || CAMERAS[0]).src;
       }
       cam.running = true; cam.counts = []; cam.lastSent = 0;
       draw(); attach();
@@ -163,6 +169,11 @@ window.vsCamera = (() => {
   document.addEventListener("change", event => {
     const field = event.target;
     if (field.id === "cam-file" && field.files[0]) return startWith("file", field.files[0]);
+    if (field.id === "cam-live" && field.value) {
+      const camera = CAMERAS.find(item => item.id === field.value);
+      if (camera?.zone) { cam.zone = camera.zone; remember(); }
+      return startWith(field.value);
+    }
     if (field.id === "cam-zone") { cam.zone = field.value; cam.counts = []; }
     if (field.id === "cam-capacity") cam.capacity = Math.max(5, Math.min(2000, Number(field.value) || 40));
     if (field.id === "cam-send") cam.send = field.checked;

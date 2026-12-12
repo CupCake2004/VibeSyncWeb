@@ -39,10 +39,11 @@
     try { store = await fs(); }
     catch { $("main").innerHTML = '<p class="error">Nu există legătură cu serverul VibeSync. Verifică internetul și reîncarcă pagina.</p>'; return; }
     if (!uid()) { ui.step = "login"; return render(); }
-    try {
-      const snap = await store.getDoc(store.doc(lib.fb.db, "staff", uid()));
-      data.me = snap.exists() ? snap.data() : user.role === "organizer" ? { name: user.name, zone: "general" } : null;
-    } catch { data.me = null; }
+    const read = async () => { try { const snap = await store.getDoc(store.doc(lib.fb.db, "staff", uid())); return snap.exists() ? snap.data() : null; } catch { return null; } };
+    data.me = await read();
+    /* Contul demo „staff”: serverul îl pune în echipă la intrare (syncRole); dacă încă n-a ajuns, îl cerem acum. */
+    if (!data.me && user.role !== "organizer") { await lib.call("syncRole").catch(() => {}); data.me = await read(); }
+    if (!data.me && user.role === "organizer") data.me = { name: user.name, zone: "general" };
     ui.step = data.me ? "home" : "code";
     if (data.me) listen();
     render();
@@ -74,12 +75,12 @@
   }
   function viewLogin() {
     const up = ui.tab === "up";
-    return `<header class="head"><div><p class="kicker">Voluntari și staff</p><h2>Intră ca să ajuți echipa</h2><p>Folosește contul tău VibeSync. Dacă n-ai, fă-ți unul acum: durează 20 de secunde.</p></div></header>
+    return `<header class="head"><div><p class="kicker">Voluntari și staff</p><h2>Intră ca să ajuți echipa</h2><p>Folosește contul tău VibeSync sau contul demo: utilizator <b>staff</b>, parola <b>staff</b>.</p></div></header>
       <div class="levels" role="group"><button type="button" class="level" data-s="tab" data-id="in" aria-pressed="${!up}" style="--c:var(--accent)">Am cont</button>
         <button type="button" class="level" data-s="tab" data-id="up" aria-pressed="${up}" style="--c:var(--accent)">Cont nou</button></div>
-      <form class="card" id="login">
+      <form class="card" id="login" novalidate>
         ${up ? '<label class="field">Numele tău<input name="name" autocomplete="name" required></label>' : ""}
-        <label class="field">E-mail<input name="email" type="email" autocomplete="${up ? "email" : "username"}" autocapitalize="none" required></label>
+        <label class="field">${up ? "E-mail" : "Utilizator sau e-mail"}<input name="email" type="${up ? "email" : "text"}" autocomplete="${up ? "email" : "username"}" autocapitalize="none" spellcheck="false" required></label>
         <label class="field">Parolă<input name="password" type="password" minlength="6" autocomplete="${up ? "new-password" : "current-password"}" required></label>
         ${ui.error ? `<p class="error" role="alert">${esc(ui.error)}</p>` : ""}
         <button class="btn is-primary is-wide" ${ui.busy ? "disabled" : ""}>${ui.busy ? "Se verifică…" : up ? "Fă contul" : "Intră"}</button>
@@ -88,7 +89,7 @@
   }
   function viewCode() {
     return `<header class="head"><div><p class="kicker">Ultimul pas</p><h2>Codul echipei</h2><p>Codul de 6 caractere îl primești de la coordonator (din pagina Organizator → Echipa).</p></div></header>
-      <form class="card" id="join">
+      <form class="card" id="join" novalidate>
         <label class="field">Codul echipei<input name="code" maxlength="6" autocapitalize="characters" autocomplete="off" required style="font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase"></label>
         <label class="field">Numele, cum te văd colegii<input name="name" maxlength="60" value="${esc(vsAuth.user?.name || "")}" required></label>
         <label class="field">Unde ești acum<select name="zone">${zoneOptions("general")}</select></label>
@@ -138,6 +139,7 @@
       if (form.id === "login") {
         if (ui.tab === "up") await vsAuth.signUp(values.name, values.email, values.password);
         else await vsAuth.signIn(values.email, values.password);
+        try { localStorage.setItem("vibesync-role", "staff"); } catch {}
       } else if (form.id === "join") {
         const store = await fs();
         const code = String(values.code || "").trim().toUpperCase();
@@ -157,7 +159,7 @@
     const { s, id } = target.dataset;
     if (s === "close-bg" && event.target !== target) return;
     if (s === "tab") { ui.tab = id; ui.error = ""; return render(); }
-    if (s === "out") { await vsAuth.signOut(); return; }
+    if (s === "out") { await vsAuth.signOut(); try { localStorage.removeItem("vibesync-role"); sessionStorage.removeItem("vibesync-role"); } catch {} location.href = "mobile.html"; return; }
     if (s === "kind") { ui.sheet = id; render(); return $("report-text")?.focus(); }
     if (s === "close" || s === "close-bg") { ui.sheet = ""; return render(); }
     if (s === "notify") { await window.vsPush?.enable(); return render(); }

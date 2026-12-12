@@ -11,9 +11,10 @@
 window.vsModeration = (() => {
   const TF = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
   const NSFW = "https://cdn.jsdelivr.net/npm/nsfwjs@2.4.2/dist/nsfwjs.min.js";
+  const MODEL = "https://cdn.jsdelivr.net/gh/infinitered/nsfwjs@master/models/mobilenet_v2/";
   const BLOCK = { Porn: 0.55, Hentai: 0.55, Sexy: 0.8 };
   /* Aceeași listă ca în firestore.rules (cleanText). Cuvintele se caută oriunde în text, fără diacritice și litere mari. */
-  const WORDS = /(pul[aăe]|pizd|muie|futu|fute|cur[vw]|ta[cț]a|morții|mortii|sugi|labagi|bulang|handicapat|țigan|tigan|jidan|poponar|bozgor|fuck|shit|bitch|cunt|nigg|fag|whore|slut|retard|kill yourself|kys)/i;
+  const WORDS = /(pul[aăe]|pizd|muie|futu|fute|cur[vw]|ta[cț]a|morții|mortii|sugi|labagi|bulang|handicapat|țigan|tigan|jidan|poponar|bozgor|fuck|shit|bitch|cunt|nigg|fag|whore|slut|retard|kill yourself|kys|cioroi|ciori|cioar[aă]|bozgori|jidov|1488|14\/88|sieg heil|heil hitler|white power|white pride|kkk|nazi|hitler|卐|卍|ϟϟ|🖕|negroid|nigga|chink|gypsy scum|subuman)/i;
   let model = null;
 
   function load(src) {
@@ -26,7 +27,8 @@ window.vsModeration = (() => {
   }
   async function ready() {
     if (model) return model;
-    model = (async () => { await load(TF); await load(NSFW); return window.nsfwjs.load(); })();
+    /* Adresa implicită a modelului (pe S3) nu mai răspunde: îl luăm din depozitul NSFWJS, prin CDN. */
+    model = (async () => { await load(TF); await load(NSFW); return window.nsfwjs.load(MODEL, { size: 224 }); })();
     model.catch(() => { model = null; });
     return model;
   }

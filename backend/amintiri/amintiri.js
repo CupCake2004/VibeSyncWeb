@@ -43,10 +43,11 @@ function myEvening() {
 
 function renderMemoriesPage() {
   const fest = pageFestival();
-  if (!["feed","mine"].includes(pageState.memView)) pageState.memView = "feed";
+  /* Amintiri = feed-ul + Wrapped. „Ce ai făcut” a fost scos: seara ta o povestește Wrapped-ul. */
+  pageState.memView = "feed";
   const tabs = `<div class="segment mm-tabs" role="tablist" aria-label="Ce vrei să vezi">
-      <button type="button" role="tab" data-pg="mem-view" data-id="feed" aria-selected="${pageState.memView==="feed"}">${icon("image",15)} Pozele festivalului</button>
-      <button type="button" role="tab" data-pg="mem-view" data-id="mine" aria-selected="${pageState.memView==="mine"}">${icon("route",15)} Ce ai făcut</button></div>`;
+      <button type="button" role="tab" data-pg="mem-view" data-id="feed" aria-selected="true">${icon("image",15)} Pozele festivalului</button>
+      <button type="button" data-pg="wrapped">${icon("play",15)} Wrapped</button></div>`;
   if (pageState.memView==="feed" && typeof renderFeed==="function") return renderFeed(tabs);
   if (typeof feedState!=="undefined" && !feedState.loaded) loadFeed().then(() => { if (state.page==="memories" && pageState.memView==="mine") renderStandalone(); });
   const own = myEvening();
@@ -150,7 +151,7 @@ document.addEventListener("click", event => {
       onRecap: user && document.querySelector('[data-pg="recap"]') ? recap : null,
       onClose: () => button.isConnected && button.focus({ preventScroll:true }) });
   } else if (pg==="mem-view") {
-    pageState.memView = ["mine","feed"].includes(id) ? id : "feed";
+    pageState.memView = "feed";
     renderStandalone();
     document.querySelector(`.mm-tabs [data-id="${pageState.memView}"]`)?.focus({ preventScroll:true });
   } else if (pg==="archive-stage") {

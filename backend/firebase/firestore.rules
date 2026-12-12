@@ -24,7 +24,7 @@ service cloud.firestore {
     function text(value, max) { return value is string && value.size() <= max; }
     // Feed prietenos: comentariile cu înjurături sau jigniri nu trec (aceeași listă ca backend/amintiri/moderare.js).
     function cleanText(value) {
-      return !value.lower().matches('.*(pul[aăe]|pizd|muie|futu|fute|cur[vw]|ta[cț]a|morții|mortii|sugi|labagi|bulang|handicapat|țigan|tigan|jidan|poponar|bozgor|fuck|shit|bitch|cunt|nigg|fag|whore|slut|retard|kill yourself|kys).*');
+      return !value.lower().matches('.*(pul[aăe]|pizd|muie|futu|fute|cur[vw]|ta[cț]a|morții|mortii|sugi|labagi|bulang|handicapat|țigan|tigan|jidan|poponar|bozgor|fuck|shit|bitch|cunt|nigg|fag|whore|slut|retard|kill yourself|kys|cioroi|ciori|cioar[aă]|bozgori|jidov|1488|14/88|sieg heil|heil hitler|white power|white pride|kkk|nazi|hitler|卐|卍|ϟϟ|🖕|negroid|nigga|chink|gypsy scum|subuman).*');
     }
 
     // ---------------- Conturi ----------------

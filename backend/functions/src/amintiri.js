@@ -13,6 +13,9 @@ const { momentDeadline } = require("./momente");
 const EMOJI = { like: "👍", smile: "😃", wow: "😲", love: "😍", laugh: "😂", bolt: "⚡" };
 
 async function onMemoryCreated(ctx, id, data) {
+  /* Întâi moderarea pe server (moderare.js): o poză cu simboluri de ură, nuditate sau violență nu mai rămâne în feed. */
+  const moderated = await require("./moderare").moderatePost(ctx, id, data).catch(() => null);
+  if (moderated?.blocked) return;
   const work = [];
   if (data.momentId) {
     const moment = await momentDeadline(ctx, data.momentId);

@@ -1436,7 +1436,7 @@ const vsWrappedFilm = (() => {
     return `<button type="button" class="wr-card${fest.id === "beach_please" ? " is-bp" : ""}${cls ? " " + cls : ""}" ${attr} style="--wr-map:url('${map}')">
       <span><span class="wr-kicker">Wrapped · ${fest.name}</span>
         <b>${ready ? `Wrapped-ul tău de la ${fest.name} e gata` : "Drumul tău pe machetă"}</b>
-        <small>Festivalul tău, card cu card: serile, drumul pe machetă, locurile tale de top, pozele și gașca. Iese un clip de distribuit.</small></span>
+        <small>Festivalul tău, card cu card: serile, drumul pe machetă, locurile tale de top, pozele și gașca. Se înregistrează doar în zilele biletului tău.</small></span>
       <span class="wr-go" aria-hidden="true">${svg("play", 22)}</span></button>`;
   }
 

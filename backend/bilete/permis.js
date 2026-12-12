@@ -49,5 +49,35 @@ window.vsPass = (() => {
   /* Contul de pe server tocmai s-a încărcat (vsPay): poate are bilet de acum (și serverul a pus passes/<uid>). */
   window.addEventListener("vs-account", () => check(true));
 
-  return { has: () => value, check };
+  /* Wrapped-ul se înregistrează doar în zilele biletului tău: abonamentul Beach, Please! = cele 5 zile ale ediției, biletul
+     de o zi = ziua lui; la NIBIRU (deschis tot anul) abonamentul ține tot sezonul, biletul de o zi doar ziua lui.
+     recording(festival) → { ok, reason }. Fără bilet (sau în afara zilelor lui) nu se scrie nimic în jurnal. */
+  const MONTHS = ["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"];
+  const pad = n => String(n).padStart(2, "0");
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  function dateOfDay(festival, dayId) {
+    if (festival === "beach_please" && typeof vsPeriods !== "undefined") {
+      const list = vsPeriods.days("beach_please", today()) || [];
+      return list[Number(String(dayId).replace(/\D/g, ""))] || "";
+    }
+    const day = typeof festivalWeek !== "undefined" ? festivalWeek.days.find(item => item.id === dayId) : null;
+    const match = /^(\d{1,2})\s+(\p{L}+)/u.exec(day?.date || "");
+    const month = match ? MONTHS.indexOf(match[2].toLowerCase()) : -1;
+    return month >= 0 ? `${new Date().getFullYear()}-${pad(month + 1)}-${pad(match[1])}` : "";
+  }
+  function recording(festival) {
+    if (window.vsAuth?.user?.role === "organizer") return { ok: true };
+    const tickets = (window.vsPay?.last?.tickets || []).filter(ticket => !festival || ticket.festival === festival);
+    if (!window.vsAuth?.user) return { ok: false, reason: "Intră în cont: Wrapped-ul se face din zilele biletului tău." };
+    if (!tickets.length) return { ok: false, reason: "Wrapped-ul se înregistrează doar în zilele pentru care ai bilet." };
+    const now = today();
+    const fits = tickets.some(ticket => {
+      if (ticket.mode === "day" && ticket.day) return dateOfDay(ticket.festival, ticket.day) === now;
+      if (ticket.festival === "beach_please" && typeof vsPeriods !== "undefined") return (vsPeriods.days("beach_please", now) || []).includes(now);
+      return true;   /* abonamentul NIBIRU: tot sezonul */
+    });
+    return fits ? { ok: true } : { ok: false, reason: "Azi nu e o zi din biletul tău: Wrapped-ul nu înregistrează nimic azi." };
+  }
+
+  return { has: () => value, check, recording };
 })();

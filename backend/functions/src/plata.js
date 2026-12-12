@@ -350,7 +350,7 @@ async function myAccount(ctx, stripe, auth) {
   const tickets = ticketSnap.docs.map(doc => {
     const ticket = doc.data();
     return { id: doc.id, festival: ticket.festival, festivalName: ticket.festivalName, tier: ticket.tier, tierName: ticket.tierName,
-      zone: ticket.zone, kind: ticket.kind, when: ticket.when, holder: ticket.holder || "", order: ticket.order, bought: toMs(ticket.createdAt) };
+      zone: ticket.zone, kind: ticket.kind, when: ticket.when, mode: ticket.mode || "pass", day: ticket.day || "", holder: ticket.holder || "", order: ticket.order, bought: toMs(ticket.createdAt) };
   });
   const wallet = walletSnap.exists ? walletSnap.data() : { balance: 0, history: [] };
   /* Permisul pentru feed-ul Amintiri (firestore.rules → passes, memories): cine are bilet îl primește, cine nu mai are îl pierde. */

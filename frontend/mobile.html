@@ -12,7 +12,7 @@
     (() => {
       const phone = matchMedia("(max-width: 820px)");
       const role = () => { try { return localStorage.getItem("vibesync-role") || ""; } catch { return ""; } };
-      const toWeb = () => { if (!phone.matches || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
+      const toWeb = () => { if (role()==="staff") return location.replace("staff.html"); if (!phone.matches || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
       toWeb();
       phone.addEventListener("change", toWeb);
       /* Tema după festival: verde la Beach, Please! (comun/tema-verde.css), mov la NIBIRU. Pusă aici, înainte de stiluri,

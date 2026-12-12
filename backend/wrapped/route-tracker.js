@@ -61,6 +61,8 @@ if(typeof window!=="undefined") window.vsRouteTracker=(()=>{
   async function start(festival,owner){
     if(run)return false;
     if(!navigator.geolocation||!window.isSecureContext){state="indisponibil";emit();return false;}
+    /* Doar în zilele biletului tău (backend/bilete/permis.js). */
+    const ticket=window.vsPass?.recording?.(festival);if(ticket&&!ticket.ok){state=ticket.reason;emit();return false;}
     const k=key(festival,owner),d=day();run={key:k,day:d,core:vsRouteCore.journey(),base:get()[k]?.[d],watch:null};
     const active=run;state="se așteaptă GPS";emit();
     try{

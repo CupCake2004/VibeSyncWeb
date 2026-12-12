@@ -55,7 +55,7 @@
   if (firstSub) own.tab = "account";
   if (!TAB_IDS.includes(own.tab)) own.tab = "home";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {homePage:0, sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
+  const ui = {homePane:1, sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const SOS_SCOPED = "vibesync-phone-sos-festivals";
   const savedSos = readKey(SOS_SCOPED);
@@ -297,47 +297,69 @@
     [["more:guide","compass","Ghid","#00a5c8"],["more:trusa","sparkle","Trusă","#8bc400"],["sub:account:ticket","ticket","Biletul meu","#14a06a"],["sub:account:alerts","bell","Notificări","#ff8a00"],
      ["more:routejournal","route","Jurnal GPS","#00b3a4"],["link:harta-vie.html","layers","Harta vie","#6a5cff"],["more:surprise","sparkle","Surpriză","#d46bff"],["tab:account","user","Cont","#7a8796"]],
   ];
+  /* Acasă, în doi pași:
+     1. Intro cu harta: macheta pe tot ecranul, cu scenele live, ora și ce urmează. Glisezi în jos.
+     2. Ecranul de start = Amintiri, la mijloc. Glisezi spre stânga: Festivalul (toate aplicațiile, ce urmează).
+        Glisezi spre dreapta: Gașca (prietenii, „M-am pierdut”). Ca la Snapchat, cu etichetele sus. */
+  const PANES = [["squad", "Gașca"], ["memories", "Amintiri"], ["festival", "Festival"]];
   function viewHome() {
     const list = shows().filter(show => !show.cancelled);
     const live = list.filter(show => show.status === "live");
-    const next = list.filter(show => minutes(show.start) > now).sort((a, b) => a.start.localeCompare(b.start))[0];
+    const liveStages = new Set(live.map(show => show.stage));
+    const next = list.filter(show => minutes(show.start) > now).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
     const crowd = Object.entries(zones).map(([id, zone]) => [id, crowdSnapshot?.zones?.[id]?.crowd ?? zone.crowd]).sort((a, b) => b[1] - a[1])[0];
     const day = typeof M.dayName === "function" ? M.dayName() : "";
-    const user = window.vsAuth?.user;
+    const here = SPOTS[own.here];
+    const dots = Object.entries(SPOTS).filter(([, spot]) => spot.kind === "stage").map(([id, spot]) =>
+      `<span class="h-dot${liveStages.has(id) ? " is-live" : ""}" style="--x:${spot.x};--y:${spot.y};--c:${spot.color}"><i></i><b>${esc(spotName(id))}</b></span>`).join("");
     const app = ([go, symbol, label, color]) => `<button type="button" class="h-app" data-act="home-app" data-go="${go}" style="--c:${color}">
         <span class="h-app-icon">${ico(symbol, 26)}</span><span class="h-app-label">${label}</span></button>`;
-    return `<section class="h-hero" aria-label="Ecranul de start">
-        <div class="h-widget">
-          <p class="h-fest">${esc(FEST.name)}${user ? " · " + esc(String(user.name).split(" ")[0]) : ""}</p>
+    const pane = ui.homePane ?? 1;
+    return `<section class="h-intro" aria-label="Harta festivalului">
+        <button type="button" class="h-map" data-act="home-app" data-go="tab:map" aria-label="Deschide harta" style="--ratio:${MAP_RATIO}">
+          <span class="h-map-in"><img src="${MAP_IMAGE}" alt="" width="1920" height="1086">${dots}
+          ${here ? `<span class="h-me" style="--x:${here.x};--y:${here.y}">Ești aici</span>` : ""}</span>
+        </button>
+        <div class="h-intro-text">
+          <p class="h-fest">${esc(FEST.name)} · ${esc(day)}</p>
           <p class="h-clock">${clock}</p>
-          <p class="h-day">${esc(day)}</p>
           <div class="h-chips">
-            ${live.length ? `<button type="button" class="h-chip is-live" data-act="home-app" data-go="tab:program"><i></i>Live: ${esc(live[0].name)}${live.length > 1 ? ` +${live.length - 1}` : ""}</button>` : ""}
-            ${next ? `<button type="button" class="h-chip" data-act="home-app" data-go="tab:program">${ico("clock", 14)}${next.start} · ${esc(next.name)}</button>` : ""}
-            ${crowd ? `<button type="button" class="h-chip" data-act="home-app" data-go="tab:map">${ico("users", 14)}${esc(zones[crowd[0]].name)} ${crowd[1]}%</button>` : ""}
+            ${live.length ? `<span class="h-chip is-live"><i></i>Live: ${esc(live[0].name)}${live.length > 1 ? ` +${live.length - 1}` : ""}</span>` : ""}
+            ${next[0] ? `<span class="h-chip">${ico("clock", 14)}${next[0].start} · ${esc(next[0].name)}</span>` : ""}
+            ${crowd ? `<span class="h-chip">${ico("users", 14)}${esc(zones[crowd[0]].name)} ${crowd[1]}%</span>` : ""}
           </div>
         </div>
         ${window.vsPush?.blocked?.() === "ios-home" && !own.iosTipClosed ? `<div class="h-ios" role="note"><b>${ico("bell", 15)} Notificări pe iPhone</b>
-          <span>Safari nu primește notificări de la site-uri. Apasă ${ico("share", 14)} <b>Partajează</b> → <b>Adaugă pe ecranul principal</b>, apoi deschide VibeSync de acolo: așa vin alertele (gașca, momentul, schimbările).</span>
+          <span>Safari nu primește notificări de la site-uri. Apasă ${ico("share", 14)} <b>Partajează</b> → <b>Adaugă pe ecranul principal</b>, apoi deschide VibeSync de acolo.</span>
           <button type="button" data-act="ios-tip-close" aria-label="Am înțeles">${ico("close", 14)}</button></div>` : ""}
-        <div class="h-pager" id="h-pager" aria-label="Aplicațiile, glisează stânga–dreapta">
-          ${HOME_PAGES.map((page, index) => `<div class="h-page" role="group" aria-label="Pagina ${index + 1} din ${HOME_PAGES.length}">${page.map(app).join("")}</div>`).join("")}
-        </div>
-        <div class="h-dots" aria-hidden="true">${HOME_PAGES.map((_, index) => `<i class="${index === ui.homePage ? "is-on" : ""}"></i>`).join("")}</div>
-        <button type="button" class="h-down" data-act="home-down">${ico("down", 16)}Amintiri</button>
+        <button type="button" class="h-down" data-act="home-down">${ico("down", 18)}<span>Glisează în jos</span></button>
       </section>
-      <section class="h-mem" id="h-mem" aria-label="Amintiri">${memories ? memories.view() : ""}</section>`;
+      <section class="h-home" id="h-home" aria-label="Ecranul de start">
+        <nav class="h-panes" aria-label="Glisează stânga–dreapta">${PANES.map(([id, label], index) =>
+          `<button type="button" data-act="home-pane" data-id="${index}" aria-current="${index === pane}">${label}</button>`).join("")}<i class="h-panes-line" style="--i:${pane}"></i></nav>
+        <div class="h-pager" id="h-pager">
+          <div class="h-pane is-squad" aria-label="Gașca">${squad ? squad.view() : '<p class="m-meta">Gașca nu e disponibilă.</p>'}</div>
+          <div class="h-pane is-memories" aria-label="Amintiri">${memories ? memories.view() : ""}</div>
+          <div class="h-pane is-festival" aria-label="Festival">
+            <h2 class="h-pane-title">Festivalul</h2>
+            ${next.length ? `<div class="h-next">${next.map(show => `<button type="button" class="h-next-row" data-act="home-app" data-go="tab:program" style="--c:${SPOTS[show.stage]?.color || "#fff"}"><time>${show.start}</time><b>${esc(show.name)}</b><small>${esc(spotName(show.stage))}</small></button>`).join("")}</div>` : ""}
+            <div class="h-grid">${HOME_PAGES.flat().map(app).join("")}</div>
+          </div>
+        </div>
+      </section>`;
   }
-  /* Pagina de aplicații rămâne cea aleasă după o redesenare; punctele urmăresc glisarea. */
+  /* Panoul ales (Gașca / Amintiri / Festival) rămâne același după o redesenare; eticheta de sus urmărește glisarea. */
   function afterHome() {
     const pager = root.querySelector("#h-pager");
     if (!pager) return;
-    pager.scrollLeft = ui.homePage * pager.clientWidth;
+    const pane = ui.homePane ?? 1;
+    pager.scrollLeft = pane * pager.clientWidth;
     pager.addEventListener("scroll", () => {
       const index = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
-      if (index === ui.homePage) return;
-      ui.homePage = index;
-      root.querySelectorAll(".h-dots i").forEach((dot, at) => dot.classList.toggle("is-on", at === index));
+      if (index === (ui.homePane ?? 1)) return;
+      ui.homePane = index;
+      root.querySelectorAll(".h-panes button").forEach((button, at) => button.setAttribute("aria-current", String(at === index)));
+      root.querySelector(".h-panes-line")?.style.setProperty("--i", index);
     }, { passive: true });
   }
 
@@ -495,9 +517,9 @@
      pagina de pe site (amintiri/amintiri.js), cu seara ta pe machetă și filmul serii. */
   const memTabs = () => `<div class="segment mm-tabs" role="tablist" aria-label="Ce vrei să vezi">
       <button type="button" role="tab" data-pg="mem-view" data-id="feed" aria-selected="${ui.memView === "feed"}">${ico("image",15)} Pozele festivalului</button>
-      <button type="button" role="tab" data-pg="mem-view" data-id="mine" aria-selected="${ui.memView === "mine"}">${ico("route",15)} Ce ai făcut</button></div>`;
+      <button type="button" data-act="mem-wrapped">${ico("play",15)} Wrapped</button></div>`;
   function viewMemories() {
-    if (ui.memView === "mine") return pageHead("memories");
+    ui.memView = "feed";   /* „Ce ai făcut” a fost scos: rămâne Wrapped */
     return pageHead("memories") + memTabs() + (memories ? memories.view() : "");
   }
 
@@ -1231,7 +1253,12 @@
     if (target.dataset.spot && !act) { ui.selected = target.dataset.spot; render(); return spotSheet(target.dataset.spot); }
     switch (act) {
       case "ios-tip-close": own.iosTipClosed = true; saveOwn(); return render();
-      case "home-down": return root.querySelector("#h-mem")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+      case "home-down": return root.querySelector("#h-home")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+      case "home-pane": {
+        const pager = root.querySelector("#h-pager");
+        ui.homePane = Number(target.dataset.id);
+        return pager?.scrollTo({ left: ui.homePane * pager.clientWidth, behavior: reduced.matches ? "auto" : "smooth" });
+      }
       case "home-app": {
         const [kind, a, b] = String(target.dataset.go || "").split(":");
         if (kind === "tab") return setTab(a);

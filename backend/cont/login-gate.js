@@ -31,10 +31,12 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
     try {
       localStorage.removeItem(ROLE);
       sessionStorage.removeItem(ROLE);
-      if (user) (auth.remembers() ? localStorage : sessionStorage).setItem(ROLE, user.role === "organizer" ? "organizer" : "participant");
+      if (user) (auth.remembers() ? localStorage : sessionStorage).setItem(ROLE, user.role === "organizer" ? "organizer" : who === "staff" ? "staff" : "participant");
     } catch {}
   };
-  const targetFor = user => user.role === "organizer" ? "index.html" : phone.matches ? "mobile.html" : "index.html";
+  /* Organizatorul → pagina Organizator; staff-ul (ușa „Staff”) → pagina Staff, făcută pentru telefon. */
+  const targetFor = user => user.role === "organizer" && who === "organizer" ? "organizator.html" : user.role === "organizer" ? "index.html"
+    : who === "staff" ? "staff.html" : phone.matches ? "mobile.html" : "index.html";
 
   function route(user) {
     remember(user);
@@ -59,22 +61,23 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
 
   /* Două uși separate: Participant (Am cont / Cont nou) și Organizator (doar intrare, direct în panoul de administrare). */
   function form() {
-    const org = who === "organizer";
+    const org = who === "organizer" || who === "staff";
     const up = !org && tab === "up";
     return `
-      <div class="vs-gate-tabs vs-gate-who" role="tablist" aria-label="Tipul contului">${[["participant","Participant"],["organizer","Organizator"]].map(([id, label]) =>
+      <div class="vs-gate-tabs vs-gate-who" role="tablist" aria-label="Tipul contului">${[["participant","Participant"],["organizer","Organizator"],["staff","Staff"]].map(([id, label]) =>
         `<button type="button" role="tab" data-gate-who="${id}" aria-selected="${id === who}">${label}</button>`).join("")}</div>
       ${org ? "" : `<div class="vs-gate-tabs" role="tablist">${[["in","Am cont"],["up","Cont nou"]].map(([id, label]) =>
         `<button type="button" role="tab" data-gate-tab="${id}" aria-selected="${id === tab}">${label}</button>`).join("")}</div>`}
       <form class="vs-gate-form" novalidate>
         ${up ? '<label>Nume<input name="name" type="text" autocomplete="name" required></label>' : ""}
-        <label>${up ? "E-mail" : org ? "Utilizator sau e-mail de organizator" : "E-mail sau utilizator"}<input name="email" type="${up ? "email" : "text"}" autocomplete="${up ? "email" : "username"}" autocapitalize="none" spellcheck="false" required></label>
+        <label>${up ? "E-mail" : who === "staff" ? "Utilizator sau e-mail (staff)" : org ? "Utilizator sau e-mail de organizator" : "E-mail sau utilizator"}<input name="email" type="${up ? "email" : "text"}" autocomplete="${up ? "email" : "username"}" autocapitalize="none" spellcheck="false" required></label>
         <label>Parolă<input name="password" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" required></label>
         ${window.vsRememberBox(auth)}
         <p class="vs-gate-error" role="alert" hidden></p>
-        <button type="submit" class="vs-gate-submit">${up ? "Creează contul" : org ? "Intră în panoul organizatorului" : "Intră"}</button>
+        <button type="submit" class="vs-gate-submit">${up ? "Creează contul" : who === "staff" ? "Intră ca staff" : org ? "Intră în panoul organizatorului" : "Intră"}</button>
       </form>
-      <p class="vs-gate-note">${org ? "Doar pentru echipa festivalului: intri cu contul primit și ajungi direct în panoul de administrare."
+      <p class="vs-gate-note">${who === "staff" ? "Pentru voluntarii de pe teren: intri cu contul tău (sau contul demo „staff”) și ajungi pe pagina Staff. Prima dată îți cere codul echipei."
+        : org ? "Doar pentru echipa festivalului: intri cu contul primit și ajungi direct în panoul de administrare."
         : up ? "Contul nou este de participant. Conturile de organizator le activează echipa festivalului."
         : "Ești organizator? Alege fila „Organizator” de sus."}</p>`;
   }
@@ -139,7 +142,7 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
       error.innerHTML = esc(problem.message || "Nu a mers. Încearcă din nou.");
       error.hidden = false;
       submit.disabled = false;
-      submit.textContent = who === "organizer" ? "Intră în panoul organizatorului" : tab === "in" ? "Intră" : "Creează contul";
+      submit.textContent = who === "staff" ? "Intră ca staff" : who === "organizer" ? "Intră în panoul organizatorului" : tab === "in" ? "Intră" : "Creează contul";
     }
   }
 
