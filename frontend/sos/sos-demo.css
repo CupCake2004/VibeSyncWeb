@@ -12,8 +12,7 @@
 .sosd-notch { position: absolute; top: 8px; left: 50%; width: 54px; height: 6px; border-radius: 6px; background: #2a2635; translate: -50% 0; }
 .sosd-phone small { color: #a9a3b0; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .sosd-phone > b { font-size: 18px; }
-.sosd-big { display: grid; gap: 4px; padding: 16px 10px; border-radius: 14px; background: #ff5a6e; color: #2a0b10; text-align: center; font-size: 14px; font-weight: 800; line-height: 1.2;
-  box-shadow: 0 0 0 4px #ff5a6e33; animation: sosd-pulse 2.4s ease-in-out infinite; }
+.sosd-big { display: grid; gap: 4px; padding: 16px 10px; border-radius: 14px; background: #ff5a6e; color: #2a0b10; text-align: center; font-size: 14px; font-weight: 800; line-height: 1.2; }
 .sosd-big em { font-style: normal; font-size: 10.5px; font-weight: 650; }
 .sosd-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .sosd-chips i { padding: 4px 8px; border: 1px solid #26222b; border-radius: 99px; background: #151417; font-style: normal; font-size: 10px; color: #a9a3b0; }
@@ -28,8 +27,6 @@
 .sosd-qr svg { width: 100%; height: auto; }
 .sosd-get strong { display: block; font-size: 16px; }
 .sosd-get small { display: block; margin-top: 4px; color: var(--sub); font-size: 13.5px; line-height: 1.5; }
-@keyframes sosd-pulse { 50% { box-shadow: 0 0 0 9px #ff5a6e14; } }
-@media (prefers-reduced-motion: reduce) { .sosd-big { animation: none; } }
 @media (max-width: 640px) {
   .sosd-body { grid-template-columns: minmax(0, 1fr); }
   .sosd-phone { display: none; }

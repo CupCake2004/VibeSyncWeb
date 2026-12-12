@@ -889,7 +889,7 @@ html.theme-bp .sosd-lead { color: var(--sub); }
 html.theme-bp .sosd-phone { border: 6px solid #303526; border-radius: 30px; background: #060605; color: #edf2e8; box-shadow: 0 20px 50px #0009; }
 html.theme-bp .sosd-notch { border-radius: 6px; background: #303526; }
 html.theme-bp .sosd-phone small { color: #a9a3b0; }
-html.theme-bp .sosd-big { border-radius: 14px; background: #ff5a6e; color: #2a0b10; box-shadow: 0 0 0 4px #ff5a6e33; }
+html.theme-bp .sosd-big { border-radius: 14px; background: #ff5a6e; color: #2a0b10; }
 html.theme-bp .sosd-chips i { border: 1px solid #272b22; border-radius: 99px; background: #151417; color: #a9a3b0; }
 html.theme-bp .sosd-tag { border-radius: 99px; background: #ffffff14; color: #a9a3b0; }
 html.theme-bp .sosd-steps li > span { border-radius: 10px; background: #ff5a6e1f; color: #ff8d9d; }
