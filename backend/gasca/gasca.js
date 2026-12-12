@@ -343,9 +343,12 @@ window.vsPhoneSquad = phone => {
         try { localStorage.setItem("vibesync-squad-ping", ping.id); } catch {}
         buzz([200, 100, 200, 100, 300]);
         toast(`${ping.name} s-a pierdut de gașcă · ${ping.spotName || phone.spotName(ping.spot)}`);
-        if ("Notification" in window && Notification.permission === "granted") {
-          try { new Notification("VibeSync · Gașca ta", { body: `${ping.name} s-a pierdut. Ultimul loc: ${ping.spotName || phone.spotName(ping.spot)}.`, icon: "assets/app/icon-192.png", tag: "squad-" + ping.id }); } catch {}
-        }
+        /* Pe iPhone (aplicația de pe ecranul principal) și pe Android, notificarea de sistem merge doar prin service worker
+           (vsPush.notify); new Notification() nu există acolo. În Safari, fără aplicația instalată, rămâne alerta din pagină. */
+        const where = ping.spotName || phone.spotName(ping.spot);
+        const shown = await window.vsPush?.notify({ title: "VibeSync · Gașca ta", body: `${ping.name} s-a pierdut. Ultimul loc: ${where}.`,
+          tag: "squad-" + ping.id, link: "/frontend/mobile.html#harta=" + (ping.spot || "") });
+        if (!shown) window.vsInAppAlert?.({ title: `${ping.name} s-a pierdut de gașcă`, body: `Ultimul loc: ${where}.`, action: "Arată drumul", go: () => phone.goToSpot?.(ping.spot) });
       }
       const typing = document.activeElement?.matches?.("input, textarea, select");
       if (!typing && !root.querySelector(".m-sheet")) phone.render(); else phone.renderTabs();

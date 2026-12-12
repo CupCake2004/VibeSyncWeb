@@ -15,10 +15,23 @@
   /* Reacțiile FaceMoji: se salvează numele, emoji-ul îl pune aplicația (backend/amintiri/dual-photo.js). */
   const FACES = ["like", "smile", "wow", "love", "laugh", "bolt"];
 
-  const watchPosts = () => {
-    const { collection, query, orderBy, limit } = lib.fb.store;
-    return watch("memories", () => query(collection(lib.fb.db, "memories"), orderBy("createdAt", "desc"), limit(300)));
+  /* Cu bilet (passes/<uid>, backend/bilete/permis.js) sau organizator: tot feed-ul. Fără bilet: doar postările tale
+     (regulile nu dau mai mult). Când se schimbă permisul, ascultătorul se repornește. */
+  let mode = "";
+  const watchPosts = async () => {
+    const { collection, query, orderBy, limit, where } = lib.fb.store;
+    const pass = window.vsPass ? await window.vsPass.check() : true;
+    const uid = lib.fb.a.currentUser?.uid || "";
+    const next = pass ? "all" : uid ? "own:" + uid : "none";
+    if (mode && mode !== next) lib.unwatch("memories");
+    mode = next;
+    if (next === "none") { live.memories = { docs: [], offline: false, ready: Promise.resolve(), locked: true }; return; }
+    await watch("memories", () => next === "all"
+      ? query(collection(lib.fb.db, "memories"), orderBy("createdAt", "desc"), limit(300))
+      : query(collection(lib.fb.db, "memories"), where("authorId", "==", uid), limit(300)));
+    live.memories.locked = next !== "all";
   };
+  window.addEventListener("vs-pass", () => { if (mode) watchPosts().catch(() => {}).finally(() => window.dispatchEvent(new CustomEvent("vs-live", { detail: { name: "memories" } }))); });
   const watchMoments = () => {
     const { collection, query, orderBy, limit } = lib.fb.store;
     return watch("moments", () => query(collection(lib.fb.db, "moments"), orderBy("startedAt", "desc"), limit(5)));
@@ -119,6 +132,12 @@
     if (!isJpeg(body.image)) return failure(400, "Poza trebuie să fie JPEG, sub 4 MB.");
     const withSelfie = Boolean(body.selfie);
     if (withSelfie && !isJpeg(body.selfie)) return failure(400, "Selfie-ul trebuie să fie JPEG, sub 4 MB.");
+    /* Feed prietenos (moderare.js): fără nuditate în poze și fără jigniri în text. */
+    if (window.vsModeration) {
+      const checked = await vsModeration.images([body.image, body.selfie]);
+      if (!checked.ok) return failure(422, checked.reason);
+      if (body.caption && !vsModeration.text(body.caption).ok) return failure(422, vsModeration.text(body.caption).reason);
+    }
     const { doc, collection, setDoc, serverTimestamp } = lib.fb.store;
     const momentId = clean(body.momentId, 20);
     const moment = momentId ? await momentById(momentId) : null;
@@ -182,8 +201,15 @@
       } else if (action === "comment") {
         const text = clean(body.text, 300);
         if (!text) return failure(400, "Scrie un comentariu.");
+        const verdict = window.vsModeration?.text(text);
+        if (verdict && !verdict.ok) return failure(422, verdict.reason);
         await updateDoc(ref, { comments: arrayUnion({ id: randomId(8), authorId: me.uid, author: me.name || "Participant",
           role: me.role === "organizer" ? "organizer" : "participant", text, at: new Date().toISOString() }) });
+      } else if (action === "report") {
+        /* Raportează: ajunge la organizator (pagina Organizator → Implicare), care poate șterge postarea. */
+        const { setDoc, serverTimestamp } = lib.fb.store;
+        await setDoc(doc(lib.fb.db, "memoryReports", id + "_" + me.uid), { post: id, by: me.uid, reason: clean(body.reason, 60) || "nepotrivit", at: serverTimestamp() });
+        return reply(200, { reported: id });
       } else if (action === "delete") {
         /* Autorul își șterge postarea; organizatorul poate șterge orice postare (moderare). */
         if (me.uid !== item.authorId && me.role !== "organizer") return failure(403, "Poți șterge doar postările tale.");
@@ -206,8 +232,9 @@
   vsApi.route("moment", async ({ method }) => method === "GET" ? reply(200, await currentMoment()) : startMoment());
   vsApi.route("memories", async ({ method, id, action, body }) => {
     if (method === "GET") {
-      await watchPosts();
-      return live.memories.offline && !live.memories.docs.length ? failure(503, "Fără legătură cu Firebase.") : reply(200, live.memories.docs.map(publicPost));
+      try { await watchPosts(); } catch (error) { if (error.code === "permission-denied") return failure(403, "Feed-ul e doar pentru cei cu bilet."); throw error; }
+      const list = [...live.memories.docs].sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+      return live.memories.offline && !list.length ? failure(503, "Fără legătură cu Firebase.") : reply(200, list.map(publicPost));
     }
     return id ? postAction(id, action, body) : createPost(body);
   });

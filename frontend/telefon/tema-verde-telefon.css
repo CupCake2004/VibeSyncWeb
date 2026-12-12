@@ -1851,6 +1851,22 @@ html.theme-bp .k-photo { border-radius: 12px; }
 html.theme-bp .k-locks i { border-radius: 50%; border: 2px dashed var(--m-stroke); color: var(--m-sub); }
 html.theme-bp .k-locks i.is-on { border: 2px solid var(--tone); color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
 html.theme-bp .k-fall { background: #1a0508; }
+/* telefon/structura-telefon.css */
+html.theme-bp .k-item { border-radius: 18px; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #191b15), #131410); border: 1px solid color-mix(in srgb, var(--tone, var(--m-accent)) 28%, rgba(255, 255, 255, .07)); }
+html.theme-bp .k-item-icon { border-radius: 12px; }
+html.theme-bp .k-item i { background: #0e100bb3; }
+html.theme-bp .m-pages .inf-pin:not(.is-point) { border-width: 1.5px; border-radius: 9px; }
+html.theme-bp .k-group > .m-label span { color: var(--m-sub); }
+html.theme-bp .k-tool { background: radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 70%), var(--m-bg); }
+html.theme-bp .k-head { border-bottom-color: color-mix(in srgb, var(--tone) 22%, var(--m-stroke)); }
+html.theme-bp .k-hero { border-radius: 20px; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 64%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone) 12%, #191b15), #131410); border: 1px solid color-mix(in srgb, var(--tone) 34%, rgba(255, 255, 255, .07)); }
+html.theme-bp .k-hero .k-item-icon { border-radius: 14px; }
+html.theme-bp .k-hero small { color: var(--m-sub); }
+html.theme-bp .k-hero i { border: 1px solid var(--m-stroke); border-radius: 99px; background: #0e100bb3; color: var(--m-sub); }
+html.theme-bp .k-switch { border-radius: 16px; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 62%), linear-gradient(160deg, #1c1e18, #131410); border-color: color-mix(in srgb, var(--tone) 22%, rgba(255, 255, 255, .07)); }
+html.theme-bp .k-body > .m-lead:first-child, html.theme-bp .k-body > .m-meta:first-child { color: var(--m-sub); }
 /* telefon/textura-telefon.css */
 html.theme-bp .live-summary { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #1f2317; }
 html.theme-bp .ticket { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 80% 15%, #628137, #303c1e 58%, #242c19); }
@@ -2013,6 +2029,30 @@ html.theme-bp .m-card.is-hero { background: url("../assets/textura.png") 0 0 / 1
 html.theme-bp .mx-top { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--m-accent) 24%, transparent), transparent 62%), linear-gradient(160deg, #191b15, #131410); }
 html.theme-bp .vs-gate-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #202616f2, #13160df5); }
 html.theme-bp .vs-gate-tabs { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #10130c; }
+html.theme-bp .k-item { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-surface); }
+html.theme-bp .k-guide { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-surface); }
+html.theme-bp .is-near .k-guide { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--tone) 24%, var(--m-surface)); }
+html.theme-bp .k-trace { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-surface); }
+html.theme-bp .k-scan { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #000; }
+html.theme-bp .k-replay { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #000; }
+html.theme-bp .k-item { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #191b15), #131410); }
+html.theme-bp .k-hero { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 64%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone) 12%, #191b15), #131410); }
+/* telefon/acasa-telefon.css */
+html.theme-bp .h-fest { color: var(--m-sub, #b3bba9); }
+html.theme-bp .h-clock { color: var(--m-text, #fff); }
+html.theme-bp .h-day { color: var(--m-sub, #b3bba9); }
+html.theme-bp .h-chip { border: 0; border-radius: 99px; background: color-mix(in srgb, var(--m-text, #fff) 9%, transparent); color: var(--m-text, #fff); }
+html.theme-bp .h-chip.is-live i { border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 4px #ff4d5e33; }
+html.theme-bp .h-app { border: 0; background: none; color: var(--m-text, #fff); }
+html.theme-bp .h-app-icon { border-radius: 34%; color: #fff; background: linear-gradient(155deg, color-mix(in srgb, var(--c) 82%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 78%, #000) 100%); box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 #ffffff40; }
+html.theme-bp .h-app-label { text-shadow: 0 1px 6px #0008; }
+html.theme-bp .h-dots i { border-radius: 50%; background: color-mix(in srgb, var(--m-text, #fff) 35%, transparent); }
+html.theme-bp .h-dots i.is-on { border-radius: 99px; background: var(--m-text, #fff); }
+html.theme-bp .h-down { border: 0; background: none; color: var(--m-sub, #b3bba9); }
+html.theme-bp .h-ios { border-radius: 16px; background: color-mix(in srgb, #ff8a00 16%, transparent); border: 1px solid color-mix(in srgb, #ff8a00 45%, transparent); color: var(--m-text, #fff); }
+html.theme-bp .h-ios button { border: 0; background: none; color: inherit; }
 /* harta/stage-view.css */
 html.theme-bp .stage-view-dialog { border: 1px solid #3d4d40; border-radius: 17px; background: #141a16; color: #eff5ed; box-shadow: 0 24px 80px #020503a6; }
 html.theme-bp .stage-view-dialog::backdrop { background: #050805bb; }

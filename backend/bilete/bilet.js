@@ -27,7 +27,7 @@ function renderTicketPage() {
           <span class="tk-face tk-front">
             <span class="tk-top"><span class="tk-brand">${pageEsc(fest.name)}</span><span class="tk-tag">BILET</span></span>
             <span class="tk-zone">${pageEsc(zones[state.ticket].name)}</span>
-            <span class="tk-meta"><span><small>Data</small>${pageEsc(mine?.when || "7–11 iulie 2027 · Day 0–Day 4")}</span><span><small>Locul</small>Costinești</span>
+            <span class="tk-meta"><span><small>Data</small>${pageEsc(mine?.when || festivalDates())}</span><span><small>Locul</small>Costinești</span>
               <span><small>Intrare</small>${pageEsc(ticket.entry)}</span><span><small>Titular</small>${pageEsc(mine?.holder || (typeof accountState!=="undefined" ? accountState.name : "") || "—")}</span></span>
             <span class="tk-bottom"><span class="tk-qr">${mine ? ticketQr(number) : ""}</span><span class="tk-number"><small>Nr. bilet</small>${number}</span></span>
             <span class="tk-holo" aria-hidden="true"></span>

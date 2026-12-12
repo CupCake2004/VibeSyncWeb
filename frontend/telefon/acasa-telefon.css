@@ -1,0 +1,32 @@
+/* Ecranul de start al telefonului (mobile.js → viewHome), ca pe un Samsung (One UI): sus widget-ul mare cu ora, apoi
+   aplicațiile pe pagini care se glisează stânga–dreapta, cu punctele de pagină; un scroll mai jos, Amintirile. */
+html.is-home { scroll-snap-type: y proximity; }
+.h-hero { min-height: calc(100svh - var(--m-top-h, 64px) - var(--m-tabs-h, 78px) - 34px); display: flex; flex-direction: column; gap: 14px; padding: 8px 0 6px; scroll-snap-align: start; }
+.h-widget { padding: 28px 6px 6px; display: grid; gap: 2px; }
+.h-fest { margin: 0; font-size: 14px; font-weight: 650; color: var(--m-sub, #b3bba9); letter-spacing: .01em; }
+.h-clock { margin: 0; font-size: clamp(76px, 25vw, 112px); line-height: .92; font-weight: 300; letter-spacing: -.06em; font-variant-numeric: tabular-nums; color: var(--m-text, #fff); }
+.h-day { margin: 4px 0 0; font-size: 16px; color: var(--m-sub, #b3bba9); }
+.h-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.h-chip { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 99px; padding: 8px 13px; font-size: 13.5px; font-weight: 600;
+  background: color-mix(in srgb, var(--m-text, #fff) 9%, transparent); color: var(--m-text, #fff); backdrop-filter: blur(10px); }
+.h-chip.is-live i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 4px #ff4d5e33; }
+.h-pager { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin-top: auto; }
+.h-pager::-webkit-scrollbar { display: none; }
+.h-page { scroll-snap-align: start; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; align-content: end; padding: 6px 2px; }
+.h-app { border: 0; background: none; padding: 0; display: grid; justify-items: center; gap: 7px; color: var(--m-text, #fff); -webkit-tap-highlight-color: transparent; }
+.h-app-icon { width: min(60px, 16vw); aspect-ratio: 1; border-radius: 34%; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--c) 82%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 78%, #000) 100%);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 #ffffff40; transition: transform .15s ease; }
+.h-app:active .h-app-icon { transform: scale(.9); }
+.h-app-label { font-size: 12px; font-weight: 550; text-align: center; line-height: 1.15; text-shadow: 0 1px 6px #0008; }
+.h-dots { display: flex; justify-content: center; gap: 7px; }
+.h-dots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--m-text, #fff) 35%, transparent); transition: width .2s, background .2s; }
+.h-dots i.is-on { width: 18px; border-radius: 99px; background: var(--m-text, #fff); }
+.h-down { align-self: center; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--m-sub, #b3bba9); font-size: 13px; font-weight: 600; padding: 8px 14px; animation: h-bob 2.4s ease-in-out infinite; }
+@keyframes h-bob { 50% { transform: translateY(4px); } }
+.h-mem { scroll-snap-align: start; padding-top: 10px; scroll-margin-top: var(--m-top-h, 64px); }
+@media (prefers-reduced-motion: reduce) { .h-down { animation: none; } html.is-home { scroll-snap-type: none; } }
+.h-ios { position: relative; display: grid; gap: 4px; padding: 12px 40px 12px 14px; border-radius: 16px; background: color-mix(in srgb, #ff8a00 16%, transparent); border: 1px solid color-mix(in srgb, #ff8a00 45%, transparent); font-size: 13.5px; color: var(--m-text, #fff); }
+.h-ios b { display: inline-flex; align-items: center; gap: 6px; }
+.h-ios svg { vertical-align: -2px; }
+.h-ios button { position: absolute; top: 8px; right: 8px; border: 0; background: none; color: inherit; padding: 6px; }

@@ -135,10 +135,17 @@ window.vsAuth = (() => {
        Prima dată contul se creează singur; rolul "organizer" se pune o singură dată din consolă, la users/<uid>. */
     let linkError = "";
     if (mode === "firebase" && seed.email) {
+      /* Firebase cere cel puțin 6 caractere (altfel: auth/weak-password). Parola scurtă a contului încorporat
+         (de ex. „admin”) se prelungește mereu la fel, așa că omul scrie tot parola lui, iar Firebase primește una validă. */
+      const fbPassword = password.length >= 6 ? password : "vibesync-" + password;
+      const { signInWithEmailAndPassword: enter, createUserWithEmailAndPassword: create } = firebase.auth;
+      const wrong = error => ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password", "auth/invalid-login-credentials"].includes(error.code);
       try {
-        const { user } = await firebase.auth.signInWithEmailAndPassword(firebase.a, seed.email, password)
-          .catch(error => error.code === "auth/invalid-credential" || error.code === "auth/user-not-found"
-            ? firebase.auth.createUserWithEmailAndPassword(firebase.a, seed.email, password) : Promise.reject(error));
+        /* 1. parola prelungită (cea de acum); 2. parola scrisă, dacă are 6+ caractere (un cont făcut înainte de prelungire);
+           3. contul nu există încă: îl facem, tot cu parola prelungită. */
+        const { user } = await enter(firebase.a, seed.email, fbPassword)
+          .catch(error => wrong(error) && fbPassword !== password && password.length >= 6 ? enter(firebase.a, seed.email, password) : Promise.reject(error))
+          .catch(error => wrong(error) ? create(firebase.a, seed.email, fbPassword) : Promise.reject(error));
         await profile(user, seed.name);
         const linked = { ...pub(seed), uid: user.uid, connected: true };
         session.clear();
@@ -192,6 +199,31 @@ window.vsAuth = (() => {
     emit(pub(account));
     return pub(account);
   }
+  /* Intrarea din fila „Organizator”: lasă să treacă doar un cont de organizator care chiar e conectat la Firebase.
+     Altfel iese imediat din cont și spune de ce, ca să nu rămână o sesiune pe jumătate (panoul ar arăta, dar nimic nu s-ar salva). */
+  async function signInOrganizer(login, password, options) {
+    let user = await signIn(login, password, options);
+    if (user.role !== "organizer" && mode === "firebase" && firebase?.a.currentUser) {
+      await syncRole(firebase.a.currentUser);   /* rolul din ORGANIZER_EMAILS poate veni abia acum */
+      user = api.user || user;
+    }
+    if (user.role !== "organizer") {
+      await signOut().catch(() => {});
+      const error = new Error("Contul acesta nu are drept de organizator. Intră din fila „Participant”.");
+      error.code = "vs/not-organizer";
+      throw error;
+    }
+    if (user.connected === false) {
+      await signOut().catch(() => {});
+      const error = new Error("Contul de organizator nu s-a putut conecta la Firebase, așa că schimbările nu s-ar salva."
+        + (user.linkError ? " (Firebase a răspuns: " + (messages[user.linkError] || user.linkError) + ")" : ""));
+      error.code = "vs/not-connected";
+      throw error;
+    }
+    return user;
+  }
+  api.signInOrganizer = signInOrganizer;
+
   async function signUp(name, email, password, { remember = true } = {}) {
     email = String(email).trim().toLowerCase();
     name = String(name).trim();

@@ -35,6 +35,14 @@ const cssUrl = path => `url('${new URL(path, document.baseURI).href}')`;
 /* Titlul și rândul de sub titlu ale fiecărei pagini a participantului: aceleași pe site (interfata.js, renderIntro)
    și pe telefon (telefon/mobile.js). Partea evidențiată e în <span> sau <em>. */
 const PAGE_EYEBROW = "Demo de festival · Costinești";
+/* Numele și zilele festivalului ales (Beach, Please! sau NIBIRU), din festivalModel: biletul nu mai scrie Beach, Please!
+   când e ales NIBIRU. Ex.: „7–11 iulie 2027 · Day 0–Day 4”. */
+function festivalDates() {
+  const days = festivalModel.days, first = days[0], last = days[days.length-1];
+  const month = first.date.split(" ")[1]===last.date.split(" ")[1];
+  return (month ? first.date.split(" ")[0]+"–"+last.date : first.date+" – "+last.date)+" "+festivalModel.year+" · "+first.label+"–"+last.label;
+}
+const festivalName = () => festivalModel.festival==="nibiru" ? "NIBIRU" : "Beach, Please!";
 function pageIntro(page) {
   const dayChip = `<span class="pg-day">${festivalModel.dayName().split(" · ").map((part, index)=>index ? `<em>${part}</em>` : `<b>${part}</b>`).join("")}</span>`;
   const stageCount = Object.keys(festivalModel.stages).length;
@@ -43,7 +51,7 @@ function pageIntro(page) {
   const pages = {
     map: ["Harta <em>festivalului</em>", "Alege o scenă sau pornește în tur."],
     program: ["Programul <span>festivalului</span>", `${dayChip}<span class="pg-day-meta">${stageCount} scene</span>`],
-    ticket: ["Biletul <span>meu</span>", "Beach, Please! · 7–11 iulie 2027 · Day 0–Day 4"],
+    ticket: ["Biletul <span>meu</span>", festivalName()+" · "+festivalDates()],
     memories: ["Harta <span>amintirilor</span>", ""],
     artists: [week ? week.heading : "Artiștii <span>festivalului</span>",
       week ? `<span class="pg-day"><b>${week.kind}</b><em>${week.range}</em></span><span class="pg-day-meta">${week.count} de artiști · ${stageCount} scene</span>` : ""],

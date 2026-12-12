@@ -159,11 +159,33 @@ const festivalModel = (() => {
     return {from,to,base:route.base,minutes:route.base+delay,delay,points:route.points};
   }
 
+  /* Programul live pus de organizator din pagina Organizator (Firestore, program/<festival>, backend/program/program-live.js):
+     pentru fiecare concert artistul, genul, scena, orele sau anularea; concertele noi au id-ul „x-…”. Se aplică peste
+     programul de bază, la toți (site, telefon, panou), înaintea modificărilor demo din browser (updates). */
+  let liveShows = {};
+  const SHOW_KEYS = ["name","genre","stage","start","end","cancelled","bio"];
+  function setLiveProgram(shows) {
+    const next = {};
+    for (const [id, item] of Object.entries(shows && typeof shows === "object" ? shows : {})) {
+      if (!item || typeof item !== "object" || !/^[\w-]{1,30}$/.test(id)) continue;
+      const clean = Object.fromEntries(SHOW_KEYS.filter(key => key in item).map(key => [key, key==="cancelled" ? Boolean(item[key]) : String(item[key]).slice(0, 300)]));
+      if (clean.stage && !stages[clean.stage]) delete clean.stage;
+      if (clean.start && !Number.isFinite(minutes(clean.start))) delete clean.start;
+      if (clean.end && !Number.isFinite(minutes(clean.end))) delete clean.end;
+      next[id] = clean;
+    }
+    liveShows = next;
+  }
+  const liveProgram = () => liveShows;
+
   /* live = concertul-surpriză trimis de organizator ({artist, stage, start, end, genre}) sau null. */
   function showsWith(updates = {}, live = null) {
     const statusOf = show => show.cancelled ? "cancelled" : show.end<=clock ? "finished" : show.start<=clock ? "live" : "upcoming";
-    const result = schedule.map(original=>{
-      const show = {...original,...updates[original.id]};
+    /* Concertele adăugate de organizator (id „x-…”), cu toate câmpurile puse. */
+    const added = Object.entries(liveShows).filter(([id, item]) => id.startsWith("x-") && item.name && stages[item.stage] && item.start && item.end && item.start<item.end)
+      .map(([id, item]) => ({ id, genre:"", bio:"", saves:0, ...item, added:true }));
+    const result = [...schedule, ...added].map(original=>{
+      const show = {...original,...(original.added ? {} : liveShows[original.id]),...updates[original.id]};
       const status = show.cancelled ? "cancelled" : show.end<=clock ? "finished" : show.start<=clock ? "live"
         : show.start>original.start ? "late" : show.start!==original.start || show.stage!==original.stage ? "moved" : "upcoming";
       return {...show,status};
@@ -262,7 +284,7 @@ const festivalModel = (() => {
     return day.label+" · "+day.weekday+", "+day.date+(withYear ? " "+year : "");
   };
 
-  return {clock,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,routeBetween,showsWith,describeProposal,alternativeFor,days,today,year,dayName};
+  return {clock,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,routeBetween,showsWith,setLiveProgram,liveProgram,describeProposal,alternativeFor,days,today,year,dayName};
 })();
 
 if (typeof module!=="undefined") module.exports = festivalModel;

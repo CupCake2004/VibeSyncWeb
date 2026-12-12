@@ -256,6 +256,7 @@ async function fulfill(ctx, stripe, session) {
       order = { ...base, festival: q.festival, festivalName: q.festivalName, tier: q.tier, tierName: q.tierName, kind: "tickets",
         mode: q.mode, day: q.day, qty: q.qty, when: q.when, rate: q.rate ? RATES : 1, total: q.total, holder, tickets: ids,
         what: `${q.tierName} · ${q.festivalName} · ${q.kind} × ${q.qty}`, limited: !q.rate };
+      tx.set(ctx.db.doc(`passes/${uid}`), { festivals: [q.festival], tickets: ids.length, at: ctx.ts(ctx.now()) }, { merge: true });
       ids.forEach((id, index) => tx.create(ctx.db.doc(`tickets/${id}`), { uid, order: base.number, session: session.id,
         festival: q.festival, festivalName: q.festivalName, tier: q.tier, tierName: q.tierName, zone: ZONE_OF[q.tier] || "",
         kind: q.kind, mode: q.mode, day: q.day, when: q.when, holder: index === 0 ? holder : "", createdAt: ctx.fv.serverTimestamp() }));
@@ -319,6 +320,13 @@ async function installments(ctx, stripe, order, ref) {
   return { paidCount, next: subscription.status === "active" && paidCount < RATES && end ? end * 1000 : null, status: subscription.status };
 }
 
+/* passes/<uid>: există doar cât contul are cel puțin un bilet (îl citesc regulile feed-ului Amintiri). */
+async function syncPass(ctx, uid, tickets) {
+  const ref = ctx.db.doc(`passes/${uid}`);
+  if (!tickets.length) return ref.delete();
+  return ref.set({ festivals: [...new Set(tickets.map(ticket => ticket.festival).filter(Boolean))], tickets: tickets.length, at: ctx.ts(ctx.now()) });
+}
+
 async function myAccount(ctx, stripe, auth) {
   const who = caller(auth);
   let pending = 0;
@@ -345,6 +353,8 @@ async function myAccount(ctx, stripe, auth) {
       zone: ticket.zone, kind: ticket.kind, when: ticket.when, holder: ticket.holder || "", order: ticket.order, bought: toMs(ticket.createdAt) };
   });
   const wallet = walletSnap.exists ? walletSnap.data() : { balance: 0, history: [] };
+  /* Permisul pentru feed-ul Amintiri (firestore.rules → passes, memories): cine are bilet îl primește, cine nu mai are îl pierde. */
+  await syncPass(ctx, who.uid, tickets).catch(error => console.error("Permisul pentru feed nu s-a putut scrie", error.message));
   return {
     tickets: tickets.sort((a, b) => a.bought - b.bought),
     orders: orders.sort((a, b) => b.at - a.at),

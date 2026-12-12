@@ -20,6 +20,7 @@ window.vsPhoneCamera = ctx => {
 
   /* ---------- deschis / închis ---------- */
   function open({ momentId = "", stage = "main", restore = false, error = "", back = "", front = "", caption = "" } = {}) {
+    window.vsModeration?.warm();   /* filtrul de nuditate se încarcă cât faci poza, ca verificarea la postare să fie rapidă */
     close();
     cam = { momentId, stage, phase: restore ? "captured" : "live", first: "back", big: "back",
       back: restore ? back : "", front: restore ? front : "", caption: restore ? caption : "", flash: false,

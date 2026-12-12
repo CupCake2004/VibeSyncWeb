@@ -24,7 +24,7 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
   const ROLE = "vibesync-role";
   const phone = matchMedia("(max-width: 820px)");
   const here = /mobile\.html$/.test(location.pathname) ? "mobile.html" : "index.html";
-  let gate = null, tab = "in", busy = false, why = "", then = null;
+  let gate = null, tab = "in", who = "participant", busy = false, why = "", then = null;
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const remember = user => {
@@ -57,21 +57,26 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
     setTimeout(() => old.remove(), 450);
   }
 
+  /* Două uși separate: Participant (Am cont / Cont nou) și Organizator (doar intrare, direct în panoul de administrare). */
   function form() {
-    const up = tab === "up";
+    const org = who === "organizer";
+    const up = !org && tab === "up";
     return `
-      <div class="vs-gate-tabs" role="tablist">${[["in","Am cont"],["up","Cont nou"]].map(([id, label]) =>
-        `<button type="button" role="tab" data-gate-tab="${id}" aria-selected="${id === tab}">${label}</button>`).join("")}</div>
+      <div class="vs-gate-tabs vs-gate-who" role="tablist" aria-label="Tipul contului">${[["participant","Participant"],["organizer","Organizator"]].map(([id, label]) =>
+        `<button type="button" role="tab" data-gate-who="${id}" aria-selected="${id === who}">${label}</button>`).join("")}</div>
+      ${org ? "" : `<div class="vs-gate-tabs" role="tablist">${[["in","Am cont"],["up","Cont nou"]].map(([id, label]) =>
+        `<button type="button" role="tab" data-gate-tab="${id}" aria-selected="${id === tab}">${label}</button>`).join("")}</div>`}
       <form class="vs-gate-form" novalidate>
         ${up ? '<label>Nume<input name="name" type="text" autocomplete="name" required></label>' : ""}
-        <label>${up ? "E-mail" : "E-mail sau utilizator"}<input name="email" type="${up ? "email" : "text"}" autocomplete="${up ? "email" : "username"}" autocapitalize="none" spellcheck="false" required></label>
+        <label>${up ? "E-mail" : org ? "Utilizator sau e-mail de organizator" : "E-mail sau utilizator"}<input name="email" type="${up ? "email" : "text"}" autocomplete="${up ? "email" : "username"}" autocapitalize="none" spellcheck="false" required></label>
         <label>Parolă<input name="password" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" required></label>
         ${window.vsRememberBox(auth)}
         <p class="vs-gate-error" role="alert" hidden></p>
-        <button type="submit" class="vs-gate-submit">${up ? "Creează contul" : "Intră"}</button>
+        <button type="submit" class="vs-gate-submit">${up ? "Creează contul" : org ? "Intră în panoul organizatorului" : "Intră"}</button>
       </form>
-      <p class="vs-gate-note">${up ? "Contul nou este de participant. Conturile de organizator le activează echipa festivalului."
-        : "Organizatorii intră cu contul primit de la echipă și ajung direct în panoul de administrare."}</p>`;
+      <p class="vs-gate-note">${org ? "Doar pentru echipa festivalului: intri cu contul primit și ajungi direct în panoul de administrare."
+        : up ? "Contul nou este de participant. Conturile de organizator le activează echipa festivalului."
+        : "Ești organizator? Alege fila „Organizator” de sus."}</p>`;
   }
 
   function show(loading = false) {
@@ -103,6 +108,8 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
 
   function onClick(event) {
     if (event.target.closest("[data-gate-close]") && !busy) { then = null; return hide(); }
+    const door = event.target.closest("[data-gate-who]");
+    if (door && !busy) { who = door.dataset.gateWho; tab = "in"; return show(); }
     const button = event.target.closest("[data-gate-tab]");
     if (!button || busy) return;
     tab = button.dataset.gateTab;
@@ -120,7 +127,9 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
     submit.textContent = "Se verifică…";
     try {
       const keep = { remember: !formEl.elements.remember || formEl.elements.remember.checked };
-      const user = tab === "in"
+      const user = who === "organizer"
+        ? await auth.signInOrganizer(data.get("email"), data.get("password"), keep)
+        : tab === "in"
         ? await auth.signIn(data.get("email"), data.get("password"), keep)
         : await auth.signUp(data.get("name"), data.get("email"), data.get("password"), keep);
       busy = false;
@@ -130,7 +139,7 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
       error.innerHTML = esc(problem.message || "Nu a mers. Încearcă din nou.");
       error.hidden = false;
       submit.disabled = false;
-      submit.textContent = tab === "in" ? "Intră" : "Creează contul";
+      submit.textContent = who === "organizer" ? "Intră în panoul organizatorului" : tab === "in" ? "Intră" : "Creează contul";
     }
   }
 
@@ -140,6 +149,7 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
     why = reason || "Pentru asta ai nevoie de un cont VibeSync.";
     then = next || null;
     tab = "in";
+    who = "participant";
     show();
   };
   document.addEventListener("keydown", event => {

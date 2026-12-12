@@ -46,7 +46,7 @@ window.vsApi = (() => {
       const { onSnapshot } = fb.store;
       /* Așteaptă datele de la Firebase; dacă nu vin în 6 secunde, merge mai departe cu ce e în memoria telefonului. */
       setTimeout(resolve, 6000);
-      onSnapshot(buildQuery(), { includeMetadataChanges: true }, snapshot => {
+      entry.stop = onSnapshot(buildQuery(), { includeMetadataChanges: true }, snapshot => {
         entry.docs = snapshot.docs.map(item => ({ id: item.id, ...item.data({ serverTimestamps: "estimate" }) }));
         entry.offline = snapshot.metadata.fromCache;
         entry.error = null;
@@ -60,6 +60,12 @@ window.vsApi = (() => {
       });
     });
     return entry.ready;
+  }
+
+  /* Oprește ascultătorul unei colecții (de exemplu când se schimbă cine poate citi feed-ul): următorul watch() pornește altul. */
+  function unwatch(name) {
+    try { live[name]?.stop?.(); } catch {}
+    delete live[name];
   }
 
   /* ---------------- Cloud Functions ----------------
@@ -118,7 +124,7 @@ window.vsApi = (() => {
 
   /* Ce primesc modulele: conexiunea Firebase (după start), ascultătorii live și ajutoarele de răspuns. */
   const routes = {};
-  const lib = { get fb() { return fb; }, get storage() { return storage; }, start, getStorage, watch, live, model,
+  const lib = { get fb() { return fb; }, get storage() { return storage; }, start, getStorage, watch, unwatch, live, model,
     reply, failure, iso, ms, clean, randomId, call, server };
 
   /* ---------------- Rutare ---------------- */

@@ -1,0 +1,80 @@
+/* Așezarea paginilor din „Mai multe” pe telefon (și în aplicația Android), ca în Contul meu: carduri-pătrat pe două
+   coloane, cu iconița sus, nuanța culorii lor din colț și textura (grăunțele vin din textura-telefon.css, generată).
+   Se încarcă după trusa.css și înainte de textura-telefon.css / tema-verde-telefon.css, ca generatoarele să le vadă. */
+
+/* ---------- Mai multe: trei grupe, cu titlu ---------- */
+.m-more-group { display: grid; gap: 10px; }
+.m-more-group + .m-more-group { margin-top: 6px; }
+.m-more-group > .m-label { margin: 4px 2px 0; }
+.m-more-tiles.is-single { grid-template-columns: 1fr; }
+.m-more-tiles.is-single .m-tile { min-height: 0; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.m-more-tiles.is-single .m-tile-icon { grid-row: span 2; margin: 0; }
+
+/* ---------- Trusa de festival: aceleași carduri ca în Cont ---------- */
+.k-group { gap: 10px; }
+.k-group + .k-group { margin-top: 8px; }
+.k-list { grid-template-columns: 1fr 1fr; gap: 10px; }
+.k-item {
+  position: relative; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 8px;
+  min-height: 140px; padding: 14px; border-radius: 18px;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #17151b), #111014);
+  border: 1px solid color-mix(in srgb, var(--tone, var(--m-accent)) 28%, rgba(255, 255, 255, .07));
+}
+.k-item-icon { width: 40px; height: 40px; border-radius: 12px; }
+.k-item b { font-size: 14.5px; line-height: 1.2; }
+.k-item small { font-size: 12px; }
+/* „fără semnal” / „Android”: eticheta mică stă în colț, nu mai împinge textul. */
+.k-item i { position: absolute; top: 12px; right: 12px; padding: 2px 7px; font-size: 10px; background: #0d0b10b3; }
+
+/* ---------- rânduri de alegeri: un singur rând care se derulează, nu trei rânduri rupte ---------- */
+.m-pages :is(.inf-chips, .faq-topics), .m-chips {
+  display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  margin-inline: -16px; padding: 2px 16px 4px; scrollbar-width: none;
+  contain: inline-size; min-width: 0; /* lățimea rândului nu mai lărgește pagina */
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 24px), transparent);
+}
+.m-pages :is(.inf-chips, .faq-topics)::-webkit-scrollbar, .m-chips::-webkit-scrollbar { display: none; }
+.m-pages :is(.inf-chips, .faq-topics) > *, .m-chips > * { flex: none; scroll-snap-align: start; white-space: nowrap; }
+
+/* Zilele festivalului (Day 0 – Day 4 sau serile NIBIRU): toate pe un rând, fără o zi rămasă singură dedesubt. */
+.m-pages .wk-days { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; contain: inline-size; min-width: 0; }
+.m-pages .wk-days > button { min-height: 54px; padding: 8px 4px; text-align: center; }
+.m-pages .wk-days > button :is(b, span) { font-size: 12px; }
+
+/* Ghidul: pe ecranul îngust, pinii parcărilor (P1–P4) erau prea mari și se suprapuneau. */
+.m-pages .inf-pin:not(.is-point) { min-width: 28px; height: 28px; padding: 0 5px; border-width: 1.5px; border-radius: 9px; font-size: 11.5px; }
+/* Scenele ocupă tot rândul (altfel, ca rând derulabil, s-ar strânge lângă „Toate genurile”). */
+.m-pages .wk-filters > .inf-chips { flex: 1 0 calc(100% + 32px); }
+/* „Azi” stă sub dată, nu peste „Day 4”. */
+.m-pages .wk-days > button i { position: static; display: inline-block; margin-top: 3px; padding: 1px 5px; font-size: 9.5px; }
+
+/* ---------- Trusa: grupele și ecranul fiecărei unelte ---------- */
+.k-group > .m-label span { margin-left: 4px; color: var(--m-sub); opacity: .7; }
+/* O unealtă rămasă singură pe ultimul rând ia tot rândul, culcată (iconița în stânga). */
+.k-list > .k-item:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 12px; padding-right: 92px; }
+
+/* Ecranul uneltei: o nuanță a culorii ei sus, cardul ei, apoi conținutul. Se derulează tot, nu doar conținutul. */
+.k-tool { background: radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 70%), var(--m-bg); }
+.k-head { border-bottom-color: color-mix(in srgb, var(--tone) 22%, var(--m-stroke)); }
+.k-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.k-scroll > .k-body { overflow: visible; padding-top: 14px; }
+.k-hero {
+  position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 14px;
+  margin: 16px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); padding: 16px; border-radius: 20px;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 64%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone) 12%, #17151b), #111014);
+  border: 1px solid color-mix(in srgb, var(--tone) 34%, rgba(255, 255, 255, .07));
+}
+.k-hero .k-item-icon { width: 48px; height: 48px; border-radius: 14px; }
+.k-hero b { display: block; font-size: 18px; letter-spacing: -.01em; }
+.k-hero small { display: block; margin-top: 3px; color: var(--m-sub); font-size: 13px; line-height: 1.4; }
+.k-hero i { position: absolute; top: 10px; right: 10px; padding: 2px 7px; border: 1px solid var(--m-stroke); border-radius: 99px; background: #0d0b10b3; color: var(--m-sub); font: 600 10px/1.3 "Inter", system-ui, sans-serif; }
+.k-hero:has(i) { padding-top: 26px; }
+/* Comutatoarele și câmpurile, carduri în culoarea uneltei, nu gri plat. */
+.k-switch {
+  border-radius: 16px;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 62%), linear-gradient(160deg, #1a181e, #111014);
+  border-color: color-mix(in srgb, var(--tone) 22%, rgba(255, 255, 255, .07));
+}
+.k-body > .m-lead:first-child, .k-body > .m-meta:first-child { margin: 0; color: var(--m-sub); font-size: 14px; line-height: 1.5; }

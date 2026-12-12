@@ -711,7 +711,7 @@ vsLang.patterns({
 vsLang.add({
   "Alte repere": "Other landmarks", "Arhiva festivalului": "Festival archive", "Scene cu arhivă": "Stages with an archive",
   "Harta festivalului de sus": "The festival map from above", "Trage pentru a deplasa": "Drag to move", "Gara Costinești": "Costinești station",
-  "7–11 iulie 2027, la Nibiru, Costinești, România": "7–11 July 2027, at Nibiru, Costinești, Romania",
+  "7–11 iulie 2027, la NIBIRU, Costinești, România": "7–11 July 2027, at NIBIRU, Costinești, Romania",
   "Ieși la Costinești și urmează indicatoarele VibeSync spre parcările P1–P4": "Exit at Costinești and follow the VibeSync signs to car parks P1–P4",
   "Trenurile de vară opresc în gara Costinești.": "Summer trains stop at Costinești station.",
   "Dance și remixuri la pupitru, cu show de lumini pe scena principală.": "Dance and remixes on the decks, with a light show on the main stage.",
@@ -988,7 +988,7 @@ vsLang.add({
   /* Ghid: transport */
   "Transport": "Transport", "Constanța Gară": "Constanța station", "Aeroport OTP": "OTP airport", "Shuttle Aeroport Otopeni": "Otopeni airport shuttle",
   "Terminal Festival": "Festival terminal", "Plecări fixe": "Fixed departures", "Următoarele plecări": "Next departures", "Nu mai sunt plecări azi": "No more departures today",
-  "Întoarcere": "Return", "Parcare dedicată": "Dedicated parking", "Parcare păzită": "Guarded parking", "Cum ajungi la Nibiru": "Getting to Nibiru",
+  "Întoarcere": "Return", "Parcare dedicată": "Dedicated parking", "Parcare păzită": "Guarded parking", "Cum ajungi la NIBIRU": "Getting to NIBIRU",
   "Autobuze noi spre Mangalia și Olimp": "New buses to Mangalia and Olimp",
   "Am adăugat linia L2, care pleacă din 25 în 25 de minute și circulă toată noaptea.": "We've added line L2, which leaves every 25 minutes and runs all night.",
   "Programul e în Ghid, la Program autobuze.": "The timetable is in Guide, under Bus timetable.",
@@ -1148,7 +1148,7 @@ vsLang.patterns({
   "Numele de pe celelalte {n} bilete le adaugi din Contul meu, gratuit în 7 zile": "You add the names on the other {n} tickets from My account, free for 7 days",
   "Din {n} în {m} min": "Every {m} min", "până la {t}, din {n} în {m} min": "until {t}, every {m} min", "retur zilnic la {t} și {t2}": "daily return at {t} and {t2}",
   "răspuns în ≈ {n} min": "reply in ≈ {n} min", "răspuns în {n} h": "reply in {n} h", "răspuns în {n} zile": "reply in {n} days",
-  "{x} la NIBIRU": "{x} at NIBIRU", "© {n} Nibiru": "© {n} Nibiru",
+  "{x} la NIBIRU": "{x} at NIBIRU", "© {n} NIBIRU": "© {n} NIBIRU",
   "{x}, pe machetă": "{x}, on the model",
   "{n} mai {m}": "{n} May {m}",
   "{n} au postat, restul au reacționat sau comentat": "{n} posted, the rest reacted or commented", "{n} la Momentul VibeSync": "{n} at the VibeSync Moment",
@@ -1200,6 +1200,58 @@ vsLang.patterns({
   "La {t}, cei mai mulți oameni sunt la {x}": "At {t}, most people are at {x}", "până la {t}": "until {t}", "Cântă {x}": "Now playing: {x}", "1 punct = {n} de oameni": "1 dot = {n} people", "Pericol la {x}": "Danger at {x}", "{x} și la {y}": "{x} and at {y}", "Niciun pericol la {t}, dar e înghesuială la {x}": "No danger at {t}, but it's packed at {x}", "La {t} e loc peste tot": "At {t} there's room everywhere", "{n} oameni pe metru pătrat": "{n} people per square metre", "la {t}": "at {t}",
   "Scenele se golesc în {x}": "The stages empty in {x}", "Atmosferă {n} din 100, de la {x}": "Atmosphere {n} out of 100, from {x}", "{n} de minute": "{n} minutes", "{n} minute": "{n} minutes", "{n} minut": "{n} minute", "incident lângă {x}": "incident near {x}", "Incident lângă {x}": "Incident near {x}", "{n} de oameni": "{n} people", "pleacă de la {x}": "starts from {x}", "{n} telefoane din jur": "{n} phones nearby", "găsesc locul cu o eroare de {n} m, în simulare": "find the place within {n} m, in simulation", "{n} locuri rămân fără drum liber": "{n} places have no free route",
   "{n} unelte: busolă, show de lumini, nota comună": "{n} tools: compass, light show, shared bill", "Măsoară la {x}": "Measure at {x}", "Ai ajuns: {x}": "You're there: {x}", "Baterie {n}%": "Battery {n}%", "Drumul la {x}": "Way to {x}", "În grup: {x}": "In the group: {x}", "a plătit {x}": "paid by {x}", "pentru {x}": "for {x}", "energie {n} din 100": "energy {n} of 100", "Legat cu {n} telefoane": "Connected to {n} phones", "Legat cu {n} telefon": "Connected to {n} phone",
+});
+
+/* ---------- telefon: Mai multe, Cont, Trusa, login separat pentru organizator, Festival Intelligence ---------- */
+vsLang.headings({
+  "Mai multe": "Everything <span>else</span>", "Concert-surpriză": "Surprise <span>show</span>", "Cozi acum": "Queues <span>now</span>",
+  "Gașca mea": "My <span>squad</span>", "Trusa de festival": "Festival <span>toolkit</span>", "Jurnal GPS": "GPS <span>journal</span>",
+});
+vsLang.add({
+  "Orientare și grijă": "Finding your way", "Muzică și show": "Music and show", "Cu gașca": "With your squad",
+  /* în uneltele Trusei */
+  "Apasă „Sunt aici” pe hartă la fiecare scenă, sau pornește Energia ta.": "Tap \"I'm here\" on the map at each stage, or turn on Your energy.",
+  "Lista se face singură.": "The list builds itself.", "Cel mai bine se aude": "Where it sounds best",
+  "Microfonul prinde fiecare bătaie": "The microphone catches every beat", "ecranul, lanterna și vibrația merg pe ritm.": "the screen, flashlight and vibration follow the rhythm.",
+  "Niciun obiect găsit acum.": "No items found right now.", "Poate greși": "It can be wrong", "Rămân pe telefonul tău": "They stay on your phone",
+  "nu se urcă nicăieri.": "nothing is uploaded.", "Telefonul recunoaște o cădere": "Your phone recognizes a fall",
+  "plutire scurtă, izbitură, apoi nemișcare.": "a short free fall, an impact, then no movement.",
+  "un telefon scăpat pe jos seamănă cu o cădere, iar o leșinare lentă nu se vede.": "a dropped phone looks like a fall, and a slow faint doesn't show up.",
+  "Scrie cine a plătit, iar la final vezi cine cui dă, cu cât mai puține transferuri.": "Write down who paid, and at the end see who owes whom, with as few transfers as possible.",
+  "Cu prietenii": "With friends", "Pe telefon": "On your phone", "Cont": "Account", "Biletul meu": "My ticket",
+  "Codul QR de intrare": "Your entry QR code", "Schimbări, remindere": "Changes, reminders", "Fără cont": "No account",
+  "Niciunul anunțat acum": "None announced yet", "Cum ajungi, camping, siguranță, întrebări": "Getting there, camping, safety, questions",
+  "Intră în cont sau fă-ți unul nou": "Sign in or create an account", "Intră în cont sau fă-ți unul nou.": "Sign in or create an account.",
+  "Contul meu: biletele, comenzile și ratele, brățara cashless și notificările tale.": "My account: your tickets, orders and instalments, cashless wristband and alerts.",
+  "biletele, comenzile și ratele, brățara cashless și notificările tale": "your tickets, orders and instalments, cashless wristband and alerts",
+  "Demo de festival": "Festival demo", "Demo de festival · Costinești": "Festival demo · Costinești", "artiști, ghid, gașca, cozi": "artists, guide, squad, queues",
+  "Day 0": "Day 0", "Day 1": "Day 1", "Day 2": "Day 2", "Day 3": "Day 3", "Day 4": "Day 4", "Android": "Android", "GPS": "GPS", "SOS": "SOS",
+  "Scoate din planul tău": "Remove from your plan",
+  /* login: ușa Participant / Organizator */
+  "Tipul contului": "Account type", "Utilizator sau e-mail de organizator": "Organizer username or email", "Utilizator sau email de organizator": "Organizer username or email",
+  "Intră în panoul organizatorului": "Open the organizer dashboard", "Intră în panou": "Open the dashboard",
+  "Doar pentru echipa festivalului: intri cu contul primit și ajungi direct în panoul de administrare.": "Festival team only: sign in with the account you were given and go straight to the admin dashboard.",
+  "Ești organizator? Alege fila „Organizator” de sus.": "Are you an organizer? Pick the \"Organizer\" tab at the top.",
+  "Contul acesta nu are drept de organizator. Intră din fila „Participant”.": "This account isn't an organizer. Sign in from the \"Attendee\" tab.",
+  "Contul de organizator nu s-a putut conecta la Firebase, așa că schimbările nu s-ar salva.": "The organizer account couldn't connect to Firebase, so changes wouldn't be saved.",
+  /* Festival Intelligence (aglomerația) */
+  "Aglomerat": "Crowded", "Liber": "Free", "Risc de blocaj": "Crush risk", "Riscul": "Risk", "Stare": "Status", "Coada": "Queue",
+  "Unde e mai liber": "Where it's emptier", "Peste 15 minute": "In 15 minutes", "Oameni/m²": "People/m²", "Cum se calculează": "How it's calculated",
+  "acum și peste 15 minute": "now and in 15 minutes",
+  "Nu se folosește pentru decizii medicale sau de siguranță.": "Not used for medical or safety decisions.",
+  "Organizatorul poate trimite o ofertă Happy Hour.": "The organizer can send a Happy Hour offer.",
+  "Legea lui Little, T = oamenii din rând împărțiți la câți sunt serviți pe minut.": "Little's law: T = people in line divided by how many are served per minute.",
+  "verde sub 2 oameni/m², galben de la 2, roșu de la 4,5.": "green under 2 people/m², yellow from 2, red from 4.5.",
+  "Acum nu trimite niciun telefon mișcare sau sunet, deci contează doar densitatea.": "Right now no phone is sending motion or sound, so only density counts.",
+  "(L − 60)/45) × 100, unde ρ = oameni pe m², σ = cât de tare se mișcă telefoanele, L = decibelii.": "(L − 60)/45) × 100, where ρ = people per m², σ = how much the phones move, L = decibels.",
+});
+vsLang.patterns({
+  "Ocuparea de {n}% înseamnă {n2} oameni/m²": "{n}% occupancy means {n2} people/m²",
+  "Prognoza simulează {n} de oameni virtuali": "The forecast simulates {n} virtual people",
+  "{n} zone cu risc de blocaj, {n2} aglomerată": "{n} areas at crush risk, {n2} crowded",
+  "{n} zone cu risc de blocaj, {n2} aglomerate": "{n} areas at crush risk, {n2} crowded",
+  "Peste 15 minute: {n}/100": "In 15 minutes: {n}/100",
+  "Public {loc}, cu {n} puncte sub {zona}": "{loc} crowd, {n} points below {zona}",
 });
 
 }

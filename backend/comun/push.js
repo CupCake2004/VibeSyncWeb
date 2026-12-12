@@ -104,7 +104,9 @@ window.vsPush = (() => {
     try {
       const { getToken, messaging, registration } = await start();
       step = "tokenul de la Firebase";
-      const token = await getToken(messaging, { vapidKey: config().messagingVapidKey, serviceWorkerRegistration: registration });
+      /* Pe iPhone, prima cerere de token pică des („AbortError: push service error”) cât abonamentul se face: încă o dată. */
+      const ask = () => getToken(messaging, { vapidKey: config().messagingVapidKey, serviceWorkerRegistration: registration });
+      const token = await ask().catch(async error => { await new Promise(resolve => setTimeout(resolve, 1500)); return ask().catch(() => { throw error; }); });
       if (!token) return fail("Firebase nu a dat niciun token");
       step = "trimiterea tokenului la server";
       await window.vsApi.lib.call("registerPush", { token, platform: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "mobile" : "desktop" });
@@ -147,5 +149,32 @@ window.vsPush = (() => {
     try { navigator.serviceWorker.startMessages(); } catch {}
   }
 
-  return { supported, enable, disable, blocked, notify, lastError: () => lastError };
+  return { supported, enable, disable, blocked, notify, lastError: () => lastError, iOS, standalone };
 })();
+
+/* Alerta din pagină, pentru când notificarea de sistem nu se poate arăta (iPhone în Safari, fără aplicația de pe ecranul
+   principal; voie refuzată): un banner mare sus, cu vibrație și sunet scurt, care stă până îl închizi. */
+window.vsInAppAlert = ({ title, body = "", action = "", go = null } = {}) => {
+  if (!title || typeof document === "undefined") return;
+  document.querySelector(".vs-inapp")?.remove();
+  const box = document.createElement("div");
+  box.className = "vs-inapp"; box.setAttribute("role", "alert");
+  box.innerHTML = `<b></b><span></span><div>${action ? '<button type="button" data-go></button>' : ""}<button type="button" data-close>Închide</button></div>`;
+  box.querySelector("b").textContent = title; box.querySelector("span").textContent = body;
+  if (action) box.querySelector("[data-go]").textContent = action;
+  box.addEventListener("click", event => {
+    if (event.target.closest("[data-go]")) { go?.(); box.remove(); }
+    if (event.target.closest("[data-close]")) box.remove();
+  });
+  Object.assign(box.style, { position: "fixed", left: "12px", right: "12px", top: "calc(env(safe-area-inset-top, 0px) + 10px)", zIndex: "9999",
+    background: "#ff3b4e", color: "#fff", borderRadius: "18px", padding: "14px 16px", display: "grid", gap: "4px", boxShadow: "0 12px 40px #000b",
+    font: "15px/1.35 system-ui, -apple-system, sans-serif" });
+  box.querySelectorAll("button").forEach(button => Object.assign(button.style, { marginTop: "8px", marginRight: "8px", border: "0", borderRadius: "10px",
+    padding: "8px 12px", fontWeight: "700", background: button.hasAttribute("data-go") ? "#fff" : "#ffffff33", color: button.hasAttribute("data-go") ? "#b0001a" : "#fff" }));
+  document.body.append(box);
+  try { navigator.vibrate?.([250, 120, 250]); } catch {}
+  try {
+    const audio = new (window.AudioContext || window.webkitAudioContext)(), osc = audio.createOscillator(), gain = audio.createGain();
+    osc.frequency.value = 988; gain.gain.value = .15; osc.connect(gain).connect(audio.destination); osc.start(); osc.stop(audio.currentTime + .25);
+  } catch {}
+};

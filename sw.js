@@ -2,8 +2,9 @@
 
 /* Cache numai pentru interfață și resurse statice. Cererile SOS/Firestore nu sunt interceptate.
    Firebase Messaging are propriul service worker și propriul scope. */
-const VERSION = "vibesync-shell-v1";
-const PAGES = ["/frontend/index.html", "/frontend/mobile.html", "/frontend/organizator.html"];
+/* Schimbă versiunea la fiecare lansare: telefoanele și browserele șterg atunci cache-ul vechi (hărți, pagini, scripturi). */
+const VERSION = "vibesync-shell-v3";
+const PAGES = ["/frontend/index.html", "/frontend/mobile.html", "/frontend/organizator.html", "/frontend/sos-live.html", "/frontend/staff.html"];
 const MAPS = ["/frontend/assets/macheta-bp/img/master.webp", "/frontend/assets/macheta/img/master.webp",
   "/frontend/assets/app/icon-192.png", "/frontend/assets/app/icon-512.png"];
 const SDK = "https://www.gstatic.com/firebasejs/11.0.2/";
@@ -53,6 +54,8 @@ function pageFor(path) {
   if (path === "/" || path === "/index.html") return PAGES[0];
   if (path === "/mobile.html") return PAGES[1];
   if (path === "/organizator.html") return PAGES[2];
+  if (path === "/sos-live.html") return PAGES[3];
+  if (path === "/staff.html" || path === "/staff") return PAGES[4];
   return PAGES.includes(path) ? path : null;
 }
 async function networkFirst(request, key, timeout = 3500) {
@@ -78,8 +81,6 @@ self.addEventListener("fetch", event => {
   if (page && page !== url.pathname) return event.respondWith(Response.redirect(new URL(page + url.search, url.origin).href, 302));
   if (page) return event.respondWith(networkFirst(request, new URL(page, url.origin).href));
   if (isStatic(url) || isSDK(url)) return event.respondWith(networkFirst(request, url.href));
-  if (url.origin === self.location.origin && MAPS.includes(url.pathname)) return event.respondWith((async () => {
-    const cache = await caches.open(VERSION);
-    return (await cache.match(url.href)) || networkFirst(request, url.href);
-  })());
+  /* Hărțile: tot întâi din rețea (altfel o machetă înlocuită rămânea veche pentru totdeauna), din cache doar offline. */
+  if (url.origin === self.location.origin && MAPS.includes(url.pathname)) return event.respondWith(networkFirst(request, url.href, 6000));
 });

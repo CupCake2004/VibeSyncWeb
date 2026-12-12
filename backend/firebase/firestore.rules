@@ -11,8 +11,21 @@ service cloud.firestore {
         || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "organizer"));
     }
+    // Staff-ul de pe teren (voluntari): un cont care a intrat cu codul echipei dat de organizator (staff/<uid>).
+    // Organizatorul e și el „staff”, ca să vadă tot ce vede echipa.
+    function isStaff() {
+      return signedIn() && (exists(/databases/$(database)/documents/staff/$(request.auth.uid)) || isOrganizer());
+    }
+    // Biletul: passes/<uid> îl pune serverul când contul are un bilet plătit (plata.js). Doar cu el se vede feed-ul Amintiri.
+    function hasPass() {
+      return signedIn() && (exists(/databases/$(database)/documents/passes/$(request.auth.uid)) || isOrganizer());
+    }
     function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function text(value, max) { return value is string && value.size() <= max; }
+    // Feed prietenos: comentariile cu înjurături sau jigniri nu trec (aceeași listă ca backend/amintiri/moderare.js).
+    function cleanText(value) {
+      return !value.lower().matches('.*(pul[aăe]|pizd|muie|futu|fute|cur[vw]|ta[cț]a|morții|mortii|sugi|labagi|bulang|handicapat|țigan|tigan|jidan|poponar|bozgor|fuck|shit|bitch|cunt|nigg|fag|whore|slut|retard|kill yourself|kys).*');
+    }
 
     // ---------------- Conturi ----------------
     // Fiecare cont își vede doar propriul profil.
@@ -202,14 +215,91 @@ service cloud.firestore {
     // ---------------- Ocuparea zonelor ----------------
     // Valorile live pentru Pulsul festivalului. Le scrie organizatorul din panou; senzorii scriu prin Admin SDK
     // (o funcție de server ocolește regulile), cu source: "sensor".
+    // Sursele reale: „camera” (numărarea oamenilor din imaginea camerelor, pornită de organizator din pagina Organizator),
+    // „staff” (voluntarul de pe teren spune cât e de plin unde e el), „organizer” (pus de mână). count = câți oameni a
+    // numărat camera în cadru (opțional).
     match /occupancy/{zone} {
       allow read: if true;
-      allow write: if isOrganizer()
-        && zone.matches('^((beach_please|nibiru)_)?(gold|general|orbit|neon|deck|arena|chevron|vip)$')
-        && request.resource.data.keys().hasOnly(["crowd", "updatedAt", "source", "by"])
+      allow write: if zone.matches('^((beach_please|nibiru)_)?(gold|general|orbit|neon|deck|arena|chevron|vip)$')
+        && request.resource.data.keys().hasOnly(["crowd", "updatedAt", "source", "by", "count"])
         && request.resource.data.crowd is int && request.resource.data.crowd >= 0 && request.resource.data.crowd <= 100
-        && request.resource.data.updatedAt == request.time
-        && request.resource.data.source == "organizer" && request.resource.data.by == request.auth.uid;
+        && (!("count" in request.resource.data) || (request.resource.data.count is int && request.resource.data.count >= 0 && request.resource.data.count <= 5000))
+        && request.resource.data.updatedAt == request.time && request.resource.data.by == request.auth.uid
+        && ((isOrganizer() && request.resource.data.source in ["organizer", "camera"])
+          || (isStaff() && request.resource.data.source == "staff"));
+    }
+
+    // ---------------- Programul și artiștii, live ----------------
+    // program/<festival>: ce schimbă organizatorul în tabelul Program (seara de azi) și Artiști (celelalte zile).
+    match /program/{festival} {
+      allow read: if true;
+      allow write: if isOrganizer() && festival in ["beach_please", "nibiru"]
+        && request.resource.data.keys().hasOnly(["shows", "week", "updatedAt", "by"])
+        && request.resource.data.shows is map && request.resource.data.shows.size() <= 80
+        && request.resource.data.week is map && request.resource.data.week.size() <= 10
+        && request.resource.data.updatedAt == request.time && request.resource.data.by == request.auth.uid;
+    }
+
+    // ---------------- Staff (voluntarii de pe teren) ----------------
+    // staffCodes/current: codul echipei, pe care organizatorul îl dă voluntarilor. Îl vede și îl schimbă doar organizatorul;
+    // regulile îl citesc cu get() când un voluntar intră (get() din reguli nu depinde de dreptul de citire).
+    match /staffCodes/{id} {
+      allow read: if isOrganizer();
+      allow write: if isOrganizer() && id == "current"
+        && request.resource.data.keys().hasOnly(["code", "updatedAt"])
+        && request.resource.data.code is string && request.resource.data.code.matches('^[A-Z2-9]{6}$')
+        && request.resource.data.updatedAt == request.time;
+    }
+    // staff/<uid>: voluntarul intră singur, doar cu codul echipei de acum; organizatorul îl poate scoate.
+    match /staff/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isOrganizer());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["name", "code", "zone", "joinedAt"])
+        && text(request.resource.data.name, 60) && request.resource.data.name.size() > 0 && text(request.resource.data.zone, 20)
+        && request.resource.data.code == get(/databases/$(database)/documents/staffCodes/current).data.code
+        && request.resource.data.joinedAt == request.time;
+      allow update: if signedIn() && request.auth.uid == uid && onlyChanged(["zone"]) && text(request.resource.data.zone, 20);
+      allow delete: if signedIn() && (request.auth.uid == uid || isOrganizer());
+    }
+    // staffReports: ce trimite voluntarul la bază (medical, siguranță, aglomerație, copil pierdut, tehnic, altceva).
+    // Le văd organizatorul și staff-ul; organizatorul le schimbă starea și răspunde.
+    match /staffReports/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(["kind", "zone", "text", "name", "by", "at", "status", "reply"])
+        && request.resource.data.kind in ["medical", "security", "crowd", "lost", "tech", "other"]
+        && text(request.resource.data.zone, 20) && text(request.resource.data.text, 280) && text(request.resource.data.name, 60)
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time
+        && request.resource.data.status == "new" && request.resource.data.reply == "";
+      allow update: if isOrganizer() && onlyChanged(["status", "reply"])
+        && request.resource.data.status in ["new", "seen", "sent", "done"] && text(request.resource.data.reply, 280);
+      allow delete: if false;
+    }
+    // staffBroadcasts: mesajele bazei către toată echipa de pe teren.
+    match /staffBroadcasts/{id} {
+      allow read: if isStaff();
+      allow create: if isOrganizer()
+        && request.resource.data.keys().hasOnly(["text", "level", "at", "by"])
+        && text(request.resource.data.text, 280) && request.resource.data.text.size() > 0
+        && request.resource.data.level in ["info", "atentie", "pericol"]
+        && request.resource.data.at == request.time && request.resource.data.by == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // memoryReports/<postare>_<uid>: „Raportează” din feed. Le citește și le șterge organizatorul.
+    match /memoryReports/{id} {
+      allow read, delete: if isOrganizer();
+      allow create: if hasPass() && id == request.resource.data.post + "_" + request.auth.uid
+        && request.resource.data.keys().hasOnly(["post", "by", "reason", "at"])
+        && request.resource.data.by == request.auth.uid && text(request.resource.data.post, 60) && text(request.resource.data.reason, 60)
+        && request.resource.data.at == request.time;
+    }
+
+    // ---------------- Bilete pentru feed ----------------
+    // passes/<uid>: pus doar de server (plata.js), când contul are un bilet plătit. Fiecare își vede doar documentul lui.
+    match /passes/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
     }
 
     // ---------------- Gașca mea ----------------
@@ -515,9 +605,11 @@ service cloud.firestore {
       function ownComment(before, after) {
         let last = after[before.size()];
         return after.size() == before.size() + 1 && (before.size() == 0 || after[0:before.size()] == before)
-          && last.authorId == request.auth.uid && text(last.text, 300) && (last.role == "participant" || isOrganizer());
+          && last.authorId == request.auth.uid && text(last.text, 300) && (last.role == "participant" || isOrganizer())
+          && cleanText(last.text);
       }
-      allow read: if true;
+      // Feed-ul Amintiri îl văd doar cei cu bilet (și organizatorul); autorul își vede mereu postările lui.
+      allow read: if hasPass() || (signedIn() && resource.data.authorId == request.auth.uid);
       allow create: if signedIn() && newPost(request.resource.data, request.auth.uid)
         && (request.resource.data.role == "participant" || (request.resource.data.role == "organizer" && isOrganizer()));
       allow update: if signedIn() && onlyChanged(["likes"]) && toggled(resource.data.likes.toSet(), request.resource.data.likes.toSet());

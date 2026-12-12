@@ -164,7 +164,7 @@ function renderOrgDashboard() {
     ${sosLabBox()}
 
     <section class="od-box" id="od-sos" tabindex="-1">
-      <div class="od-box-head"><h3>SOS</h3><a class="secondary-button" href="organizator.html">Deschide panoul SOS</a></div>
+      <div class="od-box-head"><h3>SOS</h3><a class="secondary-button" href="sos-live.html">Deschide panoul SOS</a></div>
       ${!orgSos.loaded ? '<p class="od-empty">Se încarcă…</p>'
         : orgSos.offline ? '<p class="od-empty">Nu există legătură cu Firebase. Verifică internetul.</p>'
         : activeSos.length ? `<table class="od-table"><thead><tr><th>Loc</th><th>Tip</th><th>Persoane</th><th>Stare</th></tr></thead><tbody>${activeSos.map(item => `<tr><th scope="row">${esc(item.spotName)}</th><td>${esc(item.typeLabel)}${item.forOther ? " · "+Number(item.forOther)+" pentru altcineva" : ""}${item.discreet ? " · <b>discret</b>" : ""}</td><td class="od-num">${Number(item.count)}</td><td>${item.status==="nou" ? '<b class="od-new">Nepreluată</b>' : "Echipă trimisă"}</td></tr>`).join("")}</tbody></table>`

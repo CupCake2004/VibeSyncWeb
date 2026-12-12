@@ -22,10 +22,13 @@
   <script src="../backend/amintiri/amintiri-api.js"></script>
   <script src="../backend/trusa/nucleu.js"></script>
   <script src="../backend/trusa/trusa-api.js"></script>
+  <script src="../backend/aglomeratie/ocupare-api.js"></script>
   <script src="../backend/comun/festival.js" defer></script>
   <script src="../backend/harta/spots.js" defer></script>
   <script src="../backend/harta/vendor/three-r170.js" defer></script>
   <script src="../backend/trusa/harta-vie.js" defer></script>
+  <script src="../backend/program/program-live.js" defer></script>
+  <script src="../backend/trusa/harta-vie-date.js" defer></script>
 </head>
 <body>
   <header class="hv-head">
@@ -61,7 +64,8 @@
           <input type="file" id="hv-file" accept="audio/*" hidden><p id="hv-sound-text"></p><p id="hv-trail-text"></p></details>
         <p id="hv-note" role="status"></p>
       </section>
-      <p class="hv-foot">Oamenii sunt simulați din programul serii, nu numărați. Nu înlocuiește planul oficial de siguranță.</p>
+      <section id="hv-data"></section>
+      <p class="hv-foot">Punctele de pe hartă arată mișcarea mulțimii după programul serii; cifrele zonelor vin din măsurătorile reale când există (vezi „De unde vin datele”). Nu înlocuiește planul oficial de siguranță.</p>
     </aside>
   </main>
 </body>

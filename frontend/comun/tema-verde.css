@@ -1041,6 +1041,36 @@ html.theme-bp .ph-stage small { border-radius: 99px; background: #ffffff0d; colo
 html.theme-bp .ph-stage:hover { background: #ffffff08; color: #fff; }
 html.theme-bp .ph-stage[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 16%, #ffffff06); color: #fff; }
 html.theme-bp .ph-stage[aria-pressed="true"] small { background: var(--c); color: #13160f; }
+/* amintiri/feed-bereal.css */
+html.theme-bp .bf-top h2 em { color: var(--accent); }
+html.theme-bp .bf-day { border-radius: 14px; border: 1px solid var(--stroke); background: var(--panel); color: var(--sub); }
+html.theme-bp .bf-day b { color: var(--text); }
+html.theme-bp .bf-day[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+html.theme-bp .bf-day[aria-pressed="true"] b { color: var(--bg); }
+html.theme-bp .bf-stage { border-radius: 99px; border: 1px solid var(--stroke); background: transparent; color: var(--sub); }
+html.theme-bp .bf-stage i { border-radius: 50%; background: var(--c); }
+html.theme-bp .bf-stage small { color: var(--muted); }
+html.theme-bp .bf-stage[aria-pressed="true"] { border-color: var(--c); color: var(--text); background: color-mix(in srgb, var(--c) 12%, transparent); }
+html.theme-bp .bf-hour h3 { color: var(--sub); border-bottom: 1px solid var(--stroke); }
+html.theme-bp .bf-hour h3 em { color: var(--text); }
+html.theme-bp .bf-hour h3 small { color: var(--muted); }
+html.theme-bp .bf-post-head small { color: var(--muted); }
+html.theme-bp .bf-report { border: 0; background: transparent; color: var(--muted); border-radius: 10px; }
+html.theme-bp .bf-report:hover { color: #ff8b98; background: var(--surface); }
+html.theme-bp .bf-photo { border-radius: 20px; }
+html.theme-bp .bf-photo .dp { border-radius: 20px; }
+html.theme-bp .bf-chip { border: 1px solid var(--stroke); background: var(--panel); color: var(--sub); border-radius: 99px; }
+html.theme-bp .bf-chip:hover:not(:disabled) { color: var(--text); border-color: var(--sub); }
+html.theme-bp .bf-note { border-radius: 16px; background: var(--panel); border: 1px solid var(--stroke); color: var(--sub); }
+html.theme-bp .bf-note b { color: var(--text); }
+html.theme-bp .bf-lock { border-radius: 26px; border: 1px solid var(--stroke); }
+html.theme-bp .bf-lock-blur { filter: blur(26px) saturate(1.2) brightness(.55); }
+html.theme-bp .bf-lock-blur span { background-size: cover; background-position: center; border-radius: 20px; }
+html.theme-bp .bf-lock-box { background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--stroke); border-radius: 22px; }
+html.theme-bp .bf-lock-icon { border-radius: 50%; background: var(--surface); color: var(--accent); }
+html.theme-bp .bf-lock-box h2 em { color: var(--accent); }
+html.theme-bp .bf-lock-box p { color: var(--sub); }
+html.theme-bp .bf-rules { color: var(--sub); }
 /* amintiri/recap.css */
 html.theme-bp .rc { --rc-accent: #bce683; background: radial-gradient(120% 70% at 85% 0%, color-mix(in srgb, var(--rc-accent) 34%, transparent), transparent 62%),
     radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--rc-accent) 18%, transparent), transparent 70%),

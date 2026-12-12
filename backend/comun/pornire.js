@@ -14,7 +14,7 @@ window.vsAuth?.ready.then(() => {
   if (!login) return;
   history.replaceState(null,"",location.pathname);
   if (login==="sos" && vsAuth.user?.role==="organizer") { location.href = "organizator.html"; return; }
-  openLogin("in");
+  openLogin(login==="sos" ? "org" : "in");
   if (login==="sos") {
     const stop = vsAuth.onChange(user => { if (user?.role==="organizer") { stop(); location.href = "organizator.html"; } });
   }
@@ -129,7 +129,7 @@ document.addEventListener("click",event => {
   if (!target) return;
   const { nav, role, mode, place, action, value, zone } = target.dataset;
   if (nav==="sos" && state.role==="organizer") {
-    location.href = "organizator.html";
+    location.href = "sos-live.html";
   } else if (nav) {
     if (nodes.dialog.open && nodes.dialog.contains(target)) nodes.dialog.close();
     if (nav==="program") state.filter = state.route ? "saved" : "all";
@@ -137,7 +137,7 @@ document.addEventListener("click",event => {
     switchPage(nav);
     if (fromEntry && nav!=="home") document.getElementById("page-title").focus({preventScroll:true});
   } else if (role && role!==state.role) {
-    if (role==="organizer" && window.vsAuth?.user?.role!=="organizer") return openLogin();
+    if (role==="organizer" && window.vsAuth?.user?.role!=="organizer") return openLogin("org");
     state.role = role;
     if (role==="organizer") state.crowd = true;
     /* Back to participant: the whole landing page (model film + all sections), not just the map page. */
@@ -197,6 +197,18 @@ addEventListener("vs-live",event => {
 });
 
 window.vsAuth?.ready.then(refreshLive);
+
+/* Programul și artiștii puși de organizator (backend/program/program-live.js): pagina deschisă se redesenează, iar un
+   concert salvat care s-a mutat sau s-a anulat vine ca notificare. */
+addEventListener("vs-program",event => {
+  for (const change of event.detail?.changes || []) {
+    if (!state.saved.has(change.id) && !change.id.startsWith("x-")) continue;
+    showToast(change.text);
+    window.vsPush?.notify({ title:"Programul s-a schimbat", body:change.text, tag:"program-"+change.id });
+  }
+  if (["program","artists","dashboard"].includes(state.page)) renderStandalone();
+  else refreshLive();
+});
 
 /* O modificare de program publicată din alt tab (organizatorul) ajunge aici: starea se reîncarcă, apare punctul de
    notificare și o notificare de sistem (announceChanges, program/schimbari.js). */

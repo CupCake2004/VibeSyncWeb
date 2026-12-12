@@ -97,3 +97,7 @@ label.vs-remember > input.vs-remember-box[type="checkbox"] {
 label.vs-remember > span { display: grid; gap: 2px; }
 label.vs-remember b { color: #fff; font-weight: 650; }
 label.vs-remember small { color: rgba(255, 255, 255, .55); font-size: 12px; font-weight: 500; line-height: 1.35; }
+
+/* Ușa Participant / Organizator, deasupra filelor Am cont / Cont nou. */
+.vs-gate-who { margin-bottom: 8px; }
+.vs-gate-who button[aria-selected="true"] { font-weight: 750; }

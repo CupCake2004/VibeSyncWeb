@@ -112,15 +112,35 @@ const festivalWeek = (() => {
           start: show.start, tier: tierOf(index), live: true, cancelled: !!show.cancelled })) };
     });
   }
+  /* Artiștii puși de organizator (pagina Organizator → Artiști; Firestore program/<festival>.week, prin
+     backend/program/program-live.js): o zi trimisă de el înlocuiește lista zilei; azi vine din programul live. */
+  const base = days.map(day => ({ event: day.event, acts: day.acts }));
+  function applyLive(week = {}) {
+    days.forEach((day, index) => {
+      if (day.today) {
+        const shows = typeof model.showsWith === "function" ? model.showsWith({}) : model.schedule;
+        const tonight = shows.filter(show => show.id!=="surprise").sort((a, b) => (b.saves || 0)-(a.saves || 0));
+        day.acts = tonight.map((show, order) => ({ id: show.id, day: day.id, name: show.name, genre: show.genre, stage: show.stage,
+          start: show.start, tier: tierOf(order), live: true, cancelled: show.status==="cancelled" }));
+        return;
+      }
+      const sent = week && week[day.id];
+      const list = sent && Array.isArray(sent.acts) ? sent.acts
+        .map(act => Array.isArray(act) ? act : [act?.name, act?.genre, act?.stage, act?.start])
+        .filter(([name, , stage, start]) => name && model.stages[stage] && /^([01]\d|2[0-3]):[0-5]\d$/.test(start || "")) : null;
+      day.event = sent && typeof sent.event==="string" && sent.event ? sent.event.slice(0, 60) : base[index].event;
+      day.acts = list ? actsOf(day.id, list.map(([name, genre, stage, start]) => [String(name).slice(0, 60), String(genre || "").slice(0, 30), stage, start])) : base[index].acts;
+    });
+  }
   const first = days[0], last = days[days.length-1];
   const sameMonth = first.date.split(" ")[1]===last.date.split(" ")[1];
   const range = sameMonth ? first.date.split(" ")[0]+"–"+last.date : first.date+" – "+last.date;
-  const count = days.reduce((sum, day) => sum+day.acts.length, 0);
 
   return {
     days,
     range,
-    count,
+    get count() { return days.reduce((sum, day) => sum+day.acts.length, 0); },
+    applyLive,
     kind: nibiru ? days.length+" seri" : days.length+" zile",
     heading: nibiru ? "Săptămâna <span>următoare</span>" : "Artiștii <span>festivalului</span>",
     find: (dayId, actId) => {

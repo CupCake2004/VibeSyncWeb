@@ -167,8 +167,11 @@ const vsLang = (() => {
     }
   }
   const HEADING = /^H[1-3]$/;
+  /* Titlurile cardurilor de pe telefon (<b>Gașca <span>mea</span></b>) se traduc întregi, ca un titlu: altfel fiecare
+     bucată s-ar traduce singură („Squad mea”). */
+  const TITLE = ".m-tile > b, .k-item b, .m-title";
   function heading(el) {
-    if (!HEADING.test(el.tagName) || !headings.size) return false;
+    if (!(HEADING.test(el.tagName) || el.matches?.(TITLE)) || !headings.size) return false;
     const html = headings.get(plainText(el));
     if (html === undefined) return false;
     el.innerHTML = html;

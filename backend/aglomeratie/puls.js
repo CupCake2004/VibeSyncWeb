@@ -66,8 +66,19 @@ function intelligenceCard(venue, shows) {
       <p><b>Crowd Vibe Score</b> = (0,40 · ρ/4,5 + 0,35 · σ/11 + 0,25 · (L − 60)/45) × 100, unde ρ = oameni pe m², σ = cât de tare se mișcă telefoanele, L = decibelii. ${measured ? "Acum intră și date de la telefoane." : "Acum nu trimite niciun telefon mișcare sau sunet, deci contează doar densitatea."}</p>
       <p><b>Riscul:</b> verde sub 2 oameni/m², galben de la 2, roșu de la 4,5. Ocuparea de 100% înseamnă 5 oameni/m².</p>
       <p><b>Coada:</b> Legea lui Little, T = oamenii din rând împărțiți la câți sunt serviți pe minut.</p></details>
-    <p class="pulse-note">Prognoza simulează ${model.agents} de oameni virtuali. Nu se folosește pentru decizii medicale sau de siguranță.</p>
+    <p class="pulse-note">${icon("signal",13)} Ocuparea de pornire: ${pulseSources()} Prognoza simulează ${model.agents} de oameni virtuali pornind de la ea. Nu se folosește pentru decizii medicale sau de siguranță.</p>
   </article>`;
+}
+/* De unde vin cifrele de acum: camerele cu numărare AI, staff-ul de pe teren, senzorii de la porți sau organizatorul
+   (pagina Organizator → Aglomerație). Zonele fără date proaspete (20 de minute) rămân la estimare. */
+const PULSE_SOURCE = { camera:"camere AI", staff:"staff pe teren", sensor:"senzori la porți", organizer:"organizator" };
+function pulseSources() {
+  const zones = Object.values(live.pulse?.zones || {});
+  const real = zones.filter(zone => zone.source && zone.source!=="estimare" && !zone.cached);
+  if (!real.length) return "Estimare: acum nu vine nicio măsurătoare live (camere, staff sau senzori).";
+  const by = {};
+  for (const zone of real) by[zone.source] = (by[zone.source] || 0)+1;
+  return `Date reale în ${real.length} din ${zones.length} zone: ${Object.entries(by).map(([source, n]) => `${PULSE_SOURCE[source] || source} (${n})`).join(", ")}; restul, estimare.`;
 }
 const pageFestivalName = () => festivalModel.festival==="nibiru" ? "NIBIRU" : "Beach, Please!";
 
@@ -96,7 +107,7 @@ function renderFestivalPulse(venue,shows) {
           <div class="pulse-bars">${crowds.map(([id,name])=>`<div class="pulse-bar">
             <span>${name}</span><strong>${venue[id].crowd}%</strong><span class="pulse-track" aria-hidden="true"><span style="--fill:${venue[id].crowd}%;--bar-color:${crowdLevel(venue[id].crowd).color}"></span></span>
           </div>`).join("")}</div>
-          <p class="pulse-note">${icon("signal",13)} ${data.live ? "Date de la organizator sau senzori, unde sunt disponibile." : "Estimare; datele live nu sunt confirmate."} Se actualizează automat.</p>
+          <p class="pulse-note">${icon("signal",13)} ${pulseSources()} Se actualizează automat.</p>
         </article>
         <article class="pulse-card pulse-peak">
           <h3>Cea mai ocupată scenă</h3>

@@ -1,0 +1,59 @@
+/* Feed-ul Amintiri pe site (memories-feed.js → renderFeed), în stilul BeReal: o coloană de poze, poza din spate mare și
+   selfie-ul în colț; în dreapta camera de pe telefon, regulile feed-ului și Wrapped-ul. Fără bilet: ecranul închis. */
+.bf { display: grid; gap: 18px; }
+.bf-layout { display: grid; grid-template-columns: minmax(0, 560px) minmax(260px, 340px); gap: 32px; justify-content: center; align-items: start; }
+.bf-col { display: grid; gap: 14px; min-width: 0; }
+.bf-top h2 { margin: 4px 0 8px; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.035em; line-height: 1.02; }
+.bf-top h2 em { font-style: normal; color: var(--accent); }
+.bf-days, .bf-stages { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.bf-days::-webkit-scrollbar, .bf-stages::-webkit-scrollbar { display: none; }
+.bf-day { flex: none; display: grid; justify-items: center; gap: 0; min-width: 62px; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--stroke); background: var(--panel); color: var(--sub); }
+.bf-day b { font-size: 20px; color: var(--text); line-height: 1.1; }
+.bf-day small { font-size: 11px; }
+.bf-day[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.bf-day[aria-pressed="true"] b { color: var(--bg); }
+.bf-day:disabled { opacity: .4; }
+.bf-stage { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--stroke); background: transparent; color: var(--sub); font-size: 13.5px; }
+.bf-stage i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.bf-stage small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bf-stage[aria-pressed="true"] { border-color: var(--c); color: var(--text); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.bf-feed { display: grid; gap: 26px; }
+.bf-hour { display: grid; gap: 18px; }
+.bf-hour h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 15px; color: var(--sub); font-weight: 600; border-bottom: 1px solid var(--stroke); padding-bottom: 8px; }
+.bf-hour h3 em { font-style: normal; color: var(--text); }
+.bf-hour h3 small { color: var(--muted); font-weight: 500; }
+.bf-post { display: grid; gap: 10px; }
+.bf-post-head { display: flex; align-items: center; gap: 10px; }
+.bf-post-head .bf-who { flex: 1; display: grid; min-width: 0; }
+.bf-post-head .dp-face { flex: none; }
+.bf-post-head b { font-size: 15px; }
+.bf-post-head small { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bf-report { border: 0; background: transparent; color: var(--muted); padding: 8px; border-radius: 10px; }
+.bf-report:hover { color: #ff8b98; background: var(--surface); }
+.bf-photo { cursor: zoom-in; border-radius: 20px; overflow: hidden; }
+.bf-photo .dp { aspect-ratio: 3 / 4; width: 100%; border-radius: 20px; }
+.bf-post-foot { display: flex; gap: 8px; }
+.bf-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--stroke); background: var(--panel); color: var(--sub); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
+.bf-chip:hover:not(:disabled) { color: var(--text); border-color: var(--sub); }
+.bf-side { position: sticky; top: calc(var(--site-header-h, 72px) + 16px); display: grid; gap: 14px; }
+.bf-note { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--stroke); font-size: 14px; color: var(--sub); }
+.bf-note b { display: inline-flex; gap: 6px; align-items: center; color: var(--text); }
+.dp-face.is-40 { width: 40px; height: 40px; font-size: 16px; }
+
+/* Fără bilet */
+.bf-lock { position: relative; border-radius: 26px; overflow: hidden; min-height: 520px; display: grid; place-items: center; padding: 32px 20px; border: 1px solid var(--stroke); }
+.bf-lock-blur { position: absolute; inset: -30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; filter: blur(26px) saturate(1.2) brightness(.55); }
+.bf-lock-blur span { background-size: cover; background-position: center; border-radius: 20px; }
+.bf-lock-box { position: relative; max-width: 520px; text-align: center; display: grid; gap: 12px; justify-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--stroke); border-radius: 22px; padding: 28px 24px; backdrop-filter: blur(10px); }
+.bf-lock-icon { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
+.bf-lock-box h2 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.03em; line-height: 1.05; }
+.bf-lock-box h2 em { font-style: normal; color: var(--accent); }
+.bf-lock-box p { margin: 0; color: var(--sub); }
+.bf-lock-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.bf-rules { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; color: var(--sub); font-size: 14px; text-align: left; }
+.bf-rules li { display: flex; gap: 8px; align-items: center; }
+
+@media (max-width: 900px) {
+  .bf-layout { grid-template-columns: minmax(0, 1fr); }
+  .bf-side { position: static; }
+}

@@ -1,0 +1,27 @@
+/* Pagina Staff (staff.html): pentru voluntari, pe telefon. Butoane mari, puține lucruri pe ecran. */
+.staff .main { max-width: 560px; gap: 16px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.staff .who { display: inline; }
+.staff h2 { font-size: 24px; }
+.zone-pick { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--stroke); border-radius: var(--r); padding: 12px 14px; }
+.zone-pick span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.zone-pick select { font-weight: 700; font-size: 16px; }
+.big-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big { border: 1px solid var(--stroke); background: var(--panel); border-radius: 18px; padding: 18px 14px; display: grid; gap: 6px; justify-items: start; text-align: left; min-height: 104px; }
+.big span { font-size: 30px; line-height: 1; }
+.big b { font-size: 16px; }
+.big small { color: var(--muted); font-size: 12.5px; }
+.big.is-red { border-color: color-mix(in srgb, var(--red) 55%, var(--stroke)); background: color-mix(in srgb, var(--red) 9%, var(--panel)); }
+.big:active { transform: scale(.98); }
+.crowd-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.crowd-btn { border: 1px solid var(--stroke); background: var(--panel); border-radius: 14px; padding: 14px 4px; display: grid; gap: 4px; justify-items: center; font-weight: 700; }
+.crowd-btn i { width: 100%; max-width: 34px; height: 8px; border-radius: 99px; background: var(--c); }
+.crowd-btn small { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.crowd-btn[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--panel)); }
+.msg { border-radius: 14px; padding: 12px 14px; background: var(--surface); border-left: 4px solid var(--c, var(--blue)); display: grid; gap: 4px; }
+.msg time { color: var(--muted); font-size: 12px; }
+.sheet { position: fixed; inset: 0; z-index: 40; background: #000a; display: grid; align-items: end; }
+.sheet > div { background: var(--panel); border-top: 1px solid var(--stroke); border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-width: 560px; width: 100%; margin: 0 auto; }
+.sheet h3 { font-size: 20px; }
+.btn.is-wide { width: 100%; padding: 15px; font-size: 16px; border-radius: 14px; }
+.emergency { display: flex; gap: 10px; }
+.emergency a { flex: 1; }

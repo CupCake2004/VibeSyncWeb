@@ -1,5 +1,5 @@
 /* Generat de instrumente/textura.py din foile lui mobile.html: nu edita de mână, rulează din nou scriptul.
-   Grăunțe (assets/textura.png) și un luciu ușor peste fundalul a 126 feluri de carduri. */
+   Grăunțe (assets/textura.png) și un luciu ușor peste fundalul a 132 feluri de carduri. */
 .live-summary { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #1a1723; }
 .ticket { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 80% 15%, #573484, #281d3d 58%, #21182d); }
 .ticket.gold { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 80% 15%, #5e4230, #34261e 58%, #241c1b); }
@@ -161,3 +161,13 @@
 .mx-top { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--m-accent) 24%, transparent), transparent 62%), linear-gradient(160deg, #17151b, #111014); }
 .vs-gate-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #1c1626f2, #100d16f5); }
 .vs-gate-tabs { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #0e0c13; }
+.k-item { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-surface); }
+.k-guide { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-surface); }
+.is-near .k-guide { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--tone) 24%, var(--m-surface)); }
+.k-trace { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-surface); }
+.k-scan { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #000; }
+.k-replay { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #000; }
+.k-item { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #17151b), #111014); }
+.k-hero { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 64%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone) 12%, #17151b), #111014); }

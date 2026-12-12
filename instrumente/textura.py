@@ -27,11 +27,11 @@ GRAIN = 'url("../assets/textura.png") 0 0 / 160px 160px repeat'
 SHEEN = "linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%)"
 
 # Not cards even when rounded and filled: controls, labels, maps, photos, the QR code (grains would hurt scanning), state
-# classes (is-…, has-…) and the elements whose photo the code sets inline (a longer layer list would tile that photo).
+# classes (is-…, has-…), Modul 3% (k-dark: ecran negru, fără grăunțe) and the elements whose photo the code sets inline (a longer layer list would tile that photo).
 NOT_CARDS = re.compile(r"(btn|button|chip|pill|tag|badge|input|select|toggle|switch|dot|avatar|icon|thumb|mark|"
                        r"progress|meter|track|bar-fill|slider|range|tooltip|toast|skeleton|photo|img|image|video|map|zoom|"
                        r"qr|close|heart|pause|112|sos-big|backdrop|overlay|glow|eq|spark|status|^is-|^has-|^page$|^intro$|"
-                       r"^dp|^inf-act$|^inf-drawer-hero$)", re.I)
+                       r"^dp|^inf-act$|^inf-drawer-hero$|^k-dark$)", re.I)
 
 
 def strip_comments(css):

@@ -237,7 +237,21 @@ window.vsPhoneMemories = phone => {
     const day = date === today ? "Azi" : date === yesterday ? "Ieri" : T.day(T.hourStart(date, hour), { weekday: "short", day: "numeric", month: "short" });
     return `${day} · ${T.pad(hour)}:00`;
   }
+  /* Feed-ul celorlalți: doar cu bilet (backend/bilete/permis.js; regulile Firestore cer același lucru). Postările tale le
+     vezi oricum. */
+  function locked() {
+    const pass = window.vsPass?.has();
+    if (pass === null || pass === undefined) { window.vsPass?.check().then(refresh); return ""; }
+    if (pass) return "";
+    const me = user();
+    return `<div class="mx-empty is-first mx-lock"><p style="font-size:30px;margin:0">🔒</p>
+      <p><b>Feed-ul e doar pentru cei cu bilet.</b><br>${me ? "Contul tău nu are încă un bilet la festival. Pozele tale le vezi oricum, în profil." : "Intră în cont ca să verificăm biletul."}</p>
+      <button type="button" class="mx-pill is-small" data-tab="shop">${ico("ticket", 16)}Ia-ți bilet</button>
+      <p class="m-meta">Feed prietenos: doar poze făcute pe loc, cu filtru automat de nuditate și jigniri.</p></div>`;
+  }
   function feed() {
+    const lock = locked();
+    if (lock) return lock;
     if (!mem.loaded) return '<p class="mx-empty">Se încarcă…</p>';
     if (mem.offline) return '<p class="mx-empty">Nu există legătură cu Firebase. Verifică internetul.<br><button type="button" class="mx-link" data-act="mem-retry">Încearcă din nou</button></p>';
     const own = myMomentPost();
@@ -590,6 +604,7 @@ window.vsPhoneMemories = phone => {
     liveTimer = setTimeout(async () => { if (await loadPosts()) refresh(); }, 350);
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadMoment(); });
+  window.addEventListener("vs-pass", async () => { mem.loaded = false; await loadPosts(); refresh(); });
   window.vsAuth?.onChange(() => { if (isTab("memories")) render(); });
   /* mobile.html#moment (codul QR de pe site): direct în Amintiri; dacă momentul e live, camera se deschide singură.
      Merge și când aplicația e deja deschisă (se schimbă doar #moment din adresă). */

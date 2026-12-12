@@ -235,7 +235,7 @@ function orgSummary() {
     <button type="button" class="org-sum" data-nav="tickets" style="--c:#b788ec">${icon("ticket",18)}<span><small>Bilete vândute</small><b>${orgNumber(sold)}</b></span>${icon("chevron",14)}</button>
     <button type="button" class="org-sum" data-nav="tickets" style="--c:#5dffb0">${icon("door",18)}<span><small>Cea mai lungă coadă</small><b>${busy.name} · ${busy.queue} min</b></span>${icon("chevron",14)}</button>
     <button type="button" class="org-sum${urgent ? " is-hot" : ""}" data-nav="inbox" style="--c:#ffb46b">${icon("mail",18)}<span><small>Mesaje nerezolvate</small><b>${open.length}${urgent ? " · "+urgent+" urgent" : ""}</b></span>${icon("chevron",14)}</button>
-    <a class="org-sum" href="organizator.html" style="--c:#ff8f6b">${icon("alert",18)}<span><small>Incidente SOS</small><b>Panoul live</b></span>${icon("chevron",14)}</a>
+    <a class="org-sum" href="sos-live.html" style="--c:#ff8f6b">${icon("alert",18)}<span><small>Incidente SOS</small><b>Panoul live</b></span>${icon("chevron",14)}</a>
   </section>`;
 }
 

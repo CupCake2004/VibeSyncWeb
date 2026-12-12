@@ -8,7 +8,8 @@ Aplicația festivalului (Beach, Please! / NIBIRU), live pe **[hackstage2026.web.
 |---|---|---|
 | **Participantul, pe web și pe telefon** | [site-ul](https://hackstage2026.web.app) · [varianta de telefon](https://hackstage2026.web.app/frontend/mobile.html) | [cele 24 de funcții](#participant) și [Trusa de festival, 18 unelte](#trusa-de-festival-telefon-mai-multe--trusa-de-festival) |
 | **Aplicația Android** | [android/README.md](android/README.md) | rețeaua Bluetooth dintre telefoane, SOS fără internet, NFC, senzori și cum se compilează |
-| **Organizatorul** | [site-ul](https://hackstage2026.web.app), cu un cont de organizator | [cele 10 funcții](#organizator-web-cont-cu-rol-de-organizator): panou, SOS live, Impact, Happy Hour, Harta vie 3D |
+| **Organizatorul** | [pagina Organizator](https://hackstage2026.web.app/frontend/organizator.html), cu un cont de organizator | [ce face](#organizator-web-cont-cu-rol-de-organizator): Acum, Program și Artiști ca tabel, Alerte, Echipa, Aglomerație cu camere AI, Implicare; [SOS live](https://hackstage2026.web.app/frontend/sos-live.html) |
+| **Staff-ul de pe teren (voluntari)** | [pagina Staff](https://hackstage2026.web.app/frontend/staff.html), cu codul echipei | trimite la bază (medical, siguranță, aglomerație, om pierdut, tehnic), spune cât e de plin, primește mesajele bazei |
 
 Documentele, de citit fără cod:
 
@@ -83,6 +84,25 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 
 ### Organizator (web, cont cu rol de organizator)
 
+Pagina principală e **`frontend/organizator.html`** (simplă, pe secțiuni; codul în `backend/organizator/organizator-hub.js`).
+Panoul complet de dinainte rămâne la `index.html?panou=complet`, iar harta SOS live s-a mutat în `frontend/sos-live.html`.
+
+| Secțiune | Ce face | Unde se salvează |
+|---|---|---|
+| Acum | SOS fără echipă, mesaje noi de la staff, cea mai plină zonă, alerta activă | — |
+| Program | Seara de azi ca tabel: ora, artistul, genul, scena, „Anulat”; arată suprapunerile; „Salvează” anunță participanții | Firestore `program/<festival>.shows` |
+| Artiști | Celelalte zile ca tabel, cu headlinerul primul | Firestore `program/<festival>.week` |
+| Alerte | Furtună, vânt, caniculă, poartă închisă, copil pierdut, evacuare, anunț: titlu, nivel, pauză pe scene; și către staff | `weatherAlerts` (cu push) |
+| Echipa | Codul echipei, cine e pe teren, ce trimit voluntarii (Văzut / Trimit echipa / Rezolvat / răspuns), mesaj către toată echipa | `staffCodes`, `staff`, `staffReports`, `staffBroadcasts` |
+| Aglomerație | Zonele cu sursa datelor (cameră AI, staff, manual, estimare); camere cu numărare AI (COCO-SSD în browser) pe camera laptopului, o filmare sau clipul demo | `occupancy` (sursa `camera` / `staff` / `organizer`) |
+| Implicare | Poze, oameni, reacții, la timp la Moment; ce ai făcut tu azi; postările raportate din feed | `memories`, `memoryReports` |
+
+Feed-ul Amintiri îl văd doar cei cu bilet (`passes/<uid>`, pus de server în `plata.js` la plată și la `myAccount`).
+Pozele trec printr-un filtru de nuditate (NSFWJS, în browser), comentariile printr-o listă de jigniri (aceeași în
+`backend/amintiri/moderare.js` și în `firestore.rules → cleanText`), iar orice postare se poate raporta.
+
+Panoul complet de dinainte:
+
 | Funcție | Ce face | Unde |
 |---|---|---|
 | Panou | Aglomerație, SOS, cozi, program, bilete | Panou |
@@ -114,7 +134,9 @@ VibeSync/
 ├── frontend/
 │   ├── index.html          site-ul web (participant) și interfața de administrare (organizator)
 │   ├── mobile.html         varianta de telefon
-│   ├── organizator.html    panoul SOS live al organizatorului
+│   ├── organizator.html    pagina Organizator (Acum, Program, Artiști, Alerte, Echipa, Aglomerație, Implicare)
+│   ├── sos-live.html       harta SOS live a organizatorului
+│   ├── staff.html          pagina Staff, pentru voluntarii de pe teren
 │   ├── harta-vie.html      Harta vie 3D: mulțimea pe ore, locurile periculoase, simularea unui incident
 │   ├── manifest.webmanifest
 │   ├── assets/             imagini, clipuri, cadrele machetei

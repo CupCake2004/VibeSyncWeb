@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050506">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VibeSync Staff">
+  <title>VibeSync · Staff</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+  <link rel="stylesheet" href="organizator/organizator-hub.css">
+  <link rel="stylesheet" href="organizator/staff.css">
+  <!-- Pagina Staff: pentru voluntarii de pe teren. Trei lucruri, mari, ușor de apăsat cu o mână:
+       trimite ceva la bază, spune cât e de plin unde ești, citește mesajele bazei. -->
+  <script src="../backend/comun/firebase-config.js"></script>
+  <script src="../backend/cont/auth-local-seed.js"></script>
+  <script src="../backend/cont/auth.js"></script>
+  <script src="../backend/comun/api.js"></script>
+  <script src="../backend/comun/push.js"></script>
+  <script src="comun/icons.js"></script>
+  <script src="../backend/comun/festival.js" defer></script>
+  <script src="../backend/staff/staff.js" defer></script>
+</head>
+<body class="staff">
+  <header class="top">
+    <span class="brand"><img src="assets/mark.svg" alt=""><span>Vibe<b>Sync</b></span></span>
+    <span class="role">Staff</span>
+    <span class="who" id="who"></span>
+  </header>
+  <main class="main" id="main" tabindex="-1"><p class="sub">Se încarcă…</p></main>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

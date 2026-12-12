@@ -146,3 +146,9 @@ ul { padding: 0; list-style: none; }
   .hv-side { grid-column: 1; grid-row: auto; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) { .hv-stages u::after { transition: none; } }
+
+/* De unde vin datele (backend/trusa/harta-vie-date.js) */
+#hv-data details { border: 1px solid var(--line, #ffffff1f); border-radius: 14px; padding: 10px 12px; font-size: .875rem; color: var(--sub); }
+#hv-data summary { cursor: pointer; color: var(--text, #fff); font-weight: 650; }
+#hv-data p { margin: 8px 0 0; line-height: 1.45; }
+.hv-data-list { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }

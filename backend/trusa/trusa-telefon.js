@@ -10,6 +10,20 @@ window.vsPhoneKit = phone => {
   const { esc, ico, toast } = phone;
   const TOOLS = window.vsKitTools || {}, N = window.vsNative;
   const GROUPS = [["drum", "Siguranță și drum"], ["muzica", "Muzică și mulțime"], ["prieteni", "Prieteni și bani"]];
+  /* Cele 18 unelte, pe patru grupe după ce vrei să faci (4 + 4 + 5 + 5), nu după fișierul în care sunt scrise.
+     O unealtă nouă, necunoscută aici, intră la grupa ei veche (GROUPS), la sfârșit. */
+  const LAYOUT = [
+    ["Siguranță", ["cadere", "drum", "retea", "baterie"]],
+    ["Orientare și grijă", ["cort", "pierdute", "apa", "sunet"]],
+    ["Muzică și show", ["show", "bas", "energie", "setlist", "replay"]],
+    ["Cu gașca", ["nota", "contact", "geaman", "nisip", "secret"]],
+  ];
+  const layout = () => {
+    const placed = new Set(LAYOUT.flatMap(([, ids]) => ids));
+    const rest = GROUPS.map(([group, name]) => [name, Object.keys(TOOLS).filter(id => TOOLS[id].group === group && !placed.has(id))]);
+    return [...LAYOUT, ...rest].map(([name, ids]) => [name, ids.filter(id => TOOLS[id] && !TOOLS[id].hidden)]).filter(([, ids]) => ids.length);
+  };
+  const badge = tool => tool.offline ? '<i>fără semnal</i>' : tool.android && !N?.on ? "<i>Android</i>" : "";
   let current = null, vouchers = [], vouchersAt = 0;
 
   /* ---------- ținerea minte, doar pe telefon ---------- */
@@ -176,7 +190,9 @@ window.vsPhoneKit = phone => {
     element.className = "k-tool is-" + id;
     element.style.setProperty("--tone", tool.tone);
     element.setAttribute("role", "dialog"); element.setAttribute("aria-modal", "true"); element.setAttribute("aria-label", tool.title);
-    element.innerHTML = `<header class="k-head"><button type="button" class="k-back" data-k="close" aria-label="Înapoi">${ico("back", 20)}</button><b>${esc(tool.title)}</b><span class="k-head-icon">${ico(tool.icon, 18)}</span></header><div class="k-body"></div>`;
+    /* Sus, cardul uneltei (iconița, ce face, „fără semnal”), ca în listă; dedesubt ecranul ei. Modul 3% rămâne negru. */
+    const hero = id === "baterie" ? "" : `<div class="k-hero"><span class="k-item-icon">${ico(tool.icon, 22)}</span><div><b>${esc(tool.title)}</b><small>${esc(tool.text)}</small></div>${badge(tool)}</div>`;
+    element.innerHTML = `<header class="k-head"><button type="button" class="k-back" data-k="close" aria-label="Înapoi">${ico("back", 20)}</button><b>${esc(tool.title)}</b><span class="k-head-icon">${ico(tool.icon, 18)}</span></header><div class="k-scroll">${hero}<div class="k-body"></div></div>`;
     const entry = { element, stops: [], actions: { close }, back: document.activeElement };
     current = entry;
     phone.root.append(element);
@@ -245,12 +261,12 @@ window.vsPhoneKit = phone => {
       <span class="m-meta">E liber la ${esc(v.toName)} · până la ${new Date(v.until).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}</span></button>`;
   function view() {
     loadVouchers();
-    return `<div class="m-intro"><p class="m-eyebrow">${N?.on ? "Aplicația Android" : "Telefon"}</p><h1 class="m-title">Trusa de <span>festival</span></h1>
+    return `<div class="m-intro"><p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}${N?.on ? " · Android" : ""}</p><h1 class="m-title">Trusa de <span>festival</span></h1>
         <p class="m-lead">Unelte care merg pe telefonul tău, multe și fără semnal.</p></div>
       ${offers().map(offerCard).join("")}
-      ${GROUPS.map(([group, name]) => `<section class="k-group"><h2 class="m-label">${name}</h2><div class="k-list">${Object.entries(TOOLS).filter(([, tool]) => tool.group === group && !tool.hidden).map(([id, tool]) => `
+      ${layout().map(([name, ids]) => `<section class="k-group"><h2 class="m-label">${name} <span>${ids.length}</span></h2><div class="k-list">${ids.map(id => [id, TOOLS[id]]).map(([id, tool]) => `
         <button type="button" class="k-item" style="--tone:${tool.tone}" data-act="k-open" data-id="${id}">
-          <span class="k-item-icon">${ico(tool.icon, 20)}</span><span><b>${esc(tool.title)}</b><small>${esc(tool.text)}</small></span>${tool.offline ? '<i>fără semnal</i>' : tool.android && !N?.on ? "<i>Android</i>" : ""}
+          <span class="k-item-icon">${ico(tool.icon, 20)}</span><span><b>${esc(tool.title)}</b><small>${esc(tool.text)}</small></span>${badge(tool)}
         </button>`).join("")}</div></section>`).join("")}`;
   }
 

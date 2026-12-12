@@ -140,7 +140,56 @@ function feedComposer() {
   </form>`;
 }
 
+/* Feed-ul în stilul BeReal: o singură coloană, poză cu poză (poza din spate mare, selfie-ul în colț), cu cine, unde și
+   cât de repede a postat. Doar cu bilet (backend/bilete/permis.js): fără, pagina arată de ce e închis și cum intri. */
+function feedLocked() {
+  const user = feedUser();
+  const pass = window.vsPass?.has();
+  if (pass===null || pass===undefined) { window.vsPass?.check().then(() => { if (moOnPage()) renderStandalone(); }); return "loading"; }
+  return pass ? "" : user ? "ticket" : "login";
+}
+function feedLockView(tabs, why) {
+  const fest = feedFestival();
+  const covers = ["img/master.webp", "img/entrance-front.webp", "img/food_corner-front.webp", "img/fun_park-front.webp"].map(file => pageFestival().base+file);
+  return `<div class="mm bf">${tabs}
+    <section class="bf-lock" aria-labelledby="bf-lock-title">
+      <div class="bf-lock-blur" aria-hidden="true">${covers.map(src => `<span style="background-image:url('${feedEsc(src)}')"></span>`).join("")}</div>
+      <div class="bf-lock-box">
+        <span class="bf-lock-icon" aria-hidden="true">${icon("eyeoff",26)}</span>
+        <p class="pg-kicker">Feed · ${feedEsc(fest.name)}</p>
+        <h2 id="bf-lock-title">Feed-ul e doar pentru cei <em>care sunt acolo.</em></h2>
+        <p>Pozele de la Momentul VibeSync le văd doar participanții cu bilet. ${why==="login" ? "Intră în cont ca să verificăm biletul." : "Contul tău nu are încă un bilet la festival."}</p>
+        <div class="bf-lock-actions">${why==="login" ? `<button type="button" class="primary-button" data-action="open-login">${icon("user",15)}Intră în cont</button>` : ""}
+          <button type="button" class="${why==="login" ? "secondary-button" : "primary-button"}" data-nav="shop">${icon("ticket",15)}Ia-ți bilet</button></div>
+        <ul class="bf-rules"><li>${icon("check",14)} Doar poze făcute pe loc, la festival</li><li>${icon("check",14)} Filtru automat: fără nuditate, fără jigniri</li><li>${icon("check",14)} Oricine poate raporta o postare</li></ul>
+      </div>
+    </section>
+  </div>`;
+}
+function feedPost(post) {
+  const gated = moGated(post);
+  const late = post.momentId ? vsMoments.lateText(post.late) : "din galerie";
+  const stamp = post.momentId && post.late>=vsMoments.LATE_STAMP ? "Târziu" : "";
+  const reactions = post.reactions?.length || 0, comments = post.comments?.length || 0;
+  const me = feedUser();
+  return `<article class="bf-post${gated ? " is-gated" : ""}">
+    <header class="bf-post-head">${vsDual.face(post.author, "is-40")}
+      <span class="bf-who"><b>${feedEsc(post.author)}${post.role==="organizer" ? ' <em class="fd-official">Oficial</em>' : ""}</b>
+        <small>${feedEsc(stageLabel(post.stage))} · ${vsMoments.time(post.createdAt)} · ${feedEsc(late)}</small></span>
+      ${me && post.authorId!==me.uid && !gated ? `<button type="button" class="bf-report" data-feed="report" data-id="${feedEsc(post.id)}" aria-label="Raportează postarea">${icon("alert",15)}</button>` : ""}
+    </header>
+    <div class="bf-photo" data-feed-open="${feedEsc(post.id)}">${vsDual.html(post, {
+      gate: gated ? `${icon("eyeoff",22)}<b>Postează de pe telefon ca să vezi</b>` : "", stamp, alt: post.caption || `Poza lui ${post.author}` })}</div>
+    <footer class="bf-post-foot">
+      <button type="button" class="bf-chip" data-feed="open" data-id="${feedEsc(post.id)}"${gated ? " disabled" : ""}>${icon("smile",15)}${reactions} ${reactions===1 ? "reacție" : "reacții"}</button>
+      <button type="button" class="bf-chip" data-feed="open" data-id="${feedEsc(post.id)}"${gated ? " disabled" : ""}>${icon("mail",15)}${comments} ${comments===1 ? "comentariu" : "comentarii"}</button>
+    </footer>
+  </article>`;
+}
 function renderFeed(tabs) {
+  const lock = feedLocked();
+  if (lock==="loading") { nodes["standalone-content"].innerHTML = `<div class="mm bf">${tabs}<p class="ph-state" role="status"><i class="ph-spin" aria-hidden="true"></i>Verificăm biletul…</p></div>`; return; }
+  if (lock) { nodes["standalone-content"].innerHTML = feedLockView(tabs, lock); return; }
   if (!feedState.loaded) loadFeed().then(() => { if (moOnPage()) renderStandalone(); });
   const fest = feedFestival();
   const posts = feedPostsOf(fest.id);
@@ -149,33 +198,31 @@ function renderFeed(tabs) {
   feedState.date = picked;
   const people = new Set(posts.map(post => post.authorId)).size;
   const ofDay = picked ? posts.filter(post => feedDate(post)===picked) : [];
-  const stageOptions = [["all","Toate scenele"], ...Object.entries(stages).map(([id, stage]) => [id, stage.name]), ["other","Alt loc"]];
+  const list = ofDay.filter(post => feedState.stage==="all" || post.stage===feedState.stage);
+  const stageOptions = [["all","Toate"], ...Object.entries(stages).map(([id, stage]) => [id, stage.name]), ["other","Alt loc"]];
   const count = id => id==="all" ? ofDay.length : ofDay.filter(post => post.stage===id).length;
   const tone = id => id==="all" ? "#ffffff" : typeof festivalPlaces!=="undefined" && festivalPlaces[id] ? festivalPlaces[id].color : "#a99cba";
-  /* Ca o galerie de web: sus titlul cu cifrele și codul pentru telefon; dedesubt, în stânga zilele și scenele (fiecare cu
-     câte poze are în ziua aleasă), în dreapta pozele, oră cu oră. */
-  nodes["standalone-content"].innerHTML = `<div class="mm ph ph-web">${tabs}
-    <header class="ph-top">
-      <div class="ph-intro"><p class="pg-kicker">Amintiri · ${feedEsc(fest.name)}</p>
-        <h2>Pozele <em>festivalului.</em></h2>
-        <div class="ph-stats">
-          ${feedState.loaded && !feedState.offline ? `<span><b>${posts.length}</b>${posts.length===1 ? "poză" : "poze"}</span><span><b>${people}</b>${people===1 ? "om" : "oameni"}</span>` : ""}
-          ${vsPeriods.days(fest.id) ? `<span class="is-range">${icon("calendar",14)}${feedEsc(vsPeriods.rangeText(fest.id))}</span>` : ""}
-        </div>
-        ${moStrip()}
+  let body;
+  if (!feedState.loaded) body = `<p class="ph-state" role="status"><i class="ph-spin" aria-hidden="true"></i>Se încarcă pozele…</p>`;
+  else if (feedState.offline) body = `<div class="ph-state is-error" role="alert">${icon("alert",22)}<b>Nu există legătură cu baza de date.</b><span>Pozele apar singure când revine legătura.</span><button type="button" class="secondary-button" data-feed="retry">Încearcă din nou</button></div>`;
+  else if (!list.length) body = `<div class="ph-state">${icon("camera",24)}<b>${ofDay.length ? "Nicio poză de la scena aleasă." : picked===feedToday() ? "Încă nicio poză azi." : "Nicio poză în ziua asta."}</b><span>Apar aici la fiecare Moment VibeSync, o dată pe oră.</span></div>`;
+  else body = (list.some(moGated) ? `<p class="ph-gate-note" role="note">${icon("eyeoff",18)}<span><b>Pozele momentului de acum se văd după ce postezi și tu</b>, de pe telefon.</span></p>` : "")
+    + feedByHour(list).map(([hour, group]) => `<section class="bf-hour" aria-label="Ora ${vsMoments.pad(hour)}:00"><h3>${feedHourTitle(picked, hour, group)}<small>${moPlural(group.length, "poză", "poze")}</small></h3>${group.map(feedPost).join("")}</section>`).join("");
+  nodes["standalone-content"].innerHTML = `<div class="mm bf">${tabs}
+    <div class="bf-layout">
+      <div class="bf-col">
+        <header class="bf-top"><p class="pg-kicker">Feed · ${feedEsc(fest.name)}${feedState.loaded && !feedState.offline ? ` · ${posts.length} ${posts.length===1 ? "poză" : "poze"} · ${people} ${people===1 ? "om" : "oameni"}` : ""}</p>
+          <h2>Ce se întâmplă <em>acum.</em></h2>${moStrip()}</header>
+        <nav class="bf-days" aria-label="Ziua">${days.map(date => { const { weekday, day, month } = vsPeriods.label(date); const future = date>feedToday();
+          return `<button type="button" class="bf-day" data-feed="day" data-id="${date}" aria-pressed="${date===picked}"${future ? " disabled" : ""}><small>${weekday}</small><b>${day}</b><small>${month}</small></button>`; }).join("")}</nav>
+        <nav class="bf-stages" aria-label="Scena">${stageOptions.map(([id, label]) => `<button type="button" class="bf-stage" data-feed="stage" data-id="${id}" aria-pressed="${feedState.stage===id}" style="--c:${tone(id)}"><i aria-hidden="true"></i>${feedEsc(label)}<small>${count(id)}</small></button>`).join("")}</nav>
+        <div class="bf-feed" aria-live="polite">${body}</div>
       </div>
-      ${moOrganizer() ? feedComposer() : moPhoneCard()}
-    </header>
-    <div class="ph-layout">
-      <aside class="ph-side">
-        <p class="ph-side-title">Ziua</p>
-        <div class="ph-days" role="group" aria-label="Alege ziua">${days.map(date => feedDayBox(date, picked, posts)).join("")}</div>
-        <p class="ph-side-title">Scena</p>
-        <div class="ph-stages" role="group" aria-label="Scena">${stageOptions.map(([id, label]) =>
-          `<button type="button" class="ph-stage" data-feed="stage" data-id="${id}" aria-pressed="${feedState.stage===id}" style="--c:${tone(id)}">
-            <i aria-hidden="true"></i><span>${feedEsc(label)}</span><small>${count(id)}</small></button>`).join("")}</div>
+      <aside class="bf-side">
+        ${moOrganizer() ? feedComposer() : moPhoneCard()}
+        <div class="bf-note"><b>${icon("check",15)} Feed prietenos</b><span>Doar participanții cu bilet văd pozele. Fiecare poză trece printr-un filtru automat de nuditate, comentariile printr-unul de jigniri, iar orice postare se poate raporta.</span></div>
+        ${typeof vsWrappedFilm!=="undefined" ? vsWrappedFilm.card({ festival: fest.id, attr: 'data-pg="wrapped"' }) : ""}
       </aside>
-      <div class="ph-body" aria-live="polite">${feedDayBody(fest, picked, posts)}</div>
     </div>
   </div>`;
 }
@@ -256,6 +303,12 @@ document.addEventListener("click", async event => {
     return location.reload();
   }
   if (feed==="open") return moOpen(id);
+  if (feed==="report") {
+    if (!confirm("Raportezi postarea asta organizatorilor? (nuditate, jignire, ceva nepotrivit)")) return;
+    try { await feedSend(`/api/memories/${id}/report`, { reason:"nepotrivit" }); showToast("Mulțumim. Organizatorii o verifică."); }
+    catch (problem) { showToast(problem.message); }
+    return;
+  }
   if (feed==="photo") return moOpen(id);
   if (feed==="retry") {
     button.disabled = true;
@@ -275,6 +328,7 @@ async function feedRefresh() {
 }
 setInterval(feedRefresh, 8000);
 let feedLiveTimer = 0;
+window.addEventListener("vs-pass", () => { if (state.page==="memories") { feedState.loaded = false; renderStandalone(); } });
 window.addEventListener("vs-live", event => {
   if (event.detail?.name!=="memories") return;
   clearTimeout(feedLiveTimer);

@@ -3,7 +3,7 @@
   "short_name": "VibeSync",
   "description": "Harta, programul, biletul și amintirile festivalului.",
   "lang": "ro",
-  "start_url": "/",
+  "start_url": "/frontend/mobile.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

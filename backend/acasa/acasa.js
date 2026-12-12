@@ -88,7 +88,7 @@ function renderInterlude(shows) {
 const FOOTERS = {
   beach_please: {
     logo: "Beach, Please!",
-    text: "Cel mai mare festival de hip-hop din lume. 7–11 iulie 2027, la Nibiru, Costinești, România. Întrebări?",
+    text: "Cel mai mare festival de hip-hop din lume. 7–11 iulie 2027, la NIBIRU, Costinești, România. Întrebări?",
     mail: "help@beach-please.ro",
     social: [["instagram","Instagram","https://www.instagram.com/beachplease"],["tiktok","TikTok","https://www.tiktok.com/@beachplease"],
       ["youtube","YouTube","https://www.youtube.com/@BEACHPLEASEfestival"],["facebook","Facebook","https://www.facebook.com/beachpleasero"]],
@@ -98,7 +98,7 @@ const FOOTERS = {
       ["De știut",[["Cum ajungi","https://beach-please.ro/guide"],["Program autobuze","https://beach-please.ro/buses"],["Reguli","https://beach-please.ro/rules"],
         ["Întrebări frecvente","https://beach-please.ro/faq"],["Acord parental","https://beach-please.ro/parental-consent.pdf"]]],
       ["Descoperă",[["Aplicația Beach, Please!","https://beach-please.ro/get-the-app"],["Ediții anterioare","https://beach-please.ro/previous-editions"],
-        ["Despre","https://beach-please.ro/about"],["Știri","https://beach-please.ro/news"],["Parteneri","https://beach-please.ro/partners"],["Nibiru","https://nibiru.net/"]]],
+        ["Despre","https://beach-please.ro/about"],["Știri","https://beach-please.ro/news"],["Parteneri","https://beach-please.ro/partners"],["NIBIRU","https://nibiru.net/"]]],
       ["Lucrează cu noi",[["Acreditare media","https://beach-please.ro/media-accreditation"],["Acreditare presă","https://beach-please.ro/press-accreditation"],
         ["Voluntari","https://beach-please.ro/volunteers"],["Persoane cu dizabilități","https://beach-please.ro/persoane-dizabilitati"]]],
     ],
@@ -114,9 +114,9 @@ const FOOTERS = {
       ["tiktok","TikTok","https://www.tiktok.com/@nibiru"],["facebook","Facebook","https://www.facebook.com/people/Nibiru-Universe/61578988103775/"],
       ["linkedin","LinkedIn","https://www.linkedin.com/company/nibiruuniverse"]],
     columns: [
-      ["Universul NIBIRU",[["Evenimente","https://nibiru.net/events"],["Promenada Nibiru","https://nibiru.net/promenada"],
-        ["Nibiru Arena","https://nibiru.net/location/nibiru-arena"],["Berăria Nibiru","https://nibiru.net/location/the-beer-garden"]]],
-      ["Despre NIBIRU",[["Despre","https://nibiru.net/despre"],["Întrebări frecvente","https://nibiru.net/intrebari-frecvente"],["Cum ajungi la Nibiru","https://nibiru.net/cum-ajungi"],
+      ["Universul NIBIRU",[["Evenimente","https://nibiru.net/events"],["Promenada NIBIRU","https://nibiru.net/promenada"],
+        ["NIBIRU Arena","https://nibiru.net/location/nibiru-arena"],["Berăria NIBIRU","https://nibiru.net/location/the-beer-garden"]]],
+      ["Despre NIBIRU",[["Despre","https://nibiru.net/despre"],["Întrebări frecvente","https://nibiru.net/intrebari-frecvente"],["Cum ajungi la NIBIRU","https://nibiru.net/cum-ajungi"],
         ["Persoane cu dizabilități","https://nibiru.net/pers-dizabilitati"],["Știri","https://nibiru.net/noutati"]]],
       ["Contact",[["Contactează-ne","https://nibiru.net/contact"],["Business Contact","https://nibiru.net/contact/business"],["Cariere","https://nibiru.net/cariere"],
         ["Acreditare presă","https://presa.nibiru.net/"]]],
@@ -125,7 +125,7 @@ const FOOTERS = {
     ],
     legal: [["Politica de confidențialitate","https://nibiru.net/legal/politica-de-confidentialitate"],["Politica cookies","https://nibiru.net/legal/cookies"],
       ["Politica de returnare","https://nibiru.net/legal/politica-de-rambursare"]],
-    copyright: "© 2026 Nibiru. Toate drepturile rezervate.",
+    copyright: "© 2026 NIBIRU. Toate drepturile rezervate.",
   },
 };
 
