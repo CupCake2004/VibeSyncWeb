@@ -361,7 +361,8 @@
       <div class="m-btns">
         <button type="button" class="m-btn" data-act="go" data-spot="${id}" ${id === own.here ? "disabled" : ""}>${ico("route",17)}Du-mă acolo</button>
         <button type="button" class="m-btn is-ghost" data-act="here" data-spot="${id}" ${id === own.here ? "disabled" : ""}>Sunt aici</button>
-      </div>`);
+      </div>
+      ${id==="main" && FEST.id==="beach_please" ? `<button type="button" class="m-btn is-ghost" data-stage-view="beach-please">${ico("eye",17)}Cum se vede de aici?</button>` : ""}`);
   }
 
   /* ---------- tab 2: Bilet ---------- */
@@ -411,6 +412,7 @@
       </article>`}
       <section class="m-stack">
         <span class="m-label">Cum se vede de aici?</span>
+        <button type="button" class="m-btn is-ghost" data-stage-view="beach-please" data-stage-angle="${ui.view==="general" ? "side" : "gold"}">${ico("eye",17)}Compară perspectivele video</button>
         <div class="m-views" role="group" aria-label="Alege zona">${Object.entries(VIEWS).map(([id, item]) => `<button type="button" class="m-view-btn" data-view="${id}" aria-pressed="${ui.view === id}">${esc(item.label)}${owned(id) ? "<br><small>inclus</small>" : ""}</button>`).join("")}</div>
         <img class="m-view-img" src="${view.image}" alt="${esc(view.alt)}" width="1920" height="1086" loading="lazy">
         <dl class="m-facts">

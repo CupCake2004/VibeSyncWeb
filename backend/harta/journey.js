@@ -449,6 +449,12 @@
       <p class="entry-kicker"><span></span> ${String(segment.zone+1).padStart(2,"0")} / ${zones.length} <span class="entry-divider">/</span> ${esc(mode==="bp" ? "Beach, Please!" : "NIBIRU")}</p>
       <p class="journey-alt">${esc(label(zone))}</p>
       <p>${esc(zone.info)}</p>
+      ${mode==="bp" && zone.id==="main_stage" ? `
+        <div class="journey-sightline">
+          ${map.supports3d ? button("view","Cum se vede de aici?","primary-button","eye","gold")
+            : '<button type="button" class="primary-button" data-stage-view="beach-please">Cum se vede de aici?</button>'}
+          <button type="button" class="text-button" data-stage-view="neversea">Compară cu Neversea</button>
+        </div>` : ""}
       <div class="journey-turn" role="group" aria-label="Treci la altă zonă">
         <button type="button" data-step="-1" ${segment.zone===0 ? "disabled" : ""}>${icon("back",14)}${segment.zone>0 ? esc(plain(zones[segment.zone-1])) : "Zona anterioară"}</button>
         <button type="button" data-step="1" ${segment.zone===zones.length-1 ? "disabled" : ""}>${segment.zone<zones.length-1 ? esc(plain(zones[segment.zone+1])) : "Zona următoare"}${icon("chevron",14)}</button>

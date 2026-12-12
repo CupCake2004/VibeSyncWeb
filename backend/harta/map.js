@@ -1680,11 +1680,11 @@ function createFestivalMap(canvas, markers, makeIcon, selectPlace, onFrame) {
   function stepCamera(now) {
     if (reduceMotion.matches) {
       Object.assign(camera,goal);
-      transition = null;
+      finishTransition();
     } else if (transition) {
       const t = clamp((now-transition.time)/transition.duration,0,1);
       Object.assign(camera,interpolate(transition.from,goal,ease(t)));
-      if (t>=1) transition = null;
+      if (t>=1) finishTransition();
     } else {
       for (const key of Object.keys(goal)) {
         const delta = goal[key]-camera[key];
@@ -1692,6 +1692,12 @@ function createFestivalMap(canvas, markers, makeIcon, selectPlace, onFrame) {
         else camera[key] = goal[key];
       }
     }
+  }
+
+  function finishTransition() {
+    const arrived = transition?.arrived;
+    transition = null;
+    arrived?.();
   }
 
   function frameLoop(now) {
@@ -1716,10 +1722,10 @@ function createFestivalMap(canvas, markers, makeIcon, selectPlace, onFrame) {
     onFrame?.(camera.yaw, id => project(festivalPlaces[id].point), width, height);
   }
 
-  function moveTo(pose,duration=960) {
+  function moveTo(pose,duration=960,arrived) {
     const yaw = camera.yaw+Math.atan2(Math.sin(pose.yaw-camera.yaw),Math.cos(pose.yaw-camera.yaw));
     goal = { ...pose, yaw };
-    transition = { from:{...camera},time:performance.now(),duration };
+    transition = { from:{...camera},time:performance.now(),duration,arrived };
   }
 
   const observer = new ResizeObserver(([entry]) => {
@@ -1762,13 +1768,13 @@ function createFestivalMap(canvas, markers, makeIcon, selectPlace, onFrame) {
     }
   }
 
-  function perspective(id) {
+  function perspective(id,arrived) {
     const { position: from, target: to, zoom } = audiencePlaces[id];
     const [x,y,z] = to;
     const [dx,dy,dz] = from.map((value,index)=>value-to[index]);
     viewMode = "3d";
     viewName = id;
-    moveTo({x,y,z,yaw:Math.atan2(dx,dz),pitch:Math.atan2(dy,Math.hypot(dx,dz)),zoom,perspective:1,distance:Math.hypot(dx,dy,dz),shift:1,detail:1},1160);
+    moveTo({x,y,z,yaw:Math.atan2(dx,dz),pitch:Math.atan2(dy,Math.hypot(dx,dz)),zoom,perspective:1,distance:Math.hypot(dx,dy,dz),shift:1,detail:1},1160,arrived);
   }
 
   function guide(position, entering = false) {

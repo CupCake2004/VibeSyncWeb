@@ -484,3 +484,20 @@ html.theme-bp .od-risk { background: url("../assets/textura.png") 0 0 / 160px 16
 html.theme-bp .od-weather-active { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--c) 10%, transparent); }
 html.theme-bp .vs-gate-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #202616f2, #13160df5); }
 html.theme-bp .vs-gate-tabs { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #10130c; }
+/* harta/stage-view.css */
+html.theme-bp .stage-view-dialog { border: 1px solid #3d4d40; border-radius: 17px; background: #141a16; color: #eff5ed; box-shadow: 0 24px 80px #020503a6; }
+html.theme-bp .stage-view-dialog::backdrop { background: #050805bb; }
+html.theme-bp .stage-view-header p { color: #b6c8b7; }
+html.theme-bp .stage-view-dialog button { border: 1px solid #405344; border-radius: 8px; background: #1d2920; color: inherit; }
+html.theme-bp .stage-view-dialog button:hover { border-color: #9dc589; }
+html.theme-bp .stage-view-dialog button[aria-pressed="true"] { border-color: #cced9a; background: #c9ee9a; color: #162014; }
+html.theme-bp .stage-view-selector { border: 1px solid #405344; border-radius: 9px; background: radial-gradient(circle,#9cb09e27 1px,transparent 1.5px) 2px 2px / 12px 12px,#131d16; }
+html.theme-bp .stage-view-selector > p { color: #c1d3c3; }
+html.theme-bp .stage-view-stage { border: 1px solid #789a83; border-radius: 20px 20px 4px 4px; background: #2a4437; color: #f0fff1; }
+html.theme-bp .stage-view-positions button i { border-radius: 50%; background: currentColor; }
+html.theme-bp .stage-view-frame { border-radius: 9px; background: #080b09; }
+html.theme-bp .stage-view-status { color: #f1f5ee; }
+html.theme-bp .stage-view-note { color: #bccdc1; }
+html.theme-bp .stage-view-overlay { background: #121319; }
+html.theme-bp .stage-view-overlay .stage-view-credit { border: 1px solid #bbc1b84d; border-radius: 5px; background: #141918dd; color: #e2ebe2; }
+html.theme-bp .stage-view-credit button { border: 1px solid #879886; border-radius: 4px; background: #283b28; }

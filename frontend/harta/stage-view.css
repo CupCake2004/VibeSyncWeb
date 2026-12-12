@@ -1,0 +1,72 @@
+.stage-view-dialog {
+  width: min(940px,calc(100% - 32px));
+  max-height: min(90dvh,840px);
+  padding: clamp(14px,3vw,30px);
+  border: 1px solid #3d4d40;
+  border-radius: 17px;
+  background: #141a16;
+  color: #eff5ed;
+  box-shadow: 0 24px 80px #020503a6;
+}
+.stage-view-dialog::backdrop { background: #050805bb; backdrop-filter: blur(7px); }
+.stage-view-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.stage-view-header p { color: #b6c8b7; font-size: 12px; }
+.stage-view-header h2 { margin: 3px 0 12px; font-size: clamp(23px,4vw,36px); letter-spacing: -.05em; }
+.stage-view-dialog button { min-height: 36px; border: 1px solid #405344; border-radius: 8px; padding: 6px 10px; background: #1d2920; color: inherit; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.stage-view-dialog button:hover { border-color: #9dc589; }
+.stage-view-dialog button[aria-pressed="true"] { border-color: #cced9a; background: #c9ee9a; color: #162014; }
+.stage-view-dialog .stage-view-close { min-width: 39px; font-size: 22px; line-height: 1; }
+.stage-view-festivals { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 15px; }
+.stage-view-layout { display: grid; grid-template-columns: minmax(195px,.7fr) minmax(0,2fr); gap: 13px; align-items: stretch; }
+.stage-view-selector {
+  padding: 11px;
+  border: 1px solid #405344;
+  border-radius: 9px;
+  background: radial-gradient(circle,#9cb09e27 1px,transparent 1.5px) 2px 2px / 12px 12px,#131d16;
+  text-align: center;
+}
+.stage-view-selector > p { margin: 0 0 13px; color: #c1d3c3; font-size: 12px; }
+.stage-view-stage { display: block; width: min(90%,235px); margin: 0 auto; padding: 8px 4px; border: 1px solid #789a83; border-radius: 20px 20px 4px 4px; background: #2a4437; color: #f0fff1; font-size: 13px; }
+.stage-view-positions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 5px; align-items: stretch; margin-top: 9px; }
+.stage-view-positions button { display: grid; justify-items: center; align-content: center; gap: 3px; padding-inline: 5px; font-size: 11px; }
+.stage-view-positions [data-view-angle="gold"] { grid-column: 1 / -1; width: 61%; justify-self: center; }
+.stage-view-positions button i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.stage-view-positions [data-view-angle="side"] { margin-top: 8px; }
+.stage-view-content { min-width: 0; }
+.stage-view-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 9px; background: #080b09; }
+.stage-view-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.stage-view-status { position: absolute; inset: 36% 12px auto; color: #f1f5ee; text-align: center; font-size: 14px; }
+.stage-view-note { margin: 7px 0 0; color: #bccdc1; font-size: 13px; line-height: 1.45; }
+/* The photographic map normally replaces this canvas. The seat preview needs its live camera. */
+#workspace.has-perspective #festival-map { display: block !important; position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-view-overlay { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; transition: opacity .32s ease; background: #121319; }
+.stage-view-overlay.is-visible { opacity: 1; pointer-events: auto; }
+.stage-view-overlay video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.stage-view-overlay .stage-view-credit {
+  position: absolute;
+  bottom: clamp(86px,14%,160px);
+  left: var(--map-inset,22px);
+  padding: 6px 9px;
+  border: 1px solid #bbc1b84d;
+  border-radius: 5px;
+  background: #141918dd;
+  color: #e2ebe2;
+  font-size: 11px;
+  letter-spacing: .03em;
+}
+.stage-view-credit { display: flex; align-items: center; gap: 7px; }
+.stage-view-credit button { padding: 3px 6px; border: 1px solid #879886; border-radius: 4px; background: #283b28; font: inherit; pointer-events: auto; }
+.festival-page .workspace:has(.stage-view-overlay.is-visible) :is(.map-tools,.map-instruction) { visibility: hidden; }
+.stage-view-options { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 7px 0; }
+.stage-view-options .text-button { padding-inline: 0; }
+.journey-sightline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0; }
+.journey-sightline .text-button { padding-inline: 0; }
+@media (max-width: 600px) {
+  .stage-view-dialog { width: calc(100% - 20px); }
+  .stage-view-layout { grid-template-columns: 1fr; gap: 10px; }
+  .stage-view-selector { padding: 6px 9px; }
+  .stage-view-selector > p { margin-bottom: 5px; }
+  .stage-view-stage { padding-block: 4px; }
+  .stage-view-positions { margin-top: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .stage-view-overlay { transition: none; } }

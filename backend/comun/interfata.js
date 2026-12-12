@@ -135,6 +135,7 @@ function render() {
   nodes.workspace.closest("main").classList.toggle("festival-page",mapPage);
   document.documentElement.classList.toggle("is-organizer",state.role==="organizer");
   nodes.workspace.hidden = !mapPage;
+  if (!mapPage) window.vsStageView?.hideMapView();
   nodes["secondary-content"].hidden = !mapPage;
   nodes["standalone-content"].hidden = mapPage;
   map.setVisible(mapPage && mapInView);

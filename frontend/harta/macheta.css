@@ -379,8 +379,8 @@
 }
 
 /* The model replaces the old 3D map on the pages that still use the map area (organizer, memories). */
-.festival-page:not(.has-entry) .map-viewport { background: #0c0b0e var(--macheta-master, url("../assets/macheta/img/master.webp")) center / cover no-repeat; }
-.festival-page:not(.has-entry) :is(#festival-map, .map-markers, .map-tools, .map-tour, .map-instruction, .map-mode, .view-caption) { display: none !important; }
+.festival-page:not(.has-entry) .workspace:not(.has-perspective) .map-viewport { background: #0c0b0e var(--macheta-master, url("../assets/macheta/img/master.webp")) center / cover no-repeat; }
+.festival-page:not(.has-entry) .workspace:not(.has-perspective) :is(#festival-map, .map-markers, .map-tools, .map-tour, .map-instruction, .map-mode, .view-caption) { display: none !important; }
 
 @media (max-width: 700px) {
   .journey-actions { top: auto; bottom: 108px; left: 10px; right: 10px; overflow-x: auto; }

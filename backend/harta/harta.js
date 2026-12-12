@@ -60,13 +60,16 @@ function stagePanel(id) {
   const active = shows.find(item=>item.status==="live");
   const next = shows.find(item=>item.start>clock && item.status!=="cancelled");
   const tone = festivalPlaces[id].color;
+  const stageAction = id!=="main" ? button("program-stage","Vezi programul scenei","primary-button","calendar",id)
+    : map.supports3d ? button("view","Cum se vede de aici?","primary-button","eye","gold")
+    : `<button type="button" class="primary-button" data-stage-view="beach-please">${icon("eye",16)}Cum se vede de aici?</button>`;
   return `${panelHead(stage.description,stage.name,"music",festivalPlaces[id].color)}
     ${active ? `<div class="artist-card ${stage.image ? id : "artist-no-photo"}" style="--tone:${tone}">${stage.image ? `<img src="${stage.image}" alt="${stage.photo}">` : ""}
       ${statusPill("live","Acum pe scenă")}
       <div><h3 class="artist-name">${active.name}</h3><p class="artist-meta">${active.genre} <span>·</span> ${active.start}–${active.end}</p></div>
     </div>` : '<p class="detail-copy">Scena este în pauză la ora din simulare.</p>'}
     ${next ? `<div class="info-band"><span class="info-band-icon">${icon("clock",16)}</span><div><span class="mini-label">${next.status==="late" ? "URMEAZĂ · DECALAT" : "URMEAZĂ"}</span><strong>${next.name}</strong></div><span class="band-time">${next.start}–${next.end}</span></div>` : ""}
-    <div class="stage-actions">${id==="main" && map.supports3d ? button("view","Cum se vede de aici?","primary-button","eye","gold") : button("program-stage","Vezi programul scenei","primary-button","calendar",id)}</div>
+    <div class="stage-actions">${stageAction}</div>
     <h3 class="section-label">Zone de acces</h3><div class="zone-list">${stage.zones.map(zoneRow).join("")}</div>`;
 }
 
@@ -120,6 +123,10 @@ function perspectivePanel() {
       const distance = Math.round(Math.hypot(position[0]-target[0],position[2]-target[2]));
       return `<button type="button" class="view-row" data-action="view" data-value="${id}" aria-pressed="${id===state.perspective}" style="--tone:${festivalPlaces[option.type].color}"><span class="zone-icon">${icon(option.type==="general" ? "eye" : "crown",15)}</span><span class="zone-text"><strong>${option.label}</strong><small>${covers(state.ticket,option.type) ? "Inclus în biletul tău" : tickets[option.type].name+" · "+money(tickets[option.type].price)}</small></span><span class="zone-price">${distance} m</span></button>`;
     }).join("")}</div>
+    <div class="stage-view-options">
+      ${window.vsStageView?.hasAngle(state.perspective) ? button("toggle-view-media",vsStageView.mapViewIsRequested() ? "Arată modelul 3D" : "Redă simularea video","text-button","eye") : ""}
+      <button type="button" class="text-button" data-stage-view="neversea">${icon("eye",15)} Compară cu Neversea</button>
+    </div>
     <dl class="detail-list"><div><dt>Vizibilitate</dt><dd>${view.visibility}</dd></div><div><dt>Spațiu</dt><dd>${view.space}</dd></div><div><dt>Acces</dt><dd>${view.entry}</dd></div></dl>
     <div class="panel-footer">${owned ? `<p class="panel-tag">${icon("check",15)} Zona este inclusă în biletul tău</p>` : button("upgrade","Upgrade la "+tickets[tier].name+" · +"+money(tickets[tier].price-tickets[state.ticket].price),"primary-button","ticket",tier)}
       ${button("purchase","Cumpără bilet "+tickets[tier].name,"secondary-button","ticket",tier)}
@@ -180,6 +187,7 @@ function renderMap() {
   canvas.setAttribute("aria-label",state.mode==="3d" ? "Modelul tridimensional al festivalului" : "Harta festivalului de sus");
   nodes["mobile-sos"].innerHTML = isMemory || state.role==="organizer" ? "" : button("sos","SOS","map-action sos","alert");
   const perspective = state.panel==="perspective";
+  if (!perspective || state.tour || isMemory) window.vsStageView?.hideMapView();
   nodes["view-caption"].hidden = !perspective && !state.sosPicking && map.supports3d;
   nodes["view-caption"].innerHTML = state.sosPicking
     ? icon("pin",17)+" Alege un reper pentru SOS demo"
@@ -260,16 +268,30 @@ function locate(id, asZone = false) {
 }
 
 function openView(id) {
-  if (!map.supports3d) return;
+  if (!map.supports3d || !perspectives[id]) return;
+  if (state.entry || state.page!=="map") switchPage("map");
   state.selected = perspectives[id].type;
   state.perspective = id;
   state.mode = "3d";
   state.panel = "perspective";
-  map.perspective(id);
+  window.vsStageView?.prepareMapView(id);
+  map.perspective(id,() => {
+    if (state.page==="map" && state.panel==="perspective" && state.perspective===id && window.vsStageView?.mapViewIsRequested()) {
+      vsStageView.revealMapView(id);
+    }
+  });
   renderMap();
   renderPanel();
   nodes["detail-panel"].querySelector('.view-row[aria-pressed="true"]').focus({preventScroll:true});
   revealMapAboveSheet();
+}
+
+function toggleViewMedia() {
+  if (!window.vsStageView?.hasAngle(state.perspective)) return;
+  if (vsStageView.mapViewIsRequested()) vsStageView.hideMapView();
+  else vsStageView.revealMapView(state.perspective);
+  renderPanel();
+  nodes["detail-panel"].querySelector('[data-action="toggle-view-media"]')?.focus({preventScroll:true});
 }
 
 function positionTourStop(point,width,height) {

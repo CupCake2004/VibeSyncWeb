@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="acasa/capitole.css">
   <link rel="stylesheet" href="acasa/hero.css">
   <link rel="stylesheet" href="harta/macheta.css">
+  <link rel="stylesheet" href="harta/stage-view.css">
   <link rel="stylesheet" href="program/program.css">
   <link rel="stylesheet" href="bilete/bilet.css">
   <link rel="stylesheet" href="amintiri/amintiri.css">
@@ -154,6 +155,7 @@
   <script src="comun/reveal.js" defer></script>
   <script src="../backend/harta/spots.js" defer></script>
   <script src="comun/vibe-plus.js" defer></script>
+  <script src="harta/stage-view.js" defer></script>
 </head>
 <body>
   <canvas id="vibe-backdrop" class="vibe-backdrop" aria-hidden="true"></canvas>
@@ -235,6 +237,10 @@
             </div>
             <div id="map-viewport" class="map-viewport">
               <canvas id="festival-map" aria-label="Modelul tridimensional al festivalului"></canvas>
+              <div id="stage-view-overlay" class="stage-view-overlay" inert>
+                <video playsinline muted loop preload="auto"></video>
+                <div class="stage-view-credit"><span>Simulare AI · Vedere din public</span><button type="button">Redă clipul</button></div>
+              </div>
               <div id="map-markers" class="map-markers" aria-label="Locuri pe hartă"></div>
               <div id="tour-scroll" class="tour-scroll" tabindex="0" role="region" aria-label="Tur ghidat. Derulează sau folosește butoanele de navigare." hidden>
                 <div class="tour-track"><span></span><span></span><span></span><span></span></div>

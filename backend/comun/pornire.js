@@ -42,6 +42,7 @@ const actions = {
   "zoom-in": () => map.zoom(1.18),
   "zoom-out": () => map.zoom(.84),
   "view": openView,
+  "toggle-view-media": toggleViewMedia,
   "start-tour": startTour,
   "end-tour": closeTour,
   "tour-back": () => scrollToTourStop(state.tourIndex-1),
