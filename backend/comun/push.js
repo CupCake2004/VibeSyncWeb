@@ -7,6 +7,7 @@
      vsPush.supported()   browserul poate primi push și cheia e pusă
      vsPush.enable()      cere voie (chemat dintr-un tap), ia tokenul și îl trimite la funcția registerPush
      vsPush.disable()     scoate tokenul de pe server
+     vsPush.lastError()   de ce n-a mers ultimul enable() (text pentru om; "" dacă a mers)
      vsPush.blocked()     de ce nu merge push pe telefonul ăsta ("" = merge): "local" (cont doar în browser), "key" (lipsește
                           messagingVapidKey), "ios-home" (iPhone în Safari: merge doar din aplicația de pe ecranul principal),
                           "ios-old" (iOS mai vechi de 16.4), "browser" (browserul nu știe push), "denied" (voia a fost refuzată)
@@ -17,7 +18,7 @@ window.vsPush = (() => {
   const KEY = "vibesync-push-token";
   const config = () => window.VIBESYNC_FIREBASE || {};
   const supported = () => Boolean(config().messagingVapidKey) && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
-  let ready = null;
+  let ready = null, lastError = "";
   const iOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = () => navigator.standalone === true || Boolean(window.matchMedia?.("(display-mode: standalone)").matches);
   function blocked() {
@@ -28,6 +29,21 @@ window.vsPush = (() => {
     return Notification.permission === "denied" ? "denied" : "";
   }
 
+  /* Firebase 11.0.2 cere abonamentul push imediat, iar la prima pornire service worker-ul abia se instalează: Chrome și
+     Safari refuză atunci („no active Service Worker”). Așteptăm întâi să fie activ. */
+  function activated(registration) {
+    if (registration.active) return Promise.resolve(registration);
+    const worker = registration.installing || registration.waiting;
+    if (!worker) return Promise.resolve(registration);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("service worker-ul notificărilor nu a pornit la timp")), 20000);
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "activated") { clearTimeout(timer); resolve(registration); }
+        else if (worker.state === "redundant") { clearTimeout(timer); reject(new Error("service worker-ul notificărilor nu s-a putut instala")); }
+      });
+    });
+  }
+
   function start() {
     if (ready) return ready;
     ready = (async () => {
@@ -35,7 +51,7 @@ window.vsPush = (() => {
       await lib.start();
       const module = await import(lib.fb.SDK + "firebase-messaging.js");
       if (!(await module.isSupported())) throw new Error("Browserul nu primește notificări push.");
-      const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/firebase-cloud-messaging-push-scope" });
+      const registration = await activated(await navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/firebase-cloud-messaging-push-scope" }));
       const messaging = module.getMessaging(lib.fb.app);
       module.onMessage(messaging, payload => window.dispatchEvent(new CustomEvent("vs-push", { detail: payload })));
       return { ...module, messaging, registration };
@@ -44,20 +60,25 @@ window.vsPush = (() => {
     return ready;
   }
 
+  const fail = reason => { lastError = reason; console.warn("Notificările push nu au pornit:", reason); return false; };
   async function enable() {
-    if (!supported() || !window.vsAuth?.user || window.vsAuth.mode !== "firebase") return false;
+    lastError = "";
+    if (!supported()) return fail("telefonul sau browserul nu primește notificări push");
+    if (!window.vsAuth?.user || window.vsAuth.mode !== "firebase") return fail("intră în cont mai întâi");
     const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
-    if (permission !== "granted") return false;
+    if (permission !== "granted") return fail(permission === "denied" ? "ai refuzat notificările" : "nu ai dat voie la notificări");
+    let step = "pornirea notificărilor";
     try {
       const { getToken, messaging, registration } = await start();
+      step = "tokenul de la Firebase";
       const token = await getToken(messaging, { vapidKey: config().messagingVapidKey, serviceWorkerRegistration: registration });
-      if (!token) return false;
+      if (!token) return fail("Firebase nu a dat niciun token");
+      step = "trimiterea tokenului la server";
       await window.vsApi.lib.call("registerPush", { token, platform: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "mobile" : "desktop" });
       try { localStorage.setItem(KEY, token); } catch {}
       return true;
     } catch (error) {
-      console.warn("Notificările push nu au pornit:", error.message);
-      return false;
+      return fail(`${step}: ${error?.message || error}`);
     }
   }
 
@@ -93,5 +114,5 @@ window.vsPush = (() => {
     try { navigator.serviceWorker.startMessages(); } catch {}
   }
 
-  return { supported, enable, disable, blocked };
+  return { supported, enable, disable, blocked, lastError: () => lastError };
 })();

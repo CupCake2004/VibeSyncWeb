@@ -194,6 +194,12 @@ test("devices register for push on their account's topics and can leave", async 
   assert.deepEqual((await push.registerPush(t.ctx, await organizer(t), { token })).topics, ["festival", "organizers"]);
   await push.registerPush(t.ctx, asUser("u1"), { token, enabled: false });
   assert.equal(t.data(`users/u1/devices/${push.deviceId(token)}`), undefined);
+  /* Abonarea la subiecte cade: tokenul rămâne salvat, ca alerta gășcii să ajungă oricum pe telefon. */
+  t.ctx.push.subscribe = async () => { throw new Error("topic API down"); };
+  const quiet = console.error; console.error = () => {};
+  try { assert.deepEqual((await push.registerPush(t.ctx, asUser("u1"), { token })).topics, []); }
+  finally { console.error = quiet; }
+  assert.equal(t.data(`users/u1/devices/${push.deviceId(token)}`).token, token);
 });
 
 test("the moment notification is Beach, Please!'s on 7–11 July, with one of its photos", () => {

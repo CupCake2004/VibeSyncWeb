@@ -64,9 +64,14 @@ async function registerPush(ctx, auth, body) {
     await ref.delete();
     return { enabled: false, topics: [] };
   }
-  await Promise.all(topics.map(name => ctx.push.subscribe([token], name)));
+  /* Tokenul se salvează primul: notificările unui cont (alerta gășcii, reacțiile) merg direct pe el. Abonarea la
+     subiecte (Momentul, SOS) poate eșua separat; o încercăm din nou la următorul registerPush. */
   await ref.set({ token, topics, platform: String(body.platform || "web").slice(0, 20), updatedAt: ctx.fv.serverTimestamp() });
-  return { enabled: true, topics };
+  const subscribed = await Promise.all(topics.map(name => ctx.push.subscribe([token], name).then(() => true, error => {
+    console.error("Abonarea la subiectul", name, "a eșuat:", error.message);
+    return false;
+  })));
+  return { enabled: true, topics: topics.filter((name, index) => subscribed[index]) };
 }
 
 module.exports = { TOPICS, deviceId, message, makePush, registerPush };

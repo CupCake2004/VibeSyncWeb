@@ -125,7 +125,11 @@ window.vsPhoneSquad = phone => {
   async function alertsOn() {
     if (blocked() === "denied") throw new Error(WHY.denied);
     const ok = await window.vsPush.enable();   /* cere voie: trebuie chemat direct din tap (iOS altfel refuză) */
-    if (!ok) throw new Error(Notification.permission === "denied" ? WHY.denied : "Notificările nu au pornit. Încearcă din nou.");
+    if (!ok) {
+      if (Notification.permission === "denied") throw new Error(WHY.denied);
+      const why = window.vsPush.lastError?.();
+      throw new Error(`Notificările nu au pornit${why ? " (" + why + ")" : ""}. Încearcă din nou.`);
+    }
     await api("/" + data.code + "/alerts", { on: true });
   }
 
