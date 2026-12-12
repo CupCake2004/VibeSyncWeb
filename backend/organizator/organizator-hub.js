@@ -129,6 +129,7 @@
   const USES = { now:["sos","reports","occupancy","weather"], team:["reports","members","broadcasts","code"], crowd:["occupancy"], alerts:["weather"], impact:["posts","reports","flags"] };
   function refresh(name) {
     renderTabs();
+    if (dataOnly()) { if (!document.activeElement?.matches?.("input, textarea, select")) render(); return; }
     if (!(USES[ui.tab] || []).includes(name)) return;
     const typing = document.activeElement?.matches?.("input, textarea, select");
     if (typing) return;
@@ -147,8 +148,47 @@
     $("tabs").innerHTML = SECTIONS.map(([id, label, symbol]) => `<a class="tab" href="#${id}" data-tab="${id}" ${ui.tab === id ? 'aria-current="page"' : ""}>${ico(symbol, 15)}${label}${counts[id] ? `<span class="count">${counts[id]}</span>` : ""}</a>`).join("")
       + `<a class="tab is-sos" href="sos-live.html">${ico("alert", 15)}Harta SOS live</a>`;
   }
+  /* Pe telefon, organizatorul vede doar datele (fără tabele de schimbat): ce cere atenție, zonele, mesajele staff-ului,
+     alerta activă, programul serii și cât se implică publicul. Schimbările se fac de pe calculator. „Vreau să schimb ceva”
+     deschide totuși secțiunile complete. */
+  const phone = matchMedia("(max-width: 760px)");
+  const dataOnly = () => phone.matches && !ui.full;
+  phone.addEventListener("change", () => { if (started) render(); });
+  function viewPhone() {
+    const sos = openSos(), sosNew = sos.filter(item => item.status === "nou"), reports = newReports();
+    const zones = Object.entries(M.zones).map(([id, zone]) => [id, zone, data.occupancy[id] || { crowd: zone.crowd, source: "estimare" }]).sort((a, b) => b[2].crowd - a[2].crowd);
+    const alert = data.weather?.alert;
+    const shows = M.showsWith({}).filter(show => show.id !== "surprise");
+    const live = shows.filter(show => show.status === "live"), next = shows.filter(show => !show.cancelled && show.start > M.clock).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4);
+    const changed = shows.filter(show => ["moved", "late", "cancelled"].includes(show.status) || show.added);
+    const today = new Date().toDateString(), posts = data.posts.filter(post => new Date(post.createdAt).toDateString() === today);
+    const color = value => value > 85 ? "var(--red)" : value > 65 ? "var(--gold)" : "var(--accent)";
+    return `<header class="head"><div><p class="kicker">${FEST_NAME} · ${M.clock} · doar date</p><h2>Festivalul, acum</h2></div></header>
+      <section class="grid ph-tiles">
+        <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="sos-live.html"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise</span></a>
+        <div class="tile ${reports.length ? "is-red" : "is-ok"}"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} pe teren</span></div>
+        <div class="tile ${zones[0][2].crowd > 85 ? "is-red" : zones[0][2].crowd > 65 ? "is-gold" : "is-ok"}"><small>Cea mai plină zonă</small><b>${zones[0][2].crowd}%</b><span class="muted">${esc(zones[0][1].name)}</span></div>
+        <div class="tile"><small>Poze azi</small><b>${posts.length}</b><span class="muted">${new Set(posts.map(post => post.authorId)).size} oameni</span></div>
+      </section>
+      ${alert ? `<div class="active-alert" style="--c:${vsWeather.LEVELS[alert.level]?.color}"><span>${vsWeather.KINDS[alert.kind]?.emoji || "📣"}</span><div><b>${esc(alert.title)}</b><span class="muted">trimisă ${ago(ms(alert.sentAt))}</span></div></div>` : ""}
+      ${reports.length ? `<section class="card is-red"><h3>De la staff</h3>${reports.slice(0, 4).map(item => `<p><b>${(REPORT_KINDS[item.kind] || REPORT_KINDS.other)[0]} ${esc(zoneName(item.zone))}</b> · ${esc(item.text || (REPORT_KINDS[item.kind] || REPORT_KINDS.other)[1])} <span class="muted">${item.at ? ago(ms(item.at)) : ""}</span></p>`).join("")}</section>` : ""}
+      <section class="card"><h3>Zonele</h3>
+        ${zones.map(([id, zone, value]) => `<div class="ph-zone"><span>${esc(zone.name)}</span><strong>${value.crowd}%</strong>
+          <span class="bar"><i style="--p:${value.crowd}%;--c:${color(value.crowd)}"></i></span><small class="muted">${esc(SOURCE_NAMES[value.source] || value.source)}${value.updatedAt ? " · " + ago(ms(value.updatedAt)) : ""}</small></div>`).join("")}
+      </section>
+      <section class="card"><h3>Programul serii</h3>
+        ${live.map(show => `<p><span class="pill is-red">Live</span> <b>${esc(show.name)}</b> · <span class="muted">${esc(M.stages[show.stage].name)}</span></p>`).join("")}
+        ${next.map(show => `<p><b>${show.start}</b> · ${esc(show.name)} · <span class="muted">${esc(M.stages[show.stage].name)}</span></p>`).join("") || '<p class="muted">Nimic după ora asta.</p>'}
+        ${changed.length ? `<p class="muted">Schimbat azi: ${changed.map(show => esc(show.name) + (show.status === "cancelled" ? " (anulat)" : " → " + show.start)).join(", ")}</p>` : ""}
+      </section>
+      <div class="row"><a class="btn is-red" href="sos-live.html">${ico("alert")}Harta SOS</a><button type="button" class="btn is-ghost" data-act="full">${ico("sliders")}Vreau să schimb ceva</button></div>
+      <p class="muted">Pe telefon vezi doar datele, actualizate singure. Programul, alertele și echipa le schimbi de pe calculator.</p>`;
+  }
+
   function render() {
     renderTabs();
+    $("tabs").hidden = dataOnly();
+    if (dataOnly()) { $("main").innerHTML = viewPhone(); return; }
     const view = { now: viewNow, program: viewProgram, artists: viewArtists, alerts: viewAlerts, team: viewTeam, crowd: viewCrowd, impact: viewImpact }[ui.tab];
     $("main").innerHTML = view();
     if (ui.tab === "crowd") window.vsCamera?.mount?.($("main"));
@@ -519,6 +559,7 @@
     const button = event.target.closest("[data-act]");
     if (!button) return;
     const { act, id } = button.dataset;
+    if (act === "full") { ui.full = true; return render(); }
     if (act === "add-row") {
       const first = Object.keys(M.stages)[0];
       programDraft.push({ id: "x-" + Math.random().toString(36).slice(2, 8), start: "23:00", end: "23:45", name: "Artist nou", genre: "", stage: first, cancelled: false, added: true });
