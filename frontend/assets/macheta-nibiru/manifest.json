@@ -1,0 +1,504 @@
+{
+ "festival": "NIBIRU",
+ "note": "Higgsfield: GPT Image 2.6 (2k, medium) + Seedance 2.5 (720p, 16:9, fără sunet, bitrate high) – maximul acoperit de trialul nelimitat. x/y = procente pe imaginea master (0,0 = stânga-sus). URL-urile celor 8 clipuri care erau încă în generare au fost completate după job_id (toate gata).",
+ "master": {
+  "job_id": "0ad8b5f0-ff0f-45d0-a09c-8b0328855f5a",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_154557_0ad8b5f0-ff0f-45d0-a09c-8b0328855f5a.png"
+ },
+ "empty_base": {
+  "job_id": "9b9fa2c1-1562-48c4-90cc-e0188b2ef916",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215029_9b9fa2c1-1562-48c4-90cc-e0188b2ef916.png"
+ },
+ "intro": {
+  "job_id": "18925aea-1fb7-4f76-a6c0-5babe7cbb5cc",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160046_18925aea-1fb7-4f76-a6c0-5babe7cbb5cc.mp4"
+ },
+ "zones": [
+  {
+   "id": "arena",
+   "name": "A · NIBIRU Arena",
+   "x": 54,
+   "y": 61,
+   "images": {
+    "empty": {
+     "job_id": "a46db118-0ddd-4e31-bfbc-237ce678e233",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215316_a46db118-0ddd-4e31-bfbc-237ce678e233.png"
+    },
+    "front": {
+     "job_id": "23e1c21d-51ce-4d9c-aaf5-dd55c1764481",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155705_23e1c21d-51ce-4d9c-aaf5-dd55c1764481.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "6c48eae9-ce8b-4ee6-b2ec-4ec3c307d26a",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160046_6c48eae9-ce8b-4ee6-b2ec-4ec3c307d26a.mp4"
+    }
+   }
+  },
+  {
+   "id": "central_stage",
+   "name": "B · NIBIRU Central Stage",
+   "x": 77,
+   "y": 19,
+   "images": {
+    "empty": {
+     "job_id": "b21aab8d-693b-46bf-bad6-f04e37d64987",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215314_b21aab8d-693b-46bf-bad6-f04e37d64987.png"
+    },
+    "front": {
+     "job_id": "5af67ec2-c54c-4a0d-8f03-fc358129043f",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155705_5af67ec2-c54c-4a0d-8f03-fc358129043f.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "326060ba-3cac-4679-828b-8f0c7e0cb85c",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160046_326060ba-3cac-4679-828b-8f0c7e0cb85c.mp4"
+    }
+   }
+  },
+  {
+   "id": "beer_garden",
+   "name": "C · Berăria NIBIRU by Ursus",
+   "x": 22.4,
+   "y": 28,
+   "images": {
+    "empty": {
+     "job_id": "d93d745d-efe5-450b-bb42-e38b7b4b2cbb",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215903_d93d745d-efe5-450b-bb42-e38b7b4b2cbb.png"
+    },
+    "front": {
+     "job_id": "1f0ee682-a3c9-4654-85b7-4ad8d2665dca",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155704_1f0ee682-a3c9-4654-85b7-4ad8d2665dca.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "47618931-892d-4346-9e50-b562df689633",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160045_47618931-892d-4346-9e50-b562df689633.mp4"
+    }
+   }
+  },
+  {
+   "id": "the_fool",
+   "name": "D · The Fool Stand-Up Comedy",
+   "x": 68,
+   "y": 52,
+   "images": {
+    "empty": {
+     "job_id": "2c736246-639a-4093-aec8-14550c5a71fa",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215450_2c736246-639a-4093-aec8-14550c5a71fa.png"
+    },
+    "front": {
+     "job_id": "4b53f06d-86fd-4dd0-b73d-4c6b4399af04",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155704_4b53f06d-86fd-4dd0-b73d-4c6b4399af04.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "5e8d4030-4611-4428-a367-ff5ce9623575",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160047_5e8d4030-4611-4428-a367-ff5ce9623575.mp4"
+    }
+   }
+  },
+  {
+   "id": "hype_play",
+   "name": "E · Hype Play",
+   "x": 70,
+   "y": 63,
+   "images": {
+    "empty": {
+     "job_id": "e95b1262-0383-4943-a3e7-9346712c37f1",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215450_e95b1262-0383-4943-a3e7-9346712c37f1.png"
+    },
+    "front": {
+     "job_id": "ae583b76-4914-4a79-8f24-50b992b40a1a",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155704_ae583b76-4914-4a79-8f24-50b992b40a1a.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "38d5ac94-15fd-454f-a115-a6fb371a9e7d",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160209_38d5ac94-15fd-454f-a115-a6fb371a9e7d.mp4"
+    }
+   }
+  },
+  {
+   "id": "fun_park",
+   "name": "F · Parc de distracții · H · Roată panoramică",
+   "x": 31,
+   "y": 14,
+   "images": {
+    "empty": {
+     "job_id": "761e131d-0d56-4873-88eb-748d71b0ece7",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215737_761e131d-0d56-4873-88eb-748d71b0ece7.png"
+    },
+    "front": {
+     "job_id": "19ffe1a7-d939-46d7-b379-64b6bdf69a74",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155909_19ffe1a7-d939-46d7-b379-64b6bdf69a74.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "656dbb19-4017-4d2d-b8c8-cbd7161f45e8",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160206_656dbb19-4017-4d2d-b8c8-cbd7161f45e8.mp4"
+    }
+   }
+  },
+  {
+   "id": "planets",
+   "name": "G · Muzeul Planetelor",
+   "x": 33,
+   "y": 43,
+   "images": {
+    "empty": {
+     "job_id": "cd8e66de-ca7c-4655-afc0-0fe6b4cadbdd",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215450_cd8e66de-ca7c-4655-afc0-0fe6b4cadbdd.png"
+    },
+    "front": {
+     "job_id": "6331d587-8be6-4da2-bfe3-461480caecc7",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155909_6331d587-8be6-4da2-bfe3-461480caecc7.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "1806efe4-70f3-4d7c-8456-7c01c80a35bf",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_214005_1806efe4-70f3-4d7c-8456-7c01c80a35bf.mp4",
+     "replaces": "f1b0da67-e6bf-49af-b8de-101adec2621a",
+     "note": "refăcut: doar planetele, fără clădire"
+    }
+   }
+  },
+  {
+   "id": "space_theatre",
+   "name": "I · NIBIRU Space Theatre · V · Piațeta NIBIRU",
+   "x": 65,
+   "y": 40,
+   "images": {
+    "empty": {
+     "job_id": "aaedb8c9-f44e-4157-8c3b-f59fa6f3f1f8",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215737_aaedb8c9-f44e-4157-8c3b-f59fa6f3f1f8.png"
+    },
+    "front": {
+     "job_id": "9b63399e-d5c9-4b11-9d3d-6e04bbf06283",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155911_9b63399e-d5c9-4b11-9d3d-6e04bbf06283.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "2044558f-fd1f-4240-b39b-58ed2d796ae7",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160603_2044558f-fd1f-4240-b39b-58ed2d796ae7.mp4"
+    }
+   }
+  },
+  {
+   "id": "lidl_zipline",
+   "name": "J · Tiroliana Lidl · Magazin Lidl",
+   "x": 84,
+   "y": 30,
+   "images": {
+    "empty": {
+     "job_id": "8116ebcf-d059-4bf7-a9c7-90e3229e4c8e",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215901_8116ebcf-d059-4bf7-a9c7-90e3229e4c8e.png"
+    },
+    "front": {
+     "job_id": "be50779e-2ef2-4c46-8626-8c521e4bd6cb",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155910_be50779e-2ef2-4c46-8626-8c521e4bd6cb.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "b164e4ad-6df1-4953-904a-f30b1ace3ea1",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160603_b164e4ad-6df1-4953-904a-f30b1ace3ea1.mp4"
+    }
+   }
+  },
+  {
+   "id": "sports",
+   "name": "O · Baschet by BT · P · Padel by Lidl · Q · Roller Rink",
+   "x": 46,
+   "y": 27,
+   "images": {
+    "empty": {
+     "job_id": "781e7b9b-f2ce-4656-9ad2-2364aae84b87",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215902_781e7b9b-f2ce-4656-9ad2-2364aae84b87.png"
+    },
+    "front": {
+     "job_id": "c413b4ab-6fc7-432f-b06d-b6cc3a354523",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155910_c413b4ab-6fc7-432f-b06d-b6cc3a354523.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "0bf26a34-fd66-4a0f-a52f-11f24d21074f",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160603_0bf26a34-fd66-4a0f-a52f-11f24d21074f.mp4"
+    }
+   }
+  },
+  {
+   "id": "food_corner",
+   "name": "Food Corner 1–48 · Cafenea/Bar 49–56",
+   "x": 38,
+   "y": 28,
+   "images": {
+    "empty": {
+     "job_id": "5af72a7d-bd07-41c4-8f52-e7f56b3470ae",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215615_5af72a7d-bd07-41c4-8f52-e7f56b3470ae.png"
+    },
+    "front": {
+     "job_id": "80b41ca8-e230-487e-92b6-3f676d6f0507",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155914_80b41ca8-e230-487e-92b6-3f676d6f0507.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "dc966548-d6ea-49a6-a301-a3e78d1ea46b",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160604_dc966548-d6ea-49a6-a301-a3e78d1ea46b.mp4"
+    }
+   }
+  },
+  {
+   "id": "fashion_street",
+   "name": "Fashion Street 1–27",
+   "x": 60,
+   "y": 34,
+   "images": {
+    "empty": {
+     "job_id": "7b6a21b6-4d2c-4425-acbe-707bf7472c9b",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_215613_7b6a21b6-4d2c-4425-acbe-707bf7472c9b.png"
+    },
+    "front": {
+     "job_id": "ccabed0e-3335-4b80-8574-dcf5219fa8a4",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155911_ccabed0e-3335-4b80-8574-dcf5219fa8a4.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "f1b3c122-c7fb-4c8e-a83c-ee713a0edfef",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160604_f1b3c122-c7fb-4c8e-a83c-ee713a0edfef.mp4"
+    }
+   }
+  },
+  {
+   "id": "beach",
+   "name": "Plaja + faleza",
+   "x": 91,
+   "y": 50,
+   "images": {
+    "empty": {
+     "job_id": "5413390a-2d41-49e0-9e62-051b775bc810",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_220042_5413390a-2d41-49e0-9e62-051b775bc810.png"
+    },
+    "front": {
+     "job_id": "8e69c410-9728-4221-a7b2-d686b8cb3bfa",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160043_8e69c410-9728-4221-a7b2-d686b8cb3bfa.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "509346bc-84a9-4143-ada9-057a09b02590",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160745_509346bc-84a9-4143-ada9-057a09b02590.mp4"
+    }
+   }
+  },
+  {
+   "id": "entrance",
+   "name": "Intrare · NIBIRU",
+   "x": 88.5,
+   "y": 76.3,
+   "images": {
+    "empty": {
+     "job_id": "7243c655-8e0e-4ff9-8d2a-b97afb0eb56f",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261127_220043_7243c655-8e0e-4ff9-8d2a-b97afb0eb56f.png"
+    },
+    "front": {
+     "job_id": "dc566cd0-8d06-486f-ba87-b77fbaf07271",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160041_dc566cd0-8d06-486f-ba87-b77fbaf07271.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "3dc3e08a-0791-45c8-8fef-eda2c3f5a4fa",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160744_3dc3e08a-0791-45c8-8fef-eda2c3f5a4fa.mp4"
+    }
+   }
+  },
+  {
+   "id": "lawn_tent",
+   "name": "Peluza mare · cortul",
+   "x": 22.5,
+   "y": 67,
+   "images": {
+    "empty": {
+     "job_id": "8780d7ee-c061-4498-a2a5-77b6e76a6693",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160041_8780d7ee-c061-4498-a2a5-77b6e76a6693.png"
+    },
+    "front": {
+     "job_id": "125a19c0-ab7e-4d41-b24b-b55843d04710",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_155909_125a19c0-ab7e-4d41-b24b-b55843d04710.png"
+    }
+   },
+   "clips": {
+    "build": {
+     "job_id": "b9bfc7f3-b1e9-40ff-98b0-d7c97bda7499",
+     "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261128_160602_b9bfc7f3-b1e9-40ff-98b0-d7c97bda7499.mp4"
+    }
+   }
+  }
+ ],
+ "legend": {
+  "locatii": {
+   "A": "NIBIRU Arena",
+   "B": "NIBIRU Central Stage",
+   "C": "Berăria NIBIRU by Ursus",
+   "D": "The Fool Stand-Up Comedy",
+   "E": "Hype Play",
+   "F": "Parc de distracții",
+   "G": "Muzeul Planetelor",
+   "H": "Roată panoramică",
+   "I": "NIBIRU Space Theatre",
+   "J": "Tiroliana Lidl",
+   "K": "Internet Café: Aryo Gaming / No Name Lounge",
+   "L": "Expo Reptile",
+   "M": "Soundwaves Tattoo",
+   "N": "Codițe Afro by Nazra",
+   "O": "Teren de baschet by BT",
+   "P": "Terenuri de padel by Lidl",
+   "Q": "Roller Rink by Energy Games",
+   "R": "Eclipse Music Spot",
+   "S": "Domeniile Mitroi",
+   "T": "The Bus",
+   "V": "Piațeta NIBIRU"
+  },
+  "food_corner": {
+   "1": "American Ice Cream",
+   "2": "Eat Here Donuts",
+   "3": "Famous Waffles",
+   "4": "Pizza Vibe",
+   "5": "Nikos Greek Taverna",
+   "6": "Burgr Factory",
+   "7": "August Rumenit",
+   "8": "Splendid Chicken",
+   "9": "Cartofisserie",
+   "10": "La Mici",
+   "11": "Treevi & Bao House",
+   "12": "The Food Story",
+   "13": "Sea You Noodles",
+   "14": "Domino’s",
+   "15": "Trenta Pizza",
+   "16": "Shaormeria Băneasa",
+   "17": "Pizza Mafia",
+   "18": "Burgerini",
+   "19": "Dabo",
+   "20": "KFC",
+   "21": "Taco Bell",
+   "22": "Cannoleria",
+   "23": "Macaroni",
+   "24": "Reina",
+   "25": "Bulevard Doner",
+   "26": "Texas BBQ",
+   "27": "Meat Inc",
+   "28": "Panadrino",
+   "29": "Vafe Obraznice",
+   "30": "Pure Vibe",
+   "31": "Pokka Churros",
+   "32": "Buzz Over",
+   "33": "Ruby",
+   "34": "Kranz",
+   "35": "Lotto",
+   "36": "Dooz",
+   "37": "Vitium Burgers",
+   "38": "Boutique Sweet",
+   "39": "La Balci",
+   "40": "Galactic Popcorn",
+   "41": "Japanos",
+   "42": "Gold Baklava",
+   "43": "Sombrero",
+   "44": "Ikaria",
+   "45": "Le Jambon",
+   "46": "Transalpina",
+   "47": "Krust",
+   "48": "Plescavița"
+  },
+  "cafenea_bar": {
+   "49": "5 to go",
+   "50": "Pick Up Coffee",
+   "51": "Tanz",
+   "52": "Kaf",
+   "53": "Daiana Dines",
+   "54": "Book Zone + Cafenea",
+   "55": "Domeniile Ostrov",
+   "56": "Altos Bar"
+  },
+  "fashion_street": {
+   "1": "PORC",
+   "2": "Bogas",
+   "3": "Neovista",
+   "4": "Made by Society",
+   "5": "Noriel",
+   "6": "Young Rich White",
+   "7": "Ice Concept",
+   "8": "Eau Dubai",
+   "9": "Flash Art",
+   "10": "Secret Fashion Society",
+   "11": "Signature by G",
+   "12": "Modish",
+   "13": "Lainer",
+   "14": "FDA",
+   "15": "Party Shop",
+   "16": "Urban Brands",
+   "17": "Maws Shop",
+   "18": "Waves",
+   "19": "Girl Code",
+   "20": "Hamza",
+   "21": "Miniso",
+   "22": "Dahlia",
+   "23": "Art Area",
+   "24": "Southside",
+   "25": "Barner",
+   "26": "Grim",
+   "27": "Miniso"
+  },
+  "parteneri": {
+   "A": "Ursus Cooler",
+   "B": "Ursus Sports Bar",
+   "C": "Ursus Remix",
+   "D": "Lidl",
+   "E": "Magazin Lidl",
+   "F": "Coca-Cola",
+   "G": "glo Hilo Join the Circle",
+   "H": "BT",
+   "J": "eMAG",
+   "K": "Essence",
+   "L": "Sprite",
+   "M": "Bump App",
+   "N": "Takis",
+   "O": "Bumbu",
+   "P": "OPPO",
+   "Q": "Velo",
+   "R": "Head & Shoulders + Old Spice",
+   "S": "Jägermeister",
+   "T": "Stay Fit",
+   "U": "Red Bull",
+   "V": "Kent",
+   "Y": "Promotors"
+  },
+  "facilitati": [
+   "Bar",
+   "Toaletă",
+   "Bilete",
+   "Check-in",
+   "Locker · Fanbox",
+   "Spital",
+   "Caravana cu Medici",
+   "Sex shop by Love Beach",
+   "Top-up",
+   "Help desk",
+   "Sistem de garanție (pahare)",
+   "ATM",
+   "Punct MAI",
+   "Zone VIP"
+  ]
+ }
+}
