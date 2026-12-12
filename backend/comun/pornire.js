@@ -195,3 +195,15 @@ addEventListener("vs-live",event => {
 });
 
 window.vsAuth?.ready.then(refreshLive);
+
+/* O modificare de program publicată din alt tab (organizatorul) ajunge aici: starea se reîncarcă, apare punctul de
+   notificare și o notificare de sistem (announceChanges, program/schimbari.js). */
+announceChanges();
+addEventListener("storage", event => {
+  if (event.key!==storageKey) return;
+  const fresh = loadDemo();
+  for (const key of Object.keys(demoDefaults())) state[key] = fresh[key];
+  announceChanges();
+  renderHeader();
+  if (state.page==="program") renderStandalone();
+});

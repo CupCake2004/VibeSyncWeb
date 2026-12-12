@@ -11,7 +11,10 @@
      vsPush.blocked()     de ce nu merge push pe telefonul ăsta ("" = merge): "local" (cont doar în browser), "key" (lipsește
                           messagingVapidKey), "ios-home" (iPhone în Safari: merge doar din aplicația de pe ecranul principal),
                           "ios-old" (iOS mai vechi de 16.4), "browser" (browserul nu știe push), "denied" (voia a fost refuzată)
-   O notificare primită cu pagina deschisă nu apare ca notificare de sistem: pagina primește evenimentul "vs-push".
+     vsPush.notify(note)  arată o notificare de sistem ({ title, body, tag, link, image, silent }), pe telefon și pe calculator,
+                          dacă omul a dat voie; o folosesc reminderele, schimbările de program, concertul-surpriză, SOS-ul.
+   O notificare primită cu pagina deschisă apare și ea ca notificare de sistem (ca o notificare obișnuită de pe telefon),
+   iar pagina primește evenimentul "vs-push".
    Un tap pe o notificare cu aplicația deschisă (firebase-messaging-sw.js) trimite paginii linkul: pagina sare la el
    (de exemplu mobile.html#harta=<loc>), fără să deschidă încă o fereastră. */
 window.vsPush = (() => {
@@ -53,11 +56,39 @@ window.vsPush = (() => {
       if (!(await module.isSupported())) throw new Error("Browserul nu primește notificări push.");
       const registration = await activated(await navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/firebase-cloud-messaging-push-scope" }));
       const messaging = module.getMessaging(lib.fb.app);
-      module.onMessage(messaging, payload => window.dispatchEvent(new CustomEvent("vs-push", { detail: payload })));
+      module.onMessage(messaging, payload => {
+        window.dispatchEvent(new CustomEvent("vs-push", { detail: payload }));
+        const note = payload?.notification || {}, data = payload?.data || {};
+        if (note.title) notify({ title: note.title, body: note.body || "", tag: data.tag || "", link: data.link || "", image: data.image || note.image || "" });
+      });
       return { ...module, messaging, registration };
     })();
     ready.catch(() => { ready = null; });
     return ready;
+  }
+
+  /* Notificările de sistem: pe Android, Chrome le arată doar prin service worker (new Notification nu merge acolo), așa că
+     folosim același service worker ca push-ul (/firebase-messaging-sw.js), înregistrat la nevoie. Un tag nou înlocuiește
+     notificarea veche cu același tag (de exemplu push-ul de la server și cea din pagină, pentru același concert-surpriză). */
+  const SCOPE = "/firebase-cloud-messaging-push-scope";
+  async function worker() {
+    if (!("serviceWorker" in navigator)) return null;
+    const found = await navigator.serviceWorker.getRegistration(SCOPE).catch(() => null);
+    return activated(found || await navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: SCOPE }));
+  }
+  async function notify({ title, body = "", tag = "", link = "", image = "", silent = false } = {}) {
+    if (!title || !("Notification" in window) || Notification.permission !== "granted") return false;
+    const options = { body, icon: new URL("/frontend/assets/app/icon-192.png", location.origin).href,
+      badge: new URL("/frontend/assets/mark.svg", location.origin).href,
+      data: { vibesync: "local", link: new URL(link || location.pathname, location.href).href } };
+    if (tag) Object.assign(options, { tag, renotify: true });
+    if (image) options.image = new URL(image, location.href).href;
+    if (silent) options.silent = true;
+    try {
+      const registration = await worker();
+      if (registration) { await registration.showNotification(title, options); return true; }
+    } catch { /* fără service worker: încercăm notificarea simplă */ }
+    try { new Notification(title, options); return true; } catch { return false; }
   }
 
   const fail = reason => { lastError = reason; console.warn("Notificările push nu au pornit:", reason); return false; };
@@ -114,5 +145,5 @@ window.vsPush = (() => {
     try { navigator.serviceWorker.startMessages(); } catch {}
   }
 
-  return { supported, enable, disable, blocked, lastError: () => lastError };
+  return { supported, enable, disable, blocked, notify, lastError: () => lastError };
 })();

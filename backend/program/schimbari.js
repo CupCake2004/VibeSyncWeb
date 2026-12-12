@@ -210,3 +210,28 @@ function saveShow(id) {
   const show = showById(id);
   showToast((show?.name || "Concertul")+(saved ? " a fost eliminat din Programul meu." : " a fost adăugat în Programul meu."));
 }
+
+/* Notificarea de sistem pentru o modificare de program nouă, publicată de organizator (sau „Smiley +40 min” din demo),
+   pe site și pe telefon (vsPush.notify, backend/comun/push.js). Citește starea salvată, comună site-ului și telefonului;
+   la prima rulare doar ține minte ce există, ca să nu anunțe modificările vechi. Fiecare modificare se anunță o dată. */
+const CHANGES_NOTIFIED = "vibesync-changes-notified";
+function announceChanges() {
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const keep = keys => { try { localStorage.setItem(CHANGES_NOTIFIED, JSON.stringify(keys.slice(-60))); } catch {} };
+  const changes = (read(storageKey)?.changes || []).filter(change => change?.key && change.after && change.before);
+  const done = read(CHANGES_NOTIFIED);
+  if (!Array.isArray(done)) return keep(changes.map(change => change.key));
+  const fresh = changes.filter(change => !done.includes(change.key));
+  if (!fresh.length) return;
+  keep([...done, ...fresh.map(change => change.key)]);
+  if (state.role==="organizer" || (typeof accountState!=="undefined" && accountState.prefs?.changes===false)) return;
+  const phone = document.documentElement.classList.contains("is-phone");
+  for (const { key, before, after } of fresh) {
+    const where = stages[after.stage]?.name || "";
+    window.vsPush?.notify({
+      title: after.cancelled ? `❌ ${after.name} a fost anulat` : `🕒 ${after.name} se mută la ${after.start}`,
+      body: after.cancelled ? `Trebuia la ${before.start}, ${stages[before.stage]?.name || ""}. Vezi alternativa în VibeSync.`
+        : `Pe ${where}, nu la ${before.start}. Vezi ce poți face în VibeSync.`,
+      tag: "program-"+key, link: phone ? "/frontend/mobile.html" : "/frontend/index.html" });
+  }
+}

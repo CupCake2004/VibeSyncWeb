@@ -142,11 +142,8 @@
     const title = `⏰ Pleacă acum spre ${item.stageName || spotName(item.stage)}`;
     const body = item.test ? "Așa arată reminderul: îl primești la ora la care trebuie să pleci." : `${item.name} începe la ${item.start}. Ai ${item.walk} min de mers.`;
     buzz(); toast(title);
-    if ("Notification" in window && Notification.permission === "granted") {
-      const options = {body, icon:"assets/app/icon-192.png", tag:"reminder-" + item.id};
-      navigator.serviceWorker?.getRegistration?.().then(registration => registration ? registration.showNotification(title, options) : new Notification(title, options))
-        .catch(() => { try { new Notification(title, options); } catch {} });
-    }
+    /* Notificare de sistem (pe Android doar prin service worker: vsPush.notify, backend/comun/push.js). */
+    window.vsPush?.notify({title, body, tag:"reminder-" + item.id, link:"/frontend/mobile.html"});
     if (own.tab === "account" && ui.sub === "alerts" && !$layer.querySelector(".m-sheet")) render();
   });
 
@@ -808,9 +805,11 @@
         const paused = incident.stagePause && !before.stagePause;
         applyIncident(incident);
         saveOwn();
-        if (teamSent) { buzz(); toast("Echipa de prim ajutor e pe drum."); }
-        else if (paused) { buzz(); toast("Concertul a fost oprit. Faceți loc echipei."); }
-        else if (incident.status === "rezolvat") toast("Solicitarea a fost rezolvată.");
+        /* Și ca notificare de sistem, ca să o vezi și cu telefonul în buzunar (fără sunet la o alertă discretă). */
+        const sosNote = (title, body) => window.vsPush?.notify({title, body, tag:"sos-" + own.sos.id, link:"/frontend/mobile.html#sos", silent:Boolean(own.sos.discreet)});
+        if (teamSent) { buzz(); toast("Echipa de prim ajutor e pe drum."); sosNote("🚑 Echipa e pe drum", `Vine spre ${spotName(own.sos.spot)}. Rămâi unde ești.`); }
+        else if (paused) { buzz(); toast("Concertul a fost oprit. Faceți loc echipei."); sosNote("⏸ Concertul a fost oprit", "Faceți loc echipei de prim ajutor."); }
+        else if (incident.status === "rezolvat") { toast("Solicitarea a fost rezolvată."); sosNote("✅ Solicitarea a fost rezolvată", "Echipa a închis alerta ta SOS."); }
         const sheetOpen = Boolean($layer.querySelector(".m-sheet"));
         render();
         if (sheetOpen) openSos();
@@ -866,8 +865,9 @@
         try { localStorage.setItem(SURPRISE_SEEN, surprise.id); } catch {}
         buzz();
         toast(`Concert-surpriză: ${surprise.artist} · ${stages[surprise.stage].name} · ${surprise.start}`);
-        if ("Notification" in window && Notification.permission === "granted") {
-          try { new Notification("VibeSync · Concert-surpriză", {body:`${surprise.artist} cântă la ${stages[surprise.stage].name}, ${surprise.start}–${surprise.end}.`, icon:"assets/mark.svg", tag:"surprise-" + surprise.id}); } catch {}
+        if (window.vsPush) {
+          /* Același titlu și tag ca push-ul de la server: dacă vin amândouă, rămâne o singură notificare. */
+          window.vsPush.notify({title:"🎤 Concert-surpriză!", body:`${surprise.artist} cântă la ${stages[surprise.stage].name}, ${surprise.start}–${surprise.end}.`, tag:"surprise-" + surprise.id, link:"/frontend/mobile.html"});
         }
       }
     }
@@ -986,6 +986,7 @@
     if (!shared.saved.includes("luna")) shared.saved.push("luna");
     if (shared.route?.source === "luna" || shared.route?.alternative === "luna") shared.route = null;
     saveShared();
+    if (typeof announceChanges === "function") announceChanges();
     window.scrollTo(0, 0);
     render();
   }
@@ -1139,7 +1140,7 @@
   document.addEventListener("keydown", event => { if (event.key === "Escape") closeSheet(); });
   /* Când organizatorul publică o modificare în alt tab, telefonul o primește imediat. */
   window.addEventListener("storage", event => {
-    if (event.key === SHARED || event.key === null) { shared = loadShared(); render(); }
+    if (event.key === SHARED || event.key === null) { shared = loadShared(); if (typeof announceChanges === "function") announceChanges(); render(); }
   });
 
   /* Amintiri (mobile-memories.js): feed-ul, contul și Momentul VibeSync, pentru festivalul ales. switchFestival schimbă
@@ -1271,11 +1272,17 @@
     if (ui.target) showMap();
     return true;
   }
-  window.addEventListener("hashchange", fromMapLink);
+  window.addEventListener("hashchange", () => {
+    /* Tap pe notificarea SOS (vsPush.notify, link mobile.html#sos) cu aplicația deschisă: se deschide SOS-ul. */
+    if (location.hash === "#sos") { history.replaceState(null, "", location.pathname + location.search); return openSos(); }
+    fromMapLink();
+  });
   if (location.hash === "#sos") { history.replaceState(null, "", location.pathname + location.search); openSos(); }
   else if (location.hash === "#bilet") { history.replaceState(null, "", location.pathname + location.search); setTab("account", "ticket"); }
   else fromMapLink();
   watchSos();
+  /* Ține minte modificările de program de acum, ca notificarea să vină doar pentru cele noi (program/schimbari.js). */
+  if (typeof announceChanges === "function") announceChanges();
   window.vsAuth?.ready.then(loadSurprise).then(syncReminders);
   window.vsAuth?.onChange(syncReminders);
 })();

@@ -63,7 +63,7 @@ function announceSurprise(first) {
   if (!wants) return;
   const text = "Concert-surpriză: "+show.artist+" · "+stages[show.stage].name+" · "+show.start;
   showToast(text);
-  if ("Notification" in window && Notification.permission==="granted") {
-    try { new Notification("VibeSync · Concert-surpriză",{ body:show.artist+" cântă la "+stages[show.stage].name+", "+show.start+"–"+show.end+".", icon:"assets/mark.svg", tag:"surprise-"+show.id }); } catch {}
-  }
+  /* Notificare de sistem, cu același titlu și tag ca push-ul de la server (unul o înlocuiește pe celălalt). */
+  window.vsPush?.notify({ title:"🎤 Concert-surpriză!", body:show.artist+" cântă la "+stages[show.stage].name+", "+show.start+"–"+show.end+".",
+    tag:"surprise-"+show.id, link:"/frontend/index.html" });
 }

@@ -26,6 +26,26 @@ self.addEventListener("notificationclick", event => {
   })());
 });
 
+/* Tap pe o notificare arătată din pagină (vsPush.notify, backend/comun/push.js): aducem aplicația în față la linkul ei
+   sau o deschidem acolo. Notificările de la server (FCM) și alerta gășcii merg ca înainte. */
+self.addEventListener("notificationclick", event => {
+  const data = event.notification?.data || {};
+  if (data.vibesync !== "local" || typeof data.link !== "string") return;
+  event.stopImmediatePropagation();
+  event.notification.close();
+  event.waitUntil((async () => {
+    const url = new URL(data.link, self.location.origin);
+    if (url.origin !== self.location.origin) return;
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const app = windows.find(client => new URL(client.url).pathname === url.pathname);
+    if (app) {
+      if (url.hash) app.postMessage({ vibesync: "open", link: url.href });
+      return app.focus().catch(() => {});
+    }
+    return self.clients.openWindow(url.href);
+  })());
+});
+
 self.window = self;   /* firebase-config.js scrie în window.VIBESYNC_FIREBASE */
 importScripts(
   "https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js",
