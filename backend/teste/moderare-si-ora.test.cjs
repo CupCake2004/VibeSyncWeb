@@ -49,7 +49,18 @@ test("the organizer's check reports the real state and works through the posts t
 
   const wrong = await ready();
   const bad = await moderare.checkModeration(wrong.ctx, org, {}, async () => reply({ status: "failure", error: { message: "Incorrect API user or API secret" } }, 401), noWait);
-  assert.deepEqual([bad.on, bad.reason, wrong.data("status/moderation").on], [false, "Incorrect API user or API secret", false]);
+  assert.deepEqual([bad.on, wrong.data("status/moderation").on], [false, false]);
+  assert.match(bad.reason, /^Incorrect API user or API secret\. La sightengineUser e un text cu litere/);
+  /* mesajul ajută, dar nu arată cheile */
+  await wrong.ctx.db.doc("config/moderation").set({ sightengineUser: "eu@exemplu.ro", sightengineSecret: "abcSECRETxyz" });
+  const mail = await moderare.checkModeration(wrong.ctx, org, {}, async () => reply({ status: "failure", error: { message: "Incorrect API user or API secret" } }, 401), noWait);
+  assert.match(mail.reason, /adresă de e-mail/);
+  assert.ok(!mail.reason.includes("abcSECRETxyz") && !mail.reason.includes("eu@exemplu.ro"));
+  /* puse invers și cu spații: se folosesc corect */
+  await wrong.ctx.db.doc("config/moderation").set({ sightengineUser: " abcSECRETxyz\n", sightengineSecret: " 123456 " });
+  let used = null;
+  await moderare.check(wrong.ctx, "https://x/a.jpg", async (url, options) => { used = [options.body.get("api_user"), options.body.get("api_secret")]; return reply(clean); }, noWait);
+  assert.deepEqual(used, ["123456", "abcSECRETxyz"]);
 
   const t = await ready();
   await assert.rejects(moderare.checkModeration(t.ctx, { uid: "u1", token: {} }, {}), error => error.code === "permission-denied");

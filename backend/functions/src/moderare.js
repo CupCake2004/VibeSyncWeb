@@ -36,7 +36,19 @@ function verdict(result) {
 async function keys(ctx) {
   const config = await ctx.db.doc("config/moderation").get();
   const { sightengineUser: user, sightengineSecret: secret } = config.exists ? config.data() : {};
-  return user && secret ? { user: String(user).trim(), secret: String(secret).trim() } : null;
+  /* Spațiile, rândurile noi și ghilimelele lipite din greșeală nu fac parte din chei. */
+  const tidy = value => String(value ?? "").replace(/[\s"'„”]/g, "");
+  const pair = { user: tidy(user), secret: tidy(secret) };
+  if (!pair.user || !pair.secret) return null;
+  /* API user e un număr, API secret nu: dacă au fost puse invers, le folosim cum trebuie. */
+  return !/^\d+$/.test(pair.user) && /^\d+$/.test(pair.secret) ? { user: pair.secret, secret: pair.user } : pair;
+}
+/* Ce pare greșit la chei, după forma lor. Nu arată niciodată valorile. */
+function keyHint({ user, secret }) {
+  if (user.includes("@")) return "La sightengineUser e o adresă de e-mail. Acolo vine API user, un număr din pagina cu cheile API.";
+  if (user === secret) return "În ambele câmpuri e aceeași valoare. La sightengineUser vine API user, un număr.";
+  if (!/^\d+$/.test(user)) return `La sightengineUser e un text cu litere, de ${user.length} caractere. API user e de obicei un număr.`;
+  return `API user arată bine (un număr de ${user.length} cifre), iar API secret are ${secret.length} caractere. Copiază-le din nou pe amândouă, din același cont; dacă ai generat un secret nou, cel vechi nu mai merge.`;
 }
 
 /* O poză. „Prea multe cereri” (429) se încearcă din nou, din ce în ce mai rar: altfel a doua poză din aceeași postare ar
@@ -82,7 +94,11 @@ async function checkModeration(ctx, auth, body, request = fetch, wait = pause) {
     .map(item => ({ id: item.id, name: item.data().name || "", why: item.data().why, at: iso(item.data().at) }));
   if (!(await keys(ctx))) { await setStatus(ctx, false); return { on: false, reason: "keys", checked: 0, removed: 0, left: 0, blocked: await blocked() }; }
   try { await check(ctx, SAMPLE, request, wait); }
-  catch (error) { await setStatus(ctx, false); return { on: false, reason: error.message, checked: 0, removed: 0, left: 0, blocked: await blocked() }; }
+  catch (error) {
+    await setStatus(ctx, false);
+    const reason = /incorrect api/i.test(error.message) ? `${error.message}. ${keyHint(await keys(ctx))}` : error.message;
+    return { on: false, reason, checked: 0, removed: 0, left: 0, blocked: await blocked() };
+  }
   await setStatus(ctx, true);
   const posts = (await ctx.db.collection("memories").orderBy("createdAt", "desc").limit(100).get()).docs;
   const waiting = [];
