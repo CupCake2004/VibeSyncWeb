@@ -46,6 +46,7 @@ function renderStandalone() {
   if (state.page==="guide") return renderGuidePage();
   if (state.page==="shop") return renderShopPage();
   if (state.page==="account") return renderAccountPage();
+  if (state.page==="memories") { pageState.memView = "mine"; return renderMemoriesPage(); }
 }
 function render() { phoneApp()?.refresh(); }
 function switchPage(page) { phoneApp()?.go(page); }
@@ -56,6 +57,19 @@ function renderPanel() {}
 function renderFestivalStory() {}
 function locate(id) { phoneApp()?.goToSpot(phoneSpot(id)); }
 function goToRoute() { phoneApp()?.showRoute(); }
+
+/* Amintiri · Ce ai făcut (amintiri/amintiri.js) pune pe machetă pozele tale: pe telefon ele vin din feed-ul telefonului
+   (mobile-memories.js), nu din feed-ul site-ului. */
+const feedState = { get posts() { return phoneApp()?.posts() || []; }, loaded: true, offline: false };
+const loadFeed = () => Promise.resolve(false);
+/* Taburile Amintirilor (Pozele festivalului / Ce ai făcut) le schimbă telefonul; o poză a ta deschide feed-ul. */
+document.addEventListener("click", event => {
+  const tab = event.target.closest('#m-site [data-pg="mem-view"]');
+  const post = event.target.closest('#m-site [data-feed="open"]');
+  if (!tab && !post) return;
+  event.stopPropagation();
+  phoneApp()?.memView(tab ? tab.dataset.id : "feed");
+}, true);
 
 /* ---------- ferestre și mesaje ---------- */
 function openDialog(kicker, title, html, gallery = false, drawer = false) {

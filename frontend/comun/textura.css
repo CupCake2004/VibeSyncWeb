@@ -1,5 +1,5 @@
 /* Generat de instrumente/textura.py din foile lui index.html: nu edita de mână, rulează din nou scriptul.
-   Grăunțe (assets/textura.png) și un luciu ușor peste fundalul a 138 feluri de carduri. */
+   Grăunțe (assets/textura.png) și un luciu ușor peste fundalul a 141 feluri de carduri. */
 .live-summary { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #1a1723; }
 .show-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #1a1724; }
 .ticket { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 80% 15%, #573484, #281d3d 58%, #21182d); }
@@ -69,6 +69,10 @@ html.is-organizer .compare-card { background: url("../assets/textura.png") 0 0 /
 .vr-tile:hover { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #b788ec0a; }
 .vr-tile.is-bad { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ff6b7d0d; }
 .vr-notice { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(100deg,#7b4fd033,#7b4fd00d); }
+.sosd-urgent { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ff5a6e1a; }
+.sosd-phone { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #050506; }
+.sosd-big { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ff5a6e; }
+.sosd-get { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ffffff08; }
 .archive-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ffffff06; }
 .fd-box { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #15121a; }
 .fd-post { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #15121a; }
@@ -142,15 +146,13 @@ html.is-organizer .compare-card { background: url("../assets/textura.png") 0 0 /
 .nw-brief { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #18131e, #0e0c11); }
 .nw-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #18131e, #0e0c11); }
 .nw-letter { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 0% 0%, #b788ec26, transparent 60%), #0d0b10; }
+.inf-safety-head { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(circle at 100% 0%, #ff5a6e1f, transparent 60%), linear-gradient(160deg, #1d1418, #100c0f); }
+.inf-safety-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #19141f, #0e0c11); }
 .shop-bar { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #0d0b10cc; }
 .shop-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, color-mix(in srgb, var(--c) 9%, #1b1521), #0e0c11 70%); }
 .shop-compare { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #15111a, #0c0a0e); }
 .buy-sum { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #120f16; }
 .buy-error { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ff8a9a14; }
-.buy-card-preview { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--c) 55%, transparent), transparent 60%), linear-gradient(140deg, #2a2233, #141019); }
-.buy-bank { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #f3f3f5; }
-.buy-bank-logo { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #1c1c21; }
-.buy-bank .buy-error { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #d6455a12; }
 .acc-nav { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #0d0b10cc; }
 .acc-profile { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(circle at 0% 0%, #b788ec18, transparent 50%), linear-gradient(160deg, #1b1521, #0e0c11); }
 .acc-ticket, .acc-order { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #1b1521, #0e0c11); }

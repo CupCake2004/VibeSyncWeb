@@ -88,7 +88,7 @@
 
 /* ---------- Program ---------- */
 .m-pages .pg-now-list, .m-pages .pg-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.m-pages .pg-now-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: stretch; border: 1px solid var(--m-stroke); border-radius: 14px; background: var(--m-panel); overflow: hidden; }
+.m-pages .pg-now-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: stretch; overflow: hidden; }
 .m-pages .pg-now-row.is-live { border-color: color-mix(in srgb, var(--tone) 45%, var(--m-stroke)); }
 .m-pages .pg-now-main { display: grid; gap: 3px; min-width: 0; padding: 11px 12px; border: 0; background: none; color: inherit; text-align: left; }
 .m-pages .pg-now-main small { display: flex; align-items: center; gap: 6px; color: var(--m-sub); font-size: 12px; font-weight: 650; }
@@ -104,7 +104,7 @@
 .m-pages .pg-now-main small .pg-on { margin-left: auto; }
 .m-pages .pg-hour { padding: 8px 2px 0; color: var(--m-muted); font: 700 12px/1 ui-monospace, Menlo, monospace; }
 .m-pages .pg-item { display: grid; grid-template-columns: 46px minmax(0, 1fr) 44px; align-items: center; gap: 6px; padding: 4px 4px 4px 10px;
-  border: 1px solid var(--m-stroke); border-radius: 12px; background: var(--m-panel); }
+  }
 .m-pages .pg-item time { color: var(--m-sub); font: 650 13px/1 ui-monospace, Menlo, monospace; }
 .m-pages .pg-item-main { display: grid; justify-items: start; gap: 3px; min-width: 0; padding: 8px 0; border: 0; background: none; color: inherit; text-align: left; }
 .m-pages .pg-item-main strong { font-size: 15px; }
@@ -117,22 +117,8 @@
 .is-phone .dialog .pg-detail { padding: 0; border: 0; background: none; box-shadow: none; }
 .is-phone .dialog .pg-detail-actions { display: grid; gap: 8px; }
 
-/* ---------- Bilete: carduri scurte, una sub alta, și comparația fără derulare laterală ---------- */
-.m-pages .shop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.m-pages .shop-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "photo name" "photo price" "photo when" "perks perks" "buy buy";
-  grid-template-rows: auto auto 1fr; column-gap: 14px; row-gap: 6px; padding: 12px; min-height: 0; }
-.m-pages .shop-photo { display: contents; }
-/* Umbrirea pozei de pe site acoperea tot cardul (cu poza mutată în stânga), de-aia părea stins. */
-.m-pages .shop-photo::before, .m-pages .shop-photo::after { content: none; display: none; }
-.m-pages .shop-photo img { grid-area: photo; width: 92px; height: 92px; border-radius: 12px; object-fit: cover; position: static; }
-.m-pages .shop-photo .shop-badge { grid-area: photo; align-self: end; justify-self: start; position: relative; inset: auto; z-index: 1; margin: 0 0 6px 6px; padding: 2px 6px; width: auto; max-width: 80px; font-size: 8.5px; line-height: 1.2; }
-.m-pages .shop-photo figcaption { grid-area: name; position: static; inset: auto; padding: 0; background: none; align-self: end; }
-.m-pages .shop-photo figcaption h3 { font-size: 16px; line-height: 1.2; }
-.m-pages .shop-price { grid-area: price; display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 0; }
-.m-pages .shop-price b { font-size: 22px; line-height: 1; }
-.m-pages .shop-when { grid-area: when; margin: 0; font-size: 12px; }
-.m-pages .shop-card ul { grid-area: perks; display: grid; gap: 4px; margin: 0; padding: 0; font-size: 13px; }
-.m-pages .shop-card > button { grid-area: buy; width: 100%; justify-content: center; }
+/* ---------- Bilete: cardurile ca pe site (poza mare sus, cu numele), una sub alta; comparația fără derulare laterală ---------- */
+.m-pages .shop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .m-pages .shop-compare { display: grid; gap: 0; overflow: visible; }
 .m-pages .shop-compare-row { display: flex; flex-wrap: wrap; min-width: 0; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--m-stroke); }
 .m-pages .shop-compare-row > [role="rowheader"] { flex: 1 0 100%; padding: 0 0 6px; font-size: 13px; color: var(--m-text); }
@@ -143,7 +129,6 @@
 .m-pages .shop-compare-row.is-head small { font-size: 10px; }
 .m-pages .shop-compare-row.is-head i { width: 34px; height: 34px; }
 .m-pages .shop-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.m-pages .inf-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 /* ---------- fereastra de dialog a paginilor: panou de jos, ca pe telefon ---------- */
 .is-phone .dialog {
@@ -168,3 +153,50 @@
 .m-pages .acc-nav { position: static; grid-auto-flow: row !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible !important; }
 .m-pages .acc-nav > button:hover { translate: none; }
 .m-pages .acc-nav > button[aria-current="true"] { color: var(--m-on-accent, #0b0215); background: var(--m-accent); }
+
+/* ---------- carduri: aceleași culori ca pe site ----------
+   Niciun card nu mai e gri plat: fiecare are, ca pe site (Programul, Biletele, vremea), o nuanță din colțul de sus în
+   culoarea lui (--tone: scena, felul cardului; altfel culoarea festivalului) și marginea în aceeași culoare. */
+:is(.m-card, .m-tile, .m-show, .m-menu-row, .q-row, .sq-member, .mx-signin, .mx-closed, .m-shortcut),
+.m-pages :is(.pg-now-row, .pg-item) {
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #17151b), #111014);
+  border: 1px solid color-mix(in srgb, var(--tone, var(--m-accent)) 28%, rgba(255, 255, 255, .07));
+  border-radius: 18px;
+}
+.m-card.is-alert { --tone: var(--m-gold); }
+.m-card.is-sos { --tone: var(--m-red); }
+.m-card.is-hero { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 30%, transparent), transparent 64%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 14%, #17151b), #111014); }
+.m-tile::after { content: none; }
+.m-tile .m-tile-icon { background: color-mix(in srgb, var(--tone, var(--m-accent)) 16%, transparent); color: var(--tone, var(--m-accent)); }
+.m-tile b span { color: var(--tone, var(--m-accent)); }
+.m-more-tiles .m-tile { min-height: 132px; }
+.m-pages .pg-now-row.is-live { border-color: color-mix(in srgb, var(--tone) 50%, rgba(255, 255, 255, .07)); }
+
+/* ---------- Amintiri: antetul ca pe site (Pozele festivalului) ---------- */
+.mx-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 16px; border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--m-accent) 28%, rgba(255, 255, 255, .07));
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--m-accent) 24%, transparent), transparent 62%), linear-gradient(160deg, #17151b, #111014); }
+.mx-top h2 { font-size: 26px; line-height: 1.05; letter-spacing: -.03em; }
+.mx-top .ph-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: var(--m-sub); font-size: 13px; }
+.mx-top .ph-stats b { margin-right: 4px; color: var(--m-text); }
+.mx-top .ph-stats .is-range { display: inline-flex; align-items: center; gap: 5px; }
+.mx-top-actions { display: flex; align-items: center; gap: 6px; }
+.m-main .mm-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.m-main .mm-tabs button { justify-content: center; min-height: 40px; font-size: 13px; }
+.m-pages .mm { display: grid; gap: 16px; }
+.m-pages .mm-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.m-pages .mm-map { aspect-ratio: 1920 / 1086; min-height: 0; }
+.m-pages .mm-head { display: grid; gap: 10px; }
+.m-pages .mm-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.m-pages .mm-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; overflow: visible; }
+.m-pages .mm-film { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.m-pages .mm-example { display: grid; gap: 10px; }
+.mx-top .ph-intro { padding: 0; border: 0; background: none; box-shadow: none; }
+.mx-top .ph-stats > span { display: inline-flex; align-items: baseline; padding: 0; border: 0; background: none; }
+.m-main .mm-tabs button { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; }
+.m-pages .mm-moment { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 8px; text-align: left; }
+.m-pages .mm-moment img { width: 64px; height: 64px; aspect-ratio: 1; border-radius: 12px; object-fit: cover; }
+.m-pages .mm-moment > b { position: static; }
+.m-pages .mm-film-poster { aspect-ratio: 16 / 10; height: auto; min-height: 0; }

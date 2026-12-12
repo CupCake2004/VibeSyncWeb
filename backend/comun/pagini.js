@@ -55,3 +55,12 @@ function pageIntro(page) {
   const [heading, subtitle] = pages[page] || pages.map;
   return { eyebrow: PAGE_EYEBROW, heading, subtitle };
 }
+
+/* The model photo of a stage, for the festival picked in the header (pageFestival knows where its pictures are). */
+function stageImage(id) {
+  const fest = pageFestival();
+  const names = fest.id==="nibiru"
+    ? { main:"lawn_tent", orbit:"space_theatre", neon:"hype_play", deck:"central_stage", arena:"arena", chevron:"beer_garden" }
+    : { main:"main_stage", orbit:"space_theatre", neon:"hype_play", deck:"essence_stage", arena:"arena", chevron:"music_spots" };
+  return fest.base+"img/"+(names[id] || "master")+"-front.webp";
+}

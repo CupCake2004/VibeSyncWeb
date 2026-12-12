@@ -50,7 +50,7 @@
   if (firstSub) own.tab = "account";
   if (!TAB_IDS.includes(own.tab)) own.tab = "map";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {sub:firstSub, filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
+  const ui = {sub:firstSub, memView:"feed", filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const saveOwn = () => writeKey(OWN, own);
   const spotName = id => stages[id]?.name || SPOTS[id]?.name || queues?.name(id) || id;
@@ -133,7 +133,7 @@
           ${permission === "default" ? `<button type="button" class="m-btn is-ghost is-small" data-act="rm-notify">${ico("bell",15)}Pornește notificările</button>` : ""}
           <button type="button" class="m-btn is-ghost is-small" data-act="rm-test">Trimite-mi un reminder de probă</button>
         </div>
-        <p class="m-meta">Ora plecării ține cont de drum și de aglomerație. ${permission === "granted" ? "Primești și notificare pe telefon." : permission === "denied" ? "Notificările sunt oprite din browser: reminderele apar aici." : ""}</p>
+        ${permission === "denied" ? '<p class="m-meta">Notificările sunt oprite din browser: reminderele apar aici.</p>' : ""}
       </section>`;
   }
   /* Ora plecării a venit (ceasul din remindere-api.js): vibrație, mesaj și notificare de sistem. */
@@ -190,7 +190,6 @@
     try { id = localStorage.getItem("vibesync-festival") || id; } catch {}
     return FESTIVALS.find(item => item.id === id) || FESTIVALS[0];
   })();
-  const stagePhoto = id => typeof stageImage === "function" ? stageImage(id) : MAP_IMAGE;
 
   /* ---------- schelet ---------- */
   /* Cutia paginilor de pe site și fereastra lor de dialog sunt în mobile.html, ca stare.js să le găsească (nodes);
@@ -240,6 +239,7 @@
   function sitePage() {
     if (own.tab === "program" || own.tab === "shop") return own.tab;
     if (own.tab === "account" && !ui.sub && window.vsAuth?.user) return "account";
+    if (own.tab === "memories" && ui.memView === "mine") return "memories";
     if (own.tab === "more" && (ui.more === "artists" || ui.more === "guide")) return ui.more;
     return "";
   }
@@ -260,7 +260,7 @@
     renderTabs();
     const page = sitePage();
     if (window.vsStageView && !page) window.vsStageView.hideMapView?.();
-    $main.innerHTML = (weather ? weather.banner() : "") + ({map:viewMap, program:() => pageHead("program"), shop:viewShop, memories:() => memories ? memories.view() : "", account:viewAccount, more:viewMore}[own.tab] || viewMap)();
+    $main.innerHTML = (weather ? weather.banner() : "") + ({map:viewMap, program:() => pageHead("program"), shop:viewShop, memories:viewMemories, account:viewAccount, more:viewMore}[own.tab] || viewMap)();
     if (page && pageBox && typeof renderStandalone === "function") {
       $main.append(pageBox);
       pageBox.hidden = false;
@@ -280,7 +280,7 @@
   }
 
   /* ---------- tab 1: Hartă ---------- */
-  const MAP_FILTERS = [["all","Toate"],["stage","Scene"],["queue","Cozi"],["food","Mâncare"],["useful","Utile"]];
+  /* Harta arată toate locurile; cozile pe hartă vin din Mai multe → Cozi acum. */
   function viewMap() {
     const live = new Set(shows().filter(show => show.status === "live").map(show => show.stage));
     const here = SPOTS[own.here];
@@ -303,7 +303,6 @@
       : target ? (ui.targetKind === "sos" ? `Drumul spre ${esc(spotName(ui.target))}` : routeCaption(ui.target)) : `Ești la ${esc(spotName(own.here))}. Atinge un loc ca să vezi ce e acolo.`;
     return `
       ${pageHead("map", caption)}
-      <div class="m-chips" role="group" aria-label="Ce arată harta">${MAP_FILTERS.map(([id,label]) => `<button type="button" class="m-chip" data-mapfilter="${id}" aria-pressed="${ui.mapFilter === id}">${label}</button>`).join("")}</div>
       <div class="m-map-wrap">
         <div class="m-map${ui.zoom > 1 ? " is-zoomed" : ""}" id="m-map" aria-label="Macheta festivalului văzută de sus">
           <div class="m-map-inner" style="--z:${ui.zoom}">
@@ -322,7 +321,7 @@
         </button>
         <div class="m-map-tools"><button type="button" data-act="zoom-in" aria-label="Mărește">+</button><button type="button" data-act="zoom-out" aria-label="Micșorează">−</button></div>
       </div>
-      <p class="m-meta">Traseele sunt orientative. Timpul de mers include aglomerația estimată.</p>`;
+`;
   }
   function routeCaption(id) {
     if (!stages[id]) return `Spre ${esc(spotName(id))}`;
@@ -400,6 +399,17 @@
       ${id==="main" && FEST.id==="beach_please" ? `<button type="button" class="m-btn is-ghost" data-stage-view="beach-please">${ico("eye",17)}Cum se vede de aici?</button>` : ""}`);
   }
 
+  /* ---------- Amintiri: ca pe site (Harta amintirilor, cu Pozele festivalului și Ce ai făcut) ----------
+     „Pozele festivalului” e feed-ul telefonului (mobile-memories.js), cu Momentul VibeSync și camera; „Ce ai făcut” e
+     pagina de pe site (amintiri/amintiri.js), cu seara ta pe machetă și filmul serii. */
+  const memTabs = () => `<div class="segment mm-tabs" role="tablist" aria-label="Ce vrei să vezi">
+      <button type="button" role="tab" data-pg="mem-view" data-id="feed" aria-selected="${ui.memView === "feed"}">${ico("image",15)} Pozele festivalului</button>
+      <button type="button" role="tab" data-pg="mem-view" data-id="mine" aria-selected="${ui.memView === "mine"}">${ico("route",15)} Ce ai făcut</button></div>`;
+  function viewMemories() {
+    if (ui.memView === "mine") return pageHead("memories");
+    return pageHead("memories") + memTabs() + (memories ? memories.view() : "");
+  }
+
   /* ---------- Bilete: magazinul site-ului, cu biletul tău deasupra când îl ai ---------- */
   function viewShop() {
     const mine = window.vsAuth?.user ? myTicket() : null;
@@ -418,13 +428,13 @@
     const unseen = unseenKeys().length;
     const mine = window.vsAuth?.user ? myTicket() : null;
     const shortcuts = [
-      ["ticket", "ticket", "Biletul meu", mine ? `${esc(mine.tierName)} · cod QR` : "Codul QR de intrare"],
-      ["alerts", "bell", "Notificări", unseen ? `${unseen} ${unseen === 1 ? "nouă" : "noi"} · remindere` : "Schimbări, remindere"],
-      ["gasca", "users", "Gașca mea", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod"],
+      ["ticket", "ticket", "Biletul meu", mine ? `${esc(mine.tierName)} · cod QR` : "Codul QR de intrare", "var(--m-gold)"],
+      ["alerts", "bell", "Notificări", unseen ? `${unseen} ${unseen === 1 ? "nouă" : "noi"} · remindere` : "Schimbări, remindere", "var(--m-accent)"],
+      ["gasca", "users", "Gașca mea", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod", "#ff9fd8"],
     ];
     return `${pageHead("account")}
-      <nav class="m-tiles m-acc-phone" aria-label="Pe telefon">${shortcuts.map(([id, symbol, title, text]) => `
-        <button type="button" class="m-tile is-${id}" data-act="sub" data-tab="account" data-sub="${id}">
+      <nav class="m-tiles m-acc-phone" aria-label="Pe telefon">${shortcuts.map(([id, symbol, title, text, tone]) => `
+        <button type="button" class="m-tile is-${id}" style="--tone:${tone}" data-act="sub" data-tab="account" data-sub="${id}">
           <span class="m-tile-icon">${ico(symbol,20)}</span><b>${title}</b><small>${text}</small>${id === "alerts" && unseen ? '<span class="m-dot" aria-hidden="true"></span>' : ""}
         </button>`).join("")}</nav>
       ${window.vsAuth?.user ? "" : `
@@ -613,38 +623,25 @@
     if (ui.more === "guide") return subPage("Mai multe", pageHead("guide"));
     if (ui.more === "live") return subPage("Mai multe", viewLive());
     if (ui.more === "cozi") return subPage("Mai multe", queues ? queues.view() : "");
-    const list = shows();
-    const live = list.filter(show => show.status === "live");
-    const cards = Object.entries(stages).map(([id, stage]) => {
-      const mine = list.filter(show => show.stage === id && show.status !== "cancelled");
-      const on = mine.find(show => show.status === "live");
-      const next = mine.find(show => minutes(show.start) > now);
-      const show = on || next;
-      return `<button type="button" class="m-stage-card" data-act="open-stage" data-stage="${id}" style="--c:${SPOTS[id]?.color || "#b788ec"}">
-        <img src="${stagePhoto(id)}" alt="" loading="lazy" onerror="this.remove()">
-        <span><small>${on ? '<i aria-hidden="true"></i>Live acum' : show ? "De la " + show.start : "Pauză"}</small><b>${esc(stage.name)}</b><em>${show ? esc(show.name) : ""}</em></span>
-      </button>`;
-    }).join("");
+    const live = shows().filter(show => show.status === "live");
     const week = typeof festivalWeek !== "undefined" ? festivalWeek : null;
+    const guide = typeof pageIntro === "function" ? pageIntro("guide").heading : "Ghidul <span>festivalului</span>";
+    /* Aceleași carduri ca în Cont: iconița, titlul (cu numele de pe site), un rând despre ce găsești acolo. */
     const tiles = [
-      ["artists", "music", "Artiști", week ? `${week.count} de artiști · ${esc(week.range)}` : "Cine cântă la festival"],
-      ["guide", "compass", "Ghid", "Cum ajungi, camping, siguranță, întrebări"],
-      ["live", "equalizer", "Acum pe scene", `${live.length} scene live`],
-      ["surprise", "sparkle", "Concert-surpriză", surprise ? `${esc(surprise.artist)} · ${surprise.start}` : "Niciun concert momentan"],
-      ["gasca", "users", "Gașca mea", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod"],
-      ["cozi", "clock", "Cozi acum", queues ? queues.tile() : "Baruri, mâncare, toalete"],
+      ["artists", "music", week ? week.heading : "Artiștii <span>festivalului</span>", week ? `${esc(week.kind)} · ${esc(week.range)} · ${week.count} de artiști` : "Cine cântă la festival", "var(--m-accent)"],
+      ["guide", "compass", guide, "Cum ajungi, camping, siguranță, întrebări", "var(--m-teal)"],
+      ["live", "equalizer", "Acum pe <span>scenă</span>", `${live.length} ${live.length === 1 ? "scenă cântă" : "scene cântă"} acum`, "#7df0b4"],
+      ["surprise", "sparkle", "Concert-<span>surpriză</span>", surprise ? `${esc(surprise.artist)} · ${surprise.start}` : "Niciunul anunțat acum", "#d9a6ff"],
+      ["gasca", "users", "Gașca <span>mea</span>", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod", "#ff9fd8"],
+      ["cozi", "clock", "Cozi <span>acum</span>", queues ? queues.tile() : "Baruri, mâncare, toalete", "var(--m-gold)"],
     ];
     return `
-      <div><h1 class="m-title">Festivalul <em>acum</em></h1><p class="m-lead">${esc(FEST.name)} · ${clock} · ${live.length} scene cântă</p></div>
-      ${weather ? weather.card() : ""}
-      <section class="m-band" aria-label="Scenele festivalului">
-        <h2>Șase scene.<br><em>Un singur loc.</em></h2>
-        <div class="m-band-strip">${cards}</div>
-      </section>
-      <nav class="m-tiles m-stagger" aria-label="Mai multe">${tiles.map(([id, symbol, title, text]) => `
-        <button type="button" class="m-tile is-${id}" ${id === "gasca" ? 'data-act="sub" data-tab="account" data-sub="gasca"' : `data-more="${id}"`}>
+      <div class="m-intro"><p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p><h1 class="m-title">Mai <span>multe</span></h1><p class="m-lead">${esc(FEST.name)} · ${clock}</p></div>
+      <nav class="m-tiles m-more-tiles" aria-label="Mai multe">${tiles.map(([id, symbol, title, text, tone]) => `
+        <button type="button" class="m-tile is-${id}" style="--tone:${tone}" ${id === "gasca" ? 'data-act="sub" data-tab="account" data-sub="gasca"' : `data-more="${id}"`}>
           <span class="m-tile-icon">${ico(symbol,20)}</span><b>${title}</b><small>${text}</small>
         </button>`).join("")}</nav>
+      ${weather ? weather.card() : ""}
       ${window.vsLang ? `<section class="m-card m-lang" aria-label="Limba · Language"><span><b>Limba aplicației</b><small translate="no">Română · English</small></span>${vsLang.switcher()}</section>` : ""}`;
   }
   /* O pagină din Cont sau din Mai multe, cu butonul înapoi. */
@@ -1246,6 +1243,8 @@
       showMap();
     },
     syncShared: () => { shared = loadShared(); syncReminders(); renderTabs(); },
+    memView: id => { ui.memView = id === "mine" ? "mine" : "feed"; render(); },
+    posts: () => memories?.posts() || [],
   };
   render();
   /* Scurtăturile de pe iconița aplicației (manifest.webmanifest): mobile.html#sos și mobile.html#bilet. */

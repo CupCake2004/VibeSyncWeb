@@ -291,11 +291,21 @@ window.vsPhoneMemories = phone => {
     const count = mem.moment ? allPosts().filter(post => post.momentId === mem.moment.id).length : 0;
     const open = postingOpen();
     const info = mem.moment && count ? `${plural(count, "poză", "poze")} la momentul de la ${T.time(mem.moment.startedAt)}` : "";
+    /* Sus, ca pe site (Amintiri · Pozele festivalului): festivalul, câte poze și câți oameni, perioada; alături gașca și
+       amintirile tale. Dedesubt, ce e doar pe telefon: momentul de acum, poza ta și pozele celorlalți. */
+    const festPosts = allPosts().filter(post => !post.pending && inFest(post));
+    const people = new Set(festPosts.map(post => post.authorId)).size;
     return `<div class="mx">
-      <header class="mx-head">
-        <button type="button" class="mx-icon" data-act="mem-squad" aria-label="Gașca mea">${ico("users", 22)}</button>
-        <h1 class="mx-wordmark" aria-label="Amintiri VibeSync">VibeSync<span>.</span></h1>
-        ${me ? `<button type="button" class="mx-me" data-act="mem-profile" aria-label="Amintirile mele">${vsDual.face(me.name, "is-32")}</button>` : '<span aria-hidden="true"></span>'}
+      <header class="ph-top mx-top">
+        <div class="ph-intro"><p class="pg-kicker">Amintiri · ${esc(P.get(FEST).name)}</p>
+          <h2>Pozele <em>festivalului.</em></h2>
+          <div class="ph-stats">${mem.loaded && !mem.offline ? `<span><b>${festPosts.length}</b>${festPosts.length === 1 ? "poză" : "poze"}</span><span><b>${people}</b>${people === 1 ? "om" : "oameni"}</span>` : ""}
+            ${P.days(FEST) ? `<span class="is-range">${ico("calendar", 14)}${esc(P.rangeText(FEST))}</span>` : ""}</div>
+        </div>
+        <div class="mx-top-actions">
+          <button type="button" class="mx-icon" data-act="mem-squad" aria-label="Gașca mea">${ico("users", 20)}</button>
+          ${me ? `<button type="button" class="mx-me" data-act="mem-profile" aria-label="Amintirile mele">${vsDual.face(me.name, "is-32")}</button>` : ""}
+        </div>
       </header>
       ${open ? `<div class="mx-tabs" role="tablist" aria-label="Ce poze vezi" style="--i:${mem.tab === "now" ? 0 : 1}">
         <button type="button" role="tab" data-act="mem-tab" data-id="now" aria-selected="${mem.tab === "now"}">Acum</button>
@@ -619,5 +629,6 @@ window.vsPhoneMemories = phone => {
   window.addEventListener("hashchange", () => { if (fromLink() && !toNowFest()) { phone.goTo("memories"); loadMoment().then(captureFromLink); } });
   loadPosts().then(loadMoment).then(() => { if (deepLink) captureFromLink(); });
 
-  return { view, click, alertDot: () => Boolean(mem.moment?.active && !postedTo(mem.moment.id)) };
+  /* posts: pozele, pentru „Ce ai făcut” (pagina de pe site, amintiri/amintiri.js), care le pune pe machetă. */
+  return { view, click, posts: () => allPosts().filter(post => !post.pending), alertDot: () => Boolean(mem.moment?.active && !postedTo(mem.moment.id)) };
 };

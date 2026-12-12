@@ -69,11 +69,6 @@ function renderShopPage() {
       ${offers.compare.map(([label, has]) => `<div class="shop-compare-row" role="row"><span role="rowheader">${accEsc(offers.text(label, shopState.mode))}</span>${compared.map(tier => `<span role="cell" class="${has.includes(tier.id) ? "is-yes" : "is-no"}${tier.hot ? " is-hot" : ""}" style="--c:${tier.color}">${has.includes(tier.id) ? icon("check",17) : "—"}</span>`).join("")}</div>`).join("")}
       <div class="shop-compare-row is-foot" role="row"><span role="rowheader">Diferența față de ${accEsc(compared[0].name)}</span>${compared.map(tier => `<span role="cell" class="${tier.hot ? "is-hot" : ""}" style="--c:${tier.color}">${tier.id===compared[0].id ? "—" : "+"+count(priceOf(tier)-priceOf(compared[0]))+" lei"}</span>`).join("")}</div>
     </div>
-    <div class="inf-strip is-short">
-      <div>${icon("user",18)}<b>Bilete cu nume</b></div>
-      <div>${icon("reset",18)}<b>Upgrade oricând</b></div>
-      <div>${icon("wallet",18)}<b>Cashless pe brățară</b></div>
-    </div>
   </div>`;
 }
 

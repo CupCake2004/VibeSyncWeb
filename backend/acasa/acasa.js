@@ -23,14 +23,7 @@ function renderEntry() {
   renderFestivalFooter();
 }
 
-/* The model photo of a stage, for the festival picked in the header (comun/pagini.js knows where its pictures are). */
-function stageImage(id) {
-  const fest = typeof pageFestival==="function" ? pageFestival() : { id:"beach_please", base:"assets/macheta-bp/" };
-  const names = fest.id==="nibiru"
-    ? { main:"lawn_tent", orbit:"space_theatre", neon:"hype_play", deck:"central_stage", arena:"arena", chevron:"beer_garden" }
-    : { main:"main_stage", orbit:"space_theatre", neon:"hype_play", deck:"essence_stage", arena:"arena", chevron:"music_spots" };
-  return fest.base+"img/"+(names[id] || "master")+"-front.webp";
-}
+/* stageImage (poza de pe machetă a unei scene) e în comun/pagini.js: o folosește și telefonul. */
 
 /* What comes next: the four next concerts as cards, then one link to the full program. Beside them, the latest change.
    Each card: the hour, the artist, under it the stage next to its coloured dot, and the music genre as a tag. */
