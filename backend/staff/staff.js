@@ -19,7 +19,7 @@
   const LEVELS = { info:"#8adcff", atentie:"#f6c981", pericol:"#ff5a6e" };
   const CROWD = [[1,15,"Liber","#b6ff3b"],[2,35,"Ok","#b6ff3b"],[3,60,"Plin","#f1c573"],[4,80,"Foarte plin","#ff9b6b"],[5,95,"Blocaj","#ff5a6e"]];
   const ui = { step: "loading", tab: "in", error: "", busy: false, sheet: "", crowd: 0 };
-  const data = { me: null, reports: [], broadcasts: [], seenBroadcast: localStorage.getItem("vibesync-staff-seen") || "" };
+  const data = { me: null, reports: [], broadcasts: [], occupancy: [], alert: null, seenBroadcast: localStorage.getItem("vibesync-staff-seen") || "" };
   const ms = value => value?.toMillis ? value.toMillis() : Date.parse(value || "") || 0;
   const clock = value => new Date(ms(value)).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
   const zoneName = id => M.zones[id]?.name || id || "Alege zona";
@@ -66,7 +66,42 @@
         }
         if (ui.step === "home" && !ui.sheet) render();
       }, () => {}));
+      /* Datele festivalului, de citit (le citește oricine): ocuparea zonelor și alerta trimisă participanților. */
+      unsub.push(store.onSnapshot(store.collection(db, "occupancy"), snap => {
+        data.occupancy = snap.docs.map(item => ({ id: item.id, ...item.data({ serverTimestamps: "estimate" }) }));
+        if (ui.step === "home" && !ui.sheet && !busyTyping()) render();
+      }, () => {}));
+      unsub.push(store.onSnapshot(store.query(store.collection(db, "weatherAlerts"), store.where("active", "==", true), store.limit(1)), snap => {
+        data.alert = snap.docs[0] ? { id: snap.docs[0].id, ...snap.docs[0].data({ serverTimestamps: "estimate" }) } : null;
+        if (ui.step === "home" && !ui.sheet && !busyTyping()) render();
+      }, () => {}));
     });
+  }
+  const busyTyping = () => document.activeElement?.matches?.("input, textarea, select");
+  /* Ocuparea unei zone: valoarea live (cel mult 20 de minute) sau estimarea din program. */
+  const SOURCES = { camera: "cameră AI", staff: "staff", organizer: "bază", sensor: "senzor" };
+  function crowdOf(zone) {
+    const item = data.occupancy.find(entry => entry.id === M.festival + "_" + zone) || (M.festival === "beach_please" ? data.occupancy.find(entry => entry.id === zone) : null);
+    const fresh = item && Number.isInteger(item.crowd) && Date.now() - ms(item.updatedAt) < 20 * 60e3;
+    return fresh ? { crowd: item.crowd, source: SOURCES[item.source] || item.source, at: item.updatedAt } : { crowd: M.zones[zone]?.crowd ?? 0, source: "estimare" };
+  }
+  const tone = value => value > 85 ? "var(--red)" : value > 65 ? "var(--gold)" : "var(--accent)";
+  /* Datele pentru voluntar, pe scurt: alerta activă, zona lui, cele mai pline zone, ce se cântă acum și ce urmează. */
+  function dataCard() {
+    const mine = crowdOf(data.me.zone);
+    const top = Object.keys(M.zones).filter(id => id !== data.me.zone).map(id => [id, crowdOf(id)]).sort((a, b) => b[1].crowd - a[1].crowd).slice(0, 3);
+    const shows = M.showsWith({}).filter(show => !show.cancelled && show.id !== "surprise");
+    const live = shows.filter(show => show.status === "live").slice(0, 3);
+    const next = shows.filter(show => show.start > M.clock).sort((a, b) => a.start.localeCompare(b.start))[0];
+    const alert = data.alert;
+    return `${alert ? `<div class="msg" style="--c:${LEVELS[alert.level] || LEVELS.atentie}"><b>⚠️ Alertă către public: ${esc(alert.title)}</b><span class="sub">${esc(alert.text || "")}</span></div>` : ""}
+      <section class="card"><h3>Acum la festival · ${esc(M.clock)}</h3>
+        <div class="st-mine"><span>Zona ta · ${esc(zoneName(data.me.zone))}</span><strong style="color:${tone(mine.crowd)}">${mine.crowd}%</strong>
+          <span class="bar"><i style="--p:${mine.crowd}%;--c:${tone(mine.crowd)}"></i></span><small class="muted">${esc(mine.source)}${mine.at ? " · " + clock(mine.at) : ""}</small></div>
+        <p class="muted">Cele mai pline: ${top.map(([id, value]) => `<b style="color:${tone(value.crowd)}">${esc(zoneName(id))} ${value.crowd}%</b>`).join(" · ")}</p>
+        ${live.length ? `<p>🎤 Acum: ${live.map(show => `<b>${esc(show.name)}</b> <span class="muted">(${esc(M.stages[show.stage].name)})</span>`).join(", ")}</p>` : ""}
+        ${next ? `<p>⏭️ La ${next.start}: <b>${esc(next.name)}</b> <span class="muted">(${esc(M.stages[next.stage].name)})</span></p>` : ""}
+      </section>`;
   }
 
   /* ---------- ecrane ---------- */
@@ -104,6 +139,7 @@
     const latest = data.broadcasts[0];
     return `<label class="zone-pick"><span>Sunt la</span><select id="zone">${zoneOptions(me.zone)}</select></label>
       ${latest ? `<div class="msg" style="--c:${LEVELS[latest.level] || LEVELS.info}"><b>📣 ${esc(latest.text)}</b><time>De la bază · ${latest.at ? clock(latest.at) : ""}</time></div>` : ""}
+      ${dataCard()}
       <section class="card"><h3>Trimite la bază</h3>
         <div class="big-grid">${KINDS.map(([id, emoji, name, hint]) => `<button type="button" class="big${id === "medical" || id === "security" ? " is-red" : ""}" data-s="kind" data-id="${id}"><span>${emoji}</span><b>${name}</b><small>${hint}</small></button>`).join("")}</div>
       </section>

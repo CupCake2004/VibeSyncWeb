@@ -25,3 +25,6 @@
 .btn.is-wide { width: 100%; padding: 15px; font-size: 16px; border-radius: 14px; }
 .emergency { display: flex; gap: 10px; }
 .emergency a { flex: 1; }
+.st-mine { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
+.st-mine strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+.st-mine .bar, .st-mine small { grid-column: 1 / -1; }
