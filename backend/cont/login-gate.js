@@ -23,6 +23,7 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
   const html = document.documentElement;
   const ROLE = "vibesync-role";
   const phone = matchMedia("(max-width: 820px)");
+  const installed = navigator.userAgent.includes("VibeSyncAndroid/") || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const here = /mobile\.html$/.test(location.pathname) ? "mobile.html" : "index.html";
   let gate = null, tab = "in", who = "participant", busy = false, why = "", then = null;
 
@@ -36,7 +37,7 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
   };
   /* Organizatorul → pagina Organizator; staff-ul (ușa „Staff”) → pagina Staff, făcută pentru telefon. */
   const targetFor = user => user.role === "organizer" && who === "organizer" ? "organizator.html" : user.role === "organizer" ? "index.html"
-    : who === "staff" ? "staff.html" : phone.matches ? "mobile.html" : "index.html";
+    : who === "staff" ? "staff.html" : phone.matches || installed ? "mobile.html" : "index.html";
 
   function route(user) {
     remember(user);

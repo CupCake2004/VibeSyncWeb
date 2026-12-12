@@ -1,10 +1,10 @@
-/* Acasă pe telefon: panoul cu vreme, scurtături și unelte. Browserul păstrează și intro-ul cu harta. */
-.m-tabs { display: none !important; }
+/* Acasă pe telefon: vreme, scurtături și pagini glisate. */
+html.is-phone { overscroll-behavior-x: none; }
 /* body cu overflow-x: hidden devenea el însuși container de derulare, iar antetul (sticky) nu mai stătea sus. clip taie la
    fel marginile, fără să facă un container nou. */
 html.is-phone body { overflow-x: clip !important; overflow-y: visible !important; }
 .m-site { --m-tabbar: env(safe-area-inset-bottom, 0px); }
-.m-homebtn { border: 0; background: color-mix(in srgb, var(--m-text, #fff) 10%, transparent); color: var(--m-text, #fff); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.m-homebtn { border: 0; background: color-mix(in srgb, var(--m-text, #fff) 10%, transparent); color: var(--m-text, #fff); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 html.is-home {
   --h-screen: calc(100dvh - var(--m-top-h, 65px));
   scroll-padding-top: var(--m-top-h, 65px);
@@ -61,6 +61,8 @@ html.is-home .m-main {
 .h-down { position: relative; z-index: 3; align-self: center; justify-self: center; display: grid; justify-items: center; gap: 2px; border: 0; background: none;
   color: var(--m-text, #fff); font-size: 12.5px; font-weight: 600; padding: 8px 14px; margin-top: 8px; animation: h-bob 2.2s ease-in-out infinite; }
 @keyframes h-bob { 50% { transform: translateY(5px); } }
+.h-entry-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.h-entry-actions .m-btn { width: auto; }
 .h-ios { position: relative; z-index: 2; display: grid; gap: 4px; padding: 12px 40px 12px 14px; border-radius: 16px; background: color-mix(in srgb, #ff8a00 22%, #000c); border: 1px solid color-mix(in srgb, #ff8a00 45%, transparent); font-size: 13.5px; color: var(--m-text, #fff); }
 .h-ios b { display: inline-flex; align-items: center; gap: 6px; }
 .h-ios svg { vertical-align: -2px; }
@@ -91,6 +93,7 @@ html.is-home .m-main {
   transition: transform .25s ease, opacity .25s ease, visibility .25s;
 }
 .h-panes.is-on { visibility: visible; opacity: 1; transform: none; }
+html.is-home .m-site:has(.h-panes.is-on) .m-toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 .h-panes button {
   min-height: 44px;
   padding: 4px 2px;
@@ -106,13 +109,13 @@ html.is-home .m-main {
 }
 .h-panes button[aria-current="true"] { background: var(--m-text, #fff); color: var(--m-bg, #050506); }
 .h-pager { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
-  overscroll-behavior-x: contain; align-items: start; transition: height .25s ease; }
+  overscroll-behavior-x: none; align-items: start; transition: height .24s ease; }
+.h-pager.is-sliding { transition: none; }
 .h-pager::-webkit-scrollbar { display: none; }
-.h-pane { scroll-snap-align: center; scroll-snap-stop: always; min-width: 0; padding: 0 1px 10px; }
-.h-pane-title { margin: 4px 0 12px; font-size: 26px; letter-spacing: -.03em; }
-.h-dashboard { display: grid; gap: 20px; width: min(100%, 720px); margin-inline: auto; }
+.h-pane { scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; padding: 0 1px 10px; }
+.h-dashboard { display: grid; gap: 12px; width: min(100%, 720px); margin-inline: auto; }
 .h-dashboard-head {
-  min-height: 118px;
+  min-height: 108px;
   display: grid;
   align-content: end;
   gap: 5px;
@@ -125,22 +128,38 @@ html.is-home .m-main {
 }
 .h-dashboard .h-dashboard-day { color: #e0e6dc; font-size: 12px; font-weight: 650; }
 .h-dashboard .h-dashboard-title { font-size: clamp(26px, 7vw, 42px); line-height: 1; letter-spacing: -.05em; }
-.h-dashboard-section { display: grid; gap: 9px; }
-.h-dashboard-section h2 { font-size: 18px; line-height: 1.15; }
-.h-dashboard-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
-.h-dashboard .h-section-link {
-  display: inline-flex; align-items: center; gap: 3px; min-height: 44px; padding: 0 2px 0 8px; border: 0; background: none;
-  color: var(--m-accent); font-size: 12px; font-weight: 700;
-}
 .h-weather { display: grid; gap: 8px; }
 .h-weather .wx-now { border-radius: 16px; }
+.h-weather .wx-now-top { gap: 10px; }
+.h-weather .wx-temp { font-size: 29px; }
+.h-weather .wx-big { font-size: 31px; }
+.wx-details, .h-other-tools { min-width: 0; }
+.wx-details > summary, .h-other-tools > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--m-text);
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.wx-details > summary::-webkit-details-marker, .h-other-tools > summary::-webkit-details-marker { display: none; }
+.wx-details[open] > summary svg, .h-other-tools[open] > summary svg { transform: rotate(180deg); }
+.wx-details > .wx-facts { margin: 0 0 10px; }
+.h-weather .wx-facts { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
 .h-weather .wx-hours { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .h-weather .wx-hours li { min-width: 0; }
 .h-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.h-tools, .h-shows {
-  display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--m-stroke); border-radius: 16px;
+.h-other-tools {
+  border: 1px solid var(--m-stroke);
+  border-radius: 16px;
   background: var(--m-panel);
 }
+.h-other-tools > summary { min-height: 52px; padding: 0 13px; }
+.h-tools { display: grid; border-top: 1px solid var(--m-stroke); }
 .h-dashboard .h-tool {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto;
@@ -155,7 +174,12 @@ html.is-home .m-main {
 }
 .h-dashboard .h-tool:active { background: color-mix(in srgb, var(--tone) 12%, var(--m-panel)); }
 .h-dashboard .h-tool:focus-visible { outline-offset: -3px; }
-.h-tools > .h-tool + .h-tool, .h-shows > .h-show + .h-show { border-top: 1px solid var(--m-stroke); }
+.h-tools > .h-tool + .h-tool { border-top: 1px solid var(--m-stroke); }
+.h-dashboard .h-featured {
+  border: 1px solid var(--m-stroke);
+  border-radius: 15px;
+  background: var(--m-panel);
+}
 .h-shortcuts > .h-tool {
   grid-template-columns: 36px minmax(0, 1fr);
   border: 1px solid var(--m-stroke);
@@ -172,20 +196,9 @@ html.is-home .m-main {
   color: var(--tone);
 }
 .h-tool-copy { min-width: 0; overflow-wrap: anywhere; }
-.h-tool-copy b, .h-show b { display: block; font-size: 14px; line-height: 1.2; }
-.h-tool-copy small, .h-show small { display: block; margin-top: 3px; color: var(--m-sub); font-size: 12px; line-height: 1.25; }
+.h-tool-copy b { display: block; font-size: 14px; line-height: 1.2; }
+.h-tool-copy small { display: block; margin-top: 3px; color: var(--m-sub); font-size: 12px; line-height: 1.25; }
 .h-tool > svg { color: var(--m-sub); }
-.h-show { display: grid; grid-template-columns: 47px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 53px; padding: 8px 12px; }
-.h-show time { color: var(--tone); font-weight: 750; font-variant-numeric: tabular-nums; }
-.h-show-live {
-  justify-self: start;
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--m-red) 16%, transparent);
-  color: var(--m-red);
-  font-size: 11px;
-  font-weight: 800;
-}
 @media (min-width: 580px) {
   .h-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

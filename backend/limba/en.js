@@ -1167,6 +1167,9 @@ vsLang.headings({
 
 /* ---------- Acasă pe telefon ---------- */
 vsLang.add({
+  "Alte funcții": "More features", "Prognoza pe ore": "Hourly forecast", "Se simt": "Feels like",
+  "Notificări necitite": "Unread notifications", "Preferințe": "Preferences",
+  "Vezi biletele, comenzile și soldul brățării tale.": "See your tickets, orders and wristband balance.",
   "Vremea": "Weather", "Se încarcă prognoza…": "Loading the forecast…", "Deschide harta": "Open the map", "Scurtături": "Shortcuts", "Pe scene": "On stage",
   "Descoperă festivalul": "Explore the festival", "Line-up și scene": "Line-up and stages",
   "Acces, transport și camping": "Entry, transport and camping", "Scenele festivalului în 3D": "Festival stages in 3D",

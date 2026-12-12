@@ -152,7 +152,7 @@
 .wx-banner { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(120deg, color-mix(in srgb, var(--c) 30%, #111), color-mix(in srgb, var(--c) 10%, #111)); }
 .od-risk { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--c) 10%, transparent); }
 .od-weather-active { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--c) 10%, transparent); }
-.m-top .m-home-shortcut { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
+.m-top .m-notifications { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 .is-phone .dialog { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 :is(.m-card, .m-tile, .m-show, .m-menu-row, .q-row, .sq-member, .mx-signin, .mx-closed, .m-shortcut), .m-pages :is(.pg-now-row, .pg-item) { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
     linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #17151b), #111014); }
@@ -174,6 +174,7 @@
 .h-ios { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, #ff8a00 22%, #000c); }
 .h-dashboard-head { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, #0b1010 0%, #0b1010db 50%, #0b101040 100%),
     url("../assets/festival-film.webp") center 48% / cover, var(--m-panel); }
-.h-tools, .h-shows { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
+.h-other-tools { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 .h-dashboard .h-tool:active { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--tone) 12%, var(--m-panel)); }
+.h-dashboard .h-featured { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 .h-shortcuts > .h-tool { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(155deg, color-mix(in srgb, var(--tone) 14%, var(--m-panel)), var(--m-panel)); }

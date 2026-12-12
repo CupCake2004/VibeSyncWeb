@@ -34,7 +34,7 @@ function syncAccountUser(user) {
   accountState.name = user.name || (user.email || "").split("@")[0] || accountState.name;
   accountState.email = user.email || accountState.email;
   saveAccount();
-  if (typeof state !== "undefined" && state.page === "account" && typeof renderAccountPage === "function") renderAccountPage();
+  if (document.getElementById("h-account-content") || (typeof state !== "undefined" && state.page === "account")) renderAccountPage();
 }
 window.vsAuth?.onChange?.(syncAccountUser);
 if (window.vsAuth?.user) syncAccountUser(window.vsAuth.user);
@@ -53,7 +53,7 @@ function applyServerAccount(data) {
   a.history = data.wallet.history.map(item => [accDate(item.at, true), item.what, item.amount]);
   a.loaded = true;
   saveAccount();
-  if (typeof state!=="undefined" && state.page==="account") renderAccountPage();
+  if (document.getElementById("h-account-content") || (typeof state !== "undefined" && state.page === "account")) renderAccountPage();
 }
 window.addEventListener("vs-account", event => applyServerAccount(event.detail));
 if (window.vsPay?.last) applyServerAccount(window.vsPay.last);
@@ -63,6 +63,8 @@ const ACCOUNT_TABS = [["profile","Profil","user"],["tickets","Biletele mele","ti
 const TICKET_NAMES = { general:"General Access", gaplus:"General Access Plus", gold:"Golden Circle", vip:"VIP", ultra:"Ultra VIP", camp:"Camping" };
 
 function renderAccountPage() {
+  const box = document.getElementById("h-account-content") || nodes["standalone-content"];
+  const phone = box.classList.contains("m-pages");
   const a = accountState;
   const initials = a.name.split(/\s+/).map(word => word[0]).slice(0,2).join("").toUpperCase();
   const steps = [Boolean(a.name), Boolean(a.email), Boolean(a.phone), a.tickets.every(ticket => ticket.holder)];
@@ -76,13 +78,12 @@ function renderAccountPage() {
       ["ticket", a.tickets.length, a.tickets.length===1 ? "bilet" : "bilete", 'data-acc="tab" data-id="tickets"'],
       ["wallet", a.balance+" lei", "pe brățară", 'data-acc="tab" data-id="wallet"'],
       ["bookmark", savedSets, savedSets===1 ? "concert salvat" : "concerte salvate", 'data-nav="program"'],
-      ["camera", 5, "amintiri", 'data-nav="memories"'],
-      ["handoff", accountState.delegates.length, "Deleagă accesul", 'data-acc="delegate"'],
+      ["handoff", a.delegates.length, a.delegates.length === 1 ? "delegare" : "delegări", 'data-acc="tab" data-id="delegate"'],
     ];
     body = `<section class="acc-panel">
       <div class="acc-hero" style="--img:${cssUrl(`${fest.base}img/master.webp`)}">
-        <div class="acc-profile"><span class="acc-avatar">${accEsc(initials)}</span><div><p class="acc-kicker">${accEsc(fest.name)} · Costinești · 17 iulie</p><h2>${accEsc(a.name)}</h2><p>${accEsc(a.email)}</p>
-          <div class="acc-progress" style="--p:${percent}"><i></i></div><small>Profil completat ${percent}%${percent<100 ? " · " + (!a.phone ? "adaugă telefonul" : "pune numele pe bilete") : ""}</small></div></div>
+        <div class="acc-profile"><span class="acc-avatar">${accEsc(initials)}</span><div><p class="acc-kicker">${accEsc(fest.name)}</p><h2>${accEsc(a.name)}</h2><p>${accEsc(a.email)}</p>
+          ${phone ? "" : `<div class="acc-progress" style="--p:${percent}"><i></i></div><small>Profil completat ${percent}%${percent<100 ? " · " + (!a.phone ? "adaugă telefonul" : "pune numele pe bilete") : ""}</small>`}</div></div>
       </div>
       <div class="acc-stats">${stats.map(([symbol, value, label, link]) => `<button type="button" class="acc-stat" ${link}>${icon(symbol,18)}<b>${value}</b><small>${label}</small></button>`).join("")}</div>
       <form class="acc-form" id="acc-profile">
@@ -113,7 +114,7 @@ function renderAccountPage() {
     body = delegatesPanel();
   } else if (a.tab==="wallet") {
     body = `<section class="acc-panel">
-      <div class="acc-wallet"><div class="acc-card"><small>Sold brățară</small><strong>${count(a.balance)} lei</strong><span>VS-BR-0417 · activă</span><i aria-hidden="true"></i></div>
+      <div class="acc-wallet"><div class="acc-card"><small>Sold brățară</small><strong>${count(a.balance)} lei</strong><i aria-hidden="true"></i></div>
         <div class="acc-topup"><p>Încarcă rapid</p><div>${[50,100,200].map(value => `<button type="button" class="secondary-button" data-acc="topup" data-id="${value}">+${value} lei</button>`).join("")}</div>
           <button type="button" class="text-button" data-acc="refund"${a.balance>0 && !a.refundPending ? "" : " disabled"}>${icon("reset",14)}Rambursează soldul pe card</button>
           ${a.refundPending ? `<p class="acc-note">${icon("clock",13)}${count(a.refundPending)} lei așteaptă aprobarea rambursării în Stripe Dashboard. Soldul scade când Stripe întoarce banii.</p>` : ""}
@@ -137,8 +138,8 @@ function renderAccountPage() {
       ["news","Știri și oferte","Line-up nou, reduceri, campanii"],
     ].map(([id, title, text]) => `<label class="acc-pref"><span><b>${title}</b><small>${text}</small></span><input type="checkbox" data-acc-pref="${id}"${a.prefs[id] ? " checked" : ""}><i aria-hidden="true"></i></label>`).join("")}</div></section>`;
   }
-  nodes["standalone-content"].innerHTML = `<div class="acc">
-    <nav class="acc-nav" aria-label="Contul meu">${ACCOUNT_TABS.map(([id, label, symbol]) => `<button type="button" data-acc="tab" data-id="${id}" aria-current="${a.tab===id}">${icon(symbol,16)}${label}</button>`).join("")}</nav>
+  box.innerHTML = `<div class="acc">
+    <nav class="acc-nav" aria-label="Contul meu">${ACCOUNT_TABS.map(([id, label, symbol]) => `<button type="button" data-acc="tab" data-id="${id}" aria-current="${a.tab===id}">${icon(symbol,16)}${phone && id === "settings" ? "Preferințe" : label}</button>`).join("")}</nav>
     ${body}
   </div>`;
 }

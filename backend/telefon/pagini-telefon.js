@@ -137,7 +137,7 @@ const phonePageActions = {
 };
 document.addEventListener("click", event => {
   const target = event.target.closest("button, a");
-  if (!target || !target.closest("#standalone-content, #dialog, #m-home")) return;
+  if (!target || !target.closest("#standalone-content, #dialog, #m-home, .h-account-page")) return;
   const { nav, place, action, value } = target.dataset;
   if (nav) {
     if (nodes.dialog.open) nodes.dialog.close();

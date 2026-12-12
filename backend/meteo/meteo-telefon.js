@@ -96,15 +96,19 @@ window.vsPhoneWeather = phone => {
     return `<article class="m-card wx-now">
       <div class="wx-now-top">
         <span class="wx-big" aria-hidden="true">${now.emoji}</span>
-        <div><p class="wx-temp">${now.temp}°</p><p class="m-meta">${esc(now.label)} · se simt ${now.feels ?? now.temp}° · ${esc(forecast.place)}</p></div>
+        <div><p class="wx-temp">${now.temp}°</p><p class="m-meta">${esc(now.label)} · ${esc(forecast.place)}</p></div>
       </div>
+      <details class="wx-details">
+      <summary>Prognoza pe ore ${ico("down", 16)}</summary>
       <dl class="m-facts wx-facts">
+        <div><dt>Se simt</dt><dd>${now.feels ?? now.temp}°</dd></div>
         <div><dt>Vânt</dt><dd>${now.wind} km/h</dd></div>
         <div><dt>Rafale</dt><dd>${now.gusts} km/h</dd></div>
         <div><dt>UV</dt><dd>${now.uv}</dd></div>
       </dl>
       <ol class="wx-hours" aria-label="Orele următoare">${forecast.hours.slice(1, 7).map(hour => `
         <li><small>${hour.time}</small><span aria-hidden="true">${hour.emoji}</span><b>${hour.temp}°</b><i>${hour.rain ? hour.rain + "%" : ""}</i></li>`).join("")}</ol>
+            </details>
       ${forecast.stale ? '<p class="m-meta">Ultima prognoză salvată: fără internet acum.</p>' : ""}
     </article>`;
   }

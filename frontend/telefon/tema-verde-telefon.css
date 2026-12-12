@@ -1699,10 +1699,13 @@ html.theme-bp .od-weather-hours span { border-radius: 12px; background: rgba(255
 html.theme-bp .od-risk { border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
 html.theme-bp .od-weather-active { border-radius: 14px; border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
 /* telefon/pagini-telefon.css */
-html.theme-bp .m-top .m-home-shortcut { border: 1px solid var(--m-stroke); border-radius: 12px; background: var(--m-panel); color: var(--m-text); }
+html.theme-bp .m-top .m-notifications { border: 1px solid var(--m-stroke); border-radius: 12px; background: var(--m-panel); color: var(--m-text); }
+html.theme-bp .m-top .m-notifications[aria-current="page"] { border-color: var(--m-accent); color: var(--m-accent); }
+html.theme-bp .m-notification-dot { border-radius: 50%; background: var(--m-accent); box-shadow: 0 0 0 2px var(--m-panel); }
 html.theme-bp .m-top .m-safety { border-radius: 12px; box-shadow: none; }
 html.theme-bp .m-eyebrow { color: var(--m-accent); }
 html.theme-bp .m-main h1.m-title :is(em, span) { color: var(--m-accent); }
+html.theme-bp .h-account-page .acc-profile .acc-avatar { border-radius: 16px; }
 html.theme-bp .m-tile .m-dot { border-radius: 50%; background: var(--m-gold); }
 html.theme-bp .m-shortcut small { color: var(--m-sub); }
 html.theme-bp .m-shortcut > svg { color: var(--m-accent); }
@@ -2018,7 +2021,7 @@ html.theme-bp .q-row { background: url("../assets/textura.png") 0 0 / 160px 160p
 html.theme-bp .wx-banner { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(120deg, color-mix(in srgb, var(--c) 30%, #111), color-mix(in srgb, var(--c) 10%, #111)); }
 html.theme-bp .od-risk { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--c) 10%, transparent); }
 html.theme-bp .od-weather-active { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--c) 10%, transparent); }
-html.theme-bp .m-top .m-home-shortcut { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
+html.theme-bp .m-top .m-notifications { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 html.theme-bp.is-phone .dialog { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 html.theme-bp :is(.m-card, .m-tile, .m-show, .m-menu-row, .q-row, .sq-member, .mx-signin, .mx-closed, .m-shortcut), html.theme-bp .m-pages :is(.pg-now-row, .pg-item) { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
     linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #191b15), #131410); }
@@ -2040,8 +2043,9 @@ html.theme-bp .k-hero { background: url("../assets/textura.png") 0 0 / 160px 160
 html.theme-bp .h-ios { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, #ff8a00 22%, #000c); }
 html.theme-bp .h-dashboard-head { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, #0b1010 0%, #0b1010db 50%, #0b101040 100%),
     url("../assets/festival-film.webp") center 48% / cover, var(--m-panel); }
-html.theme-bp .h-tools, html.theme-bp .h-shows { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
+html.theme-bp .h-other-tools { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 html.theme-bp .h-dashboard .h-tool:active { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb, var(--tone) 12%, var(--m-panel)); }
+html.theme-bp .h-dashboard .h-featured { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-panel); }
 html.theme-bp .h-shortcuts > .h-tool { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(155deg, color-mix(in srgb, var(--tone) 14%, var(--m-panel)), var(--m-panel)); }
 /* telefon/acasa-telefon.css */
 html.theme-bp .m-site { --m-tabbar: env(safe-area-inset-bottom, 0px); }
@@ -2069,18 +2073,18 @@ html.theme-bp .h-panes button[aria-current="true"] { background: var(--m-text, #
 html.theme-bp .h-dashboard-head { border-radius: 20px; border: 1px solid var(--m-stroke); background: linear-gradient(90deg, #0b1010 0%, #0b1010db 50%, #0b101040 100%),
     url("../assets/festival-film.webp") center 48% / cover, var(--m-panel); color: #fff; }
 html.theme-bp .h-dashboard .h-dashboard-day { color: #e0e6dc; }
-html.theme-bp .h-dashboard .h-section-link { border: 0; background: none; color: var(--m-accent); }
 html.theme-bp .h-weather .wx-now { border-radius: 16px; }
-html.theme-bp .h-tools, html.theme-bp .h-shows { border: 1px solid var(--m-stroke); border-radius: 16px; background: var(--m-panel); }
+html.theme-bp .wx-details > summary, html.theme-bp .h-other-tools > summary { color: var(--m-text); }
+html.theme-bp .h-other-tools { border: 1px solid var(--m-stroke); border-radius: 16px; background: var(--m-panel); }
+html.theme-bp .h-tools { border-top: 1px solid var(--m-stroke); }
 html.theme-bp .h-dashboard .h-tool { border: 0; background: transparent; color: var(--m-text); }
 html.theme-bp .h-dashboard .h-tool:active { background: color-mix(in srgb, var(--tone) 12%, var(--m-panel)); }
-html.theme-bp .h-tools > .h-tool + .h-tool, html.theme-bp .h-shows > .h-show + .h-show { border-top: 1px solid var(--m-stroke); }
+html.theme-bp .h-tools > .h-tool + .h-tool { border-top: 1px solid var(--m-stroke); }
+html.theme-bp .h-dashboard .h-featured { border: 1px solid var(--m-stroke); border-radius: 15px; background: var(--m-panel); }
 html.theme-bp .h-shortcuts > .h-tool { border: 1px solid var(--m-stroke); border-radius: 14px; background: linear-gradient(155deg, color-mix(in srgb, var(--tone) 14%, var(--m-panel)), var(--m-panel)); }
 html.theme-bp .h-tool-icon { border-radius: 10px; background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); }
-html.theme-bp .h-tool-copy small, html.theme-bp .h-show small { color: var(--m-sub); }
+html.theme-bp .h-tool-copy small { color: var(--m-sub); }
 html.theme-bp .h-tool > svg { color: var(--m-sub); }
-html.theme-bp .h-show time { color: var(--tone); }
-html.theme-bp .h-show-live { border-radius: 99px; background: color-mix(in srgb, var(--m-red) 16%, transparent); color: var(--m-red); }
 /* harta/stage-view.css */
 html.theme-bp .stage-view-dialog { border: 1px solid #3d4d40; border-radius: 17px; background: #141a16; color: #eff5ed; box-shadow: 0 24px 80px #020503a6; }
 html.theme-bp .stage-view-dialog::backdrop { background: #050805bb; }

@@ -4,15 +4,23 @@
 
 /* ---------- antet ---------- */
 .m-top .m-fest { margin-left: auto; }
-.m-top .m-home-shortcut {
-  min-height: 44px;
-  padding-inline: 9px;
-  border: 1px solid var(--m-stroke);
-  border-radius: 12px;
-  background: var(--m-panel);
-  color: var(--m-text);
-  font-size: 12px;
-  font-weight: 700;
+.m-top .m-notifications {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; padding: 0; border: 1px solid var(--m-stroke);
+  border-radius: 12px; background: var(--m-panel); color: var(--m-text);
+}
+.m-top .m-notifications[aria-current="page"] {
+  border-color: var(--m-accent);
+  color: var(--m-accent);
+}
+.m-notification-dot {
+  position: absolute; top: 8px; right: 8px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--m-accent); box-shadow: 0 0 0 2px var(--m-panel);
+}
+@media (max-width: 370px) {
+  .m-top { gap: 6px; }
+  .m-top .m-fest { padding-inline: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+  .m-top .m-safety { padding-inline: 7px; }
 }
 
 /* ---------- antet: SOS ----------
@@ -43,12 +51,24 @@
 .m-map-wrap { height: clamp(320px, 52svh, 560px); }
 .m-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 
-/* ---------- Cont: scurtăturile telefonului ---------- */
-.m-acc-phone { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.m-acc-phone .m-tile { min-height: 112px; padding: 12px; }
-.m-acc-phone .m-tile-icon { width: 36px; height: 36px; margin-bottom: 6px; }
-.m-acc-phone .m-tile b { font-size: 13.5px; }
-.m-acc-phone .m-tile small { font-size: 11px; line-height: 1.3; }
+/* ---------- Contul meu ---------- */
+.h-account-page { display: grid; gap: 14px; width: min(100%, 720px); margin-inline: auto; }
+.h-account-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.h-account-page .h-account-title { font-size: clamp(24px, 7vw, 34px); line-height: 1.1; letter-spacing: -.04em; }
+.h-account-heading > button { min-height: 44px; }
+.h-account-sign-in .m-btn { justify-self: start; }
+.h-account-page .acc-panel { min-width: 0; }
+.h-account-page .acc-profile { gap: 12px; }
+.h-account-page .acc-hero .acc-profile { min-height: 110px; }
+.h-account-page .acc-profile > div { min-width: 0; overflow-wrap: anywhere; }
+.h-account-page .acc-profile .acc-avatar { width: 54px; height: 54px; border-radius: 16px; font-size: 22px; }
+.h-account-page .acc-progress { width: 100%; }
+.h-account-page :is(.acc-tickets, .acc-orders) { grid-template-columns: minmax(0, 1fr); }
+.h-account-page :is(.acc-ticket, .acc-order) header { flex-wrap: wrap; overflow-wrap: anywhere; }
+.h-account-page .acc-inline { flex-wrap: wrap; }
+.h-account-page .acc-inline input { min-width: 0; }
+.h-account-page .acc-stat { min-width: 0; padding: 12px; }
+.h-account-page .acc-stats { gap: 8px; }
 .m-tile .m-dot { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--m-gold); }
 .m-shortcut { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; text-align: left; }
 .m-shortcut .m-tile-icon { margin: 0; }

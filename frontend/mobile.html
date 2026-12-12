@@ -7,12 +7,12 @@
   <meta name="description" content="VibeSync pe telefon: harta festivalului, programul, artiștii, biletele, ghidul, contul, SOS și Momentul VibeSync, o dată pe oră.">
   <title>VibeSync · Telefon</title>
   <script>
-    /* În browser, ecranele late merg la site. Aplicația Android păstrează această interfață, inclusiv în landscape. */
+    /* Ecranele late din browser folosesc site-ul. Aplicația instalată păstrează interfața mobilă și în landscape. */
     (() => {
       const phone = matchMedia("(max-width: 820px)");
-      const android = navigator.userAgent.includes("VibeSyncAndroid/");
+      const installed = navigator.userAgent.includes("VibeSyncAndroid/") || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
       const role = () => { try { return localStorage.getItem("vibesync-role") || ""; } catch { return ""; } };
-      const toWeb = () => { if (role()==="staff") return location.replace("staff.html"); if ((!phone.matches && !android) || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
+      const toWeb = () => { if (role()==="staff") return location.replace("staff.html"); if ((!phone.matches && !installed) || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
       toWeb();
       phone.addEventListener("change", toWeb);
       /* Tema după festival: verde la Beach, Please! (comun/tema-verde.css), mov la NIBIRU. Pusă aici, înainte de stiluri,
