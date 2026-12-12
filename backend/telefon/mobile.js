@@ -56,7 +56,7 @@
   if (firstSub) own.tab = "account";
   if (!TAB_IDS.includes(own.tab)) own.tab = "home";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {homePane:0, homeScroll:0, introDone:isInstalled, sub:firstSub, filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
+  const ui = {homePane:0, homeScroll:0, introDone:isAndroid || Boolean(location.hash), sub:firstSub, filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const SOS_SCOPED = "vibesync-phone-sos-festivals";
   const savedSos = readKey(SOS_SCOPED);
@@ -265,12 +265,48 @@
     return `<div class="m-intro"><p class="m-eyebrow">${esc(intro.eyebrow)}</p><h1 class="m-title">${intro.heading}</h1>${sub ? `<p class="m-lead">${sub}</p>` : ""}</div>`;
   }
 
+  /* Aceeași pagină, cu date noi: se schimbă doar ce diferă (comun/schimba-pe-loc.js). Pozele nu se mai reîncarcă, iar
+     paginile Program și Contul meu se refac doar dacă s-a schimbat ceva din ele. Întoarce false când pagina trebuie desenată
+     de la capăt (altă pagină, intro-ul abia închis, harta de pe tab-ul ei). */
+  const programSign = () => JSON.stringify([shared.saved, shared.updates, shared.ticket, M.liveProgram(), Math.floor(now / 5), surprise?.id || ""]);
+  const accountSign = () => window.vsAuth?.user?.uid || "";
+  let drawn = { program: "", account: "" };
+  function patchPage() {
+    if (typeof vsPatch !== "function" || ui.toDeck) return false;
+    if (own.tab === "memories") {
+      const box = $main.querySelector(".mx");
+      if (!box || !memories || $main.dataset.page !== "memories") return false;
+      const next = document.createElement("template");
+      next.innerHTML = memories.view();
+      const page = next.content.firstElementChild;
+      if (!page || page.className !== box.className) return false;
+      renderTabs();
+      vsPatch(box, page.innerHTML);
+      return true;
+    }
+    if (own.tab !== "home" || $main.dataset.page !== "home" || Boolean(root.querySelector("#h-intro")) === ui.introDone) return false;
+    const next = document.createElement("template");
+    next.innerHTML = viewHome();
+    renderTabs();
+    for (const part of ['[data-pane="home"]', '[data-pane="memories"]', '[data-pane="squad"]', ".h-intro-text", ".h-map-hint", ".h-map-text", "#h-mapstage .m-map-inner", "#h-mapstage .m-mini"]) {
+      const old = $main.querySelector(part), fresh = next.content.querySelector(part);
+      if (old && fresh) vsPatch(old, fresh.innerHTML);
+    }
+    if (drawn.program !== programSign()) {
+      drawn.program = programSign();
+      if (pageBox?.dataset.page === "program") { state.page = "program"; try { renderStandalone(); } catch (error) { console.error(error); } }
+    }
+    if (drawn.account !== accountSign()) { drawn.account = accountSign(); renderHomeAccount(); }
+    return true;
+  }
+
   function render(animate = false) {
     if (own.tab === "home" && homeMoving && !animate) {
       pendingHomeRender = true;
       return;
     }
     pendingHomeRender = false;
+    if (!animate && patchPage()) return;
     /* Acasă redesenată (poze noi, vreme, ora): pagina rămâne unde era, nu sare sus. */
     const keep = own.tab === "home" && !ui.toDeck && root.querySelector("#h-deck") ? window.scrollY : null;
     stopHome();
@@ -300,7 +336,8 @@
     if (own.tab === "home") $main.classList.remove("is-entering");
     else if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
     if (own.tab === "map") { afterMap(); window.vsPhoneHome?.(); }
-    if (own.tab === "home") afterHome();
+    $main.dataset.page = own.tab;
+    if (own.tab === "home") { drawn = { program: programSign(), account: accountSign() }; afterHome(); }
     if (keep !== null) window.scrollTo({ top: keep, behavior: "instant" });
     if (own.tab === "account" && ui.sub === "ticket") drawQr();
   }
@@ -375,7 +412,7 @@
           <button type="button" class="m-btn is-ghost" data-act="home-to-map">Deschide harta</button>
         </div>
       </section>`}
-      ${isInstalled ? "" : `<section class="h-mapstage" id="h-mapstage" aria-label="Harta festivalului">
+      ${isAndroid ? "" : `<section class="h-mapstage" id="h-mapstage" aria-label="Harta festivalului">
         <p class="h-map-hint">${esc(ui.mapCaption || "Trage harta, apasă pe un loc.")}</p>
         ${homeMap()}
         <div class="h-map-text">
@@ -538,7 +575,7 @@
       if (reduced.matches) fit();
       deferSettle();
     };
-    if (!isInstalled) {
+    if (!isAndroid) {
       lockMap(events.signal);
       afterMap();
     }
@@ -547,7 +584,7 @@
       const headerBottom = $top.getBoundingClientRect().bottom;
       nav.classList.toggle("is-on", rect.top <= headerBottom + 2 && rect.bottom > headerBottom);
       /* În meniu derularea e liberă; „lipirea” de secțiuni rămâne doar între intro și hartă (acasa-telefon.css). */
-      document.documentElement.classList.toggle("is-deck", isInstalled || rect.top <= headerBottom + 2);
+      document.documentElement.classList.toggle("is-deck", isAndroid || rect.top <= headerBottom + 2);
     };
     addEventListener("scroll", showNav, scrollOptions);
     addEventListener("resize", showNav, scrollOptions);

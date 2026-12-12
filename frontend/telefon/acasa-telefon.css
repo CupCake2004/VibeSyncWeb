@@ -63,7 +63,7 @@ html.is-home .m-main {
 .h-down { position: relative; z-index: 3; align-self: center; justify-self: center; display: grid; justify-items: center; gap: 2px; border: 0; background: none;
   color: var(--m-text, #fff); font-size: 12.5px; font-weight: 600; padding: 8px 14px; margin-top: 8px; animation: h-bob 2.2s ease-in-out infinite; }
 @keyframes h-bob { 50% { transform: translateY(5px); } }
-.h-entry-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.h-entry-actions { position: relative; z-index: 1; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .h-entry-actions .m-btn { width: auto; }
 
 /* 3. Meniul: cinci pagini, ca multi-meniul de pe Samsung */

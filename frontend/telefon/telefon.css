@@ -6,6 +6,9 @@
 /* Recapul (.rc) și Wrapped-ul (.wr) se pun direct în body, peste tot: rămân vizibile și pe telefon. */
 .is-phone body > :not(#m-site):not(script):not(noscript):not(.rc):not(.wr):not(.vs-gate):not(.vs-inapp) { display: none !important; }
 .is-phone body { background: #050506; overflow-x: hidden; }
+/* Strălucirea titlurilor (comun/actualizari.css) redesenează umbra textului la fiecare cadru, la nesfârșit: pe telefon
+   îngreunează derularea, deci titlurile stau pe loc. */
+html.is-phone main :is(h1, h2) > :is(em, span:not(.rv-w, .inf-now-dot)) { animation: none !important; }
 
 .m-site {
   /* Paleta Beach, Please!: verde neon (#b788ec, #a361ee) pe negru. */
