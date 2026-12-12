@@ -14,7 +14,7 @@ window.VIBESYNC_FIREBASE = {
   measurementId: "G-FVJ9M63R1P",
   /* Notificările push: Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Generate key pair,
      apoi lipește aici cheia publică. Goală = fără push (aplicația își arată singură alertele, ca înainte). */
-  messagingVapidKey: "",
+  messagingVapidKey: "BELzIYrdqf9ZNpP-5w_C8xtQ1YSBLi3hVotIsVdKTNEd8zAvqW_pCuNNDrf8g6SfqAKQEuPreLxpEkHlSo4ubPo",
 };
 /* Exemplu:
 window.VIBESYNC_FIREBASE = {
