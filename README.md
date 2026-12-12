@@ -1,15 +1,30 @@
 # VibeSync
 
-Aplicația festivalului (Beach, Please! / NIBIRU), împărțită în două părți principale:
+Aplicația festivalului (Beach, Please! / NIBIRU), live pe **[hackstage2026.web.app](https://hackstage2026.web.app)**.
+
+## Începe de aici
+
+| Vrei să vezi | Deschide | Ce găsești |
+|---|---|---|
+| **Participantul, pe web și pe telefon** | [site-ul](https://hackstage2026.web.app) · [varianta de telefon](https://hackstage2026.web.app/frontend/mobile.html) | [cele 24 de funcții](#participant) și [Trusa de festival, 18 unelte](#trusa-de-festival-telefon-mai-multe--trusa-de-festival) |
+| **Aplicația Android** | [android/README.md](android/README.md) | rețeaua Bluetooth dintre telefoane, SOS fără internet, NFC, senzori și cum se compilează |
+| **Organizatorul** | [site-ul](https://hackstage2026.web.app), cu un cont de organizator | [cele 10 funcții](#organizator-web-cont-cu-rol-de-organizator): panou, SOS live, Impact, Happy Hour, Harta vie 3D |
+
+Documentele, de citit fără cod:
+
+- **Lista finală a funcțiilor**, în tabele, cu ce e real și ce e simulat: [PDF](documente/lista-functiilor.pdf) · [Word](documente/lista-functiilor.docx)
+- **Funcțiile explicate pe înțeles**, cu exemple: [PDF](documente/functiile-explicate.pdf) · [Word](documente/functiile-explicate.docx)
+- **Pitch-ul și scenariul demo-ului**: [JURIZARE.md](JURIZARE.md)
+
+## Cum e împărțit codul
+
+Două părți principale:
 
 - **`frontend/`** – designul: paginile HTML, stilurile CSS, imaginile și efectele vizuale (animații, fundal, iconițe).
 - **`backend/`** – funcționalitatea: datele festivalului, logica fiecărei pagini, contul, backend-ul Firebase și regulile lui.
 
 În ambele, **fiecare funcție a aplicației are folderul ei, cu același nume**. Exemplu, biletele:
 `frontend/bilete/` are designul (bilet.css, magazin.css), iar `backend/bilete/` are logica (bilet.js, magazin.js, cumparare.js).
-
-Pitch-ul pe criteriile juriului (impact, funcționalitate, originalitate, aplicabilitate, prezentare), cu scenariul
-demo-ului și lista de verificare dinainte: [JURIZARE.md](JURIZARE.md).
 
 ## Ce face fiecare funcție, unde este și unde merge
 
@@ -91,6 +106,7 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 VibeSync/
 ├── index.html              intrarea: trimite la frontend/index.html (pe Firebase o face și firebase.json)
 ├── JURIZARE.md             pitch-ul pe criteriile juriului și scenariul demo-ului
+├── documente/              lista funcțiilor și explicațiile lor, în PDF și Word
 ├── sw.js                   service worker Offline-First; cache pentru interfață și hărțile de bază
 ├── firebase-messaging-sw.js  service worker-ul notificărilor push (Firebase îl caută în rădăcină)
 ├── android/                aplicația Android (Kotlin): Bluetooth între telefoane, NFC, senzori; are README propriu
