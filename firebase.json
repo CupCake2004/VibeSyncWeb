@@ -8,6 +8,7 @@
       "**/*-debug.log",
       "android/**",
       "documente/**",
+      "videoclip-de-prezentare/**",
       "**/node_modules/**",
       "**/*.md",
       "firebase.json",
