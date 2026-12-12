@@ -2,6 +2,39 @@
 
 /* Pagina Program: acum pe scenă, concertul-surpriză, modificările, orarul serii și planul tău. */
 
+/* Pe telefon (mobile.html) aceeași pagină are structura telefonului: listele merg de sus în jos, fără derulare laterală. */
+const programOnPhone = () => document.documentElement.classList.contains("is-phone");
+
+/* The concert picked on the timeline. A changed or cancelled one gets "Vezi opțiunile" (the same plan as on the home page). */
+function programDetail(picked) {
+  const now = minutes(clock);
+  const changeFor = id => (typeof notificationItems==="function" ? notificationItems() : []).find(item=>!item.invite && item.after.id===id);
+  const pickedChange = changeFor(picked.id);
+  const tone = festivalPlaces[picked.stage].color;
+  const isSaved = state.saved.has(picked.id);
+  const doneShare = picked.status==="live" ? Math.round((now-minutes(picked.start))*100/(minutes(picked.end)-minutes(picked.start))) : 0;
+  return `<aside class="pg-detail" style="--tone:${tone}" aria-live="polite">
+      <p class="pg-kicker"><span class="pg-dot"></span>${pageEsc(stages[picked.stage].name)} · ${picked.start}–${picked.end}</p>
+      <h3>${pageEsc(picked.name)}</h3>
+      <p class="pg-genre"><span class="genre-tag">${picked.surprise ? "Concert-surpriză" : pageEsc(picked.genre)}</span>${picked.saves ? " "+picked.saves.toLocaleString("ro-RO")+" oameni l-au salvat" : ""}</p>
+      <div class="pg-detail-status">${statusPill(picked.status)}${picked.status==="live" ? `<span class="pg-progress small"><span style="--done:${doneShare}%"></span></span>` : ""}</div>
+      <div class="pg-detail-actions">
+        <button type="button" class="${isSaved ? "secondary-button" : "primary-button"}" data-action="save" data-value="${picked.id}" aria-pressed="${isSaved}">${icon("bookmark",15)}${isSaved ? "Salvat în planul tău" : "Adaugă în planul tău"}</button>
+        ${pickedChange ? `<button type="button" class="primary-button" data-action="plan" data-value="${pickedChange.key}">${icon("route",15)}Vezi opțiunile</button>` : ""}
+        <button type="button" class="text-button" data-place="${picked.stage}">${icon("pin",15)} Vezi scena pe machetă</button>
+      </div>
+    </aside>`;
+}
+
+/* Pe telefon, un concert atins în orar se deschide în panoul de jos, cu aceleași detalii ca în dreapta orarului de pe site. */
+function openProgramDetail(id) {
+  const show = allShows().find(item=>item.id===id);
+  if (!show) return;
+  pageState.show = id;
+  openDialog("Programul serii", pageEsc(show.name), programDetail(show));
+  nodes.dialog.querySelector(".pg-detail h3")?.remove();
+}
+
 /* ===================================================== Program ===================================================== */
 function renderProgramPage() {
   const shows = allShows();
@@ -36,6 +69,24 @@ function renderProgramPage() {
     </article>`;
   }).join("");
 
+  /* Pe telefon: scenele una sub alta, compacte, cu ce cântă acum sau ce urmează. */
+  const liveRows = Object.entries(stages).map(([id, stage]) => {
+    const list = shows.filter(show=>show.stage===id && !show.cancelled);
+    const live = list.find(show=>show.status==="live");
+    const next = list.find(show=>minutes(show.start)>now);
+    const done = live ? Math.round((now-minutes(live.start))*100/(minutes(live.end)-minutes(live.start))) : 0;
+    const show = live || next;
+    return `<li class="pg-now-row${live ? " is-live" : ""}" style="--tone:${festivalPlaces[id].color}">
+      ${show ? `<button type="button" class="pg-now-main" data-pg="show" data-id="${show.id}">
+          <small><span class="pg-dot"></span>${pageEsc(stage.name)}${live ? '<b class="pg-on">LIVE</b>' : ""}</small>
+          <strong>${pageEsc(show.name)}</strong>
+          <span>${live ? "până la "+live.end : "de la "+show.start} · ${pageEsc(show.genre)}${live && next ? " · Urmează: "+pageEsc(next.name)+" · "+next.start : ""}</span>
+          ${live ? `<i class="pg-progress" aria-hidden="true"><span style="--done:${done}%"></span></i>` : ""}</button>`
+        : `<div class="pg-now-main"><small><span class="pg-dot"></span>${pageEsc(stage.name)}</small><span>Pauză până la final</span></div>`}
+      <button type="button" class="pg-now-map" data-place="${id}" aria-label="${pageEsc(stage.name)} pe machetă">${icon("pin",16)}</button>
+    </li>`;
+  }).join("");
+
   /* 2. Orarul serii: one row per stage, the sets placed on the hours, a line where the night is now. */
   const hours = Array.from({ length: span/60+1 }, (_, index) => first+index*60);
   const rows = Object.entries(stages).map(([id, stage]) => {
@@ -49,28 +100,33 @@ function renderProgramPage() {
       <div class="pg-row-name"><span class="pg-dot"></span>${pageEsc(stage.name)}</div>
       <div class="pg-track">${hours.map(hour=>`<i class="pg-hour-line" style="left:${at(hour)}"></i>`).join("")}${blocks}</div></div>`;
   }).join("");
+  /* Pe telefon orarul e o listă pe ore, cu scena aleasă deasupra (aceleași concerte, aceleași acțiuni). */
+  if (!pageState.stage || !(pageState.stage==="all" || stages[pageState.stage])) pageState.stage = "all";
+  let hourLabel = "";
+  const phoneList = shows.filter(show=>pageState.stage==="all" || show.stage===pageState.stage)
+    .sort((a, b)=>minutes(a.start)-minutes(b.start)).map(show => {
+      const hour = timeAt(Math.floor(minutes(show.start)/60)*60);
+      const head = hour!==hourLabel ? `<li class="pg-hour">${hour}</li>` : "";
+      hourLabel = hour;
+      const saved = state.saved.has(show.id);
+      return `${head}<li class="pg-item is-${show.status}${saved ? " is-saved" : ""}" style="--tone:${festivalPlaces[show.stage].color}">
+        <time>${show.start}</time>
+        <button type="button" class="pg-item-main" data-pg="show" data-id="${show.id}"><strong>${pageEsc(show.name)}</strong>
+          <small><span class="pg-dot"></span>${pageEsc(stages[show.stage].name)} · ${show.surprise ? "Concert-surpriză" : pageEsc(show.genre)}</small>
+          ${show.status!=="upcoming" ? statusPill(show.status) : ""}</button>
+        <button type="button" class="pg-item-save" data-action="save" data-value="${show.id}" aria-pressed="${saved}" aria-label="${saved ? "Scoate din planul tău" : "Adaugă în planul tău"}: ${pageEsc(show.name)}" ${show.status==="finished" || show.cancelled ? "disabled" : ""}>${icon("bookmark",16)}</button>
+      </li>`;
+    }).join("");
+  const phoneGrid = `<label class="pg-stage-pick">${icon("music",15)}<span>Scena</span>
+      <select id="pg-stage" aria-label="Scena">${[["all","Toate scenele"],...Object.entries(stages).map(([id, stage])=>[id, stage.name])].map(([id, name]) =>
+        `<option value="${id}"${pageState.stage===id ? " selected" : ""}>${pageEsc(name)}</option>`).join("")}</select></label>
+    <ol class="pg-list">${phoneList}</ol>`;
   const timeline = `<div class="pg-timeline" style="--now-k:${((now-first)/span).toFixed(4)}">
       <div class="pg-hours"><span></span><div>${hours.map(hour=>`<time style="left:${at(hour)}">${timeAt(hour)}</time>`).join("")}</div></div>
       <div class="pg-rows">${rows}<div class="pg-now" aria-hidden="true"><b>ACUM ${clock}</b></div></div>
     </div>`;
 
-  /* The concert picked on the timeline. A changed or cancelled one gets "Vezi opțiunile" (the same plan as on the home page). */
-  const changeFor = id => (typeof notificationItems==="function" ? notificationItems() : []).find(item=>!item.invite && item.after.id===id);
-  const pickedChange = changeFor(picked.id);
-  const tone = festivalPlaces[picked.stage].color;
-  const isSaved = state.saved.has(picked.id);
-  const doneShare = picked.status==="live" ? Math.round((now-minutes(picked.start))*100/(minutes(picked.end)-minutes(picked.start))) : 0;
-  const detail = `<aside class="pg-detail" style="--tone:${tone}" aria-live="polite">
-      <p class="pg-kicker"><span class="pg-dot"></span>${pageEsc(stages[picked.stage].name)} · ${picked.start}–${picked.end}</p>
-      <h3>${pageEsc(picked.name)}</h3>
-      <p class="pg-genre"><span class="genre-tag">${picked.surprise ? "Concert-surpriză" : pageEsc(picked.genre)}</span>${picked.saves ? " "+picked.saves.toLocaleString("ro-RO")+" oameni l-au salvat" : ""}</p>
-      <div class="pg-detail-status">${statusPill(picked.status)}${picked.status==="live" ? `<span class="pg-progress small"><span style="--done:${doneShare}%"></span></span>` : ""}</div>
-      <div class="pg-detail-actions">
-        <button type="button" class="${isSaved ? "secondary-button" : "primary-button"}" data-action="save" data-value="${picked.id}" aria-pressed="${isSaved}">${icon("bookmark",15)}${isSaved ? "Salvat în planul tău" : "Adaugă în planul tău"}</button>
-        ${pickedChange ? `<button type="button" class="primary-button" data-action="plan" data-value="${pickedChange.key}">${icon("route",15)}Vezi opțiunile</button>` : ""}
-        <button type="button" class="text-button" data-place="${picked.stage}">${icon("pin",15)} Vezi scena pe machetă</button>
-      </div>
-    </aside>`;
+  const detail = programDetail(picked);
 
   /* Modificările de program, fiecare cu butonul ei „Vezi opțiunile”. */
   const changes = (typeof notificationItems==="function" ? notificationItems() : []).filter(item=>!item.invite);
@@ -124,12 +180,12 @@ function renderProgramPage() {
   nodes["standalone-content"].innerHTML = `<div class="pg">
     <section class="pg-now-section" aria-labelledby="pg-now-title">
       <div class="pg-head"><h2 id="pg-now-title">Acum pe <em>scenă.</em></h2></div>
-      <div class="pg-live">${liveCards}</div>
+      ${programOnPhone() ? `<ul class="pg-now-list">${liveRows}</ul>` : `<div class="pg-live">${liveCards}</div>`}
     </section>
     <div class="pg-notices">${surpriseBlock}${changesBlock}</div>
     <section class="pg-grid-section" aria-labelledby="pg-grid-title">
       <div class="pg-head"><h2 id="pg-grid-title">Orarul <em>serii.</em></h2></div>
-      <div class="pg-board">${timeline}${detail}</div>
+      ${programOnPhone() ? phoneGrid : `<div class="pg-board">${timeline}${detail}</div>`}
     </section>
     ${plan}
   </div>`;
@@ -140,9 +196,18 @@ function renderProgramPage() {
 document.addEventListener("click", event => {
   const button = event.target.closest('[data-pg="show"]');
   if (!button) return;
+  if (programOnPhone()) return openProgramDetail(button.dataset.id);
   pageState.show = button.dataset.id;
   renderStandalone();
   document.querySelector(`.pg-set[data-id="${button.dataset.id}"]`)?.focus({ preventScroll:true });
+});
+
+/* Pe telefon: scena aleasă deasupra orarului. */
+document.addEventListener("change", event => {
+  if (event.target.id!=="pg-stage") return;
+  pageState.stage = event.target.value;
+  renderStandalone();
+  document.getElementById("pg-stage")?.focus({ preventScroll:true });
 });
 
 /* „Pe unde ai fost” (din Planul tău) deschide Amintiri direct la Seara mea; rulează înaintea navigării (capture). */

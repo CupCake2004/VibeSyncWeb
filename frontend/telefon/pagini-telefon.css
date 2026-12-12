@@ -13,18 +13,33 @@
 .m-more[aria-current="page"] { border-color: color-mix(in srgb, var(--m-accent) 55%, transparent); color: var(--m-text) !important; }
 @media (max-width: 410px) { .m-more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .m-more { padding: 0 11px; } }
 
-/* ---------- titlurile paginilor, ca pe site ---------- */
+/* ---------- antet: SOS ----------
+   SOS-ul stă în antet, în același loc pe fiecare ecran, și nu acoperă nimic din pagină. */
+.m-top .m-safety {
+  position: static; min-height: 44px; padding: 0 12px; gap: 5px; border-radius: 12px; box-shadow: none; font-size: 13px; letter-spacing: .03em;
+}
+
+/* ---------- titlurile: la fel pe toate ecranele ----------
+   Rândul mic de sus, titlul (cu partea evidențiată în culoarea festivalului), rândul de sub titlu. Secțiunile din
+   pagină au titluri mai mici, cu partea evidențiată înclinată, ca pe site. */
 .m-intro { display: grid; gap: 6px; }
 .m-eyebrow { color: var(--m-accent); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.m-title span { color: var(--m-accent); }
-.m-title.is-hero { font-size: 32px; line-height: 1.04; letter-spacing: -.035em; }
-.m-hero { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--m-stroke); border-radius: 20px;
-  background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--m-accent) 20%, transparent), transparent 62%), var(--m-panel); }
-.m-hero .m-btns { margin-top: 4px; }
+.m-main h1.m-title { font-size: 28px; line-height: 1.08; letter-spacing: -.03em; }
+.m-main h1.m-title :is(em, span) { color: var(--m-accent); font-style: normal; font-family: inherit; }
+.m-intro .m-lead { font-size: 14px; line-height: 1.45; }
+.m-pages :is(h2, .inf-h2, .pg-head h2, .inf-side h2) { font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
 .m-lead .pg-day { gap: 8px; margin-right: 8px; }
 .m-lead .pg-day b { padding: 3px 10px; font-size: 14px; white-space: nowrap; }
 .m-lead .pg-day em { font-size: 19px; white-space: nowrap; }
 .m-lead .pg-day-meta { font-size: 13px; }
+
+/* ---------- harta: derularea paginii trece peste ea ----------
+   Cu degetul pe hartă, sus-jos derulează pagina; stânga-dreapta mută macheta. Mărită, harta se mută și sus-jos, iar
+   la margine derularea trece mai departe, la pagină. */
+.m-map { overscroll-behavior: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.m-map:not(.is-zoomed) { overflow-y: hidden; }
+.m-map-wrap { height: clamp(320px, 52svh, 560px); }
+.m-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 
 /* ---------- Cont: scurtăturile telefonului ---------- */
 .m-acc-phone { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -51,22 +66,84 @@
 .m-pages h2 { font-size: 24px; line-height: 1.1; }
 .m-pages .inf-h2, .m-pages .pg-head h2 { font-size: 24px; }
 .m-pages :is(.primary-button, .secondary-button) { min-height: 44px; }
-/* Tab-urile paginilor (Ghid, Cont, Artiști) se derulează pe orizontală, ca în aplicațiile oficiale. */
-.m-pages :is(.inf-tabs, .acc-nav, .wk-days, .faq-topics) {
-  display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; margin-inline: -16px; padding-inline: 16px;
-  scrollbar-width: none; scroll-snap-type: x proximity;
+/* Nimic nu se derulează pe orizontală: tab-urile paginilor (Ghid, Cont, zilele) se așază pe rânduri. */
+.m-pages :is(.inf-tabs, .acc-nav) {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 0; margin: 0; border: 0; background: none;
 }
-.m-pages :is(.inf-tabs, .acc-nav, .wk-days, .faq-topics)::-webkit-scrollbar { display: none; }
-.m-pages :is(.inf-tab, .acc-nav > button, .wk-days > button, .faq-topic) { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; min-height: 40px; }
-/* Orarul serii: pe telefon îl derulezi pe orizontală, cu numele scenelor lipite în stânga. */
-.m-pages .pg-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.m-pages .pg-timeline { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.m-pages .pg-timeline > * { min-width: 760px; }
-/* „Acum pe scenă”: cardurile scenelor într-un rând pe care îl tragi cu degetul. */
-.m-pages .pg-live { display: flex !important; overflow-x: auto !important; gap: 10px; margin-inline: -16px; padding: 0 16px 6px !important;
-  scroll-snap-type: x mandatory; scrollbar-width: none; }
-.m-pages .pg-live::-webkit-scrollbar { display: none; }
-.m-pages .pg-live-card { flex: 0 0 78%; scroll-snap-align: center; }
+.m-pages :is(.inf-tab, .acc-nav > button) {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; min-width: 0; padding: 8px 4px;
+  border: 1px solid var(--m-stroke); border-radius: 12px; background: var(--m-panel); white-space: normal; text-align: center;
+  font-size: 11.5px; line-height: 1.2;
+}
+.m-pages :is(.inf-tab[aria-current="true"], .acc-nav > button[aria-current="true"], .acc-nav > button[aria-pressed="true"]) {
+  border-color: color-mix(in srgb, var(--m-accent) 60%, transparent); background: color-mix(in srgb, var(--m-accent) 16%, var(--m-panel)); color: var(--m-text);
+}
+.m-pages .wk-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0; padding: 0; }
+.m-pages .wk-days > button { min-width: 0; min-height: 52px; padding: 8px 6px; }
+.m-pages .wk-days > button :is(b, span) { font-size: 12.5px; }
+.m-pages .wk-days > button small { display: none; }
+.m-pages :is(.faq-topics, .inf-chips) { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; }
+/* Pe harta accesului, punctele au doar iconița; numele apare jos, în nota de sub hartă, când atingi punctul. */
+.m-pages .inf-pin.is-point span { display: none; }
+
+/* ---------- Program ---------- */
+.m-pages .pg-now-list, .m-pages .pg-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.m-pages .pg-now-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: stretch; border: 1px solid var(--m-stroke); border-radius: 14px; background: var(--m-panel); overflow: hidden; }
+.m-pages .pg-now-row.is-live { border-color: color-mix(in srgb, var(--tone) 45%, var(--m-stroke)); }
+.m-pages .pg-now-main { display: grid; gap: 3px; min-width: 0; padding: 11px 12px; border: 0; background: none; color: inherit; text-align: left; }
+.m-pages .pg-now-main small { display: flex; align-items: center; gap: 6px; color: var(--m-sub); font-size: 12px; font-weight: 650; }
+.m-pages .pg-now-main strong { font-size: 16px; line-height: 1.2; }
+.m-pages .pg-now-main > span { color: var(--m-sub); font-size: 12.5px; }
+.m-pages .pg-now-main .pg-progress { display: block; margin-top: 4px; }
+.m-pages .pg-now-main .pg-on { color: var(--tone); font-size: 11px; letter-spacing: .06em; }
+.m-pages .pg-now-map { display: grid; place-items: center; border: 0; border-left: 1px solid var(--m-stroke); background: none; color: var(--m-accent); }
+.m-pages .pg-stage-pick { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-bottom: 6px; padding: 0 12px;
+  border: 1px solid var(--m-stroke); border-radius: 12px; background: var(--m-panel); color: var(--m-sub); font-size: 13px; }
+.m-pages .pg-stage-pick svg { color: var(--m-accent); }
+.m-pages .pg-stage-pick select { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; color: var(--m-text); font: 650 15px/1.2 inherit; text-align: right; }
+.m-pages .pg-now-main small .pg-on { margin-left: auto; }
+.m-pages .pg-hour { padding: 8px 2px 0; color: var(--m-muted); font: 700 12px/1 ui-monospace, Menlo, monospace; }
+.m-pages .pg-item { display: grid; grid-template-columns: 46px minmax(0, 1fr) 44px; align-items: center; gap: 6px; padding: 4px 4px 4px 10px;
+  border: 1px solid var(--m-stroke); border-radius: 12px; background: var(--m-panel); }
+.m-pages .pg-item time { color: var(--m-sub); font: 650 13px/1 ui-monospace, Menlo, monospace; }
+.m-pages .pg-item-main { display: grid; justify-items: start; gap: 3px; min-width: 0; padding: 8px 0; border: 0; background: none; color: inherit; text-align: left; }
+.m-pages .pg-item-main strong { font-size: 15px; }
+.m-pages .pg-item-main small { display: flex; align-items: center; gap: 6px; color: var(--m-sub); font-size: 12px; }
+.m-pages .pg-item.is-cancelled strong, .m-pages .pg-item.is-finished strong { color: var(--m-muted); }
+.m-pages .pg-item.is-cancelled strong { text-decoration: line-through; }
+.m-pages .pg-item-save { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--m-muted); }
+.m-pages .pg-item-save[aria-pressed="true"] { color: var(--m-accent); }
+.m-pages .pg-item-save[aria-pressed="true"] svg { fill: currentColor; }
+.is-phone .dialog .pg-detail { padding: 0; border: 0; background: none; box-shadow: none; }
+.is-phone .dialog .pg-detail-actions { display: grid; gap: 8px; }
+
+/* ---------- Bilete: carduri scurte, una sub alta, și comparația fără derulare laterală ---------- */
+.m-pages .shop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.m-pages .shop-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "photo name" "photo price" "photo when" "perks perks" "buy buy";
+  grid-template-rows: auto auto 1fr; column-gap: 14px; row-gap: 6px; padding: 12px; min-height: 0; }
+.m-pages .shop-photo { display: contents; }
+/* Umbrirea pozei de pe site acoperea tot cardul (cu poza mutată în stânga), de-aia părea stins. */
+.m-pages .shop-photo::before, .m-pages .shop-photo::after { content: none; display: none; }
+.m-pages .shop-photo img { grid-area: photo; width: 92px; height: 92px; border-radius: 12px; object-fit: cover; position: static; }
+.m-pages .shop-photo .shop-badge { grid-area: photo; align-self: end; justify-self: start; position: relative; inset: auto; z-index: 1; margin: 0 0 6px 6px; padding: 2px 6px; width: auto; max-width: 80px; font-size: 8.5px; line-height: 1.2; }
+.m-pages .shop-photo figcaption { grid-area: name; position: static; inset: auto; padding: 0; background: none; align-self: end; }
+.m-pages .shop-photo figcaption h3 { font-size: 16px; line-height: 1.2; }
+.m-pages .shop-price { grid-area: price; display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 0; }
+.m-pages .shop-price b { font-size: 22px; line-height: 1; }
+.m-pages .shop-when { grid-area: when; margin: 0; font-size: 12px; }
+.m-pages .shop-card ul { grid-area: perks; display: grid; gap: 4px; margin: 0; padding: 0; font-size: 13px; }
+.m-pages .shop-card > button { grid-area: buy; width: 100%; justify-content: center; }
+.m-pages .shop-compare { display: grid; gap: 0; overflow: visible; }
+.m-pages .shop-compare-row { display: flex; flex-wrap: wrap; min-width: 0; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--m-stroke); }
+.m-pages .shop-compare-row > [role="rowheader"] { flex: 1 0 100%; padding: 0 0 6px; font-size: 13px; color: var(--m-text); }
+.m-pages .shop-compare-row > :is([role="cell"], [role="columnheader"]) { flex: 1 1 0; min-width: 0; padding: 2px; text-align: center; justify-content: center; }
+.m-pages .shop-compare-row.is-head > [role="columnheader"]:first-child { display: none; }
+.m-pages .shop-compare-row.is-head > [role="columnheader"] { display: grid; justify-items: center; gap: 3px; }
+.m-pages .shop-compare-row.is-head b { font-size: 10.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.m-pages .shop-compare-row.is-head small { font-size: 10px; }
+.m-pages .shop-compare-row.is-head i { width: 34px; height: 34px; }
+.m-pages .shop-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.m-pages .inf-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 /* ---------- fereastra de dialog a paginilor: panou de jos, ca pe telefon ---------- */
 .is-phone .dialog {
@@ -82,3 +159,12 @@
 .is-phone .dialog :is(.opt-grid, .impact-offers) { grid-template-columns: minmax(0, 1fr); }
 @keyframes m-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .is-phone .dialog[open] { animation: none; } }
+
+/* ---------- Mai multe: scenele în două coloane, fără derulare laterală ---------- */
+.m-band-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; scroll-snap-type: none; }
+.m-band-strip .m-stage-card { width: auto; max-width: none; aspect-ratio: 1 / 1; }
+
+/* Meniul Contului meu: pe site e o coloană lipicioasă (pe ecrane medii, un rând derulant); pe telefon, trei pe rând. */
+.m-pages .acc-nav { position: static; grid-auto-flow: row !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible !important; }
+.m-pages .acc-nav > button:hover { translate: none; }
+.m-pages .acc-nav > button[aria-current="true"] { color: var(--m-on-accent, #0b0215); background: var(--m-accent); }

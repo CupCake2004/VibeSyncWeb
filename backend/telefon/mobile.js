@@ -202,11 +202,11 @@
     <header class="m-top">
       <div class="m-brand"><img src="assets/mark.svg" alt=""><span>Vibe<span>Sync</span></span></div>
       <button type="button" class="m-fest" data-act="fest" aria-haspopup="dialog"><small>Festival</small><span>${esc(FEST.name)}</span>${ico("down",14)}</button>
+      <button type="button" class="m-safety" data-act="sos" aria-label="Siguranță: SOS, cere ajutor" hidden></button>
       <button type="button" class="m-more" data-tab="more" aria-label="Mai multe: artiști, ghid, gașca, cozi">${ico("layers",18)}<span>Mai multe</span></button>
     </header>
     <main class="m-main" id="m-main" tabindex="-1"></main>
     <nav class="m-tabs" aria-label="Meniu"></nav>
-    <button type="button" class="m-safety" data-act="sos" aria-label="Siguranță: SOS, cere ajutor" hidden></button>
     <div class="m-layer"></div>`;
   const $main = root.querySelector("#m-main");
   const $tabs = root.querySelector(".m-tabs");
@@ -215,8 +215,8 @@
   const $more = root.querySelector(".m-more");
   if (pageBox) pageBox.classList.add("m-pages");
   if (pageDialog) root.append(pageDialog);
-  /* SOS-ul nu mai stă în bara de sus: e butonul „Siguranță” de jos, cât festivalul e deschis (16:00–04:00, ora din
-     aplicație), și rămâne vizibil cât ai o cerere de ajutor activă. */
+  /* SOS-ul stă în antet, în același loc pe fiecare ecran, fără să acopere ce e dedesubt: se vede cât festivalul e
+     deschis (16:00–04:00, ora din aplicație) și rămâne cât ai o cerere de ajutor activă. */
   const festivalOpen = () => { const now = minutes(clock); return now >= minutes("16:00") || now < minutes("04:00"); };
 
   /* Cinci butoane jos, ca meniul site-ului; Amintiri e la mijloc, ca butonul de cameră. Artiștii și Ghidul (și
@@ -233,7 +233,7 @@
     $sos.classList.toggle("is-active", active);
     const unsent = active && own.sos?.status === "netrimis";
     $sos.classList.toggle("is-discreet", active && !unsent && Boolean(own.sos?.discreet));
-    $sos.innerHTML = `${ico("alert",16)}${!active ? "Siguranță" : unsent ? "SOS netrimis" : own.sos?.discreet ? "Alertă trimisă" : "SOS activ"}`;
+    $sos.innerHTML = `${ico("alert",15)}<span>${!active ? "SOS" : unsent ? "Netrimis" : own.sos?.discreet ? "Trimis" : "SOS activ"}</span>`;
   }
 
   /* Pagina site-ului pe care o arată acum telefonul (Program, Bilete, Contul meu, Artiști, Ghid), sau "". */
@@ -244,10 +244,12 @@
     return "";
   }
   /* Titlul paginii, cu aceleași texte ca pe site (comun/pagini.js, pageIntro). */
-  function pageHead(page) {
+  /* lead: rândul de sub titlu, când telefonul are ceva mai util de spus (pe hartă: unde ești și drumul). */
+  function pageHead(page, lead = null) {
     if (typeof pageIntro !== "function") return "";
     const intro = pageIntro(page);
-    return `<div class="m-intro"><p class="m-eyebrow">${esc(intro.eyebrow)}</p><h1 class="m-title">${intro.heading}</h1>${intro.subtitle ? `<p class="m-lead">${intro.subtitle}</p>` : ""}</div>`;
+    const sub = lead ?? intro.subtitle;
+    return `<div class="m-intro"><p class="m-eyebrow">${esc(intro.eyebrow)}</p><h1 class="m-title">${intro.heading}</h1>${sub ? `<p class="m-lead">${sub}</p>` : ""}</div>`;
   }
 
   function render(animate = false) {
@@ -266,6 +268,12 @@
       state.page = page;
       try { renderStandalone(); } catch (error) { console.error(error); pageBox.innerHTML = '<p class="m-meta">Pagina nu s-a putut deschide. Reîncarcă aplicația.</p>'; }
     } else if (pageBox) pageBox.hidden = true;
+    /* Fiecare ecran începe la fel ca paginile site-ului: rândul mic de sus, titlul, rândul de sub titlu. */
+    const title = $main.querySelector("h1.m-title");
+    if (title && !title.closest(".m-intro") && title.parentElement !== $main) {
+      title.parentElement.classList.add("m-intro");
+      title.insertAdjacentHTML("beforebegin", `<p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p>`);
+    }
     if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
     if (own.tab === "map") afterMap();
     if (own.tab === "account" && ui.sub === "ticket") drawQr();
@@ -294,16 +302,10 @@
     const caption = !target && ui.mapFilter === "queue" ? "Cozile acum: verde e mică, galben medie, roșu mare. Atinge un loc ca să spui cât ai stat."
       : target ? (ui.targetKind === "sos" ? `Drumul spre ${esc(spotName(ui.target))}` : routeCaption(ui.target)) : `Ești la ${esc(spotName(own.here))}. Atinge un loc ca să vezi ce e acolo.`;
     return `
-      <section class="m-hero" aria-labelledby="m-hero-title">
-        <p class="m-eyebrow">Beach, Please! / NIBIRU, Costinești</p>
-        <h1 id="m-hero-title" class="m-title is-hero">Festivalul tău, <em>sincronizat.</em></h1>
-        <p class="m-lead">Vezi unde cântă artiștii tăi, cât faci până acolo și ce acces îți dă biletul. Totul pe o singură hartă.</p>
-        <div class="m-btns"><button type="button" class="m-btn is-small" data-tab="program">${ico("calendar",16)}Vezi programul</button></div>
-      </section>
-      <div><h2 class="m-title">Harta <em>festivalului</em></h2><p class="m-lead">${caption}</p></div>
+      ${pageHead("map", caption)}
       <div class="m-chips" role="group" aria-label="Ce arată harta">${MAP_FILTERS.map(([id,label]) => `<button type="button" class="m-chip" data-mapfilter="${id}" aria-pressed="${ui.mapFilter === id}">${label}</button>`).join("")}</div>
       <div class="m-map-wrap">
-        <div class="m-map" id="m-map" aria-label="Macheta festivalului văzută de sus">
+        <div class="m-map${ui.zoom > 1 ? " is-zoomed" : ""}" id="m-map" aria-label="Macheta festivalului văzută de sus">
           <div class="m-map-inner" style="--z:${ui.zoom}">
             <img src="${MAP_IMAGE}" alt="" width="1920" height="1086">
             <svg viewBox="0 0 100 ${H.toFixed(2)}" aria-hidden="true">${line}</svg>

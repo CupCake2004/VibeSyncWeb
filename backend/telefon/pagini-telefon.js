@@ -82,7 +82,12 @@ nodes.dialog.addEventListener("click", event => {
 /* ---------- acțiunile butoanelor din pagini ---------- */
 const phonePageActions = {
   "close-dialog": () => nodes.dialog.close(),
-  "save": saveShow,
+  /* Salvat din panoul unui concert (Program): panoul rămâne deschis, cu butonul la zi. */
+  "save": id => {
+    const inDetail = nodes.dialog.open && nodes.dialog.querySelector(".pg-detail");
+    saveShow(id);
+    if (inDetail) openProgramDetail(id);
+  },
   "plan": openPlan,
   "accept-plan": acceptPlan,
   "cancel-plan": openCancelPlan,
