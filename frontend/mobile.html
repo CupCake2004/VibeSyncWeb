@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ro" class="is-phone">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050506">
+  <meta name="description" content="VibeSync pe telefon: harta festivalului, programul, biletul, SOS și Momentul VibeSync, o dată pe oră.">
+  <title>VibeSync · Telefon</title>
+  <script>
+    /* Varianta de telefon, cu codul ei separat de site-ul web. Pe un ecran lat (sau pentru organizator) se deschide
+       index.html: site-ul web, respectiv interfața de administrare. */
+    (() => {
+      const phone = matchMedia("(max-width: 820px)");
+      const role = () => { try { return localStorage.getItem("vibesync-role") || ""; } catch { return ""; } };
+      const toWeb = () => { if (!phone.matches || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
+      toWeb();
+      phone.addEventListener("change", toWeb);
+      /* Tema după festival: verde la Beach, Please! (comun/tema-verde.css), mov la NIBIRU. Pusă aici, înainte de stiluri,
+         ca pagina să nu clipească în culoarea greșită. */
+      try { if ((localStorage.getItem("vibesync-festival") || "beach_please") !== "nibiru") document.documentElement.classList.add("theme-bp"); } catch { document.documentElement.classList.add("theme-bp"); }
+    })();
+  </script>
+  <!-- Limba (RO / EN): se încarcă prima, ca textul să apară direct tradus. -->
+  <script src="../backend/limba/limba.js"></script>
+  <script src="../backend/limba/en.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VibeSync">
+  <!-- DESIGN (frontend/) -->
+  <link rel="stylesheet" href="telefon/telefon.css">
+  <link rel="stylesheet" href="telefon/telefon-plus.css">
+  <link rel="stylesheet" href="amintiri/dual-photo.css">
+  <link rel="stylesheet" href="telefon/amintiri-telefon.css">
+  <link rel="stylesheet" href="amintiri/recap.css">
+  <link rel="stylesheet" href="wrapped/wrapped.css">
+  <link rel="stylesheet" href="gasca/gasca.css">
+  <link rel="stylesheet" href="remindere/remindere.css">
+  <link rel="stylesheet" href="cozi/cozi.css">
+  <link rel="stylesheet" href="meteo/meteo.css">
+  <link rel="stylesheet" href="cont/login.css">
+  <link rel="stylesheet" href="limba/limba.css">
+  <link rel="stylesheet" href="telefon/textura-telefon.css">
+  <link rel="stylesheet" href="telefon/tema-verde-telefon.css">
+  <!-- FUNCȚIONALITATE (backend/): doar ce folosește telefonul -->
+  <script src="../backend/comun/firebase-config.js"></script>
+  <script src="../backend/cont/auth-local-seed.js"></script>
+  <script src="../backend/cont/auth.js"></script>
+  <script src="../backend/comun/api.js"></script>
+  <script src="../backend/bilete/stripe-plata.js"></script>
+  <script src="../backend/comun/push.js"></script>
+  <script src="../backend/sos/sos-api.js"></script>
+  <script src="../backend/amintiri/momente.js"></script>
+  <script src="../backend/amintiri/perioade.js"></script>
+  <script src="../backend/amintiri/amintiri-api.js"></script>
+  <script src="../backend/surpriza/surpriza-api.js"></script>
+  <script src="../backend/aglomeratie/ocupare-api.js"></script>
+  <script src="../backend/gasca/gasca-api.js"></script>
+  <script src="../backend/remindere/remindere.js"></script>
+  <script src="../backend/remindere/remindere-api.js"></script>
+  <script src="../backend/cozi/cozi.js"></script>
+  <script src="../backend/cozi/cozi-api.js"></script>
+  <script src="../backend/meteo/meteo.js"></script>
+  <script src="../backend/meteo/meteo-api.js"></script>
+  <script src="comun/icons.js"></script>
+  <script src="../backend/cont/login-gate.js" defer></script>
+  <script src="../backend/comun/festival.js" defer></script>
+  <script src="../backend/harta/spots.js" defer></script>
+  <script src="../backend/amintiri/dual-photo.js" defer></script>
+  <script src="../backend/amintiri/recap.js" defer></script>
+  <script src="../backend/amintiri/recap-poveste.js" defer></script>
+  <script src="../backend/wrapped/wrapped.js" defer></script>
+  <script src="../backend/wrapped/wrapped-jurnal.js" defer></script>
+  <script src="../backend/wrapped/wrapped-film.js" defer></script>
+  <script src="../backend/amintiri/qr.js" defer></script>
+  <script src="../backend/gasca/gasca.js" defer></script>
+  <script src="../backend/cozi/cozi-telefon.js" defer></script>
+  <script src="../backend/meteo/meteo-telefon.js" defer></script>
+  <script src="../backend/telefon/memories-camera.js" defer></script>
+  <script src="../backend/telefon/memories-profile.js" defer></script>
+  <script src="../backend/telefon/mobile-memories.js" defer></script>
+  <script src="../backend/telefon/mobile.js" defer></script>
+</head>
+<body>
+  <div id="m-site" class="m-site"></div>
+  <noscript>Activează JavaScript pentru a folosi VibeSync pe telefon.</noscript>
+</body>
+</html>

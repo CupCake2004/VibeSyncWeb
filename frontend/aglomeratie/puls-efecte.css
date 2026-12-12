@@ -1,0 +1,14 @@
+/* Pulsul festivalului: punctele scenelor active, barele de ocupare. (din vibe-plus.css) */
+
+.pulse-dots { display: flex; gap: 6px; margin-top: 10px; }
+.pulse-dots i { width: 14px; height: 14px; border-radius: 4px; background: #ffffff14; border: 1px solid #ffffff1a; }
+.pulse-dots i.is-on { background: var(--tone); border-color: transparent; }
+.pulse-sets .metric-line, .pulse-avg .metric-average { width: 100%; margin-top: 12px; }
+.pulse-sets .metric-scale, .pulse-avg .metric-scale { width: 100%; }
+.pulse-avg .metric-average > span { position: relative; overflow: hidden; }
+.pulse-ring { transition: scale .5s var(--vp-ease), rotate .5s var(--vp-ease); }
+.pulse-peak:hover .pulse-ring { scale: 1.03; }
+.pulse-bar { transition: translate .25s var(--vp-ease), scale .25s var(--vp-ease), rotate .25s var(--vp-ease), background .2s; border-radius: 8px; }
+.pulse-bar:hover { translate: 5px 0; background: #ffffff08; }
+.pulse-track > span { position: relative; overflow: hidden; }
+

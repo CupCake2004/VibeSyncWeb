@@ -1,0 +1,76 @@
+/* Footer-ul festivalului (backend/acasa/acasa.js · renderFestivalFooter).
+   La capătul paginii umple tot ecranul de sub header: numele festivalului mare, cu culori care curg; cele patru
+   coloane de linkuri oficiale; contactul și rețelele pe o bandă separată; rândurile legale jos de tot.
+   Panoul e mai închis decât pagina, dar transparent: firele mov ale site-ului (comun/backdrop.js) trec prin spatele
+   lui și se sting spre final. */
+
+/* Pagina nu mai lasă spațiu sub footer: panoul ajunge până jos. --ft-header = înălțimea header-ului lipit sus. */
+.festival-page:has(> .festival-footer:not([hidden])) { padding-bottom: 0 !important; }
+:root { --ft-header: 73px; }
+.festival-footer { width: 100% !important; margin: clamp(30px, 5vw, 70px) 0 0 !important; padding: 0 !important; border-top: 0; overflow: visible !important; }
+.ft { position: relative; display: flex; width: 100%; min-height: calc(100vh - var(--ft-header, 64px)); color: #b9b1c4;
+  border-top: 1px solid #b788ec40; border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0;
+  background: radial-gradient(ellipse 70% 50% at 75% 0%, #2a154433 0%, transparent 65%),
+    linear-gradient(180deg, #0b081280 0%, #08060db3 45%, #050308e8 80%, #030205 100%);
+  box-shadow: 0 -30px 80px #0008, inset 0 1px 0 #ffffff12; }
+.ft::before { content: ""; position: absolute; inset: 0 8% auto; height: 1px; background: linear-gradient(90deg, transparent, #c79bffaa 30%, #f0e2ff 50%, #c79bffaa 70%, transparent); pointer-events: none; }
+.ft-inner { display: flex; flex-direction: column; gap: clamp(24px, 3.4vh, 44px); width: min(86%, 1504px); margin-inline: auto; padding: clamp(36px, 7vh, 80px) 0 24px; }
+.ft a { color: inherit; text-decoration: none; transition: color .2s; }
+.ft a:hover { color: #fff; }
+
+/* Numele festivalului, mare și plin, în culoarea textului. */
+.ft-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 40px; }
+/* „Ne vedem la festival” stă sub nume, ca o semnătură, nu ca etichetă deasupra lui. */
+.ft-hero > div:first-child { display: flex; flex-direction: column; align-items: flex-start; }
+.ft-hero .ft-word { order: -1; }
+.ft-kicker { margin: 16px 0 0; color: #d3b2ff; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.ft-kicker + .ft-word + .ft-text, .ft-hero .ft-text { margin-top: 8px; }
+.ft-word { margin: 0; font-size: clamp(60px, min(9.5vw, 17vh), 176px); font-weight: 850; letter-spacing: -.04em; line-height: .88; white-space: nowrap;
+  color: #f4eefb; }
+.ft-text { max-width: 560px; margin: 18px 0 0; color: #d4ccdd; font-size: 15.5px; line-height: 1.55; }
+.ft-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 6px; }
+.ft-hero-actions button { border-radius: 99px; padding-inline: 20px; }
+
+/* Coloanele de linkuri: patru coloane egale, titluri subțiri cu o linie dedesubt. */
+.ft-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px clamp(20px, 3vw, 48px); padding-top: clamp(26px, 3vw, 40px); border-top: 1px solid #ffffff14; }
+.ft-columns h3 { margin: 0 0 16px; color: #a99cba; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.ft-columns ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ft-columns a { display: inline-block; color: #ece6f3; font-size: 15px; font-weight: 650; transition: color .2s, translate .2s; }
+.ft-columns a:hover { color: #d3b2ff; translate: 3px 0; }
+
+/* Contactul și rețelele, pe banda lor. */
+.ft-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 16px 20px; border: 1px solid #ffffff14; border-radius: 22px; background: #120d19b3; backdrop-filter: blur(10px); }
+.ft-contact-link { display: inline-flex; align-items: center; gap: 14px; }
+.ft-contact-link svg { box-sizing: content-box; padding: 12px; border-radius: 50%; background: #b788ec22; color: #d3b2ff; transition: background .2s, color .2s; }
+.ft-contact-link span { display: grid; }
+.ft-contact-link small, .ft-social small { color: #9a91a6; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.ft-contact-link b { color: #f3ecfa; font-size: 17px; }
+.ft-contact-link:hover svg { background: #b788ec; color: #15091f; }
+.ft-social { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ft-social small { margin-right: 6px; }
+.ft-social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ffffff1a; border-radius: 50%; background: #ffffff08; color: #e7e0ef; transition: background .2s, border-color .2s, translate .2s, color .2s; }
+.ft-social a:hover { background: #b788ec; border-color: #b788ec; color: #15091f; translate: 0 -2px; }
+
+/* Jos de tot: drepturile, linkurile legale, insignele și „Înapoi sus”. */
+.ft-end { margin-top: auto; }
+.ft-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-top: 18px; border-top: 1px solid #ffffff12; color: #8f879b; font-size: 13px; }
+.ft-legal > span:first-child { color: #c9c1d3; }
+.ft-legal a:hover { color: #e7dcf5; }
+.ft-eps { margin-left: auto; }
+.ft-eps a { color: #d8d0e2; text-decoration: underline; text-underline-offset: 3px; }
+.ft-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 16px; }
+.ft-badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.ft-badge { display: inline-flex; align-items: center; min-height: 40px; max-width: 210px; padding: 8px 16px; border: 1px solid #ffffff26; border-radius: 10px; background: #ffffff0b; color: #ece6f3 !important; font-size: 11px; font-weight: 850; letter-spacing: .03em; line-height: 1.2; text-transform: uppercase; }
+.ft-badge:hover { background: #ffffff1a; border-color: #d3b2ff88; }
+.ft-made { display: flex; align-items: center; gap: 9px; margin: 0; color: #c9c1d3; font-size: 13.5px; }
+.ft-made i { width: 22px; height: 15px; border-radius: 3px; background: linear-gradient(90deg, #002b7f 33.3%, #fcd116 33.3% 66.6%, #ce1126 66.6%); }
+.ft-top-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px !important; border: 1px solid #b788ec66; border-radius: 99px; color: #e6d4ff !important; transition: background .2s, color .2s; }
+.ft-top-link:hover { background: #b788ec; color: #15091f !important; }
+
+@media (max-width: 1000px) {
+  .ft-hero { grid-template-columns: 1fr; }
+  .ft-word { white-space: normal; }
+  .ft-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-eps { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ft-word { animation: none; } }

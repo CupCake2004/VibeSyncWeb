@@ -1,0 +1,1135 @@
+"use strict";
+
+/* Varianta de telefon a site-ului VibeSync. Meniul de jos: Hartă, Bilet, Notificări, Mai multe.
+   SOS-ul e pe fiecare ecran: alerta pleacă în Firebase (api.js) și apare pe pagina organizatorului,
+   care trimite echipa. Programul și biletul folosesc aceleași date (festival.js) și aceeași stare
+   salvată ca desktopul. */
+(() => {
+  const root = document.getElementById("m-site");
+  if (!root || !document.documentElement.classList.contains("is-phone") || typeof festivalModel === "undefined") return;
+
+  const M = festivalModel;
+  const {clock, stages, zones, tickets, minutes, timeAt} = M;
+  /* Concertul-surpriză vine live din backend (api.js → Firestore), trimis de organizator. null = niciun concert acum. */
+  let surprise = null;
+  /* Gașca mea (backend/gasca/gasca.js); pornește la sfârșit, după ce toate ecranele sunt definite. */
+  let squad = null;
+  /* Cozile live (backend/cozi/cozi-telefon.js). */
+  let queues = null;
+  /* Vremea și alertele meteo (backend/meteo/meteo-telefon.js). */
+  let weather = null;
+  const {spots: SPOTS, nearestAid, image: MAP_IMAGE, ratio: MAP_RATIO} = festivalSpots;
+  const ico = (name, size = 18) => typeof icon === "function" ? icon(name, size) : "";
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- stare: cea comună cu desktopul + cea proprie telefonului ---------- */
+  const SHARED = "vibesync-festival-demo-v1";
+  const OWN = "vibesync-phone-v1";
+  const readKey = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  const writeKey = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* fără stocare: merge în tabul curent */ } };
+  const sharedDefaults = () => ({ticket:"general",saved:["luna"],read:[],updates:{},changes:[],accepted:[],route:null,sos:"",sosAid:"",surprise:"",demand:"normal",crowd:false});
+  function loadShared() {
+    const value = {...sharedDefaults(), ...readKey(SHARED)};
+    if (!tickets[value.ticket]) value.ticket = "general";
+    for (const key of ["saved","read","changes","accepted"]) if (!Array.isArray(value[key])) value[key] = sharedDefaults()[key];
+    if (!value.updates || typeof value.updates !== "object") value.updates = {};
+    return value;
+  }
+  const TAB_IDS = ["map","ticket","memories","alerts","more"];
+  let shared = loadShared();
+  let own = {here:"main", tab:"map", dismissed:[], sos:null, seen:[], lead:5, muted:[], ...readKey(OWN)};
+  if (!stages[own.here]) own.here = "main";
+  if (![0,5,10,15].includes(own.lead)) own.lead = 5;
+  if (!Array.isArray(own.muted)) own.muted = [];
+  if (!TAB_IDS.includes(own.tab)) own.tab = "map";
+  if (!Array.isArray(own.seen)) own.seen = [];
+  const ui = {filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", more:"", sending:false};
+  const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
+  const saveOwn = () => writeKey(OWN, own);
+  const spotName = id => stages[id]?.name || SPOTS[id]?.name || queues?.name(id) || id;
+  /* Un punct de pe hartă: un loc al festivalului sau un loc cu coadă (cozi live). */
+  const pointOf = id => SPOTS[id] || queues?.point(id) || null;
+
+  /* ---------- date derivate ---------- */
+  const shows = () => M.showsWith(shared.updates, surprise);
+  const showById = id => shows().find(show => show.id === id);
+  const saved = () => new Set(shared.saved);
+  const route = (from, to) => from === to ? {minutes:0, base:0, delay:0} : M.routeBetween(from, to, zones);
+  const statusNames = {live:"Live", upcoming:"Urmează", late:"Decalat", moved:"Mutat", cancelled:"Anulat", finished:"Încheiat"};
+  const now = minutes(clock);
+
+  function latestChanges() {
+    const seen = new Set();
+    const list = [...shared.changes].reverse().filter(change => {
+      if (!change?.after?.id || seen.has(change.after.id)) return false;
+      seen.add(change.after.id);
+      return true;
+    });
+    const noir = showById("noir");
+    if (noir?.cancelled && !seen.has("noir")) list.push({key:"initial-noir", before:{...noir, cancelled:false, status:"upcoming"}, after:noir});
+    return list;
+  }
+  /* „Salvează-mi seara”: doar schimbările care ating un concert salvat, neacceptate și neamânate. */
+  function activeChange() {
+    const mine = saved();
+    return latestChanges().find(change => mine.has(change.before.id) && !shared.accepted.includes(change.key) && !own.dismissed.includes(change.key));
+  }
+  const planFor = change => change ? M.alternativeFor(change, shows(), zones) : null;
+
+  function conflictsFor(show, list) {
+    const out = [];
+    for (const other of list) {
+      if (other.id === show.id) continue;
+      if (minutes(show.start) < minutes(other.end) && minutes(other.start) < minutes(show.end)) { out.push(`Se suprapune cu ${other.name}`); continue; }
+      if (minutes(other.end) <= minutes(show.start)) {
+        const walk = route(other.stage, show.stage)?.minutes || 0;
+        if (minutes(show.start) - minutes(other.end) < walk) out.push(`Nu ajungi la timp de la ${other.name} (${walk} min de mers)`);
+      }
+    }
+    return out;
+  }
+  const savedShows = () => {
+    const mine = saved();
+    return shows().filter(show => mine.has(show.id) && show.status !== "cancelled" && show.id !== "surprise");
+  };
+
+  /* ---------- remindere (backend/remindere): când pleci ca să ajungi la timp la concertele salvate ---------- */
+  const reminders = () => typeof vsReminders === "undefined" ? [] : vsReminders.plan({
+    shows: shows(), saved: shared.saved, muted: own.muted, here: own.here, walk: (from, to) => route(from, to)?.minutes || 0,
+    lead: own.lead, clock});
+  let reminderTimer = 0;
+  /* Reminderele merg și la server (push la ora reală) și pornesc ceasurile locale; cu o mică pauză, ca mai multe
+     schimbări la rând să plece o singură dată. */
+  function syncReminders() {
+    clearTimeout(reminderTimer);
+    reminderTimer = setTimeout(() => {
+      if (typeof vsApi !== "function") return;
+      const items = reminders().filter(item => !item.muted).map(item => ({...item, stageName: spotName(item.stage)}));
+      vsApi("/api/reminders", {method:"POST", body:JSON.stringify({items})}).catch(() => {});
+    }, 700);
+  }
+  const fromText = item => item.walk ? `${item.walk} min de mers de la ${esc(spotName(item.from))}` : "Ești deja acolo";
+  function reminderDue(item) {
+    return `
+      <article class="m-card is-hero rm-due" style="--c:${SPOTS[item.stage]?.color || "#b788ec"}">
+        <span class="m-kicker m-accent">${ico("clock",14)} Reminder · pleacă la ${item.leave}</span>
+        <p class="m-big">Pleacă acum spre ${esc(spotName(item.stage))}</p>
+        <p class="m-meta">${esc(item.name)} începe la ${item.start}. ${fromText(item)}${item.lead ? ` + ${item.lead} min rezervă` : ""}.</p>
+        <button type="button" class="m-btn" data-act="rm-go" data-spot="${item.stage}">${ico("route",17)}Arată drumul</button>
+      </article>`;
+  }
+  function reminderSection() {
+    const list = reminders();
+    const permission = "Notification" in window ? Notification.permission : "denied";
+    return `
+      <section class="m-stack rm-section" aria-labelledby="rm-title">
+        <div class="m-row"><span class="m-label" id="rm-title">${ico("bell",14)} Remindere în seara asta</span></div>
+        <div class="m-chips rm-leads" role="group" aria-label="Cu cât timp înainte să pleci">
+          ${[0,5,10,15].map(lead => `<button type="button" class="m-chip" data-act="rm-lead" data-id="${lead}" aria-pressed="${own.lead === lead}">${lead ? lead + " min rezervă" : "Fix la timp"}</button>`).join("")}
+        </div>
+        ${list.length ? `<ol class="rm-list">${list.map(item => `
+          <li class="${item.muted ? "is-muted" : ""}${item.due ? " is-due" : ""}">
+            <time>${item.leave}</time>
+            <span><b>${esc(item.name)}</b><small>${esc(spotName(item.stage))} · începe la ${item.start} · ${item.walk ? item.walk + " min de mers" : "ești acolo"}</small></span>
+            <button type="button" class="rm-bell" data-act="rm-mute" data-id="${item.id}" aria-pressed="${!item.muted}" aria-label="${item.muted ? "Pornește" : "Oprește"} reminderul pentru ${esc(item.name)}">${ico(item.muted ? "minus" : "bell",16)}</button>
+          </li>`).join("")}</ol>`
+          : '<p class="m-meta">Salvează concerte în program (♡) și îți spunem când să pleci ca să ajungi la timp.</p>'}
+        <div class="m-btns">
+          ${permission === "default" ? `<button type="button" class="m-btn is-ghost is-small" data-act="rm-notify">${ico("bell",15)}Pornește notificările</button>` : ""}
+          <button type="button" class="m-btn is-ghost is-small" data-act="rm-test">Trimite-mi un reminder de probă</button>
+        </div>
+        <p class="m-meta">Ora plecării ține cont de drum și de aglomerație. ${permission === "granted" ? "Primești și notificare pe telefon." : permission === "denied" ? "Notificările sunt oprite din browser: reminderele apar aici." : ""}</p>
+      </section>`;
+  }
+  /* Ora plecării a venit (ceasul din remindere-api.js): vibrație, mesaj și notificare de sistem. */
+  window.addEventListener("vs-reminder", event => {
+    const item = event.detail || {};
+    const title = `⏰ Pleacă acum spre ${item.stageName || spotName(item.stage)}`;
+    const body = item.test ? "Așa arată reminderul: îl primești la ora la care trebuie să pleci." : `${item.name} începe la ${item.start}. Ai ${item.walk} min de mers.`;
+    buzz(); toast(title);
+    if ("Notification" in window && Notification.permission === "granted") {
+      const options = {body, icon:"assets/app/icon-192.png", tag:"reminder-" + item.id};
+      navigator.serviceWorker?.getRegistration?.().then(registration => registration ? registration.showNotification(title, options) : new Notification(title, options))
+        .catch(() => { try { new Notification(title, options); } catch {} });
+    }
+    if (own.tab === "alerts" && !$layer.querySelector(".m-sheet")) render();
+  });
+
+  /* Concertul-surpriză: se verifică dacă încape în programul salvat, cu tot cu drumul (doar ca informație, fără rezervare). */
+  function surpriseFit() {
+    if (!surprise) return {fits:false, reason:""};
+    const start = minutes(surprise.start), end = minutes(surprise.end);
+    const list = savedShows();
+    const clash = list.find(show => minutes(show.start) < end && start < minutes(show.end));
+    if (clash) return {fits:false, reason:`Se suprapune cu ${clash.name} din programul tău.`};
+    const before = list.filter(show => minutes(show.end) <= start).sort((a, b) => minutes(b.end) - minutes(a.end))[0];
+    const after = list.filter(show => minutes(show.start) >= end).sort((a, b) => minutes(a.start) - minutes(b.start))[0];
+    const from = before ? before.stage : own.here;
+    const there = route(from, surprise.stage)?.minutes || 0;
+    const back = after ? route(surprise.stage, after.stage)?.minutes || 0 : 0;
+    if ((before ? minutes(before.end) : now) + there > start) return {fits:false, reason:`Nu ajungi la timp: ai ${there} min de mers.`};
+    if (after && end + back > minutes(after.start)) return {fits:false, reason:`Nu mai prinzi începutul la ${after.name}.`};
+    return {fits:true, there, back, after};
+  }
+
+  /* Notificările care cer atenție; punctul de pe tab dispare după ce le vezi. */
+  function unseenKeys() {
+    const keys = [];
+    const change = activeChange();
+    if (change) keys.push("change:" + change.key);
+    if (surprise) keys.push("surprise:" + surprise.id);
+    if (own.sos?.status && own.sos.status !== "nou") keys.push("sos:" + own.sos.id + ":" + own.sos.status);
+    if (squad?.alertKey()) keys.push(squad.alertKey());
+    if (weather?.alertKey()) keys.push(weather.alertKey());
+    for (const item of reminders()) if (item.due) keys.push(`rm:${item.id}:${item.leave}`);
+    return keys.filter(key => !own.seen.includes(key));
+  }
+
+  /* ---------- festivalul ales (același ca pe desktop) ---------- */
+  const FESTIVALS = [
+    {id:"beach_please", name:"Beach, Please!", where:"Costinești · 7–11 iulie 2027", image:"assets/macheta-bp/img/master.webp"},
+    {id:"nibiru", name:"NIBIRU", where:"Costinești · deschis tot anul", image:"assets/macheta-nibiru/img/master.webp"},
+  ];
+  const FEST = (() => {
+    let id = "beach_please";
+    try { id = localStorage.getItem("vibesync-festival") || id; } catch {}
+    return FESTIVALS.find(item => item.id === id) || FESTIVALS[0];
+  })();
+  const stagePhoto = id => typeof stageImage === "function" ? stageImage(id) : MAP_IMAGE;
+
+  /* ---------- schelet ---------- */
+  root.hidden = false;
+  root.innerHTML = `
+    <header class="m-top">
+      <div class="m-brand"><img src="assets/mark.svg" alt=""><span>Vibe<span>Sync</span></span></div>
+      <button type="button" class="m-fest" data-act="fest" aria-haspopup="dialog"><small>Festival</small><span>${esc(FEST.name)}</span>${ico("down",14)}</button>
+      <button type="button" class="m-sos" data-act="sos" aria-label="SOS, cere ajutor">${ico("alert",16)}SOS</button>
+    </header>
+    <main class="m-main" id="m-main" tabindex="-1"></main>
+    <nav class="m-tabs" aria-label="Meniu"></nav>
+    <div class="m-layer"></div>`;
+  const $main = root.querySelector("#m-main");
+  const $tabs = root.querySelector(".m-tabs");
+  const $layer = root.querySelector(".m-layer");
+  const $sos = root.querySelector(".m-sos");
+
+  /* Cinci butoane jos; Amintiri e la mijloc, ca butonul de cameră. */
+  const TABS = [["map","Hartă","map"],["ticket","Bilet","ticket"],["memories","Amintiri","camera"],["alerts","Notificări","bell"],["more","Mai multe","layers"]];
+  function renderTabs() {
+    const dot = unseenKeys().length > 0 && own.tab !== "alerts";
+    const moment = memories?.alertDot();
+    $tabs.innerHTML = TABS.map(([id, label, symbol]) => `
+      <button type="button" class="m-tab${id === "memories" ? " is-camera" : ""}${id === "memories" && moment ? " is-moment" : ""}" data-tab="${id}" ${own.tab === id ? 'aria-current="page"' : ""}>${id === "memories" ? `<span class="m-tab-cam">${ico(symbol,22)}</span>` : ico(symbol,22)}${label}${id === "alerts" && dot ? '<span class="m-dot" aria-label="notificare nouă"></span>' : ""}</button>`).join("");
+    $sos.classList.toggle("is-active", Boolean(sosOpen(own.sos)));
+  }
+
+  function render(animate = false) {
+    if (own.tab === "alerts") {
+      const keys = unseenKeys();
+      if (keys.length) { own.seen.push(...keys); saveOwn(); }
+    }
+    renderTabs();
+    $main.innerHTML = (weather ? weather.banner() : "") + ({map:viewMap, ticket:viewTicket, memories:() => memories ? memories.view() : "", alerts:viewAlerts, more:viewMore}[own.tab] || viewMap)();
+    if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
+    if (own.tab === "map") afterMap();
+    if (own.tab === "ticket") drawQr();
+  }
+
+  /* ---------- tab 1: Hartă ---------- */
+  const MAP_FILTERS = [["all","Toate"],["stage","Scene"],["queue","Cozi"],["food","Mâncare"],["useful","Utile"]];
+  function viewMap() {
+    const live = new Set(shows().filter(show => show.status === "live").map(show => show.stage));
+    const here = SPOTS[own.here];
+    const sosSpot = sosOpen(own.sos) ? own.sos.spot : "";
+    const markers = Object.entries(SPOTS).map(([id, spot]) => {
+      const faded = ui.mapFilter !== "all" && spot.kind !== ui.mapFilter;
+      /* lângă marginea machetei eticheta se întinde spre interior, ca să nu fie tăiată */
+      const edge = spot.x > 90 ? "is-right" : spot.x < 10 ? "is-left" : "";
+      return `<button type="button" class="m-spot ${edge} ${spot.kind === "stage" ? "is-stage" : ""} ${live.has(id) ? "is-live" : ""} ${ui.selected === id ? "is-selected" : ""} ${faded ? "is-faded" : ""} ${id === sosSpot ? "is-sos" : ""}"
+        style="--x:${spot.x};--y:${spot.y};--c:${spot.color}" data-spot="${id}" aria-label="${esc(spotName(id))}"><i></i><span>${esc(spotName(id))}</span></button>`;
+    }).join("");
+    const target = ui.target && pointOf(ui.target);
+    const from = ui.targetKind === "sos" && own.sos ? SPOTS[own.sos.spot] : here;
+    /* grila liniei are proporțiile machetei, ca linia să nu se deformeze */
+    const H = 100 * MAP_RATIO, at = p => `${p.x.toFixed(2)} ${(p.y * MAP_RATIO).toFixed(2)}`;
+    const d = target && from ? `M${at(from)} L${at(target)}` : "";
+    const tone = ui.targetKind === "sos" ? "is-sos" : "";
+    const line = d ? `<path class="m-route-glow ${tone}" d="${d}"/><path class="m-route ${tone}" d="${d}"/>` : "";
+    const caption = !target && ui.mapFilter === "queue" ? "Cozile acum: verde e mică, galben medie, roșu mare. Atinge un loc ca să spui cât ai stat."
+      : target ? (ui.targetKind === "sos" ? `Drumul spre ${esc(spotName(ui.target))}` : routeCaption(ui.target)) : `Ești la ${esc(spotName(own.here))}. Atinge un loc ca să vezi ce e acolo.`;
+    return `
+      <div><h1 class="m-title">Harta <em>festivalului</em></h1><p class="m-lead">${caption}</p></div>
+      <div class="m-chips" role="group" aria-label="Ce arată harta">${MAP_FILTERS.map(([id,label]) => `<button type="button" class="m-chip" data-mapfilter="${id}" aria-pressed="${ui.mapFilter === id}">${label}</button>`).join("")}</div>
+      <div class="m-map-wrap">
+        <div class="m-map" id="m-map" aria-label="Macheta festivalului văzută de sus">
+          <div class="m-map-inner" style="--z:${ui.zoom}">
+            <img src="${MAP_IMAGE}" alt="" width="1920" height="1086">
+            <svg viewBox="0 0 100 ${H.toFixed(2)}" aria-hidden="true">${line}</svg>
+            ${markers}
+            ${ui.mapFilter === "queue" && queues ? queues.mapMarkers() : ""}
+            ${squad ? squad.mapDots() : ""}
+            ${here ? `<span class="m-here" style="--x:${here.x};--y:${here.y}">Ești aici</span>` : ""}
+          </div>
+        </div>
+        <button type="button" class="m-mini" aria-label="Toată macheta: atinge ca să mergi acolo">
+          <img src="${MAP_IMAGE}" alt="" width="1920" height="1086">
+          <i class="m-mini-view"></i>
+          ${here ? `<b class="m-mini-me" style="--x:${here.x};--y:${here.y}"></b>` : ""}
+        </button>
+        <div class="m-map-tools"><button type="button" data-act="zoom-in" aria-label="Mărește">+</button><button type="button" data-act="zoom-out" aria-label="Micșorează">−</button></div>
+      </div>
+      <p class="m-meta">Traseele sunt orientative. Timpul de mers include aglomerația estimată.</p>`;
+  }
+  function routeCaption(id) {
+    if (!stages[id]) return `Spre ${esc(spotName(id))}`;
+    const walk = route(own.here, id);
+    return walk ? `Spre ${esc(spotName(id))}: ${walk.minutes} min de mers de la ${esc(spotName(own.here))}` : `Spre ${esc(spotName(id))}`;
+  }
+  function afterMap() {
+    const box = root.querySelector("#m-map");
+    if (!box) return;
+    const path = box.querySelector(".m-route");
+    if (path && !reduced.matches && path.animate) {
+      const length = path.getTotalLength();
+      path.style.strokeDasharray = String(length);
+      const draw = path.animate([{strokeDashoffset:length}, {strokeDashoffset:0}], {duration:600, easing:"cubic-bezier(.2,.8,.2,1)"});
+      /* Linia rămâne vizibilă chiar dacă animația nu rulează (tab în fundal, economie de baterie). */
+      const done = () => { draw.cancel(); path.style.strokeDasharray = ""; };
+      draw.onfinish = done;
+      setTimeout(done, 800);
+    }
+    const focus = pointOf(ui.target) || SPOTS[ui.selected] || SPOTS[own.here];
+    const inner = box.firstElementChild;
+    /* Mini-harta din colț: dreptunghiul arată ce bucată din festival e pe ecran; un tap acolo duce harta în locul acela. */
+    const mini = root.querySelector(".m-mini"), view = mini?.querySelector(".m-mini-view");
+    const sync = () => {
+      if (!view) return;
+      const w = inner.offsetWidth, h = inner.offsetHeight;
+      view.style.cssText = `--l:${box.scrollLeft / w * 100};--t:${box.scrollTop / h * 100};--w:${Math.min(1, box.clientWidth / w) * 100};--h:${Math.min(1, box.clientHeight / h) * 100}`;
+    };
+    const center = () => {
+      box.scrollLeft = inner.offsetWidth * focus.x / 100 - box.clientWidth / 2;
+      box.scrollTop = inner.offsetHeight * focus.y / 100 - box.clientHeight / 2;
+      sync();
+    };
+    box.addEventListener("scroll", sync, {passive:true});
+    mini?.addEventListener("click", event => {
+      const r = mini.getBoundingClientRect();
+      box.scrollTo({left:(event.clientX - r.left) / r.width * inner.offsetWidth - box.clientWidth / 2,
+        top:(event.clientY - r.top) / r.height * inner.offsetHeight - box.clientHeight / 2, behavior:reduced.matches ? "auto" : "smooth"});
+    });
+    const picture = box.querySelector("img");
+    if (!picture.complete) picture.addEventListener("load", center, {once:true});
+    center();
+  }
+
+  function spotSheet(id) {
+    const spot = SPOTS[id];
+    ui.selected = id;
+    if (spot.kind !== "stage") {
+      openSheet(`
+        ${sheetHead(spot.name, spot.kind === "useful" ? "Util" : "Loc")}
+        <p class="m-meta">${esc(spot.info)}</p>
+        <button type="button" class="m-btn" data-act="go" data-spot="${id}">${ico("route",17)}Arată drumul</button>`);
+      return;
+    }
+    const list = shows().filter(show => show.stage === id);
+    const live = list.find(show => show.status === "live");
+    const next = list.find(show => minutes(show.start) > now && show.status !== "cancelled");
+    const walk = route(own.here, id);
+    const zone = zones[M.audienceZone(id)];
+    const crowd = M.crowdLevel(zone.crowd);
+    openSheet(`
+      ${sheetHead(stages[id].name, live ? '<span class="m-live">LIVE</span>' : "Scenă")}
+      <p class="m-meta">${esc(stages[id].description)}</p>
+      ${live ? `<article class="m-card"><div class="m-row"><p class="m-name">${esc(live.name)}</p><span class="m-time">${live.start}–${live.end}</span></div><p class="m-meta">${esc(live.genre)}</p></article>` : ""}
+      ${next ? `<article class="m-card"><span class="m-label">Urmează</span><div class="m-row"><p class="m-name">${esc(next.name)}</p><span class="m-time">${next.start}</span></div><p class="m-meta">${esc(next.genre)}${next.status === "late" ? ' · <span class="m-gold">decalat</span>' : ""}</p></article>` : ""}
+      <dl class="m-facts">
+        <div><dt>Drum</dt><dd>${id === own.here ? "Ești aici" : `${walk?.minutes ?? "?"} min`}</dd></div>
+        <div><dt>Aglomerație</dt><dd style="color:${crowd.color}">${crowd.label}</dd></div>
+        <div><dt>Intrare</dt><dd>${esc(zone.entry)}</dd></div>
+      </dl>
+      <div class="m-btns">
+        <button type="button" class="m-btn" data-act="go" data-spot="${id}" ${id === own.here ? "disabled" : ""}>${ico("route",17)}Du-mă acolo</button>
+        <button type="button" class="m-btn is-ghost" data-act="here" data-spot="${id}" ${id === own.here ? "disabled" : ""}>Sunt aici</button>
+      </div>`);
+  }
+
+  /* ---------- tab 2: Bilet ---------- */
+  const VIEWS = {
+    gold:    {label:"Golden Circle", image:"assets/macheta/img/main_stage-front.webp", alt:"Scena principală văzută frontal, de pe aleea centrală", sight:"Frontal, aproape", space:"Moderat", access:"Intrarea A · 6 min"},
+    general: {label:"Acces general", image:"assets/macheta/img/main_stage-left.webp", alt:"Scena principală văzută din lateral, de pe peluză", sight:"Din lateral", space:"Generos", access:"Intrarea A · 5 min"},
+    vip:     {label:"Terasa VIP", image:"assets/macheta/img/main_stage-vip.webp", alt:"Scena văzută de pe terasa VIP, cu bar", sight:"De sus, lateral", space:"Generos", access:"Intrarea A · culoar VIP"},
+  };
+  /* Biletul tău plătit cu Stripe (cel cu cea mai bună zonă la festivalul ales), din contul de pe server. */
+  const myTicket = () => window.vsPay?.bestTicket(M.festival) || null;
+  function viewTicket() {
+    /* Biletul e al contului tău: fără cont, tab-ul îl explică și cere intrarea (poarta de login, login-gate.js). */
+    if (!window.vsAuth?.user) return `
+      <div><h1 class="m-title">Biletul <em>tău</em></h1><p class="m-lead">Codul de intrare stă în contul tău.</p></div>
+      <article class="m-card is-hero">
+        <span class="m-kicker m-accent">Fără cont</span>
+        <p class="m-name">Intră în cont ca să-ți vezi biletul</p>
+        <p class="m-meta">Biletele le cumperi de pe site, din pagina Bilete, și plătești pe pagina Stripe. După plată, apar aici.</p>
+        <button type="button" class="m-btn" data-act="ticket-login">${ico("ticket",17)}Intră în cont</button>
+      </article>`;
+    const ticket = tickets[shared.ticket];
+    const mine = myTicket();
+    const rank = {general:0, gold:1, vip:2};
+    const gold = shared.ticket !== "general";
+    const view = VIEWS[ui.view];
+    const next = shared.ticket === "general" ? "gold" : "vip";
+    const extra = tickets[next].price - tickets[shared.ticket].price;
+    const owned = id => rank[shared.ticket] >= rank[id];
+    const diff = id => tickets[id].price - tickets[shared.ticket].price;
+    return `
+      <div><h1 class="m-title">Biletul <em>tău</em></h1><p class="m-lead">Arată codul la intrare. Luminozitatea ecranului ajută.</p></div>
+      <article class="m-ticket" style="--tone:${gold ? "var(--m-gold)" : "var(--m-accent)"}">
+        ${mine ? `<span class="m-kicker ${gold ? "m-gold" : "m-accent"}">${esc(mine.festivalName)} · ${esc(mine.when)}</span>
+        <p class="m-big">${esc(mine.tierName)}</p>
+        <div class="m-qr-code">${typeof vsQR !== "undefined" ? vsQR.svg(mine.id, {label: "Codul QR al biletului " + mine.id}) : ""}</div>
+        <p class="m-meta">${esc(ticket.entry)} · ${esc(mine.id)}${mine.holder ? " · " + esc(mine.holder) : ""}</p>`
+        : `<span class="m-kicker m-accent">Fără bilet încă</span>
+        <p class="m-big">Nu ai încă bilet</p>
+        <p class="m-meta">Îl cumperi de pe site, din pagina Bilete, și plătești pe pagina Stripe. Apare aici imediat după plată.</p>`}
+      </article>
+      ${shared.ticket === "vip" || !mine ? "" : `
+      <article class="m-card is-hero">
+        <span class="m-kicker m-gold">Upgrade</span>
+        <div class="m-row"><p class="m-name">${esc(tickets[next].name)}</p><span class="m-time">+${extra} lei</span></div>
+        <p class="m-meta">${esc(zones[next].description)}</p>
+        <button type="button" class="m-btn is-gold" data-act="upgrade" data-tier="${next}">${ico("crown",17)}Fă upgrade</button>
+      </article>`}
+      <section class="m-stack">
+        <span class="m-label">Cum se vede de aici?</span>
+        <div class="m-views" role="group" aria-label="Alege zona">${Object.entries(VIEWS).map(([id, item]) => `<button type="button" class="m-view-btn" data-view="${id}" aria-pressed="${ui.view === id}">${esc(item.label)}${owned(id) ? "<br><small>inclus</small>" : ""}</button>`).join("")}</div>
+        <img class="m-view-img" src="${view.image}" alt="${esc(view.alt)}" width="1920" height="1086" loading="lazy">
+        <dl class="m-facts">
+          <div><dt>Vedere</dt><dd>${view.sight}</dd></div>
+          <div><dt>Spațiu</dt><dd>${view.space}</dd></div>
+          <div><dt>Acces</dt><dd>${view.access}</dd></div>
+        </dl>
+        ${mine && !owned(ui.view) ? `<button type="button" class="m-btn is-gold" data-act="upgrade" data-tier="${ui.view}">Vreau aici · +${diff(ui.view)} lei</button>` : ""}
+      </section>`;
+  }
+  function drawQr() {
+    const canvas = root.querySelector("#m-qr");
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    const size = 29;
+    let seed = 2166136261;
+    for (const c of "VS-" + shared.ticket + "-2027-0417") seed = Math.imul(seed ^ c.charCodeAt(0), 16777619) >>> 0;
+    const random = () => (seed = Math.imul(seed ^ (seed >>> 15), 2246822507) >>> 0, seed / 4294967296);
+    context.fillStyle = "#fff"; context.fillRect(0, 0, size, size);
+    context.fillStyle = "#111";
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (random() > .52) context.fillRect(x, y, 1, 1);
+    for (const [fx, fy] of [[0,0],[size-7,0],[0,size-7]]) {
+      context.fillStyle = "#fff"; context.fillRect(Math.max(0, fx-1), Math.max(0, fy-1), 9, 9);
+      context.fillStyle = "#111"; context.fillRect(fx, fy, 7, 7);
+      context.fillStyle = "#fff"; context.fillRect(fx+1, fy+1, 5, 5);
+      context.fillStyle = "#111"; context.fillRect(fx+2, fy+2, 3, 3);
+    }
+  }
+
+  /* ---------- tab 3: Notificări ---------- */
+  function viewAlerts() {
+    const change = activeChange();
+    const plan = planFor(change);
+    const fit = surpriseFit();
+    const parts = [];
+    if (weather) parts.push(...weather.alerts());
+    if (squad) parts.push(...squad.alerts());
+    for (const item of reminders()) if (item.due) parts.push(reminderDue(item));
+    if (own.sos) parts.push(sosCard());
+    if (change) parts.push(alertCard(change, plan));
+    if (shared.route?.departure && shared.route.from && shared.route.to) parts.push(`
+      <article class="m-card is-hero">
+        <span class="m-kicker m-accent">Planul tău</span>
+        <p class="m-big">Pleacă la ${esc(shared.route.departure)}</p>
+        <p class="m-meta">De la ${esc(spotName(shared.route.from))} spre ${esc(spotName(shared.route.to))} · ${shared.route.minutes} min cu aglomerația · ajungi la ${esc(shared.route.arrival)}</p>
+        <button type="button" class="m-link" data-act="show-route">Vezi traseul pe hartă ${ico("chevron",14)}</button>
+      </article>`);
+    if (surprise) parts.push(`
+      <article class="m-card is-invite">
+        <span class="m-kicker m-accent">Concert-surpriză · anunțat de organizator</span>
+        <p class="m-name">${esc(surprise.artist)}</p>
+        <p class="m-meta">${surprise.start}–${surprise.end} · ${esc(stages[surprise.stage].name)}${surprise.genre ? " · " + esc(surprise.genre) : ""}</p>
+        ${fit.fits ? '<p class="m-meta">Încape în programul tău.</p>' : fit.reason ? `<p class="m-meta">${esc(fit.reason)}</p>` : ""}
+        <button type="button" class="m-link" data-act="invite">Vezi detalii ${ico("chevron",14)}</button>
+      </article>`);
+    const history = latestChanges().filter(item => item.key !== change?.key);
+    if (history.length) parts.push(`
+      <section class="m-stack">
+        <span class="m-label">Schimbări în program</span>
+        ${history.map(item => `
+          <article class="m-chg ${item.after.cancelled ? "is-cancelled" : ""}" style="--c:${item.after.cancelled ? "var(--m-red)" : SPOTS[item.after.stage]?.color || "#b788ec"}">
+            <div class="m-row"><p class="m-name">${esc(item.after.name)}</p><span class="m-pill ${item.after.status}">${statusNames[item.after.status]}</span></div>
+            ${item.after.cancelled
+              ? `<p class="m-chg-was"><small>Era</small><s>${item.before.start}</s><em>${esc(stages[item.before.stage].name)}</em></p>`
+              : `<div class="m-chg-flow">
+              <span class="is-before"><small>Era</small><b>${item.before.start}</b><em>${esc(stages[item.before.stage].name)}</em></span>
+              <i aria-hidden="true"></i>
+              <span class="is-after"><small>Acum</small><b>${item.after.start}</b><em>${esc(stages[item.after.stage].name)}</em></span>
+            </div>`}
+          </article>`).join("")}
+      </section>`);
+    parts.push(reminderSection());
+    if (parts.length === 1) parts.unshift(`
+      <article class="m-card is-quiet">
+        <p class="m-name">Nicio notificare nouă</p>
+        <p class="m-meta">Aici apar schimbările din programul tău, invitațiile și răspunsul echipei la SOS.</p>
+      </article>`);
+    parts.push(`
+      <section class="m-demo" aria-label="Comenzi demo">
+        <span class="m-label">Demo</span>
+        <p>Pe site-ul real, întârzierea o publică organizatorul. Aici o poți simula ca să vezi „Salvează-mi seara”.</p>
+        <div class="m-btns">
+          <button type="button" class="m-btn is-ghost is-small" data-act="demo-delay" ${shared.updates.luna ? "disabled" : ""}>Smiley +40 min</button>
+          <button type="button" class="m-btn is-ghost is-small" data-act="demo-reset">Resetează demo</button>
+        </div>
+      </section>`);
+    return `<div><h1 class="m-title">Notificările <em>tale</em></h1><p class="m-lead">Ce s-a schimbat în seara ta.</p></div>${parts.join("")}`;
+  }
+
+  function alertCard(change, plan) {
+    const {before, after} = change;
+    const title = after.cancelled ? `${esc(after.name)} a fost anulat` : `${esc(after.name)} întârzie ${minutes(after.start) - minutes(before.start)} min`;
+    const detail = after.cancelled ? `Concertul de la ${before.start} nu mai are loc.` : `Începe la ${after.start} pe ${esc(stages[after.stage].name)}, nu la ${before.start}.`;
+    if (!plan) return `
+      <article class="m-card is-alert">
+        <span class="m-kicker m-gold">Schimbare în programul tău</span>
+        <p class="m-big">${title}</p><p class="m-meta">${detail}</p>
+        <button type="button" class="m-btn is-ghost" data-act="dismiss" data-key="${esc(change.key)}">Am înțeles</button>
+      </article>`;
+    const alt = plan.show;
+    const steps = plan.cancelled ? [
+      ["--m-accent", alt.start, `<b>${esc(alt.name)}</b> · ${esc(stages[alt.stage].name)}`],
+      ["--m-teal", "", `${plan.route.minutes} min de mers de la ${esc(stages[before.stage].name)}`],
+    ] : [
+      ["--m-accent", alt.start, `<b>${esc(alt.name)}</b> · ${esc(stages[alt.stage].name)}`],
+      ["--m-gold", plan.departure, `Pleci spre ${esc(stages[after.stage].name)}`],
+      ["--m-teal", "", `${plan.route.base} min de mers + ${plan.route.delay} min din cauza aglomerației`],
+      ["--m-accent-2", plan.arrival, `Ajungi · <b>${esc(after.name)}</b> începe la ${after.start}`],
+    ];
+    const lead = plan.cancelled ? `Ai o alternativă care se potrivește în același interval.`
+      : `Ai timp să prinzi ${minutes(alt.end) - minutes(alt.start)} de minute la ${esc(stages[alt.stage].name)} și să revii pentru început.`;
+    return `
+      <article class="m-card is-alert">
+        <span class="m-kicker m-gold">Salvează-mi seara</span>
+        <p class="m-big">${title}</p>
+        <p class="m-meta">${detail} ${lead}</p>
+        <ol class="m-plan">${steps.map(([tone, time, text]) => `<li style="--dot:var(${tone})"><time>${time}</time><span>${text}</span></li>`).join("")}</ol>
+        <button type="button" class="m-btn" data-act="accept" data-key="${esc(change.key)}">Aleg planul</button>
+        <button type="button" class="m-btn is-ghost" data-act="dismiss" data-key="${esc(change.key)}">${plan.cancelled ? "Nu, mulțumesc" : `Rămân la ${esc(stages[after.stage].name)}`}</button>
+      </article>`;
+  }
+
+  /* ---------- tab 4: Mai multe ---------- */
+  const MORE = [
+    ["live","Acum pe scene","Cine cântă acum și următorul concert din programul tău","equalizer"],
+    ["program","Programul serii","Toate concertele, filtre pe scene, programul tău salvat","calendar"],
+    ["surprise","Concert-surpriză","Anunțat de organizator, primești notificare","sparkle"],
+    ["gasca","Gașca mea","Prietenii tăi pe hartă, alertă când te pierzi","users"],
+    ["cozi","Cozi acum","Cea mai scurtă coadă de lângă tine","clock"],
+    ["after","Harta de după festival","Revezi seara: scenele, pozele grupului, piesele salvate","camera"],
+  ];
+  function viewMore() {
+    if (ui.more === "live") return subPage("Acum pe scene", viewLive());
+    if (ui.more === "program") return subPage("Programul serii", viewProgram());
+    if (ui.more === "gasca") return subPage("Gașca mea", squad ? squad.view() : "");
+    if (ui.more === "cozi") return subPage("Cozi acum", queues ? queues.view() : "");
+    const list = shows();
+    const live = list.filter(show => show.status === "live");
+    const cards = Object.entries(stages).map(([id, stage]) => {
+      const mine = list.filter(show => show.stage === id && show.status !== "cancelled");
+      const on = mine.find(show => show.status === "live");
+      const next = mine.find(show => minutes(show.start) > now);
+      const show = on || next;
+      return `<button type="button" class="m-stage-card" data-act="open-stage" data-stage="${id}" style="--c:${SPOTS[id]?.color || "#b788ec"}">
+        <img src="${stagePhoto(id)}" alt="" loading="lazy" onerror="this.remove()">
+        <span><small>${on ? '<i aria-hidden="true"></i>Live acum' : show ? "De la " + show.start : "Pauză"}</small><b>${esc(stage.name)}</b><em>${show ? esc(show.name) : ""}</em></span>
+      </button>`;
+    }).join("");
+    const tiles = [
+      ["live", "equalizer", "Acum pe scene", `${live.length} scene live`],
+      ["program", "calendar", "Programul serii", `${list.filter(show => show.status !== "cancelled").length} concerte · ${saved().size} salvate`],
+      ["surprise", "sparkle", "Concert-surpriză", surprise ? `${esc(surprise.artist)} · ${surprise.start}` : "Niciun concert momentan"],
+      ["gasca", "users", "Gașca mea", squad?.has() ? "Prietenii tăi pe hartă" : "Fă-ți gașca, cu un cod"],
+      ["cozi", "clock", "Cozi acum", queues ? queues.tile() : "Baruri, mâncare, toalete"],
+      ["after", "camera", "Amintiri", "Poze, momente, comentarii"],
+    ];
+    return `
+      <div><h1 class="m-title">Festivalul <em>acum</em></h1><p class="m-lead">${esc(FEST.name)} · ${clock} · ${live.length} scene cântă</p></div>
+      ${weather ? weather.card() : ""}
+      <section class="m-band" aria-label="Scenele festivalului">
+        <h2>Șase scene.<br><em>Un singur loc.</em></h2>
+        <div class="m-band-strip">${cards}</div>
+      </section>
+      <nav class="m-tiles m-stagger" aria-label="Mai multe">${tiles.map(([id, symbol, title, text]) => `
+        <button type="button" class="m-tile is-${id}" ${id === "after" ? 'data-tab="memories"' : `data-more="${id}"`}>
+          <span class="m-tile-icon">${ico(symbol,20)}</span><b>${title}</b><small>${text}</small>
+        </button>`).join("")}</nav>
+      ${window.vsLang ? `<section class="m-card m-lang" aria-label="Limba · Language"><span><b>Limba aplicației</b><small translate="no">Română · English</small></span>${vsLang.switcher()}</section>` : ""}`;
+  }
+  const subPage = (title, html) => `
+    <button type="button" class="m-back" data-more="">${ico("back",16)}Mai multe</button>${html}`;
+
+  function viewLive() {
+    const live = shows().filter(show => show.status === "live");
+    const mine = saved();
+    const next = savedShows().filter(show => minutes(show.start) > now).sort((a, b) => minutes(a.start) - minutes(b.start))[0];
+    const walk = next && route(own.here, next.stage);
+    return `
+      <div><h1 class="m-title">Acum, <em>${clock}</em></h1><p class="m-lead">${live.length} scene live</p></div>
+      ${next ? `
+        <article class="m-card is-hero">
+          <span class="m-label">Următorul din programul tău</span>
+          <div class="m-row"><p class="m-big">${esc(next.name)}</p><span class="m-time">${next.start}</span></div>
+          <p class="m-meta">${esc(stages[next.stage].name)} · ${esc(next.genre)}${next.status === "late" ? ' · <span class="m-gold">decalat</span>' : ""}</p>
+          <p class="m-teal">${next.stage === own.here ? "Ești deja aici." : `${walk?.minutes ?? "?"} min de mers de la ${esc(spotName(own.here))} · pleacă la ${timeAt(minutes(next.start) - (walk?.minutes || 0))}`}</p>
+        </article>` : ""}
+      <div class="m-stack m-stagger">${live.map(show => `
+        <article class="m-card">
+          <div class="m-row"><span class="m-live">LIVE</span><span class="m-meta">până la ${show.end} · încă ${minutes(show.end) - now} min</span></div>
+          <div class="m-row"><p class="m-name">${esc(show.name)}</p>${mine.has(show.id) ? `<span class="m-accent">${ico("bookmark",16)}</span>` : ""}</div>
+          <p class="m-meta">${esc(stages[show.stage].name)} · ${esc(show.genre)}</p>
+        </article>`).join("") || '<p class="m-meta">Nicio scenă nu e live acum.</p>'}</div>`;
+  }
+
+  function viewProgram() {
+    const mine = saved();
+    const mineList = savedShows();
+    const filters = [["all","Toate"],["saved","Programul meu"],...Object.entries(stages).map(([id, stage]) => [id, stage.name])];
+    const list = shows().filter(show => show.id !== "surprise")
+      .filter(show => ui.filter === "all" || (ui.filter === "saved" ? mine.has(show.id) : show.stage === ui.filter));
+    const fit = surpriseFit();
+    const leaves = new Map(reminders().map(item => [item.id, item]));
+    const showSurprise = surprise && (ui.filter === "all" || ui.filter === surprise.stage || (ui.filter === "saved" && mine.has("surprise")));
+    const items = list.map(show => ({time:show.start, show}));
+    if (showSurprise) items.push({time:surprise.start, surprise:true});
+    items.sort((a, b) => a.time.localeCompare(b.time));
+    const rows = [];
+    let hour = "";
+    for (const item of items) {
+      const h = item.time.slice(0, 2) + ":00";
+      if (h !== hour) { hour = h; rows.push(`<p class="m-hour">${h}</p>`); }
+      if (item.surprise) {
+        rows.push(`
+          <article class="m-card is-invite">
+            <div class="m-row"><span class="m-kicker m-accent">Concert-surpriză</span><span class="m-time">${surprise.start}</span></div>
+            <p class="m-name">${esc(surprise.artist)}</p>
+            <p class="m-meta">${esc(stages[surprise.stage].name)} · până la ${surprise.end}${surprise.genre ? " · " + esc(surprise.genre) : ""}</p>
+            ${fit.fits ? '<p class="m-meta">Încape în programul tău.</p>' : fit.reason ? `<p class="m-meta">${esc(fit.reason)}</p>` : ""}
+            <button type="button" class="m-link" data-act="invite">Vezi detalii ${ico("chevron",14)}</button>
+          </article>`);
+        continue;
+      }
+      const show = item.show;
+      const isSaved = mine.has(show.id);
+      const warnings = isSaved && show.status !== "cancelled" ? conflictsFor(show, mineList) : [];
+      const moved = show.status === "late" || show.status === "moved";
+      rows.push(`
+        <article class="m-show ${isSaved ? "is-saved" : ""} is-${show.status}">
+          <span class="m-time">${show.start}</span>
+          <div>
+            <p class="m-name">${esc(show.name)}</p>
+            <p class="m-meta">${esc(stages[show.stage].name)} · ${esc(show.genre)} · până la ${show.end}</p>
+            <div class="m-row" style="justify-content:flex-start"><span class="m-pill ${show.status}">${statusNames[show.status]}</span>${moved ? '<span class="m-meta">ora a fost schimbată</span>' : ""}</div>
+            ${warnings.map(text => `<p class="m-warn">${esc(text)}</p>`).join("")}
+            ${isSaved && leaves.has(show.id) ? `<p class="m-meta rm-inline">${ico("bell",12)} ${leaves.get(show.id).muted ? "Fără reminder" : "Pleci la " + leaves.get(show.id).leave}</p>` : ""}
+          </div>
+          <button type="button" class="m-heart" data-act="save" data-id="${show.id}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Scoate din programul meu" : "Salvează în programul meu"}: ${esc(show.name)}" ${show.status === "finished" || show.status === "cancelled" ? "disabled" : ""}>${isSaved ? "♥" : "♡"}</button>
+        </article>`);
+    }
+    const noSurprise = !surprise && (ui.filter === "all") ? '<p class="m-card m-meta">Nu este niciun concert-surpriză disponibil momentan.</p>' : "";
+    return `
+      <div><h1 class="m-title">Programul <em>serii</em></h1><p class="m-lead">${festivalModel.dayName()} · ${Object.keys(stages).length} scene · ${mine.size} salvate</p></div>
+      ${noSurprise}
+      <div class="m-chips" role="group" aria-label="Filtru program">${filters.map(([id,label]) => `<button type="button" class="m-chip" data-filter="${id}" aria-pressed="${ui.filter === id}">${esc(label)}</button>`).join("")}</div>
+      <div class="m-stack m-stagger">${rows.join("") || '<p class="m-meta">Nimic aici încă. Apasă ♡ pe un concert ca să-l salvezi.</p>'}</div>`;
+  }
+
+  /* ---------- SOS: pleacă în Firebase, organizatorul îl vede și trimite echipa ----------
+     Gândit pentru mulțime (de exemplu cineva rănit într-un mosh-pit): un singur buton mare trimite
+     „Prim ajutor” din locul în care ești. Apăsările din același loc se adună într-un incident. */
+  const sosTypes = {aid:"Prim ajutor", lost:"M-am pierdut de grup", security:"Securitate"};
+  const sosStatus = {
+    nou: ["Trimis · echipa a fost anunțată", "m-gold"],
+    "echipa-trimisa": ["Echipa e pe drum", "m-accent"],
+    rezolvat: ["Rezolvat", "m-teal"],
+    anulat: ["Anulat", "m-muted"],
+    netrimis: ["Nu s-a putut trimite", "m-red"],
+  };
+  const sosOpen = sos => sos && !["rezolvat","anulat"].includes(sos.status);
+  const sosLine = sos => { const [label, tone] = sosStatus[sos.status] || sosStatus.nou; return `<span class="m-kicker ${tone}">${label}</span>`; };
+  const others = sos => Math.max(0, (sos.count || 1) - 1);
+  const crowdLine = sos => others(sos) ? `Încă ${others(sos)} ${others(sos) === 1 ? "persoană a raportat" : "persoane au raportat"} aici.` : "Ești primul care a raportat aici.";
+  function sosCard() {
+    const sos = own.sos;
+    return `
+      <article class="m-card is-sos">
+        ${sosLine(sos)}
+        <p class="m-name">SOS · ${esc(sosTypes[sos.type])}</p>
+        <p class="m-meta">${esc(spotName(sos.spot))} · trimis la ${esc(sos.at)}${sos.id ? ` · ${sos.count || 1} ${sos.count > 1 ? "persoane" : "persoană"}` : ""}</p>
+        ${sos.stagePause ? `<p class="m-meta m-gold">Concertul de pe ${esc(spotName(sos.spot))} e oprit. Faceți loc echipei.</p>` : ""}
+        <button type="button" class="m-link" data-act="sos">Vezi solicitarea ${ico("chevron",14)}</button>
+      </article>`;
+  }
+  const BANNER_112 = `<div class="m-112"><b>Urgență gravă? Sună la 112.</b><span class="m-meta">SOS-ul de aici anunță echipa festivalului, nu înlocuiește 112.</span></div>`;
+  function openSos() {
+    const sos = own.sos;
+    if (sos) {
+      const closed = !sosOpen(sos);
+      openSheet(`
+        ${sheetHead("SOS · " + sosTypes[sos.type], sosLine(sos))}
+        ${sos.stagePause ? `<div class="m-pause"><b>Concertul a fost oprit.</b><span>Organizatorul a cerut pauză pe ${esc(spotName(sos.spot))}. Faceți loc echipei de prim ajutor.</span></div>` : ""}
+        ${BANNER_112}
+        <article class="m-card is-sos">
+          <p class="m-meta">Locul: <b>${esc(spotName(sos.spot))}</b></p>
+          ${sos.id ? `<p class="m-meta">${crowdLine(sos)}</p>` : ""}
+          <p class="m-meta">${sos.status === "netrimis" ? "Alerta nu a ajuns la echipă. Sună la 112 sau cere ajutorul celui mai apropiat membru al echipei."
+            : sos.status === "echipa-trimisa" ? "Echipa de prim ajutor vine spre voi. Rămâneți în locul ales, dacă puteți, și faceți-i loc."
+            : sos.status === "rezolvat" ? "Echipa a închis solicitarea."
+            : sos.status === "anulat" ? "Solicitarea a fost anulată."
+            : "Organizatorul vede alerta pe harta live și trimite echipa de prim ajutor."}</p>
+        </article>
+        ${sos.status === "netrimis" ? `<button type="button" class="m-btn is-red" data-act="sos-retry">${ico("alert",17)}Încearcă din nou</button>` : ""}
+        ${closed ? "" : `<button type="button" class="m-btn is-ghost" data-act="sos-map">${ico("route",17)}Cel mai apropiat prim ajutor: ${esc(spotName(sos.aid))}</button>`}
+        <button type="button" class="m-btn is-ghost" data-act="${closed || sos.status === "netrimis" ? "sos-clear" : "sos-cancel"}">${closed || sos.status === "netrimis" ? "Închide" : "Am apăsat din greșeală"}</button>`, true);
+      return;
+    }
+    if (!ui.sosSpot) ui.sosSpot = own.here;
+    openSheet(`
+      ${sheetHead("SOS", "Cere ajutor")}
+      ${BANNER_112}
+      <button type="button" class="m-sos-big" data-act="sos-now" ${ui.sending ? "disabled" : ""}>
+        <b>${ui.sending ? "Se trimite…" : "Cineva e rănit aici"}</b>
+        <span>Trimite prim ajutor la ${esc(spotName(ui.sosSpot))}</span>
+      </button>
+      <details class="m-more-sos">
+        <summary>Alt loc sau altă problemă</summary>
+        <div class="m-choice" role="group" aria-label="Ce s-a întâmplat?">
+          ${Object.entries(sosTypes).map(([id, label]) => `<button type="button" data-sostype="${id}" aria-pressed="${ui.sosType === id}">${label}</button>`).join("")}
+        </div>
+        <label class="m-field" for="m-sos-spot">Unde ești?
+          <select id="m-sos-spot">${Object.keys(SPOTS).map(id => `<option value="${id}" ${id === ui.sosSpot ? "selected" : ""}>${esc(spotName(id))}</option>`).join("")}</select>
+        </label>
+        <button type="button" class="m-btn is-red" data-act="sos-send" ${ui.sending ? "disabled" : ""}>${ico("alert",17)}Trimite SOS</button>
+      </details>`, true);
+  }
+  function applyIncident(incident) {
+    own.sos.id = incident.id;
+    own.sos.status = incident.status;
+    own.sos.count = incident.count;
+    own.sos.stagePause = incident.stagePause;
+  }
+  async function sendSos(type, spot) {
+    ui.sending = true;
+    own.sos = {type, spot, aid:nearestAid(spot), at:clock, status:"nou", count:1};
+    try {
+      const response = await vsApi("/api/sos", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({type, spot, spotName:spotName(spot), festivalTime:clock})});
+      if (!response.ok) throw new Error(String(response.status));
+      const incident = await response.json();
+      applyIncident(incident);
+      own.sos.reportId = incident.reportId;
+      buzz();
+    } catch {
+      own.sos.status = "netrimis";
+    }
+    ui.sending = false;
+    saveOwn();
+    render();
+    openSos();
+    watchSos();
+    /* „M-am pierdut de grup”: și gașca primește alerta, cu locul ales. */
+    if (type === "lost" && squad?.has()) squad.lost(spot);
+  }
+  /* Telefonul verifică la 3 secunde: starea echipei, câți au raportat, dacă s-a oprit concertul. */
+  let sosTimer = 0;
+  function watchSos() {
+    clearInterval(sosTimer);
+    if (!own.sos?.id || !sosOpen(own.sos)) return;
+    sosTimer = setInterval(async () => {
+      try {
+        const response = await vsApi("/api/sos/" + encodeURIComponent(own.sos.id), {cache:"no-store"});
+        if (!response.ok) return;
+        const incident = await response.json();
+        const before = own.sos;
+        if (incident.status === before.status && incident.count === before.count && incident.stagePause === before.stagePause) return;
+        const teamSent = incident.status === "echipa-trimisa" && before.status !== "echipa-trimisa";
+        const paused = incident.stagePause && !before.stagePause;
+        applyIncident(incident);
+        saveOwn();
+        if (teamSent) { buzz(); toast("Echipa de prim ajutor e pe drum."); }
+        else if (paused) { buzz(); toast("Concertul a fost oprit. Faceți loc echipei."); }
+        else if (incident.status === "rezolvat") toast("Solicitarea a fost rezolvată.");
+        const sheetOpen = Boolean($layer.querySelector(".m-sheet"));
+        render();
+        if (sheetOpen) openSos();
+        if (!sosOpen(own.sos)) clearInterval(sosTimer);
+      } catch { /* fără rețea: încearcă din nou la următorul pas */ }
+    }, 3000);
+  }
+  async function cancelSos() {
+    if (!own.sos?.id) return;
+    try {
+      await vsApi(`/api/sos/${encodeURIComponent(own.sos.id)}/cancel`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({reportId:own.sos.reportId})});
+    } catch { /* organizatorul vede în continuare incidentul și îl poate închide */ }
+  }
+
+  /* ---------- concertul-surpriză ---------- */
+  function openInvite() {
+    if (!surprise) {
+      return openSheet(`
+        ${sheetHead("Niciun concert momentan", '<span class="m-accent">Concert-surpriză</span>')}
+        <p class="m-meta">Nu este niciun concert-surpriză disponibil momentan. Când organizatorul anunță unul, primești o notificare și apare în program.</p>`);
+    }
+    const fit = surpriseFit();
+    const isSaved = saved().has("surprise");
+    openSheet(`
+      ${sheetHead(surprise.artist, '<span class="m-accent">Concert-surpriză · anunțat de organizator</span>')}
+      ${surprise.note ? `<p class="m-meta">${esc(surprise.note)}</p>` : ""}
+      <dl class="m-facts">
+        <div><dt>Ora</dt><dd>${surprise.start}–${surprise.end}</dd></div>
+        <div><dt>Scena</dt><dd>${esc(stages[surprise.stage].name)}</dd></div>
+        <div><dt>Acces</dt><dd>Liber, cu orice bilet</dd></div>
+      </dl>
+      ${fit.fits ? `<p class="m-meta">${fit.there} min de mers până acolo${fit.after ? ` · ajungi la timp la ${esc(fit.after.name)}` : ""}.</p>` : fit.reason ? `<p class="m-meta">${esc(fit.reason)}</p>` : ""}
+      <button type="button" class="m-btn${isSaved ? " is-ghost" : ""}" data-act="save" data-id="surprise">${isSaved ? "Salvat în programul meu" : "Salvează în programul meu"}</button>`);
+  }
+
+  /* Concertul-surpriză live: la pornire și la fiecare schimbare din Firestore ("vs-live"). Unul nou → vibrație, toast și
+     notificare de sistem (dacă telefonul are voie). */
+  const SURPRISE_SEEN = "vibesync-surprise-seen";
+  async function loadSurprise() {
+    if (typeof vsApi !== "function") return;
+    let next = null;
+    try {
+      const response = await vsApi("/api/surprise");
+      if (!response.ok) return;
+      next = (await response.json()).surprise;
+    } catch { return; }
+    const changed = JSON.stringify(next) !== JSON.stringify(surprise);
+    surprise = next;
+    if (surprise) {
+      let seen = "";
+      try { seen = localStorage.getItem(SURPRISE_SEEN) || ""; } catch {}
+      if (seen !== surprise.id) {
+        try { localStorage.setItem(SURPRISE_SEEN, surprise.id); } catch {}
+        buzz();
+        toast(`Concert-surpriză: ${surprise.artist} · ${stages[surprise.stage].name} · ${surprise.start}`);
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification("VibeSync · Concert-surpriză", {body:`${surprise.artist} cântă la ${stages[surprise.stage].name}, ${surprise.start}–${surprise.end}.`, icon:"assets/mark.svg", tag:"surprise-" + surprise.id}); } catch {}
+        }
+      }
+    }
+    if (changed && !$layer.querySelector(".m-sheet")) render();
+  }
+  let surpriseTimer = 0;
+  window.addEventListener("vs-live", event => {
+    if (event.detail?.name !== "surprises") return;
+    clearTimeout(surpriseTimer);
+    surpriseTimer = setTimeout(loadSurprise, 250);
+  });
+
+  /* ---------- panou de jos + toast ---------- */
+  function sheetHead(title, kicker) {
+    return `<button type="button" class="m-handle" data-act="close" aria-label="Închide"></button>
+      <div class="m-sheet-head"><div><span class="m-label">${kicker}</span><h2 class="m-big" style="margin-top:6px">${esc(title)}</h2></div>
+      <button type="button" class="m-close" data-act="close" aria-label="Închide">${ico("close",18)}</button></div>`;
+  }
+  let lastFocus = null;
+  function openSheet(html, instant = false) {
+    if (!$layer.firstChild) lastFocus = document.activeElement;
+    $layer.innerHTML = `<div class="m-sheet-wrap ${instant ? "is-instant" : ""}"><div class="m-backdrop" data-act="close"></div>
+      <section class="m-sheet ${instant ? "is-instant" : ""}" role="dialog" aria-modal="true">${html}</section></div>`;
+    const sheet = $layer.querySelector(".m-sheet");
+    (sheet.querySelector(".m-btn:not(:disabled), .m-choice button") || sheet).focus({preventScroll:true});
+    enableDrag(sheet);
+  }
+  function closeSheet() {
+    if (!$layer.firstChild) return;
+    $layer.innerHTML = "";
+    ui.selected = "";
+    if (own.tab === "map") render();
+    lastFocus?.focus?.({preventScroll:true});
+  }
+  function enableDrag(sheet) {
+    let startY = null, delta = 0;
+    sheet.addEventListener("pointerdown", event => {
+      if (!event.target.closest(".m-handle, .m-sheet-head") || sheet.scrollTop > 0) return;
+      startY = event.clientY; delta = 0;
+    });
+    sheet.addEventListener("pointermove", event => {
+      if (startY === null) return;
+      delta = Math.max(0, event.clientY - startY);
+      sheet.style.transform = `translateY(${delta}px)`;
+    });
+    const end = () => {
+      if (startY === null) return;
+      startY = null;
+      if (delta > 80) closeSheet();
+      else { sheet.style.transition = "transform 200ms ease"; sheet.style.transform = ""; setTimeout(() => { sheet.style.transition = ""; }, 220); }
+    };
+    sheet.addEventListener("pointerup", end);
+    sheet.addEventListener("pointercancel", end);
+  }
+  function toast(text) {
+    root.querySelector(".m-toast")?.remove();
+    const element = document.createElement("div");
+    element.className = "m-toast"; element.setAttribute("role", "status"); element.textContent = text;
+    root.append(element);
+    setTimeout(() => element.remove(), 2700);
+  }
+  const buzz = () => { try { navigator.userActivation?.hasBeenActive && navigator.vibrate?.(12); } catch { /* fără vibrație */ } };
+
+  /* ---------- acțiuni ---------- */
+  function setTab(tab) {
+    if (own.tab === tab) { if (tab === "more") ui.more = ""; window.scrollTo({top:0, behavior: reduced.matches ? "auto" : "smooth"}); render(); return; }
+    own.tab = tab; saveOwn();
+    window.scrollTo(0, 0);
+    render(true);
+  }
+  function acceptPlan(key) {
+    const change = latestChanges().find(item => item.key === key);
+    const plan = planFor(change);
+    if (!plan) return;
+    const list = new Set(shared.saved);
+    if (plan.cancelled) list.delete(plan.source); else list.add(plan.source);
+    list.add(plan.show.id);
+    shared.saved = [...list];
+    if (!shared.accepted.includes(key)) shared.accepted.push(key);
+    if (!shared.read.includes(key)) shared.read.push(key);
+    shared.route = {...plan.route, departure:plan.departure, arrival:plan.arrival, source:plan.source, alternative:plan.show.id};
+    if (!plan.cancelled) own.here = plan.show.stage;
+    saveShared(); saveOwn();
+    buzz();
+    toast("Programul tău a fost actualizat.");
+    syncReminders();
+    render();
+  }
+  function simulateDelay() {
+    if (shared.updates.luna) return;
+    const before = showById("luna");
+    const start = minutes(before.start) + 40;
+    shared.updates.luna = {stage:before.stage, start:timeAt(start), end:timeAt(start + minutes(before.end) - minutes(before.start)), cancelled:false};
+    const after = showById("luna");
+    shared.changes.push({key:"change-" + (shared.changes.length + 1), before, after});
+    if (!shared.saved.includes("luna")) shared.saved.push("luna");
+    if (shared.route?.source === "luna" || shared.route?.alternative === "luna") shared.route = null;
+    saveShared();
+    window.scrollTo(0, 0);
+    render();
+  }
+  function resetDemo() {
+    clearInterval(sosTimer);
+    try { localStorage.removeItem(SHARED); localStorage.removeItem(OWN); } catch { /* nimic de șters */ }
+    shared = loadShared();
+    own = {here:"main", tab:"alerts", dismissed:[], sos:null, seen:[]};
+    Object.assign(ui, {filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", more:""});
+    toast("Demo resetat.");
+    render(true);
+  }
+
+  root.addEventListener("click", async event => {
+    const target = event.target.closest("[data-tab],[data-act],[data-spot],[data-filter],[data-mapfilter],[data-view],[data-sostype],[data-more]");
+    if (!target || target.disabled) return;
+    const {act} = target.dataset;
+    if (act?.startsWith("mem-")) { memories?.click(act, target); return; }
+    if (act?.startsWith("sq-")) { squad?.click(act, target); return; }
+    if (act?.startsWith("q-")) { queues?.click(act, target); return; }
+    if (act?.startsWith("wx-")) { weather?.click(act, target); return; }
+    if (target.dataset.tab && !act) { closeSheet(); return setTab(target.dataset.tab); }
+    if ("more" in target.dataset && !act) {
+      if (target.dataset.more === "surprise") return openInvite();
+      ui.more = target.dataset.more; window.scrollTo(0, 0); return render(true);
+    }
+    if (target.dataset.filter) { ui.filter = target.dataset.filter; return render(); }
+    if (target.dataset.mapfilter) { ui.mapFilter = target.dataset.mapfilter; return render(); }
+    if (target.dataset.view) { ui.view = target.dataset.view; return render(); }
+    if (target.dataset.sostype) {
+      ui.sosType = target.dataset.sostype;
+      target.parentElement.querySelectorAll("[data-sostype]").forEach(button => button.setAttribute("aria-pressed", String(button === target)));
+      return;
+    }
+    if (target.dataset.spot && !act) { ui.selected = target.dataset.spot; render(); return spotSheet(target.dataset.spot); }
+    switch (act) {
+      case "close": return closeSheet();
+      case "fest":
+        return openSheet(`
+          ${sheetHead("Alege festivalul", "Festival")}
+          <div class="m-fest-list">${FESTIVALS.map((item, index) => `
+            <button type="button" class="m-fest-option" data-act="pick-fest" data-fest="${item.id}" aria-current="${item.id === FEST.id}" style="--i:${index}">
+              <img src="${item.image}" alt="" loading="lazy"><span><b>${esc(item.name)}</b><small>${esc(item.where)}</small></span><i aria-hidden="true">${item.id === FEST.id ? "✓" : "→"}</i>
+            </button>`).join("")}</div>`);
+      case "pick-fest":
+        if (target.dataset.fest === FEST.id) return closeSheet();
+        try { localStorage.setItem("vibesync-festival", target.dataset.fest); } catch {}
+        return location.reload();
+      case "open-stage":
+        setTab("map");
+        return spotSheet(target.dataset.stage);
+      case "sos": return openSos();
+      case "invite": return openInvite();
+      case "accept": return acceptPlan(target.dataset.key);
+      case "dismiss": own.dismissed.push(target.dataset.key); saveOwn(); return render();
+      case "demo-delay": simulateDelay(); return syncReminders();
+      case "rm-lead": own.lead = Number(target.dataset.id) || 0; saveOwn(); syncReminders(); return render();
+      case "rm-mute": {
+        const id = target.dataset.id;
+        own.muted = own.muted.includes(id) ? own.muted.filter(item => item !== id) : [...own.muted, id];
+        saveOwn(); syncReminders(); return render();
+      }
+      case "rm-go": ui.target = target.dataset.spot; ui.targetKind = "route"; return setTab("map");
+      case "rm-notify":
+        try { await Notification.requestPermission(); } catch {}
+        if (window.vsPush?.supported()) window.vsPush.enable();
+        return render();
+      case "rm-test": {
+        const next = reminders().find(item => !item.muted) || {};
+        try {
+          await vsApi("/api/reminders/test", {method:"POST", body:JSON.stringify({name:next.name, stage:next.stage, stageName:next.stage ? spotName(next.stage) : "", start:next.start, walk:next.walk})});
+          toast("Reminderul de probă vine peste un minut.");
+        } catch { toast("Reminderul de probă nu a pornit."); }
+        return;
+      }
+      case "demo-reset": return resetDemo();
+      case "show-route":
+        ui.target = shared.route.to; ui.targetKind = "route"; own.here = shared.route.from; saveOwn();
+        return setTab("map");
+      case "zoom-in": ui.zoom = Math.min(2.2, +(ui.zoom + .4).toFixed(1)); return render();
+      case "zoom-out": ui.zoom = Math.max(1, +(ui.zoom - .4).toFixed(1)); return render();
+      case "go": ui.target = target.dataset.spot; ui.targetKind = "route"; $layer.innerHTML = ""; ui.selected = ""; return render();
+      case "here":
+        own.here = target.dataset.spot; saveOwn(); ui.target = ""; $layer.innerHTML = ""; ui.selected = "";
+        window.vsWrappedLog?.add(own.here);   /* drumul tău pentru Wrapped, doar pe telefon */
+        squad?.onHere(own.here);
+        syncReminders();
+        toast(`Locul tău: ${spotName(own.here)}`); return render();
+      case "save": {
+        const id = target.dataset.id;
+        const list = new Set(shared.saved);
+        if (list.has(id)) list.delete(id); else { list.add(id); buzz(); }
+        shared.saved = [...list]; saveShared();
+        syncReminders();
+        render();
+        if (id === "surprise" && $layer.querySelector(".m-sheet")) openInvite();
+        root.querySelector(`[data-act="save"][data-id="${id}"]`)?.classList.add("is-pop");
+        return;
+      }
+      case "upgrade": {
+        const tier = tickets[target.dataset.tier] ? target.dataset.tier : "gold";
+        return openSheet(`
+          ${sheetHead("Upgrade la " + esc(tickets[tier].name), "Bilet")}
+          <p class="m-meta">${esc(zones[tier].description)}</p>
+          <div class="m-row"><span>Diferența de preț</span><span class="m-time">+${tickets[tier].price - tickets[shared.ticket].price} lei</span></div>
+          <p class="m-meta m-muted">Plătești diferența pe pagina securizată Stripe (sandbox, card de test), apoi revii aici.</p>
+          <button type="button" class="m-btn is-gold" data-act="confirm-upgrade" data-tier="${tier}">Plătește cu Stripe</button>`);
+      }
+      case "ticket-login":
+        return window.vsNeedAccount?.("Biletul tău, cu codul de intrare, apare aici după ce intri în cont.", () => render());
+      case "confirm-upgrade": {
+        const tier = tickets[target.dataset.tier] ? target.dataset.tier : "gold";
+        const mine = myTicket();
+        if (!mine) { closeSheet(); return toast("Întâi ai nevoie de un bilet, de pe site."); }
+        target.disabled = true; target.textContent = "Te ducem la Stripe…";
+        window.vsPay.start({kind: "upgrade", ticket: mine.id, to: tier}).catch(error => {
+          target.disabled = false; target.textContent = "Încearcă din nou"; toast(error.message || "Nu am putut porni plata.");
+        });
+        return;
+      }
+      case "sos-now":
+        if (ui.sending) return;
+        return sendSos("aid", ui.sosSpot || own.here);
+      case "sos-send": {
+        if (ui.sending) return;
+        const spot = root.querySelector("#m-sos-spot")?.value || own.here;
+        ui.sosSpot = spot;
+        return sendSos(ui.sosType, spot);
+      }
+      case "sos-retry": return sendSos(own.sos.type, own.sos.spot);
+      case "sos-map":
+        $layer.innerHTML = ""; ui.target = own.sos.aid; ui.targetKind = "sos"; return setTab("map");
+      case "sos-cancel":
+        cancelSos();
+      /* fallthrough */
+      case "sos-clear":
+        clearInterval(sosTimer);
+        own.sos = null; ui.sosSpot = ""; if (ui.targetKind === "sos") { ui.target = ""; ui.targetKind = ""; }
+        saveOwn(); closeSheet(); toast(act === "sos-cancel" ? "Solicitarea a fost anulată." : "Solicitarea a fost închisă."); return render();
+    }
+  });
+  root.addEventListener("change", event => {
+    if (event.target.id !== "m-sos-spot") return;
+    ui.sosSpot = event.target.value;
+    const label = root.querySelector(".m-sos-big span");
+    if (label) label.textContent = `Trimite prim ajutor la ${spotName(ui.sosSpot)}`;
+  });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") closeSheet(); });
+  /* Când organizatorul publică o modificare în alt tab, telefonul o primește imediat. */
+  window.addEventListener("storage", event => {
+    if (event.key === SHARED || event.key === null) { shared = loadShared(); render(); }
+  });
+
+  /* Amintiri (mobile-memories.js): feed-ul, contul și Momentul VibeSync, pentru festivalul ales. switchFestival schimbă
+     festivalul (ca alegerea din header) și poate redeschide pagina direct la cameră ("#moment"). */
+  const memories = typeof window.vsPhoneMemories === "function" ? window.vsPhoneMemories({
+    root, esc, ico, openSheet, closeSheet, sheetHead, toast, render, renderTabs,
+    isTab: tab => own.tab === tab, stages, spotName, here: () => own.here, festival: FEST.id,
+    switchFestival: (id, hash = "") => {
+      let saved = "";
+      try { localStorage.setItem("vibesync-festival", id); saved = localStorage.getItem("vibesync-festival"); } catch {}
+      if (saved !== id) return toast("Browserul nu ține minte festivalul ales. Alege-l din header.");   /* fără buclă de reîncărcări */
+      history.replaceState(null, "", location.pathname + location.search + hash);
+      location.reload();
+    },
+    goTo: tab => { closeSheet(); if (own.tab !== tab) setTab(tab); else render(); },
+  }) : null;
+
+  /* Cozile live (backend/cozi/cozi-telefon.js): Mai multe → Cozi acum și filtrul „Cozi” de pe hartă. */
+  queues = typeof window.vsPhoneQueues === "function" && typeof vsQueues !== "undefined" ? window.vsPhoneQueues({
+    esc, ico, openSheet, closeSheet, sheetHead, toast, render, spots: SPOTS, spotName, here: () => own.here, festival: FEST.id,
+    demand: () => shared.demand,
+    goToSpot: id => { ui.target = id; ui.targetKind = "route"; $layer.innerHTML = ""; setTab("map"); },
+    showing: () => !$layer.querySelector(".m-sheet") && ((own.tab === "more" && ui.more === "cozi") || (own.tab === "map" && ui.mapFilter === "queue")),
+  }) : null;
+
+  /* Vremea (backend/meteo/meteo-telefon.js): banda de alertă sus și cardul din Mai multe. */
+  weather = typeof window.vsPhoneWeather === "function" && typeof vsWeather !== "undefined" ? window.vsPhoneWeather({
+    esc, ico, openSheet, closeSheet, sheetHead, toast, spotName,
+    goToSpot: id => { ui.target = id; ui.targetKind = "route"; $layer.innerHTML = ""; setTab("map"); },
+    refresh: () => {
+      const typing = document.activeElement?.matches?.("input, textarea, select");
+      if (!typing && !$layer.querySelector(".m-sheet")) render(); else renderTabs();
+    },
+  }) : null;
+
+  /* Gașca mea (backend/gasca/gasca.js): prietenii pe hartă, alerta „m-am pierdut”, invitațiile prin cod QR. */
+  squad = typeof window.vsPhoneSquad === "function" ? window.vsPhoneSquad({
+    root, esc, ico, openSheet, closeSheet, sheetHead, toast, render, renderTabs, spots: SPOTS, spotName, here: () => own.here,
+    goToSpot: id => { ui.target = id; ui.targetKind = "route"; $layer.innerHTML = ""; setTab("map"); },
+    openSquad: () => { closeSheet(); ui.more = "gasca"; if (own.tab !== "more") setTab("more"); else render(); },
+  }) : null;
+
+  window.vsAuth?.onChange?.(() => { if (own.tab === "ticket") render(); });
+  /* Zona ta vine din biletele plătite (contul de pe server). */
+  window.addEventListener("vs-account", () => {
+    const mine = myTicket();
+    if (mine && shared.ticket !== mine.zone) { shared.ticket = mine.zone; ui.view = mine.zone; saveShared(); }
+    if (own.tab === "ticket" || mine) render();
+  });
+  /* Întoarcerea de pe pagina Stripe după upgrade: serverul confirmă plata, apoi biletul are noua zonă. */
+  const back = window.vsPay?.returned();
+  if (back && !back.ok && back.saved) setTimeout(() => toast("Plata a fost anulată pe pagina Stripe."), 300);
+  if (back?.ok) {
+    own.tab = "ticket";
+    back.confirm().then(order => { buzz(); toast(order.kind === "upgrade" ? "Upgrade plătit: biletul are acum " + tickets[order.to].name + "." : "Plata e confirmată."); })
+      .catch(error => toast((error.message || "Plata nu e confirmată încă.") + " Reîncarcă pagina."));
+  }
+  render();
+  watchSos();
+  window.vsAuth?.ready.then(loadSurprise).then(syncReminders);
+  window.vsAuth?.onChange(syncReminders);
+})();

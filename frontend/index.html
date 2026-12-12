@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111012">
+  <meta name="description" content="VibeSync, prototip de festival. Explorează scenele, programul live și perspectivele din public.">
+  <title>VibeSync · Festival Demo</title>
+  <script>
+    /* Trei interfețe, trei intrări: participantul pe telefon → mobile.html (cod separat), participantul pe calculator →
+       site-ul web de aici, organizatorul → interfața de administrare (tot aici, pe orice ecran).
+       Designul e în frontend/ (lângă această pagină), funcționalitatea în backend/ (../backend/).
+       Rolul ultimului cont intrat e ținut minte de login-gate.js; fără cont pagina se vede, iar contul se cere doar când e nevoie. */
+    (() => {
+      const phone = matchMedia("(max-width: 820px)");
+      const role = () => { try { return localStorage.getItem("vibesync-role") || ""; } catch { return ""; } };
+      const toPhone = () => { if (phone.matches && role()!=="organizer") location.replace("mobile.html"+location.search+location.hash); };
+      toPhone();
+      phone.addEventListener("change", toPhone);
+      /* Tema după festival: verde la Beach, Please! (comun/tema-verde.css), mov la NIBIRU. Pusă aici, înainte de stiluri,
+         ca pagina să nu clipească în culoarea greșită. */
+      try { if ((localStorage.getItem("vibesync-festival") || "beach_please") !== "nibiru") document.documentElement.classList.add("theme-bp"); } catch { document.documentElement.classList.add("theme-bp"); }
+    })();
+  </script>
+  <!-- Limba (RO / EN): se încarcă prima, ca textul să apară direct tradus. -->
+  <script src="../backend/limba/limba.js"></script>
+  <script src="../backend/limba/en.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VibeSync">
+  <!-- DESIGN (frontend/): un folder pe funcție. Ordinea contează: e ordinea în care se aplică regulile CSS
+       (baza → harta → tema → acasă → … → efecte → pagini → actualizări → login). -->
+  <link rel="stylesheet" href="comun/baza.css">
+  <link rel="stylesheet" href="harta/harta.css">
+  <link rel="stylesheet" href="comun/tema.css">
+  <link rel="stylesheet" href="acasa/intrare.css">
+  <link rel="stylesheet" href="acasa/capitole.css">
+  <link rel="stylesheet" href="acasa/hero.css">
+  <link rel="stylesheet" href="harta/macheta.css">
+  <link rel="stylesheet" href="program/program.css">
+  <link rel="stylesheet" href="bilete/bilet.css">
+  <link rel="stylesheet" href="amintiri/amintiri.css">
+  <link rel="stylesheet" href="comun/animatii.css">
+  <link rel="stylesheet" href="comun/efecte.css">
+  <link rel="stylesheet" href="program/program-efecte.css">
+  <link rel="stylesheet" href="acasa/acasa-efecte.css">
+  <link rel="stylesheet" href="aglomeratie/puls-efecte.css">
+  <link rel="stylesheet" href="surpriza/surpriza-efecte.css">
+  <link rel="stylesheet" href="organizator/organizator-efecte.css">
+  <link rel="stylesheet" href="sos/sos-efecte.css">
+  <link rel="stylesheet" href="amintiri/amintiri-efecte.css">
+  <link rel="stylesheet" href="amintiri/dual-photo.css">
+  <link rel="stylesheet" href="amintiri/momente.css">
+  <link rel="stylesheet" href="amintiri/recap.css">
+  <link rel="stylesheet" href="wrapped/wrapped.css">
+  <link rel="stylesheet" href="cozi/cozi.css">
+  <link rel="stylesheet" href="meteo/meteo.css">
+  <link rel="stylesheet" href="organizator/organizator.css">
+  <link rel="stylesheet" href="comun/pagini.css">
+  <link rel="stylesheet" href="artisti/artisti.css">
+  <link rel="stylesheet" href="ghid/ghid.css">
+  <link rel="stylesheet" href="bilete/magazin.css">
+  <link rel="stylesheet" href="bilete/plata.css">
+  <link rel="stylesheet" href="cont/cont.css">
+  <link rel="stylesheet" href="organizator/organizator-simplu.css">
+  <link rel="stylesheet" href="impact/impact.css">
+  <link rel="stylesheet" href="comun/actualizari.css">
+  <link rel="stylesheet" href="program/program-actualizari.css">
+  <link rel="stylesheet" href="aglomeratie/puls-actualizari.css">
+  <link rel="stylesheet" href="surpriza/surpriza-actualizari.css">
+  <link rel="stylesheet" href="acasa/acasa-actualizari.css">
+  <link rel="stylesheet" href="cont/cont-actualizari.css">
+  <link rel="stylesheet" href="organizator/organizator-actualizari.css">
+  <link rel="stylesheet" href="harta/harta-actualizari.css">
+  <link rel="stylesheet" href="cont/login.css">
+  <link rel="stylesheet" href="limba/limba.css">
+  <link rel="stylesheet" href="comun/textura.css">
+  <link rel="stylesheet" href="comun/tema-verde.css">
+  <!-- FUNCȚIONALITATE (backend/): configurarea, contul și backend-ul Firebase se încarcă primele. -->
+  <script src="../backend/comun/vibesync-settings.js"></script>
+  <script src="../backend/comun/firebase-config.js"></script>
+  <script src="../backend/cont/auth-local-seed.js"></script>
+  <script src="../backend/cont/auth.js"></script>
+  <script src="../backend/comun/api.js"></script>
+  <script src="../backend/bilete/stripe-plata.js"></script>
+  <script src="../backend/comun/push.js"></script>
+  <script src="../backend/sos/sos-api.js"></script>
+  <script src="../backend/amintiri/momente.js"></script>
+  <script src="../backend/amintiri/perioade.js"></script>
+  <script src="../backend/amintiri/amintiri-api.js"></script>
+  <script src="../backend/surpriza/surpriza-api.js"></script>
+  <script src="../backend/aglomeratie/ocupare-api.js"></script>
+  <script src="../backend/cozi/cozi.js"></script>
+  <script src="../backend/cozi/cozi-api.js"></script>
+  <script src="../backend/meteo/meteo.js"></script>
+  <script src="../backend/meteo/meteo-api.js"></script>
+  <script src="comun/icons.js"></script>
+  <script>if (window.VIBESYNC_SETTINGS?.organizerSimple) document.documentElement.classList.add("org-simple");</script>
+  <script src="../backend/cont/login-gate.js" defer></script>
+  <!-- Datele festivalului și harta 3D -->
+  <script src="../backend/harta/vendor/three-r170.js" defer></script>
+  <script src="../backend/comun/festival.js" defer></script>
+  <script src="../backend/harta/map.js" defer></script>
+  <!-- Paginile, pe funcții -->
+  <script src="../backend/comun/pagini.js" defer></script>
+  <script src="../backend/program/program.js" defer></script>
+  <script src="../backend/bilete/bilet.js" defer></script>
+  <script src="../backend/amintiri/amintiri.js" defer></script>
+  <script src="../backend/organizator/organizer-pages.js" defer></script>
+  <script src="../backend/artisti/saptamana.js" defer></script>
+  <script src="../backend/artisti/artisti.js" defer></script>
+  <script src="../backend/ghid/ghid.js" defer></script>
+  <script src="../backend/bilete/oferte.js" defer></script>
+  <script src="../backend/bilete/magazin.js" defer></script>
+  <script src="../backend/bilete/plata.js" defer></script>
+  <script src="../backend/cont/cont.js" defer></script>
+  <script src="../backend/cont/delegare.js" defer></script>
+  <script src="../backend/organizator/organizer-dashboard.js" defer></script>
+  <script src="../backend/meteo/meteo-organizator.js" defer></script>
+  <script src="../backend/impact/impact-calcul.js" defer></script>
+  <script src="../backend/impact/impact.js" defer></script>
+  <script src="../backend/amintiri/memories-feed.js" defer></script>
+  <script src="../backend/amintiri/dual-photo.js" defer></script>
+  <script src="../backend/amintiri/recap.js" defer></script>
+  <script src="../backend/amintiri/recap-poveste.js" defer></script>
+  <script src="../backend/wrapped/wrapped.js" defer></script>
+  <script src="../backend/wrapped/wrapped-film.js" defer></script>
+  <script src="../backend/amintiri/qr.js" defer></script>
+  <!-- Aplicația web: starea și interfața întâi, funcțiile, apoi pornirea (ultima) -->
+  <script src="../backend/comun/stare.js" defer></script>
+  <script src="../backend/comun/interfata.js" defer></script>
+  <script src="../backend/harta/harta.js" defer></script>
+  <script src="../backend/acasa/acasa.js" defer></script>
+  <script src="../backend/aglomeratie/puls.js" defer></script>
+  <script src="../backend/program/schimbari.js" defer></script>
+  <script src="../backend/bilete/cumparare.js" defer></script>
+  <script src="../backend/surpriza/surpriza.js" defer></script>
+  <script src="../backend/sos/sos.js" defer></script>
+  <script src="../backend/organizator/variante.js" defer></script>
+  <script src="../backend/amintiri/amintiri-arhiva.js" defer></script>
+  <script src="../backend/amintiri/momente-site.js" defer></script>
+  <script src="../backend/cont/autentificare.js" defer></script>
+  <script src="../backend/comun/sincronizare.js" defer></script>
+  <script src="../backend/comun/pornire.js" defer></script>
+  <!-- Efectele vizuale și macheta (după aplicație) -->
+  <script src="comun/backdrop.js" defer></script>
+  <script src="acasa/entry-light.js" defer></script>
+  <script src="acasa/hero-motion.js" defer></script>
+  <script src="../backend/harta/journey.js" defer></script>
+  <script src="comun/reveal.js" defer></script>
+  <script src="../backend/harta/spots.js" defer></script>
+  <script src="comun/vibe-plus.js" defer></script>
+</head>
+<body>
+  <canvas id="vibe-backdrop" class="vibe-backdrop" aria-hidden="true"></canvas>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" type="button" data-nav="home" aria-label="VibeSync, acasă">
+        <img class="brand-mark" src="assets/mark.svg" alt="" width="33" height="33">
+        <span>Vibe<span>Sync</span></span>
+      </button>
+      <div class="festival-picker">
+        <button type="button" class="festival-current" aria-expanded="false" aria-controls="festival-menu"><small>Festival</small><span class="festival-current-name">Beach, Please!</span><i aria-hidden="true">▾</i></button>
+        <div id="festival-menu" class="festival-menu" role="dialog" aria-label="Alege festivalul" hidden>
+          <p class="festival-menu-title">Alege festivalul</p>
+          <div class="festival-list"></div>
+        </div>
+      </div>
+      <nav id="navigation" class="main-nav" aria-label="Navigare festival"></nav>
+      <div class="header-tools">
+        <div id="lang-control" class="lang-control"></div>
+        <div id="account-control" class="account-control"></div>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <section id="journey" class="journey" aria-label="Macheta festivalului: derulează ca să o construiești" hidden>
+      <div class="journey-stage">
+        <canvas class="journey-canvas" aria-hidden="true"></canvas>
+        <div class="journey-spots"></div>
+        <div class="journey-tools">
+          <div class="journey-search">
+            <input type="search" placeholder="Caută: KFC, Miniso, o scenă…" autocomplete="off" aria-label="Caută pe machetă">
+            <div class="journey-results" hidden></div>
+          </div>
+        </div>
+        <article class="journey-card" aria-live="polite"></article>
+        <nav class="journey-rail" aria-label="Zonele festivalului"></nav>
+        <button type="button" class="journey-skip" data-journey="skip">Sari peste tur ↓</button>
+        <p class="journey-loading" hidden></p>
+        <div class="journey-bar" aria-hidden="true"></div>
+        <section id="festival-entry" class="festival-entry" aria-labelledby="festival-entry-title" hidden>
+          <div class="entry-media" aria-hidden="true">
+            <canvas id="entry-light" data-ambient-light></canvas>
+          </div>
+          <div class="entry-inner">
+            <div class="entry-main">
+              <div class="entry-copy">
+                <p class="entry-kicker"><span></span> Beach, Please! <span class="entry-divider">/</span> NIBIRU, Costinești</p>
+                <h1 id="festival-entry-title" tabindex="-1">Festivalul tău,<br><em>sincronizat.</em></h1>
+                <p>Vezi unde cântă artiștii tăi, cât faci până acolo și ce acces îți dă biletul. Totul pe o singură hartă.</p>
+                <div class="entry-actions">
+                  <button type="button" class="entry-button" data-nav="map">Deschide harta 3D <span aria-hidden="true">↗</span></button>
+                  <button type="button" class="entry-link" data-nav="program">Vezi programul <span aria-hidden="true">→</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="entry-footer">
+              <button type="button" class="entry-scroll" data-action="scroll-to-section" data-value="festival-story-title"><span aria-hidden="true">↓</span> Descoperă festivalul</button>
+              <p id="entry-details" class="entry-details"></p>
+              <button id="entry-motion" type="button" class="entry-motion" aria-pressed="true" aria-label="Animație de fundal" hidden><span aria-hidden="true"></span> Animație</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="intro" class="intro" aria-labelledby="page-title"></section>
+    <div id="cinema" class="cinema">
+      <div class="cinema-stage">
+        <div id="workspace" class="workspace">
+          <section class="map-card" aria-labelledby="map-title">
+            <div class="map-top">
+              <h2 id="map-title" class="sr-only">Harta festivalului</h2>
+              <div class="map-top-controls">
+                <div id="mobile-sos" class="mobile-sos"></div>
+                <div class="segment map-mode" aria-label="Modul hărții">
+                  <button type="button" data-mode="3d" aria-pressed="true">3D</button>
+                  <button type="button" data-mode="2d" aria-pressed="false">2D</button>
+                </div>
+              </div>
+            </div>
+            <div id="map-viewport" class="map-viewport">
+              <canvas id="festival-map" aria-label="Modelul tridimensional al festivalului"></canvas>
+              <div id="map-markers" class="map-markers" aria-label="Locuri pe hartă"></div>
+              <div id="tour-scroll" class="tour-scroll" tabindex="0" role="region" aria-label="Tur ghidat. Derulează sau folosește butoanele de navigare." hidden>
+                <div class="tour-track"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div id="tour-stop" class="tour-stop" aria-live="polite" hidden></div>
+              <div id="view-caption" class="view-caption" hidden></div>
+              <div class="map-tools" id="map-tools" aria-label="Controalele camerei"></div>
+              <div id="map-alert" class="map-alert" hidden></div>
+            </div>
+            <div id="map-tour" class="map-tour"></div>
+            <div id="map-instruction" class="map-instruction"></div>
+            <div class="map-bottom" id="map-legend"></div>
+          </section>
+          <aside id="detail-panel" class="detail-panel" aria-label="Detalii festival"></aside>
+          <aside id="live-panel" class="live-panel" aria-label="Acum pe scene" hidden></aside>
+        </div>
+        <div id="cinema-cards" class="cinema-cards" aria-live="polite"></div>
+        <div class="cinema-bar" aria-hidden="true"></div>
+      </div>
+    </div>
+    <section id="festival-story" class="festival-story" aria-labelledby="festival-story-title" hidden>
+      <canvas class="chapter-light story-light" data-ambient-light aria-hidden="true"></canvas>
+      <div id="story-content"></div>
+    </section>
+    <section id="festival-interlude" class="festival-interlude" aria-labelledby="festival-interlude-title" hidden>
+      <h2 id="festival-interlude-title"><span class="rv-line">Șase scene.</span><br><em>Un singur loc de explorat.</em></h2>
+      <button type="button" class="interlude-button" data-nav="map">Intră pe hartă <span aria-hidden="true">↗</span></button>
+    </section>
+    <section id="festival-links" class="festival-links" aria-label="Traseul și programul tău" hidden></section>
+    <section id="festival-pulse" class="festival-pulse" aria-labelledby="festival-pulse-title" hidden>
+      <canvas class="chapter-light pulse-light" data-ambient-light aria-hidden="true"></canvas>
+      <div id="pulse-content"></div>
+    </section>
+    <section id="festival-numbers" class="festival-numbers" aria-labelledby="festival-numbers-title" hidden>
+      <canvas class="chapter-light numbers-light" data-ambient-light aria-hidden="true"></canvas>
+      <div id="numbers-content"></div>
+    </section>
+    <div id="secondary-content"></div>
+    <div id="standalone-content" hidden></div>
+    <footer id="festival-footer" class="festival-footer" hidden></footer>
+  </main>
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>Activează JavaScript pentru a explora harta și ecranele demonstrative.</noscript>
+</body>
+</html>

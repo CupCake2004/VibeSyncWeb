@@ -1,0 +1,4 @@
+/* Runda 2: uneltele scoase de pe machetă rămân ascunse. (din vibe-2.css) */
+
+/* ============================== Macheta: fără uneltele scoase ============================== */
+.journey-say, .journey-actions, .journey-panel, .journey-overlay { display: none !important; }

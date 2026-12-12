@@ -1,0 +1,199 @@
+/* Amintiri pe calculator, doar de privit: Pozele festivalului (backend/amintiri/memories-feed.js) și Momentul VibeSync
+   (backend/amintiri/momente-site.js: rândul cu momentul, codul QR, poza mare). Pozele se fac doar pe telefon.
+   Culorile de accent vin din temă (--vp-lime, --vp-ink: mov la NIBIRU, verde la Beach, Please!); restul e alb cu
+   transparență, ca să arate la fel pe ambele teme. Poza dublă: dual-photo.css. */
+
+.ph { display: grid; gap: 22px; }
+.ph > .mm-tabs { margin-bottom: -4px; justify-self: start; }
+
+/* ---------- sus: titlul, momentul, codul QR (sau postarea oficială, pentru organizator) ---------- */
+.ph-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: stretch; }
+.ph-intro {
+  display: grid; align-content: center; gap: 10px; min-width: 0; padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid #ffffff14; border-radius: 22px; background: linear-gradient(150deg, #ffffff0d, #ffffff04);
+}
+.ph-intro .pg-kicker { margin: 0; }
+.ph-intro h2 { margin: 0; color: #fff; font-size: clamp(30px, 3.4vw, 48px); font-weight: 640; letter-spacing: -.035em; line-height: 1.02; }
+.ph-intro h2 em { color: var(--vp-lime); font: italic 400 1.04em/1 Georgia, serif; }
+.ph-intro > p:not(.pg-kicker):not(.mo-strip) { margin: 0; color: rgba(255, 255, 255, .66); font-size: 14px; }
+
+.mo-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 0; padding: 10px 14px;
+  border: 1px solid #ffffff14; border-radius: 14px; background: #ffffff08; color: rgba(255, 255, 255, .72); font-size: 13.5px; line-height: 1.4;
+}
+.mo-strip svg { flex: none; color: var(--vp-lime); }
+.mo-strip b { color: #fff; }
+.mo-strip.is-live { border-color: #ff453a66; background: #ff453a14; }
+.mo-strip .mo-count { color: var(--vp-lime); font-weight: 750; font-variant-numeric: tabular-nums; }
+.mo-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #ff453a; animation: mo-ping 1.4s ease-out infinite; }
+@keyframes mo-ping { 0% { box-shadow: 0 0 0 0 #ff453a99; } 80%, 100% { box-shadow: 0 0 0 9px #ff453a00; } }
+
+.mo-phone, .ph-official {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; margin: 0; padding: 16px;
+  border: 1px solid #ffffff14; border-radius: 22px; background: #ffffff06;
+}
+.mo-phone .qr { display: block; width: 100%; border-radius: 10px; }
+.mo-phone figcaption { display: grid; gap: 4px; }
+.mo-phone b { color: #fff; font-size: 14.5px; }
+.mo-phone span { color: rgba(255, 255, 255, .66); font-size: 12.5px; line-height: 1.45; }
+.mo-phone small { color: rgba(255, 255, 255, .45); font-size: 11px; line-height: 1.35; }
+
+.ph-official { align-items: start; }
+.ph-official-pick {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 6px; aspect-ratio: 3 / 4; overflow: hidden;
+  border: 1px dashed #ffffff30; border-radius: 14px; color: rgba(255, 255, 255, .66); font-size: 12.5px; cursor: pointer;
+}
+.ph-official-pick:hover, .ph-official-pick:focus-within { border-color: var(--vp-lime); }
+.ph-official-pick.has-image { border-style: solid; }
+.ph-official-pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph-file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ph-official-side { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.ph-official-side .pg-kicker { margin: 0; }
+.ph-official input:not(.ph-file), .ph-official select {
+  width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #ffffff1f; border-radius: 10px; background: #0000004d; color: #fff; font: inherit; font-size: 14px;
+}
+.ph-official input:not(.ph-file):focus-visible, .ph-official select:focus-visible { border-color: var(--vp-lime); outline: none; }
+.ph-official-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.ph-official .primary-button { min-height: 40px; }
+.ph-official .fd-error { margin: 0; }
+
+/* ---------- zilele: la Beach, Please! exact 5 căsuțe, 7–11 iulie ---------- */
+.ph-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.ph-days.is-fixed { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ph-day {
+  position: relative; display: grid; justify-items: start; align-content: end; min-height: 120px; padding: 12px 14px; overflow: hidden;
+  border: 1px solid #ffffff14; border-radius: 18px; background: #ffffff07; color: #fff; font: inherit; text-align: left; cursor: pointer;
+  transition: translate .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.ph-day img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; transition: opacity .25s ease, scale .4s ease; }
+.ph-day > :not(img) { position: relative; }
+.ph-day small { color: rgba(255, 255, 255, .62); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ph-day b { font-size: 34px; font-weight: 720; letter-spacing: -.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ph-day span { color: rgba(255, 255, 255, .78); font-size: 13px; }
+.ph-day i { margin-top: 8px; color: rgba(255, 255, 255, .62); font-size: 12px; font-style: normal; font-weight: 600; }
+.ph-day:hover:not(:disabled) { translate: 0 -2px; border-color: #ffffff38; }
+.ph-day:hover:not(:disabled) img { opacity: .58; scale: 1.04; }
+.ph-day:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ph-day.is-on { border-color: var(--vp-lime); box-shadow: 0 0 0 1px var(--vp-lime), 0 14px 34px -22px rgba(0,0,0,0.35); }
+.ph-day.is-on i { color: var(--vp-lime); }
+.ph-day:disabled { opacity: .4; cursor: default; }
+.ph-stages { margin-top: -6px; }
+
+/* ---------- pozele zilei, oră cu oră ---------- */
+.ph-body { display: grid; gap: 28px; min-height: 220px; }
+.ph-hour { display: grid; gap: 14px; }
+.ph-hour h3 {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; padding-bottom: 10px; border-bottom: 1px solid #ffffff12;
+  color: #fff; font-size: 20px; font-weight: 640; letter-spacing: -.02em;
+}
+.ph-hour h3 time { color: var(--vp-lime); font-size: 14px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.ph-hour h3 em { font: italic 400 1.05em Georgia, serif; }
+.ph-hour h3 small { margin-left: auto; color: rgba(255, 255, 255, .55); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 22px 16px; }
+.ph-card { display: grid; align-content: start; gap: 10px; min-width: 0; animation: ph-rise .35s ease both; }
+@keyframes ph-rise { from { opacity: 0; translate: 0 8px; } }
+.ph-card-photo { cursor: zoom-in; }
+.ph-card.is-gated .ph-card-photo { cursor: default; }
+.ph-card-photo .dp { transition: translate .25s ease, box-shadow .25s ease; }
+.ph-card:not(.is-gated) .ph-card-photo:hover .dp { translate: 0 -3px; box-shadow: 0 16px 40px -18px #000; }
+.ph-card-foot { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ph-who { display: grid; flex: 1; min-width: 0; }
+.ph-who b { overflow: hidden; color: #fff; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.ph-who small { overflow: hidden; color: rgba(255, 255, 255, .55); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ph-open {
+  display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 6px 10px; border: 1px solid #ffffff1f; border-radius: 99px;
+  background: none; color: rgba(255, 255, 255, .78); font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.ph-open span + svg { margin-left: 6px; }
+.ph-open:hover:not(:disabled), .ph-open:focus-visible { border-color: var(--vp-lime); color: #fff; outline: none; }
+.ph-open:disabled { opacity: .4; cursor: default; }
+.ph-caption { margin: -2px 0 0; color: rgba(255, 255, 255, .86); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* ---------- stările: se încarcă, fără legătură, gol, poarta momentului ---------- */
+.ph-gate-note {
+  display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 16px; border: 1px solid #ffffff1f; border-radius: 14px;
+  background: #ffffff08; color: rgba(255, 255, 255, .72); font-size: 13.5px; line-height: 1.45;
+}
+.ph-gate-note svg { flex: none; color: var(--vp-lime); }
+.ph-gate-note b { color: #fff; }
+.ph-state {
+  display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 220px; margin: 0; padding: 32px 16px;
+  border: 1px dashed #ffffff22; border-radius: 20px; color: rgba(255, 255, 255, .62); font-size: 14px; text-align: center;
+}
+.ph-state svg { color: var(--vp-lime); }
+.ph-state b { max-width: 46ch; color: #fff; font-size: 16px; }
+.ph-state.is-error svg { color: #ff9ba7; }
+.ph-state button { margin-top: 6px; }
+.ph-spin { width: 22px; height: 22px; border: 2px solid #ffffff2a; border-top-color: var(--vp-lime); border-radius: 50%; animation: ph-spin .8s linear infinite; }
+@keyframes ph-spin { to { rotate: 360deg; } }
+
+/* ---------- poza mare: reacțiile și comentariile, doar de citit ---------- */
+.dialog:has(.mo-lb) { width: min(calc(100% - 24px), 980px); }
+.mo-lb { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 14px; }
+.mo-lb-photo .dp { --dp-radius: 16px; }
+.mo-lb-side { display: grid; align-content: start; gap: 16px; max-height: min(70vh, 640px); overflow: auto; padding-right: 4px; }
+.mo-lb-meta { margin: 0; color: var(--vp-lime); font-size: 13px; font-weight: 700; }
+.mo-lb-caption { margin: 0; color: #fff; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.mo-lb-block { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid #ffffff12; }
+.mo-lb-block h3 { margin: 0; font-size: 14px; font-weight: 720; }
+.mo-lb-block h3 small { margin-left: 4px; color: rgba(255, 255, 255, .55); font-weight: 500; }
+.mo-hint { margin: 0; color: rgba(255, 255, 255, .58); font-size: 13px; }
+.mo-hint-phone { display: flex; align-items: center; gap: 7px; padding-top: 12px; border-top: 1px solid #ffffff12; }
+.mo-hint-phone svg { color: var(--vp-lime); }
+.mo-faces { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mo-faces li { display: flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; border-radius: 99px; background: #ffffff0b; font-size: 12.5px; }
+.mo-faces i { font-style: normal; }
+.mo-comments { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mo-comments li { display: flex; align-items: start; gap: 10px; }
+.mo-comments p { margin: 0; color: rgba(255, 255, 255, .86); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.mo-comments small { color: rgba(255, 255, 255, .5); font-size: 11.5px; }
+.mo-delete { justify-self: start; color: #ff9ba7; }
+
+@media (max-width: 1000px) {
+  .ph-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .mo-lb { grid-template-columns: minmax(0, 1fr); }
+  .mo-lb-side { max-height: none; }
+}
+@media (max-width: 720px) {
+  .ph-days.is-fixed { grid-template-columns: repeat(5, minmax(72px, 1fr)); overflow-x: auto; padding-bottom: 4px; }
+  .ph-day { min-height: 100px; padding: 10px; }
+  .ph-day b { font-size: 26px; }
+  .mo-phone, .ph-official { grid-template-columns: 92px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph-card, .mo-dot, .ph-spin { animation: none; }
+  .ph-day, .ph-day img, .ph-card-photo .dp { transition: none; }
+}
+
+/* ============================== Pozele festivalului pe site (galerie) ============================== */
+/* Sus titlul, cifrele și codul pentru telefon; dedesubt, în stânga zilele și scenele (cu câte poze are fiecare în ziua
+   aleasă), fixe la derulare; în dreapta pozele, oră cu oră. */
+.ph-web .ph-top { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.ph-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.ph-stats span { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border: 1px solid #ffffff17; border-radius: 99px; background: #ffffff08; color: #cfc6da; font-size: 13px; font-weight: 650; }
+.ph-stats b { color: #fff; font-size: 16px; font-weight: 800; }
+.ph-stats .is-range { align-items: center; }
+.ph-stats .is-range svg { color: var(--vp-lime, #b788ec); }
+.ph-web .mo-phone { grid-template-columns: 92px minmax(0, 210px); align-items: center; }
+.ph-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ph-side { position: sticky; top: 96px; display: grid; gap: 8px; padding: 14px; border: 1px solid #ffffff12; border-radius: 20px; background: linear-gradient(160deg, #18131e, #0e0c11); }
+.ph-side-title { margin: 6px 4px 2px; color: #a99cba; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.ph-side-title:first-child { margin-top: 0; }
+.ph-web .ph-days, .ph-web .ph-days.is-fixed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ph-web .ph-day { display: grid; grid-template-columns: auto auto 1fr auto; align-items: baseline; gap: 0 8px; min-height: 0; padding: 10px 12px; border-radius: 12px; text-align: left; }
+.ph-web .ph-day img { opacity: .28; }
+.ph-web .ph-day small { font-size: 11px; }
+.ph-web .ph-day b { font-size: 20px; }
+.ph-web .ph-day span { font-size: 13px; }
+.ph-web .ph-day i { margin: 0; justify-self: end; font-size: 11.5px; }
+.ph-stages { display: grid; gap: 3px; }
+.ph-stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 11px; background: none; color: #d6d0dd; font-size: 13.5px; font-weight: 650; text-align: left; cursor: pointer; transition: background .2s, color .2s; }
+.ph-stage i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px color-mix(in srgb, var(--c) 70%, transparent); }
+.ph-stage small { min-width: 24px; padding: 1px 7px; border-radius: 99px; background: #ffffff0d; color: #a99cba; font-size: 11.5px; font-weight: 700; text-align: center; }
+.ph-stage:hover { background: #ffffff08; color: #fff; }
+.ph-stage[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 16%, #ffffff06); color: #fff; }
+.ph-stage[aria-pressed="true"] small { background: var(--c); color: #120f16; }
+.ph-web .ph-body { min-height: 360px; }
+@media (max-width: 1000px) { .ph-layout { grid-template-columns: minmax(0, 1fr); } .ph-side { position: static; } .ph-web .ph-top { grid-template-columns: minmax(0, 1fr); } }

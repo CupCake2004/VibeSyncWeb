@@ -1,0 +1,79 @@
+/* Pagina Biletul meu. (din pages.css) */
+
+/* ---------- Ticket ---------- */
+.tk { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: clamp(26px, 4vw, 56px) clamp(22px, 3vw, 44px); }
+.tk-hero { display: grid; justify-items: center; gap: 12px; padding: clamp(18px, 3vw, 34px) 0; }
+.tk-card-wrap { width: min(100%, 470px); perspective: 1300px; }
+.tk-card {
+  --rx: 0deg; --ry: 0deg; --shine: 50%;
+  position: relative; display: block; width: 100%; aspect-ratio: 1.58; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.tk-card.is-flipped { transform: rotateX(var(--rx)) rotateY(calc(180deg + var(--ry))); transition-duration: .8s; }
+.tk-face {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; padding: clamp(16px, 2.4vw, 24px);
+  overflow: hidden; border-radius: 22px; backface-visibility: hidden; text-align: left;
+  background: linear-gradient(150deg, #241932, #0f0b14 70%);
+  border: 1px solid #bd92ee55; box-shadow: 0 30px 70px #000c, inset 0 1px #ffffff1f;
+}
+.tk-card.is-gold .tk-face { background: linear-gradient(150deg, #3a2e12, #120f08 70%); border-color: #ffd18188; }
+.tk-back { transform: rotateY(180deg); grid-template-rows: auto 1fr auto; }
+.tk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tk-brand { color: #f2ecf9; font-size: 15px; font-weight: 800; letter-spacing: .02em; }
+.tk-tag { padding: 4px 8px; border-radius: 6px; background: #bd92ee; color: #170f21; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; }
+.tk-card.is-gold .tk-tag { background: #ffd181; color: #2a1d05; }
+.tk-zone { color: #f4effa; font-size: clamp(26px, 3.4vw, 40px); font-weight: 750; line-height: 1; letter-spacing: -.04em; }
+.tk-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-content: start; color: #e3dcec; font-size: 13px; font-weight: 650; }
+.tk-meta small, .tk-number small { display: block; color: #958ba0; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tk-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.tk-qr { width: clamp(64px, 9vw, 86px); padding: 6px; border-radius: 10px; background: #f2ecf9; color: #0f0b14; }
+.tk-qr svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+.tk-number { color: #e3dcec; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.tk-holo {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+  background: linear-gradient(115deg, transparent calc(var(--shine) - 22%), #ff3ea533 calc(var(--shine) - 10%), #67e5dc44 var(--shine), #bd92ee33 calc(var(--shine) + 10%), transparent calc(var(--shine) + 22%));
+}
+.tk-rules { display: grid; align-content: center; gap: 9px; color: #e3dcec; font-size: 13.5px; }
+.tk-rules span { display: flex; align-items: center; gap: 8px; }
+.tk-rules svg { color: #bd92ee; flex: none; }
+.tk-barcode { height: 38px; border-radius: 4px; background: repeating-linear-gradient(90deg, #e3dcec 0 2px, transparent 2px 5px, #e3dcec 5px 9px, transparent 9px 11px, #e3dcec 11px 12px, transparent 12px 15px); opacity: .7; }
+.tk-hint { display: flex; align-items: center; gap: 6px; margin: 0; color: #958ba0; font-size: 12.5px; }
+
+.tk-steps { position: relative; display: grid; gap: 14px; margin: 0; padding: 0 0 0 22px; list-style: none; }
+.tk-steps::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 5px; width: 2px; background: linear-gradient(#bd92ee, #bd92ee22); }
+.tk-steps li { position: relative; display: grid; grid-template-columns: 54px 1fr; gap: 12px; }
+.tk-steps li::before { content: ""; position: absolute; left: -22px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #110e14; border: 2px solid #bd92ee; }
+.tk-steps li.is-key::before { background: #bd92ee; }
+.tk-steps time { color: #bd92ee; font-weight: 750; font-variant-numeric: tabular-nums; }
+.tk-steps strong { display: block; color: #f0eaf7; font-size: 15px; }
+.tk-steps small { color: #afa6ba; font-size: 12.5px; }
+
+.tk-gate { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); overflow: hidden; border: 1px solid #c3addc26; border-radius: 20px; background: #110e14; }
+.tk-gate img { width: 100%; height: 100%; min-height: 240px; object-fit: cover; display: block; }
+.tk-gate-text { display: grid; align-content: center; gap: 10px; padding: clamp(18px, 3vw, 34px); }
+.tk-gate-text h3 { margin: 0; color: #f2ecf9; font-size: clamp(26px, 2.6vw, 38px); letter-spacing: -.04em; }
+.tk-gate-text p { margin: 0; color: #afa6ba; font-size: 14px; line-height: 1.5; }
+.tk-gate-text .secondary-button { justify-self: start; }
+
+.tk-compare { grid-column: 1 / -1; }
+.tk-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tk-tier { position: relative; display: grid; gap: 12px; align-content: start; padding: 22px; border: 1px solid #c3addc26; border-radius: 18px; background: #141019; }
+.tk-tier.is-gold { background: radial-gradient(120% 90% at 100% 0%, #ffd1811c, transparent 60%), #13120c; border-color: #ffd18144; }
+.tk-tier.is-mine { border-color: #bd92ee; box-shadow: 0 0 0 1px #bd92ee55, 0 20px 50px #0009; }
+.tk-tier h3 { margin: 0; color: #f0eaf7; font-size: 22px; letter-spacing: -.03em; }
+.tk-price { margin: 0; color: #bd92ee; font-size: 30px; font-weight: 800; letter-spacing: -.04em; }
+.tk-tier.is-gold .tk-price { color: #ffd181; }
+.tk-tier ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: #ded6e8; font-size: 13.5px; }
+.tk-tier li { display: flex; align-items: center; gap: 8px; }
+.tk-tier li svg { color: #bd92ee; flex: none; }
+.tk-mine { position: absolute; top: 16px; right: 16px; padding: 4px 9px; border-radius: 100vw; background: #bd92ee; color: #170f21; font-size: 11px; font-weight: 800; }
+.tk-tier .primary-button, .tk-tier .secondary-button { justify-self: start; }
+
+@media (max-width: 1000px) {
+  .tk { grid-template-columns: minmax(0, 1fr); }
+  .tk-gate { grid-template-columns: minmax(0, 1fr); }
+  .tk-gate img { min-height: 180px; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 600px) {
+  .tk-tiers { grid-template-columns: minmax(0, 1fr); }
+}

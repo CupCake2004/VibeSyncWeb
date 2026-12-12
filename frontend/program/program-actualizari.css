@@ -1,0 +1,103 @@
+/* Runda 2: Ce urmează (scena lângă punct, genul ca etichetă), „Vezi opțiunile”, surpriza și modificările în Program. (din vibe-2.css) */
+
+/* ============================== Ce urmează: scena lângă punct, genul ca etichetă ============================== */
+.up-card { grid-template-columns: 92px minmax(0,1fr) auto auto auto; }
+.up-main .up-stage { color: #d6cde0; font-weight: 600; }
+.genre-tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid #ffffff1c; border-radius: 99px;
+  background: #ffffff0a; color: #ddd3e8; font-size: 11.5px; font-weight: 650; white-space: nowrap;
+}
+.up-card.is-surprise .genre-tag { border-color: #e7b6ff66; background: #b788ec26; color: #f1dcff; }
+@media (max-width: 1000px) {
+  .up-card { grid-template-columns: 78px minmax(0,1fr) auto; }
+  .up-card .genre-tag { display: none; }
+}
+
+/* ============================== Vezi opțiunile ============================== */
+.dialog.is-wide { width: min(calc(100% - 24px), 780px); padding: 24px; }
+.opt { display: grid; gap: 16px; margin-top: 4px; }
+.opt-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 22px; align-items: center;
+  padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--tone) 35%, #ffffff14); border-radius: 16px;
+  background: radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--tone) 18%, transparent), transparent 60%), #120f17;
+}
+.opt-artist { color: #fff; font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
+.opt-summary { margin-top: 6px !important; color: #cfc6da; font-size: 14px; line-height: 1.5; }
+.opt-flow { display: flex; align-items: center; gap: 10px; }
+.opt-slot { display: grid; gap: 2px; min-width: 112px; padding: 10px 14px; border: 1px solid #ffffff16; border-radius: 12px; background: #ffffff06; }
+.opt-slot small { color: #9f96ac; font-size: 10.5px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.opt-slot strong { color: #ece5f4; font-size: 22px; font-weight: 680; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.opt-slot span { color: #b7aec3; font-size: 12px; }
+.opt-slot:first-child strong { color: #a9a0b5; text-decoration: line-through; text-decoration-color: #ffffff55; }
+.opt-slot.is-new { border-color: #b788ec77; background: #b788ec1a; }
+.opt-slot.is-new strong { color: #e8d4ff; }
+.opt-slot.is-void { border-color: #ff6b7d66; background: #ff6b7d14; }
+.opt-slot.is-void strong { color: #ffb0ba; }
+.opt-arrow { color: #8e84a0; }
+.opt-label { color: #9f96ac; font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.opt-card { display: grid; align-content: start; gap: 10px; padding: 16px 18px; border: 1px solid #ffffff16; border-radius: 16px; background: #16121c; }
+.opt-card.is-recommended { border-color: #b788ec88; background: linear-gradient(160deg, #2a1d3a, #17121d 70%); box-shadow: 0 0 0 1px #b788ec22 inset, 0 18px 40px #00000040; }
+.opt-card header { display: grid; gap: 8px; }
+.opt-card h3 { color: #f5effb; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.opt-card p { color: #c2b9cd; font-size: 13.5px; line-height: 1.5; }
+.opt-card .primary-button, .opt-card .secondary-button { justify-self: start; margin-top: 4px; }
+.opt-badge { display: inline-flex; align-items: center; gap: 5px; justify-self: start; padding: 4px 9px; border-radius: 99px; background: #b788ec; color: #170b25; font-size: 11px; font-weight: 800; letter-spacing: .03em; }
+.opt-steps { display: grid; gap: 0; margin: 2px 0 0; padding: 0; list-style: none; border-left: 2px solid #b788ec55; }
+.opt-steps li { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 7px 0 7px 14px; color: #e3dbec; font-size: 13px; }
+.opt-steps li::before { content: ""; position: absolute; left: -6px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: #1b1523; border: 2px solid #b788ec; }
+.opt-steps time { color: #cfa8ff; font-weight: 750; font-variant-numeric: tabular-nums; }
+.opt .impact-box { margin: 0; padding: 16px 18px; border: 1px solid #ffffff12; border-radius: 16px; background: #120f17; }
+@media (max-width: 640px) {
+  .opt-hero { grid-template-columns: 1fr; }
+  .opt-slot { min-width: 0; flex: 1; }
+}
+
+/* ============================== Program: surpriză + modificări ============================== */
+.pg-notices { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin: 18px 0 4px; }
+.pg-surprise, .pg-changes { padding: 18px 20px; border: 1px solid #ffffff14; border-radius: 16px; background: #15111bcc; backdrop-filter: blur(6px); }
+.pg-surprise { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; border-color: color-mix(in srgb, var(--tone, #b788ec) 45%, #ffffff14); background: radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--tone, #b788ec) 20%, transparent), transparent 60%), #15111bcc; }
+.pg-surprise.is-empty { grid-template-columns: auto minmax(0, 1fr); border-style: dashed; background: #15111b99; }
+.pg-surprise-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #b788ec22; color: #dcc0ff; }
+.pg-surprise h3 { margin: 2px 0 4px; color: #fff; font-size: 20px; font-weight: 680; letter-spacing: -.03em; }
+.pg-surprise.is-empty h3 { font-size: 16px; color: #ece5f4; }
+.pg-surprise p { display: flex; align-items: center; gap: 7px; margin: 0; color: #c2b9cd; font-size: 13px; }
+.pg-surprise .pg-kicker { color: #cfa8ff; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.pg-surprise-actions { display: grid; gap: 6px; justify-items: end; }
+.pg-changes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.pg-changes-head h3 { display: flex; align-items: center; gap: 8px; color: #f1eaf8; font-size: 15px; font-weight: 700; }
+.pg-changes-head span { color: #9f96ac; font-size: 12px; }
+.pg-changes ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pg-changes li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid #ffffff10; border-radius: 12px; background: #ffffff05; }
+.pg-changes li .pg-dot { background: var(--tone); }
+.pg-changes li strong { display: block; color: #f1eaf8; font-size: 14px; }
+.pg-changes li small { color: #b3aabf; font-size: 12px; }
+.pg-genre .genre-tag { margin-right: 6px; }
+@media (max-width: 640px) { .pg-surprise { grid-template-columns: auto minmax(0, 1fr); } .pg-surprise-actions { grid-column: 1 / -1; justify-items: start; } }
+
+/* Ziua din antet, scoasă în evidență ca „Programul festivalului” și „Acum pe scenă”. */
+.pg-day { display: inline-flex; align-items: baseline; gap: 12px; margin-right: 14px; color: #f0eaf7; }
+.pg-day b { padding: 4px 12px; border: 1px solid #b788ec66; border-radius: 99px; background: #b788ec26; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.pg-day em { color: #d9cbea; font: italic 400 clamp(22px, 2vw, 28px)/1 Georgia, serif; letter-spacing: -.02em; }
+.pg-day-meta { color: #a99cba; font-size: 14px; font-weight: 650; }
+
+/* Orarul serii pe grilă: o linie la fiecare oră, rândurile scenelor despărțite și alternate. */
+.pg-track { background: #ffffff04 !important; }
+.pg-row:nth-child(even) .pg-track { background: #ffffff08 !important; }
+.pg-row { border-bottom: 1px solid #ffffff0d; padding-bottom: 6px; }
+.pg-hour-line { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; pointer-events: none; }
+
+/* Planul tău: butonul spre Seara mea, lângă titlu. */
+.pg-head:has(.pg-been) { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; }
+.pg-been { border-radius: 99px; }
+
+/* Acum pe scenă: toate cele 6 scene încap pe un rând, fără bară de derulare laterală.
+   Rândul derulabil tăia ultimul card și, cât intrau cardurile (animația de apariție),
+   apăreau și dispăreau bare de derulare: de aici „sărea” încărcarea. */
+.pg-live { grid-auto-flow: row !important; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)) !important; overflow: visible !important; padding-bottom: 0 !important; }
+.pg-live-card { min-width: 0; }
+.pg-live-card .pg-live-show strong { overflow-wrap: anywhere; }
+
+/* Butonul „Pe machetă” stă jos în fiecare card, la aceeași înălțime. */
+.pg-live-card { display: flex !important; flex-direction: column; }
+.pg-live-card .pg-to-map { margin-top: auto; align-self: flex-start; }

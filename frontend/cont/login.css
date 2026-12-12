@@ -1,0 +1,99 @@
+/* Poarta de login de la intrarea pe site (login-gate.js). (fost login-gate.css) */
+
+/* Poarta de login (login-gate.js): acoperă tot site-ul până la intrarea în cont. Aceeași pe web și pe telefon. */
+html.vs-locked, html.vs-locked body, html.vs-asking, html.vs-asking body { overflow: hidden !important; }
+html.vs-locked body > :not(.vs-gate):not(#vibe-backdrop):not(script):not(noscript) { visibility: hidden !important; }
+/* mobile.css ascunde tot ce nu e #m-site pe telefon; poarta rămâne vizibilă. */
+html.is-phone body > #vs-gate.vs-gate { display: grid !important; }
+
+.vs-gate {
+  --g-accent: #b788ec;
+  --g-ink: #f6f1fb;
+  --g-sub: #b4abc0;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 18px max(20px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 18% 12%, #4a207a55, transparent 52%),
+    radial-gradient(ellipse at 86% 88%, #6d2fb144, transparent 55%),
+    #08070b9e;   /* see-through: the purple threads clip (index.html) runs behind the sign-in card */
+  color: var(--g-ink);
+  font: 15px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
+  animation: vs-gate-in .5s cubic-bezier(.2,.8,.2,1);
+}
+.vs-gate.is-leaving { animation: vs-gate-out .45s cubic-bezier(.55,0,.85,.35) forwards; pointer-events: none; }
+@keyframes vs-gate-in { from { opacity: 0; } }
+@keyframes vs-gate-out { to { opacity: 0; transform: scale(1.03); } }
+
+.vs-gate-glow {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  background:
+    repeating-linear-gradient(118deg, transparent 0 46px, #b788ec10 46px 47px, transparent 47px 92px);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 75%);
+  animation: vs-gate-lines 18s linear infinite;
+}
+@keyframes vs-gate-lines { to { background-position: 520px 0; } }
+
+.vs-gate-card {
+  position: relative;
+  width: min(100%, 440px);
+  padding: clamp(22px, 5vw, 36px);
+  border: 1px solid #b788ec33;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #1c1626f2, #100d16f5);
+  box-shadow: 0 30px 80px #000a, 0 0 0 1px #ffffff08 inset;
+}
+.vs-gate-brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 760; letter-spacing: -.055em; }
+.vs-gate-brand b { color: #c09cff; font-weight: inherit; }
+.vs-gate-brand img { border-radius: 9px; box-shadow: 0 3px 19px rgba(0,0,0,0.27); }
+.vs-gate h1 { margin: 22px 0 6px; font-size: clamp(32px, 7vw, 42px); font-weight: 680; line-height: 1; letter-spacing: -.06em; }
+.vs-gate h1 em { color: #dccbf2; font: italic 400 1em/1 Georgia, serif; letter-spacing: -.05em; }
+.vs-gate-lead { margin: 0 0 20px; color: var(--g-sub); font-size: 14px; line-height: 1.5; }
+
+.vs-gate-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin-bottom: 14px; border: 1px solid #2c2838; border-radius: 12px; background: #0e0c13; }
+.vs-gate-tabs button { min-height: 36px; border: 0; border-radius: 9px; background: none; color: #a39bb0; font: 650 13px/1 inherit; font-family: inherit; cursor: pointer; }
+.vs-gate-tabs button[aria-selected="true"] { background: #302441; color: #ecdcff; box-shadow: inset 0 0 0 1px #4b3467; }
+
+.vs-gate-form { display: grid; gap: 12px; }
+.vs-gate-form label { display: grid; gap: 6px; color: #d9d1e4; font-size: 12.5px; font-weight: 650; }
+.vs-gate-form input {
+  min-height: 46px; padding: 10px 13px; border: 1px solid #3a3347; border-radius: 12px;
+  background: #0c0a10; color: #fff; font: 15px "Inter", system-ui, sans-serif; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.vs-gate-form input:focus { border-color: var(--g-accent); box-shadow: 0 0 0 3px #b788ec2e; }
+.vs-gate-submit {
+  min-height: 48px; margin-top: 4px; border: 0; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(135deg, #c9a4f5, #9a5cee); color: #12081f; font: 750 15px "Inter", system-ui, sans-serif;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.27); transition: translate .2s, box-shadow .2s;
+}
+.vs-gate-submit:hover { translate: 0 -2px; box-shadow: 0 14px 34px rgba(0,0,0,0.40); }
+.vs-gate-submit:disabled { opacity: .6; cursor: default; translate: none; }
+.vs-gate-error { margin: 0; padding: 9px 12px; border-radius: 10px; background: #ff5a6e1c; color: #ffb3bd; font-size: 13px; }
+.vs-gate-note { margin: 14px 0 0; color: #8f879c; font-size: 12px; line-height: 1.45; }
+/* „Nu acum”: poarta cerută de o acțiune (cumpărare, Contul meu) se poate închide, iar vizitatorul rămâne pe pagină. */
+.vs-gate-later { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid #3a3347; border-radius: 99px;
+  background: transparent; color: #d9d1e4; font: 650 14px "Inter", system-ui, sans-serif; cursor: pointer; }
+.vs-gate-later:hover { border-color: var(--g-accent); color: #fff; }
+.vs-gate-loading { display: flex; align-items: center; gap: 10px; margin: 8px 0; color: var(--g-sub); }
+.vs-gate-loading i { width: 16px; height: 16px; border: 2px solid #b788ec44; border-top-color: var(--g-accent); border-radius: 50%; animation: vs-gate-spin .8s linear infinite; }
+@keyframes vs-gate-spin { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-gate, .vs-gate.is-leaving, .vs-gate-glow { animation: none; }
+}
+
+/* „Rămâi conectat” (backend/cont/login-gate.js → vsRememberBox): aceeași bifă în poarta de login, în dialogul site-ului
+   și pe telefon. Selectorii sunt mai tari decât `.vs-gate-form input`, ca bifa să nu ia forma unui câmp de text. */
+label.vs-remember { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 0; color: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }
+label.vs-remember > input.vs-remember-box[type="checkbox"] {
+  flex: none; width: 18px; height: 18px; min-height: 0; margin: 1px 0 0; padding: 0; border: 0; box-shadow: none;
+  accent-color: var(--g-accent, var(--vp-lime, #b788ec)); cursor: pointer;
+}
+label.vs-remember > span { display: grid; gap: 2px; }
+label.vs-remember b { color: #fff; font-weight: 650; }
+label.vs-remember small { color: rgba(255, 255, 255, .55); font-size: 12px; font-weight: 500; line-height: 1.35; }

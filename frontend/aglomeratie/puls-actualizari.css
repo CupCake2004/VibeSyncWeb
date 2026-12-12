@@ -1,0 +1,7 @@
+/* Runda 2: Pulsul fără butoane, cu text generic. (din vibe-2.css) */
+
+/* ============================== Pulsul: fără butoane, text generic ============================== */
+div.pulse-bar { cursor: default; }
+div.pulse-bar:hover { translate: none; background: transparent; color: #c7c0cf; }
+.pulse-note { display: flex; align-items: center; gap: 6px; margin-top: auto !important; padding-top: 12px; color: #9e95ab !important; font-size: 12px !important; }
+.pulse-peak-sub { display: block; margin-top: 4px; color: #a99fb6; font-size: 12px; }

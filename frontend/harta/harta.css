@@ -1,0 +1,332 @@
+/* Harta 3D a festivalului pe tot ecranul: canvas, controale, pini, panouri, tur ghidat. (din styles.css) */
+
+/* Full-screen festival map and controls */
+.page.festival-page {
+  --map-inset: clamp(22px, 3.9vw, 68px);
+  position: relative;
+  width: 100%;
+  padding: 0 0 44px;
+}
+.festival-page > .intro {
+  position: absolute;
+  inset: 33px var(--map-inset) auto;
+  margin: 0;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 2;
+}
+.festival-page > .intro h1 {
+  margin-top: 7px;
+  font-size: clamp(38px, 4.4vw, 68px);
+  letter-spacing: -.04em;
+  text-shadow: 0 3px 24px #101019ab;
+}
+.festival-page > .intro .intro-text { margin-top: 8px; color: #c3bcd0; }
+.festival-page .live-summary {
+  margin: 0;
+  background: #171722dd;
+  border-color: #393444;
+  backdrop-filter: blur(12px);
+}
+.festival-page .workspace {
+  position: relative;
+  display: block;
+  height: calc(100svh - 73px);
+  min-height: 590px;
+  isolation: isolate;
+}
+.festival-page .map-card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #2c2a3b;
+  overflow: hidden;
+  background: #10121a;
+}
+.festival-page .map-viewport {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 51% 54%, #292b38 0%, #1c1c2a 51%, transparent 77%),
+    linear-gradient(132deg, #181725, #10121a 54%, #131722);
+}
+.festival-page .map-viewport::before {
+  background:
+    linear-gradient(#b197ce14 1px,transparent 1px) 0 0 / 47px 47px,
+    linear-gradient(90deg,#b197ce14 1px,transparent 1px) 0 0 / 47px 47px,
+    radial-gradient(circle,#b6a4dc7a 1px,transparent 1.5px) 0 0 / 47px 47px;
+  opacity: .35;
+  mask-image: radial-gradient(ellipse at 49% 52%, transparent 23%,#0008 51%,#000 72%);
+}
+.festival-page .map-card::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 148px;
+  background: linear-gradient(0deg,#101019f5 6%,#101019d9 30%,transparent);
+  content: "";
+  pointer-events: none;
+}
+.festival-page .map-top {
+  position: absolute;
+  top: 104px;
+  right: var(--map-inset);
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.festival-page .map-mode { background: #171723ec; border-color: #3d364b; box-shadow: 0 4px 16px #08070b5c; }
+.festival-page .map-mode button { min-width: 38px; min-height: 33px; }
+.festival-page .map-pin {
+  z-index: 1;
+  gap: 7px;
+  padding: 7px 9px;
+  background: #171722f1;
+  border-radius: 7px;
+  transform: translate(-50%,calc(-100% - 8px));
+  font-size: 12px;
+  font-weight: 720;
+}
+.festival-page .map-pin::before {
+  position: absolute;
+  content: "";
+  width: 1px;
+  height: 8px;
+  top: 100%;
+  left: 50%;
+  background: var(--pin-color);
+}
+.festival-page .map-pin::after {
+  position: absolute;
+  content: "";
+  width: 5px;
+  height: 5px;
+  top: calc(100% + 7px);
+  left: calc(50% - 2px);
+  border-radius: 50%;
+  background: var(--pin-color);
+}
+.festival-page .stage-pin {
+  background: color-mix(in srgb,var(--pin-color) 17%,#141422);
+  border-color: color-mix(in srgb,var(--pin-color) 63%,#181624);
+  font-size: 13px;
+  padding: 8px 11px;
+}
+.festival-page .map-tools {
+  z-index: 2;
+  top: auto;
+  bottom: 93px;
+  right: var(--map-inset);
+  gap: 9px;
+}
+.festival-page .compass {
+  background: #151521d9;
+  width: 39px;
+  height: 42px;
+  border: 1px solid #3a3347;
+  border-radius: 9px;
+}
+.festival-page .zoom-block button, .festival-page .reset-map { width: 37px; height: 36px; }
+.festival-page .map-tour {
+  position: absolute;
+  z-index: 3;
+  left: var(--map-inset);
+  bottom: 77px;
+}
+.festival-page .tour-launch { min-height: 44px; padding: 10px 15px; font-size: 14px; gap: 9px; }
+.festival-page .map-instruction {
+  z-index: 2;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.festival-page .map-bottom {
+  position: absolute;
+  inset: auto 0 0;
+  min-height: 67px;
+  padding: 8px var(--map-inset);
+  background: transparent;
+  border: 0;
+  gap: 14px;
+  pointer-events: none;
+}
+.festival-page .legend-items, .festival-page .map-actions { pointer-events: auto; }
+.festival-page .legend-items { padding: 9px 11px; border: 1px solid #312c3c; border-radius: 8px; background: #171720d9; }
+.festival-page .map-action { min-height: 34px; padding-inline: 10px; }
+.festival-page .map-alert {
+  z-index: 3;
+  bottom: 77px;
+  box-shadow: 0 5px 30px #11091bbd;
+}
+.festival-page .route-summary { border-color: #67537d; background: #1c3736f2; }
+.festival-page .route-summary > span svg { color: #aaeed9; }
+.festival-page .view-caption { z-index: 2; left: var(--map-inset); top: 151px; }
+.festival-page .detail-panel {
+  z-index: 3;
+  position: absolute;
+  top: 159px;
+  right: var(--map-inset);
+  width: clamp(304px, 25.5vw, 388px);
+  max-height: calc(100% - 200px);
+  padding: 17px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6a5d7b transparent;
+  background: #1a1824f5;
+  border-color: #4c3d5d;
+  box-shadow: 0 18px 54px #080710bc;
+  backdrop-filter: blur(16px);
+}
+.festival-page .detail-panel > * { flex-shrink: 0; }
+.stage-actions { display: grid; margin-bottom: 11px; }
+.festival-page .has-inspector .map-tools { right: auto; left: var(--map-inset); bottom: 142px; }
+.festival-page .has-inspector .map-alert { bottom: 77px; width: min(44%,465px); }
+.festival-page .has-perspective .map-tour { display: none; }
+.festival-page:has(.has-perspective) > .intro > div:first-child { position: absolute; width: 1px; clip-path: inset(50%); }
+.festival-page:has(.has-perspective) .live-summary { margin-left: auto; }
+.festival-page .has-perspective .view-caption { top: 33px; }
+.festival-page #secondary-content { width: min(100% - 2 * var(--map-inset), 1504px); margin-inline: auto; }
+
+.tour-scroll {
+  --tour-step: clamp(160px, 39svh, 330px);
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  touch-action: pan-y;
+}
+.tour-scroll:focus-visible { outline: 1px solid #ad91e06b; outline-offset: -2px; }
+.tour-track { position: relative; height: calc(100% + 3 * var(--tour-step)); pointer-events: none; }
+.tour-track span { position: absolute; width: 1px; height: 1px; top: 0; scroll-snap-align: start; }
+.tour-track span:nth-child(2) { top: var(--tour-step); }
+.tour-track span:nth-child(3) { top: calc(2 * var(--tour-step)); }
+.tour-track span:nth-child(4) { top: calc(3 * var(--tour-step)); }
+.tour-stop {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  transform: translate(var(--stop-x, 55vw),var(--stop-y, 40vh));
+  width: 255px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb,var(--stop-color) 51%,#292638);
+  border-radius: 11px;
+  color: #faf5ff;
+  background: #1c1a29f5;
+  box-shadow: 0 8px 26px #080910a9;
+  pointer-events: none;
+  backdrop-filter: blur(11px);
+}
+.tour-stop::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  width: 26px;
+  top: 31px;
+  height: 1px;
+  background: var(--stop-color);
+}
+.tour-stop.card-left-of-point::before { left: 100%; }
+.tour-stop-icon { color: var(--stop-color); padding: 7px; border-radius: 6px; background: color-mix(in srgb,var(--stop-color) 16%,#221d2b); }
+.tour-stop h2 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.018em; }
+.tour-stop p { font-size: 13px; color: #d9cfe5; line-height: 1.38; }
+.tour-navigation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  padding: 6px;
+  border: 1px solid #413452;
+  border-radius: 11px;
+  background: #191725f2;
+  box-shadow: 0 4px 24px #08070db8;
+}
+.tour-navigation .icon-button { width: 33px; height: 33px; }
+.tour-navigation .secondary-button { min-height: 33px; }
+.tour-current { min-width: 42px; padding-inline: 5px; color: #d4bff7; font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; text-align: center; }
+.tour-help { display: block; margin-top: 6px; color: #beb1ca; font-size: 12px; }
+.festival-page .is-touring :is(.map-tools,.map-instruction,.map-actions) { display: none; }
+
+@media (max-width: 1060px) {
+  .festival-page .map-instruction { display: none; }
+}
+@media (min-width: 651px) and (max-height: 760px) {
+  .festival-page .workspace { height: calc(100svh - 62px); min-height: 540px; }
+  .festival-page > .intro { top: 24px; }
+  .festival-page > .intro h1 { font-size: clamp(39px,4.3vw,59px); }
+  .festival-page .map-top { top: 88px; }
+  .festival-page .detail-panel { top: 128px; max-height: calc(100% - 179px); padding: 13px; }
+  .festival-page .view-caption { top: 126px; }
+}
+@media (max-width: 820px) {
+  .festival-page .workspace { height: calc(100svh - 90px); }
+}
+@media (max-width: 650px) {
+  .page.festival-page { --map-inset: 13px; }
+  .festival-page > .intro { display: block; top: 18px; }
+  .festival-page > .intro h1 { font-size: clamp(33px,8.8vw,49px); white-space: nowrap; }
+  .festival-page > .intro .intro-text { font-size: 13px; margin-top: 5px; }
+  .festival-page .workspace { height: calc(100svh - 89px); min-height: 475px; }
+  .festival-page .map-top { top: 111px; }
+  .festival-page .map-mode button { min-width: 33px; min-height: 29px; }
+  .festival-page .map-pin { padding: 5px 6px; gap: 4px; font-size: 10px; }
+  .festival-page .map-pin.stage-pin { padding: 6px 7px; font-size: 11px; }
+  .festival-page .map-tools { bottom: 72px; right: var(--map-inset); gap: 6px; }
+  .festival-page .compass { width: 32px; height: 35px; }
+  .festival-page .zoom-block button, .festival-page .reset-map { width: 31px; height: 33px; }
+  .festival-page .map-bottom { min-height: 55px; padding: 7px var(--map-inset); flex-wrap: nowrap; gap: 5px; }
+  .festival-page .legend-items { gap: 6px 8px; padding: 6px 7px; max-width: 72%; }
+  .festival-page .legend-item { font-size: 10px; }
+  .festival-page .map-actions { flex-shrink: 0; }
+  .festival-page .map-action { padding-inline: 7px; }
+  .festival-page .map-tour { bottom: 73px; }
+  .festival-page .tour-launch { min-height: 40px; font-size: 13px; }
+  .festival-page .map-alert, .festival-page .has-inspector .map-alert { bottom: 122px; width: min(94%,468px); font-size: 12px; }
+  .festival-page .view-caption { top: 155px; font-size: 12px; padding: 6px 8px; }
+  .festival-page .has-perspective .map-top { top: 64px; }
+  .festival-page .has-perspective .view-caption { top: 25px; }
+  .festival-page:has(.has-perspective) .live-summary { display: none; }
+  .festival-page .detail-panel.sheet-open {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 45%;
+    padding: 10px 13px 14px;
+    border-radius: 15px 15px 0 0;
+  }
+  .festival-page .has-inspector .map-tools { bottom: calc(45% + 9px); right: var(--map-inset); left: auto; }
+  .festival-page .has-inspector .map-tour { display: none; }
+  .festival-page .has-inspector .map-top { top: 105px; }
+  .festival-page .detail-panel .artist-card { min-height: 107px; max-height: 122px; }
+  .festival-page .detail-panel .panel-head { margin-bottom: 8px; }
+  .tour-stop { transform: none; inset: auto auto 143px var(--map-inset); width: min(275px, calc(100% - 2 * var(--map-inset))); }
+  .tour-stop::before { display: none; }
+  .tour-stop p { font-size: 12px; }
+  .tour-navigation { padding: 4px; }
+}
+@media (max-width: 365px) {
+  .festival-page .legend-items { padding: 5px; gap: 5px 7px; }
+  .festival-page .map-action { padding-inline: 5px; }
+  .festival-page .map-bottom .legend-item:nth-child(4) { display: none; }
+}

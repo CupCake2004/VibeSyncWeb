@@ -1,0 +1,61 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "**/.*",
+      "**/.*/**",
+      "**/firebase-debug*.log",
+      "**/node_modules/**",
+      "**/*.md",
+      "firebase.json",
+      "skills-lock.json",
+      "backend/firebase/**",
+      "backend/functions/**",
+      "backend/date/**",
+      "backend/teste/**",
+      "prompturi/**",
+      "instrumente/**",
+      "data/**"
+    ],
+    "redirects": [
+      { "source": "/", "destination": "/frontend/index.html", "type": 302 },
+      { "source": "/index.html", "destination": "/frontend/index.html", "type": 302 },
+      { "source": "/mobile.html", "destination": "/frontend/mobile.html", "type": 302 },
+      { "source": "/organizator.html", "destination": "/frontend/organizator.html", "type": 302 }
+    ],
+    "headers": [
+      {
+        "source": "frontend/assets/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      },
+      {
+        "source": "**/*.@(js|css|html)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "eur3",
+    "rules": "backend/firebase/firestore.rules",
+    "indexes": "backend/firebase/firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "backend/firebase/storage.rules"
+  },
+  "functions": [
+    {
+      "source": "backend/functions",
+      "codebase": "default",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "*.local"],
+      "predeploy": ["node \"$RESOURCE_DIR/scripts/copy-shared.cjs\""]
+    }
+  ],
+  "emulators": {
+    "functions": { "port": 5001 },
+    "hosting": { "port": 5180 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

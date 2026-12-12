@@ -1,0 +1,19 @@
+/* SOS: alegerile din dialog, locul, cronologia răspunsului echipei. (din vibe-plus.css) */
+
+.sos-segment { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.sos-segment button { flex: 1 1 auto; padding: 8px 10px; border: 1px solid #ffffff1f; border-radius: 8px; background: #ffffff08; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.sos-segment button[aria-pressed="true"] { border-color: #ff9ba7; background: #442533; color: #ffd9de; }
+.sos-where { display: grid; gap: 8px; margin-bottom: 6px; }
+.sos-where input { width: 100%; text-transform: uppercase; letter-spacing: .08em; }
+.sos-code-hint.is-error { color: #ff9ba7; }
+.sos-timeline { display: grid; gap: 0; margin: 10px 0 12px; padding: 0; list-style: none; }
+.sos-timeline li { position: relative; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 8px 0; color: #8f88a0; font-size: 13.5px; }
+.sos-timeline li:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 32px; bottom: -6px; width: 2px; background: #ffffff14; }
+.sos-timeline li span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffffff0d; }
+.sos-timeline li.is-done { color: #e9e4f3; }
+.sos-timeline li.is-done span { background: #15372c; color: #86eac1; }
+.sos-timeline li.is-done:not(:last-child)::after { background: #86eac166; }
+.sos-timeline li.is-current span { background: #49351d; color: #ffd590; animation: sos-wait 1.4s ease-in-out infinite; }
+.sos-timeline time { color: #b5aec4; font-variant-numeric: tabular-nums; font-size: 12px; }
+@keyframes sos-wait { 50% { box-shadow: 0 0 0 6px #ffd5901f; } }
+@media (prefers-reduced-motion: reduce) { .sos-timeline li.is-current span { animation: none; } }

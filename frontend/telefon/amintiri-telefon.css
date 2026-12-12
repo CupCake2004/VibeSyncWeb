@@ -1,0 +1,285 @@
+/* Amintiri pe telefon: Momentul VibeSync o dată pe oră (feed-ul, poarta, camera, bannerul, Amintirile mele).
+   Logica: backend/telefon/mobile-memories.js, memories-camera.js, memories-profile.js. Poza dublă: amintiri/dual-photo.css.
+   Paleta: negru, carduri #1C1C1E, separatoare #2C2C2E, text alb, #8E8E93 secundar, #636366 terțiar, roșu #FF453A.
+   Arcuri sub 450 ms, stări apăsate la 0,97. Doar transform/opacity/filter, ca să meargă la 60 de cadre pe secundă. */
+
+.m-site {
+  --x-card: #1c1c1e;
+  --x-sep: #2c2c2e;
+  --x-sub: #8e8e93;
+  --x-ter: #636366;
+  --x-red: #ff453a;
+  --x-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+}
+.mx, .mx-cam, .mx-banner, .mx-viewer, .mx-sheet { font-family: var(--x-font); }
+html.mx-cam-open, html.mx-cam-open body { overflow: hidden; }
+.mx { display: grid; gap: 16px; min-width: 0; }
+.mx button { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- antet, taburi, capsula de stare ---------- */
+.mx-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mx-head-btns { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
+.mx-glass {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: .5px solid rgba(255, 255, 255, .15); border-radius: 50%;
+  background: rgba(28, 28, 30, .55); color: #fff !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: transform .15s ease;
+}
+.mx-glass:active, .mx-me:active, .mx-pill:active, .mx-mine.is-empty:active { transform: scale(.97); }
+.mx-me { padding: 2px; border: 0; border-radius: 50%; background: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); transition: transform .15s ease; }
+
+.mx-tabs { --i: 0; position: relative; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--x-sep); }
+.mx-tabs button { padding: 8px 0 11px; border: 0; background: none; color: var(--x-sub) !important; font-size: 15px; font-weight: 600; transition: color .2s ease; }
+.mx-tabs button[aria-selected="true"] { color: #fff !important; }
+.mx-tabs-line { position: absolute; left: 0; bottom: -1px; width: 50%; height: 2px; transform: translateX(calc(var(--i) * 100%)); transition: transform .32s var(--m-spring); pointer-events: none; }
+.mx-tabs-line::after { content: ""; display: block; width: 64px; height: 2px; margin: 0 auto; border-radius: 2px; background: #fff; }
+
+.mx-status-row { display: grid; justify-items: center; gap: 6px; }
+.mx-status {
+  display: inline-flex; align-items: center; gap: 0; min-height: 32px; padding: 6px 14px; border: 0; border-radius: 99px;
+  background: var(--x-card); color: #fff !important; font-size: 13px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: pre;
+}
+.mx-status.is-live b { color: var(--m-gold); font-variant-numeric: tabular-nums; }
+.mx-status.is-late { color: #ffd2cf !important; }
+.mx-status.is-pop { animation: mx-pop .35s var(--m-spring); }
+@keyframes mx-pop { 40% { transform: scale(1.06); } }
+.mx-next { color: var(--x-ter); font-size: 12px; }
+/* cifrele seriei care se rostogolesc */
+.mx-num { display: inline-flex; }
+.mx-roll { display: inline-block; height: 1.25em; overflow: hidden; vertical-align: top; }
+.mx-roll-in { display: flex; flex-direction: column; animation: mx-roll .42s var(--m-spring) both; }
+.mx-roll-in > span { height: 1.25em; }
+@keyframes mx-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+/* ---------- „Momentul tău”: locul gol (punctat) sau poza ta, 160 × 213 ---------- */
+.mx-mine { display: grid; justify-items: center; gap: 8px; margin: 0 auto; }
+.mx-mine.is-empty {
+  width: 160px; height: 213px; place-content: center; gap: 10px; padding: 0; border: 1.5px dashed #48484a; border-radius: 16px;
+  background: rgba(28, 28, 30, .5); color: #fff !important; font-size: 13px; transition: transform .15s ease, border-color .2s ease;
+}
+.mx-mine.is-empty svg { justify-self: center; }
+.mx-mine .dp.is-small { width: 160px; --dp-radius: 16px; }
+.mx-mine figcaption { display: grid; justify-items: center; gap: 2px; max-width: 240px; text-align: center; }
+.mx-mine figcaption span { color: var(--x-sub); font-size: 13px; }
+.mx-mine figcaption b { color: #fff; font-size: 13px; font-weight: 500; }
+.mx-mine figcaption small { color: var(--x-ter); font-size: 12px; }
+.mx-mine.is-landing, .mx-post.is-landing { visibility: hidden; }
+.mx-signin { display: grid; justify-items: center; gap: 8px; padding: 22px 18px; border-radius: 18px; background: var(--x-card); text-align: center; }
+.mx-signin p { color: var(--x-sub); font-size: 14px; }
+
+.mx-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 99px;
+  background: #fff; color: #000 !important; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform .15s ease;
+}
+.mx-link, .mx-add { padding: 0; border: 0; background: none; text-align: left; font-size: 13px; }
+.mx-link { color: var(--x-sub) !important; }
+.mx-add { color: var(--x-ter) !important; }
+.mx-link.is-center { justify-self: center; }
+
+/* ---------- feed-ul ---------- */
+.mx-feed { display: grid; gap: 26px; min-width: 0; }
+.mx-hour { display: flex; align-items: center; gap: 10px; margin: 4px 0 -12px; color: var(--x-sub); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.mx-hour::after { content: ""; flex: 1; height: 1px; background: var(--x-sep); }
+.mx-empty { padding: 26px 12px; color: var(--x-sub); font-size: 14px; line-height: 1.6; text-align: center; }
+.mx-post { display: grid; gap: 10px; min-width: 0; }
+.mx-post-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mx-who { display: grid; flex: 1; min-width: 0; }
+.mx-who b { overflow: hidden; color: #fff; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.mx-who small { overflow: hidden; color: var(--x-sub); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.mx-more { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--x-sub) !important; }
+.mx-post-body { display: grid; justify-items: start; gap: 4px; max-height: 320px; padding: 0 2px; transition: opacity .3s ease, max-height .3s ease; }
+.mx-caption { color: #fff; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+/* Cu poarta pusă, textul nu ocupă loc; la ridicare apare lin, odată cu poza. */
+.mx-post.is-gated .mx-post-body { max-height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* ---------- bannerul din aplicație: coboară de sus, stă 4 s, se împinge în sus ---------- */
+.mx-banner { position: fixed; z-index: 65; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 12px; right: 12px; animation: mx-drop .42s var(--m-spring) both; }
+.mx-banner.is-leaving { animation: mx-rise .26s ease both; pointer-events: none; }
+@keyframes mx-drop { from { transform: translateY(calc(-100% - 40px)); } }
+@keyframes mx-rise { to { transform: translateY(calc(-100% - 40px)); opacity: .6; } }
+.mx-banner-card {
+  display: grid; grid-template-columns: 34px 1fr; align-items: start; gap: 11px; width: 100%; padding: 12px 14px; text-align: left;
+  border: .5px solid rgba(255, 255, 255, .12); border-radius: 22px; background: rgba(28, 28, 30, .92); color: #fff !important;
+  backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+  touch-action: none; transition: transform .2s ease;
+}
+.mx-banner-card img { width: 34px; height: 34px; border-radius: 8px; }
+/* Poza orei, în dreapta notificării (aceeași ca în push-ul de pe server). */
+.mx-banner .mx-banner-card { grid-template-columns: 34px 1fr 52px; }
+.mx-banner .mx-banner-card img.mx-banner-photo { width: 52px; height: 52px; align-self: center; border-radius: 10px; object-fit: cover; }
+.mx-banner-text { display: grid; gap: 1px; min-width: 0; }
+.mx-banner-top { display: flex; justify-content: space-between; gap: 8px; }
+.mx-banner-top b { color: rgba(255, 255, 255, .6); font-size: 13px; font-weight: 600; }
+.mx-banner-top small { color: var(--x-sub); font-size: 13px; }
+.mx-banner-text strong { font-size: 15px; font-weight: 600; }
+.mx-banner-text > span:last-child { display: -webkit-box; overflow: hidden; color: rgba(255, 255, 255, .85); font-size: 14px; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* ---------- camera: ecran plin, peste tot ---------- */
+.mx-cam {
+  --vf: min(calc(100vw - 24px), calc((100svh - 310px) * .75), 520px);
+  position: fixed; z-index: 70; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); background: #000; color: #fff;
+  animation: mx-cam-in .28s var(--m-ease) both;
+}
+@keyframes mx-cam-in { from { transform: translateY(28px); opacity: 0; } }
+.mx-cam.is-leaving { transform: translateY(40px); opacity: 0; transition: transform .3s ease, opacity .3s ease; pointer-events: none; }
+.mx-cam.is-leaving .mx-vf { visibility: hidden; }
+.mx-cam button { font-family: inherit; color: #fff; }
+.mx-cam-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; height: 52px; padding: 6px 12px 0; }
+.mx-cam-left { justify-self: start; }
+.mx-cam-close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+.mx-cam-retake { min-height: 44px; padding: 0 8px; border: 0; background: none; font-size: 16px; font-weight: 600; }
+.mx-wordmark { font: 800 26px/1 var(--x-font); letter-spacing: -.5px; }
+.mx-wordmark span { color: var(--m-accent); }
+.mx-cam-timer { min-height: 22px; margin: 6px 0 12px; font: 600 17px/1.25 ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+.mx-cam-timer.is-hurry { color: var(--m-gold); }
+.mx-cam-timer.is-late { color: var(--x-red); font-size: 14px; letter-spacing: .06em; }
+.mx-vf { position: relative; flex: none; width: var(--vf); }
+.mx-vf .dp { --dp-radius: 22px; width: 100%; }
+.dp-layer.is-mirror video { transform: scaleX(-1); }
+.mx-cam-wait { position: absolute; inset: 0; display: none; place-content: center; justify-items: center; gap: 4px; background: var(--x-card); color: var(--x-sub); font-size: 11px; }
+.dp-layer.is-waiting .mx-cam-wait { display: grid; }
+.dp-layer.is-back.is-waiting .mx-cam-wait { animation: mx-wait 1.4s ease-in-out infinite; }
+@keyframes mx-wait { 50% { opacity: .6; } }
+.mx-cam-note { position: absolute; z-index: 6; inset: 0; display: grid; place-items: center; padding: 18px; pointer-events: none; }
+.mx-cam-note > * { pointer-events: auto; }
+.mx-cam-note.has-panel { border-radius: 22px; background: rgba(0, 0, 0, .55); }
+.mx-cam-panel { display: grid; justify-items: center; gap: 8px; max-width: 270px; text-align: center; }
+.mx-cam-panel b { font-size: 17px; font-weight: 650; }
+.mx-cam-panel span { color: rgba(255, 255, 255, .72); font-size: 13px; line-height: 1.4; }
+.mx-cam-panel .mx-pill { margin-top: 6px; }
+.mx-cam-count { font: 800 104px/1 var(--x-font); text-shadow: 0 6px 30px rgba(0, 0, 0, .55); animation: mx-count .7s ease both; }
+@keyframes mx-count { from { transform: scale(1.35); opacity: 0; } 25% { transform: scale(1); opacity: 1; } }
+.mx-cam-skip, .mx-cam-error { align-self: end; }
+.mx-cam-skip { min-height: 36px; padding: 0 16px; border: .5px solid rgba(255, 255, 255, .2); border-radius: 99px; background: rgba(0, 0, 0, .5); font-size: 14px; font-weight: 600; }
+.mx-cam-error { max-width: 100%; padding: 10px 14px; border-radius: 14px; background: rgba(255, 69, 58, .92); color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+.mx-cam-form { display: flex; gap: 8px; width: var(--vf); margin-top: 12px; }
+.mx-cam-form:empty { display: none; }
+.mx-cam-caption { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--x-card); color: #fff; font: 15px var(--x-font); }
+.mx-cam-caption::placeholder { color: var(--x-ter); }
+.mx-cam-stage { display: flex; flex: none; align-items: center; gap: 4px; max-width: 46%; height: 40px; padding: 0 4px 0 12px; border-radius: 99px; background: var(--x-card); color: var(--x-sub); }
+.mx-cam-stage select { min-width: 0; height: 100%; border: 0; background: none; color: #fff; font: 13px var(--x-font); text-overflow: ellipsis; }
+.mx-cam-bottom { display: grid; place-items: center; width: 100%; min-height: 124px; margin-top: auto; padding-bottom: 14px; }
+.mx-cam-row, .mx-send-row { grid-area: 1 / 1; transition: opacity .15s ease; }
+.mx-cam-bottom.is-send .mx-cam-row, .mx-cam-bottom:not(.is-send) .mx-send-row { opacity: 0; pointer-events: none; }
+.mx-cam-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: min(100%, 420px); padding: 0 30px; }
+.mx-cam-side { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: none; transition: opacity .2s ease, transform .15s ease; }
+.mx-cam-side:first-child { justify-self: start; }
+.mx-cam-side:last-child { justify-self: end; }
+.mx-cam-side:disabled { opacity: .28; }
+.mx-cam-side:active { transform: scale(.9); }
+.mx-shutter { display: grid; place-items: center; width: 84px; height: 84px; padding: 0; border: 6px solid #fff; border-radius: 50%; background: none; cursor: pointer; }
+.mx-shutter span { width: 66px; height: 66px; border-radius: 50%; background: #fff; transition: transform .12s ease; }
+.mx-shutter.is-press span, .mx-shutter:active span { transform: scale(.85); }
+.mx-shutter:disabled { opacity: .4; }
+.mx-send { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border: 0; background: none; font: 900 34px/1 var(--x-font); letter-spacing: .02em; transition: transform .12s ease; }
+.mx-send.is-press, .mx-send:active { transform: scale(.94); }
+.mx-send:disabled { opacity: .7; }
+.mx-cam-flash { position: absolute; z-index: 90; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.mx-cam-flash.is-blink { animation: mx-blink .1s steps(1, end) both; }
+@keyframes mx-blink { 0% { opacity: .3; } 100% { opacity: 0; } }
+.mx-cam.is-screenflash .mx-cam-flash { opacity: 1; }
+.mx-flyer { position: fixed; z-index: 96; margin: 0; pointer-events: none; box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
+
+/* ---------- comentarii (panou mare, negru) ---------- */
+.m-sheet:has(.mx-sheet.is-comments) { min-height: 88svh; background: #000; border-top-color: var(--x-sep); }
+.mx-sheet.is-comments { display: grid; grid-template-rows: auto auto 1fr auto; gap: 16px; min-height: calc(88svh - 40px); }
+.mx-c-top { display: grid; grid-template-columns: 120px 1fr; align-items: start; gap: 14px; }
+.dp.is-mini { --dp-radius: 12px; --dp-inset: 6px; width: 120px; }
+.dp.is-mini .dp-foot { display: none; }
+.mx-c-top b { font-size: 15px; font-weight: 600; }
+.mx-c-top p { margin-top: 4px; color: #fff; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.mx-c-top small { display: block; margin-top: 6px; color: var(--x-sub); font-size: 12.5px; }
+.mx-c-list { display: grid; align-content: start; gap: 16px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--x-sep); list-style: none; }
+.mx-c-row { display: grid; grid-template-columns: 32px 1fr; gap: 10px; }
+.mx-c-row p { display: flex; align-items: baseline; gap: 6px; }
+.mx-c-row p b { font-size: 14px; font-weight: 600; }
+.mx-c-row p small { color: var(--x-sub); font-size: 12.5px; }
+.mx-c-row span { color: #fff; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.mx-c-row.is-new { animation: mx-c-in .36s var(--m-spring) both; }
+@keyframes mx-c-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+.mx-c-empty { color: var(--x-sub); font-size: 14px; text-align: center; }
+.mx-c-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; padding-top: 8px; background: #000; }
+.mx-c-bar input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 1px solid var(--x-sep); border-radius: 99px; background: var(--x-card); color: #fff; font: 15px var(--x-font); }
+.mx-c-bar input::placeholder { color: var(--x-ter); }
+.mx-c-bar button { display: grid; place-items: center; padding: 0; border: 0; background: none; color: #fff !important; }
+
+/* ---------- alegerea reacției FaceMoji ---------- */
+.m-sheet:has(.mx-sheet.is-picker) { background: var(--x-card); }
+.mx-sheet.is-picker { display: grid; align-content: start; gap: 18px; padding-bottom: 14px; }
+.mx-picker-title { font-size: 15px; font-weight: 600; text-align: center; }
+.mx-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; align-items: center; gap: 4px; padding-bottom: 4px; }
+.mx-picker .dp-face.is-56 { width: min(56px, 13.4vw); height: min(56px, 13.4vw); }
+.mx-picker-hint { color: var(--x-sub); font-size: 13px; text-align: center; }
+
+/* ---------- Amintirile mele ---------- */
+.mx-profile { gap: 20px; }
+.mx-p-head { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.mx-p-head .dp-face { margin-bottom: 8px; box-shadow: 0 0 0 3px #000, 0 0 0 4.5px rgba(255, 255, 255, .25); }
+.mx-p-head h1 { font-size: 22px; font-weight: 700; }
+.mx-p-head p { color: var(--x-sub); font-size: 15px; }
+.mx-p-head .mx-p-streak { margin-top: 6px; color: #fff; font-weight: 600; }
+.mx-p-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.mx-p-stats div { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--x-card); text-align: center; }
+.mx-p-stats dt { color: var(--x-sub); font-size: 12px; }
+.mx-p-stats dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mx-cal { display: grid; gap: 10px; }
+.mx-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mx-cal-head h2 { font-size: 17px; font-weight: 650; }
+.mx-cal-nav { display: flex; align-items: center; gap: 6px; color: var(--x-sub); font-size: 13px; }
+.mx-cal-nav button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--x-card); }
+.mx-cal-nav button:disabled { opacity: .3; }
+.mx-week, .mx-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.mx-week span { color: var(--x-ter); font-size: 12px; font-weight: 600; text-align: center; }
+.mx-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; border-radius: 10px; background: var(--x-card); color: var(--x-sub); }
+.mx-day b { position: relative; font-size: 11px; font-weight: 600; }
+.mx-day.has-photo { color: #fff; cursor: pointer; transition: transform .15s ease; }
+.mx-day.has-photo:active { transform: scale(.94); }
+.mx-day.has-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mx-day.has-photo b { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.mx-day i { position: absolute; top: 3px; right: 3px; min-width: 15px; padding: 0 3px; border-radius: 8px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 9.5px; font-style: normal; font-weight: 700; line-height: 15px; }
+.mx-day.is-today { outline: 2px solid #fff; outline-offset: -2px; }
+.mx-day.is-future { opacity: .35; }
+.mx-day.is-blank { background: none; }
+/* Beach, Please!: cele 5 zile, una lângă alta, cu ziua săptămânii deasupra numărului. */
+.mx-cal-range { color: var(--x-sub); font-size: 13px; font-weight: 600; }
+.mx-grid.is-fixed { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.mx-grid.is-fixed .mx-day { aspect-ratio: 3 / 4; place-content: center; gap: 2px; border-radius: 14px; }
+.mx-grid.is-fixed .mx-day b { font-size: 20px; font-weight: 700; }
+.mx-day small { position: relative; color: inherit; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.mx-day.has-photo small { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.mx-day.is-other { background: repeating-linear-gradient(135deg, var(--x-card) 0 5px, transparent 5px 9px); color: var(--x-ter); }
+.mx-cal-note { color: var(--x-ter); font-size: 12px; text-align: center; }
+/* În afara perioadei festivalului ales: de ce nu se postează și unde se postează acum. */
+.mx-closed { display: grid; justify-items: center; gap: 6px; padding: 20px 18px; border-radius: 18px; background: var(--x-card); color: var(--x-sub); text-align: center; }
+.mx-closed b { color: #fff; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.mx-closed span { font-size: 14px; line-height: 1.45; }
+.mx-closed .mx-pill { margin-top: 6px; }
+.mx-foot { color: var(--x-ter); font-size: 13px; text-align: center; }
+.mx-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.mx-hourtile { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; padding: 0; border: 0; border-radius: 10px; background: var(--x-card); color: var(--x-ter); }
+.mx-hourtile b { position: relative; font-size: 11px; font-weight: 600; }
+.mx-hourtile.has-photo { place-items: end start; cursor: pointer; }
+.mx-hourtile.has-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mx-hourtile.has-photo img.is-inset { inset: 4px auto auto 4px; width: 32%; height: 32%; border-radius: 4px; box-shadow: 0 0 0 1px #000; }
+.mx-hourtile.has-photo b { margin: 0 0 4px 5px; color: #fff; font-size: 10px; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+.mx-hourtile i { position: absolute; top: 4px; right: 4px; padding: 0 4px; border-radius: 6px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 9.5px; font-style: normal; font-weight: 700; }
+.mx-hourtile.is-future { opacity: .35; }
+
+/* ---------- poza pe tot ecranul (tragi în jos ca s-o închizi) ---------- */
+.mx-viewer {
+  --fade: 1;
+  position: fixed; z-index: 75; inset: 0; display: flex; flex-direction: column; gap: 14px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  background: rgba(0, 0, 0, var(--fade)); color: #fff; animation: mx-viewer-in .24s var(--m-ease) both;
+}
+@keyframes mx-viewer-in { from { opacity: 0; transform: scale(.97); } }
+.mx-viewer.is-leaving { opacity: 0; transition: opacity .2s ease; }
+.mx-viewer.is-swiped { opacity: 0; transform: translateY(60px); transition: opacity .2s ease, transform .2s ease; }
+.mx-viewer-top { display: flex; align-items: center; gap: 12px; color: var(--x-sub); font-size: 13px; }
+.mx-viewer-photo { width: min(100%, calc((100svh - 220px) * .75)); margin: auto; touch-action: none; }
+.mx-viewer-text { display: grid; gap: 4px; font-size: 15px; text-align: center; opacity: var(--fade); }
+.mx-viewer-text small { color: var(--x-sub); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-cam, .mx-banner, .mx-viewer, .mx-roll-in, .mx-c-row.is-new, .mx-cam-count { animation: none !important; }
+  .mx-tabs-line, .mx-cam.is-leaving { transition: none !important; }
+}

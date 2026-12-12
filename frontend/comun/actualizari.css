@@ -1,0 +1,112 @@
+/* Runda 2: fundalul constant cu fire mov, header-ul pe rol, tranziția lină a titlurilor. (din vibe-2.css) */
+
+/* VibeSync · runda 2: fundalul constant, header-ul pe rol, Pulsul fără butoane, footer-ul festivalului,
+   „Vezi opțiunile”, concertul-surpriză din backend, delegarea din Contul meu. Se încarcă după restul foilor. */
+
+/* ============================== Fundalul constant ============================== */
+/* Un singur canvas fix (backdrop.js) în spatele întregului site; secțiunile devin transparente, deci par o singură suprafață. */
+/* Panglica rămâne semnătura site-ului, dar stă în spate: mai stinsă, ca textul și cardurile să vină primele. */
+.vibe-backdrop { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; pointer-events: none; opacity: .55; }
+/* Fundalul stă pe <html>: un fundal pe <body> s-ar picta peste canvas (z-index: -1). */
+html:not(.is-organizer) { background: #0b0a0e; }
+html:not(.is-organizer) body { background: transparent; }
+html.is-organizer .vibe-backdrop { display: none; }
+/* Peste fundalul viu (backdrop.js pune html.live-bg) nu folosim sticlă mată: blur-ul a ce e în spate ar trebui refăcut
+   la fiecare cadru, pentru fiecare card de pe ecran, și derularea s-ar împiedica. Cardurile au oricum fundal aproape opac. */
+html.live-bg *, html.live-bg *::before, html.live-bg *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Logo-ul VibeSync în verde la Beach, Please! (tema verde: index.html pune html.theme-bp). */
+html.theme-bp .brand-mark, html.theme-bp .vs-gate-brand img { content: url("../assets/mark-verde.svg"); }
+.festival-story, .festival-pulse, .festival-numbers, .festival-links, .festival-footer { background: transparent !important; }
+.festival-story .chapter-light, .festival-pulse .chapter-light, .festival-numbers .chapter-light { display: none; }
+.site-header { background: #0f0d14e6; backdrop-filter: blur(14px); }
+/* Cardurile lasă firele să se vadă slab prin ele, ca toate secțiunile să pară pe aceeași suprafață. */
+.pulse-card { background: linear-gradient(145deg,#1d1823e0,#15101ae6 78%) !important; backdrop-filter: blur(8px); }
+.pulse-peak { background: radial-gradient(ellipse at 51% 52%,#29183de6,#17121de6 70%) !important; }
+.up-card, .chg-card, .feature-panel { backdrop-filter: blur(8px); }
+
+/* ============================== Header: rolul din cont + SOS ============================== */
+.account-control { display: flex; align-items: center; gap: 10px; }
+.account-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 9px; border: 1px solid #2f2a3b; border-radius: 99px; background: #17141f; color: #e6e0ee; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.account-chip > span { display: grid; line-height: 1.15; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.role-badge { display: block; color: #9be3c4; font-size: 10.5px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.role-badge.is-organizer { color: #d3b2ff; }
+.account-out { display: inline-flex; align-items: center; gap: 6px; }
+.sos-header {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px;
+  border: 1px solid #ff5a6e88; border-radius: 99px; background: #3a0f17; color: #ffd6dc;
+  font-size: 13px; font-weight: 780; letter-spacing: .04em;
+  transition: background .2s, box-shadow .25s, translate .2s;
+}
+.sos-header:hover { background: #ff5a6e; color: #fff; translate: 0 -1px; }
+
+/* ============================== Titluri: cuvântul italic apare lin ============================== */
+/* Strălucirea de pe <em> stătea pe părinte (background-clip: text), iar cuvântul, mutat de animație, nu se vedea până
+   la final și apoi apărea brusc. Acum strălucirea stă pe cuvântul care se mișcă, iar cuvintele apar și cu fade. */
+.rv-ready .pulse-heading h2 em:has(.rv-w), .rv-ready .pg-head h2 em:has(.rv-w), .rv-ready .feature-panel h2 em:has(.rv-w) {
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #d9cbea; animation: none;
+}
+.rv-ready .pulse-heading h2 em .rv-w > span, .rv-ready .pg-head h2 em .rv-w > span, .rv-ready .feature-panel h2 em .rv-w > span {
+  padding-right: .08em;
+}
+.rv-ready [data-rv="words"] .rv-w > span { opacity: 0; }
+.rv-ready [data-rv="words"].rv-in .rv-w > span {
+  opacity: 1;
+  transition: transform 1s cubic-bezier(.16,.84,.24,1), opacity .8s ease;
+  transition-delay: calc(var(--n, 0) * 90ms);
+}
+.rv-ready [data-rv="words"].rv-out .rv-w > span { transition: transform .45s cubic-bezier(.55,0,.85,.35), opacity .35s ease-in; }
+
+/* Antetul care nu încape (backend/comun/interfata.js pune clasele). header-tight: sigla fără cuvânt, festivalul fără
+   eticheta „Festival”, contul doar cu iconițe (textele rămân pentru cititoarele de ecran). header-wrap: meniul pe al
+   doilea rând, ca sub 820px. */
+html.header-tight .brand > span, html.header-tight .festival-current small { display: none; }
+html.header-tight .festival-picker { margin-left: 6px; }
+html.header-tight .site-header :is(.hdr-label, .account-chip > span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.header-tight .site-header .account-chip { padding: 7px 9px; }
+html.header-tight .site-header .account-in { padding-inline: 11px; }
+html.header-wrap .header-inner { flex-wrap: wrap; gap: 0 8px; padding-top: 9px; min-height: auto; }
+html.header-wrap .header-tools { margin-left: auto; }
+html.header-wrap .main-nav { order: 3; flex: 1 0 100%; justify-content: flex-start; padding-top: 5px; min-height: 42px; overflow-x: auto; }
+
+/* Cutiile de conținut erau aproape transparente (2–5% alb), iar panglica animată din spate (comun/backdrop.js) se
+   vedea prin ele și acoperea scrisul. background-color stă sub gradientele fiecărei cutii, deci designul rămâne, doar
+   că acum are o bază închisă, în culoarea fundalului temei (verde la Beach, Please!, mov la NIBIRU). „body” în față
+   ca să treacă peste regulile `background:` ale paginilor, oricare s-ar încărca după. */
+body .ph-intro,
+body .ph-day,
+body .ph-state,
+body .mo-strip,
+body .mo-phone,
+body .mm-card,
+body .mm-example,
+body .up-card,
+body .up-more,
+body .chg-card,
+body .pulse-card,
+body .sp-panel,
+body .feature-panel,
+body .pg-surprise,
+body .pg-track,
+body .inf-card,
+body .inf-lot,
+body .inf-access-map,
+body .shop-card,
+body .shop-compare,
+body .acc-stat,
+body .acc-form {
+  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
+}
+
+/* ============================== Titlurile principale pulsează ============================== */
+/* Cuvântul colorat din titlul paginii (Programul *festivalului*, Artiștii *serii*, Alege-ți *biletul*) și cuvântul italic
+   din titlurile secțiunilor (Ce urmează *pe scene*, Acum *pe scenă*) „respiră” lin: o strălucire care crește și scade.
+   Doar umbra textului se schimbă, deci nu mută nimic pe pagină. Culoarea vine din --title-glow (verde la Beach, Please!). */
+:root { --title-glow: #b788ec; }
+@keyframes vs-title-pulse {
+  0%, 100% { text-shadow: 0 0 0 transparent, 0 0 0 transparent; }
+  50% { text-shadow: 0 0 14px color-mix(in srgb, var(--title-glow) 75%, transparent), 0 0 38px color-mix(in srgb, var(--title-glow) 40%, transparent); }
+}
+main :is(h1, h2) > :is(em, span:not(.rv-w, .inf-now-dot)) { animation: vs-title-pulse 3.6s ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce) {
+  main :is(h1, h2) > :is(em, span:not(.rv-w, .inf-now-dot)) { animation: none !important; }
+}

@@ -1,0 +1,242 @@
+/* Pagina Artiști: acum pe scenă și grila line-up-ului. (din info.css) */
+
+/* Artiști */
+.inf-filters { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.inf-select { display: grid; gap: 4px; color: #a9a1b3; font-size: 12px; }
+.inf-select select { min-height: 38px; padding: 6px 12px; border: 1px solid #ffffff1c; border-radius: 10px; background: #0d0b10; color: #efe9f6; }
+.inf-artists { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 118px; grid-auto-flow: dense; gap: 12px; }
+.inf-artist { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 0; overflow: hidden; border: 1px solid #ffffff12; border-radius: 18px; background: linear-gradient(170deg, #19141f, #0e0c11); text-align: left; animation: inf-in .5s var(--vp-ease) both; animation-delay: calc(var(--i) * 35ms); transition: translate .3s var(--vp-ease), border-color .25s, box-shadow .3s; }
+.inf-artist:hover { translate: 0 -3px; border-color: var(--c); box-shadow: 0 18px 40px #0007; }
+.inf-artist-photo { position: relative; display: grid; place-items: center; background: var(--img) center / cover; overflow: hidden; transition: background-size .8s var(--vp-ease); }
+.inf-artist-photo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, transparent), #0e0c11f2); transition: opacity .3s; }
+.inf-artist-photo b { position: relative; display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; border: 2px solid var(--c); background: #0d0b10cc; color: #fff; font-size: 24px; letter-spacing: -.04em; transition: scale .35s var(--vp-ease); }
+.inf-artist:hover .inf-artist-photo b { scale: 1.1; }
+.inf-artist:hover .inf-artist-photo::before { opacity: .75; }
+.inf-artist-body { display: grid; gap: 2px; padding: 12px 15px 15px; }
+.inf-artist-body small { color: color-mix(in srgb, var(--c) 60%, #fff); font-size: 11.5px; font-weight: 700; letter-spacing: .04em; }
+.inf-artist-body strong { color: #f5effb; font-size: 18px; letter-spacing: -.03em; }
+.inf-artist-body em { color: #aca4b6; font-size: 13px; font-style: normal; }
+.inf-artist-meta { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.inf-live, .inf-cancel, .inf-saved { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; background: #0d0b10d9; font-size: 11px; font-weight: 760; letter-spacing: .06em; text-transform: uppercase; }
+.inf-live { color: #b788ec; }
+.inf-live i { width: 7px; height: 7px; border-radius: 50%; background: #b788ec; }
+.inf-cancel { color: #ffcf8a; }
+.inf-saved { color: var(--vp-lime, #b788ec); }
+.inf-artist.is-cancelled { opacity: .6; }
+.inf-drawer-hero { position: relative; display: grid; place-items: center; height: 180px; margin-bottom: 12px; border-radius: 16px; background: center / cover; overflow: hidden; }
+.inf-drawer-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, transparent), #0e0c11e6); }
+.inf-drawer-hero b { position: relative; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--c); background: #0d0b10cc; color: #fff; font-size: 32px; animation: inf-pop .6s cubic-bezier(.16,1,.3,1) both .15s; }
+.inf-drawer-genre { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #c9c0d3; font-size: 13px; }
+.inf-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.inf-facts div { padding: 10px 12px; border-radius: 12px; background: #ffffff07; border: 1px solid #ffffff10; }
+.inf-facts dt { color: #968ea0; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.inf-facts dd { margin: 2px 0 0; color: #efe9f6; font-size: 13.5px; }
+.inf-drawer-label { margin: 6px 0; color: #968ea0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.inf-similar { display: grid; gap: 6px; }
+.inf-similar-item { display: grid; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--c) 35%, #ffffff12); border-radius: 10px; background: #ffffff05; color: #efe9f6; text-align: left; transition: translate .2s var(--vp-ease), background .2s; }
+.inf-similar-item:hover { translate: -4px 0; background: #ffffff0c; }
+.inf-similar-item small { color: #a9a1b3; }
+.inf-drawer-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin-bottom: 12px; }
+
+/* Artiști · "Acum pe scenă": the live sets, bigger, the most saved one as the lead; progress of the set, minutes left,
+   who comes next, an equalizer that plays. The whole card opens the artist; "Pe machetă" shows the stage. */
+.inf-now { display: grid; gap: 14px; }
+.inf-now-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 16px; }
+.inf-now-head p { color: #a9a1b3; font-size: 13px; }
+.inf-now-dot { display: inline-block; width: 13px; height: 13px; margin: 0 14px 0 4px; vertical-align: .12em; border-radius: 50%; background: #b788ec; }
+.inf-now-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); grid-auto-rows: 232px; gap: 12px; }
+.inf-now-card { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 16px 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c) 40%, #ffffff14); border-radius: 22px; background: #0e0c11; transition: translate .35s var(--vp-ease), border-color .25s, box-shadow .35s; }
+.inf-now-card.is-lead { grid-row: span 2; padding: 22px 24px; }
+.inf-now-card::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--img) center / cover; transition: scale 1.2s var(--vp-ease); }
+.inf-now-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #0d0b1033) 0%, #0d0b108c 40%, #08070af5 88%); }
+.inf-now-card:hover { translate: 0 -3px; border-color: var(--c); box-shadow: 0 22px 50px #0009; }
+.inf-now-card:hover::before { scale: 1.07; }
+.inf-now-open { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.inf-now-open:focus-visible { outline: 2px solid var(--c); outline-offset: -4px; }
+.inf-now-top, .inf-now-body { position: relative; z-index: 2; pointer-events: none; }
+.inf-now-top { display: flex; align-items: center; justify-content: space-between; }
+.inf-eq { display: flex; align-items: end; gap: 3px; height: 22px; }
+.inf-eq i { width: 4px; height: 100%; border-radius: 2px; background: var(--c); transform-origin: 50% 100%; animation: inf-eq .8s ease-in-out infinite alternate; }
+.inf-eq i:nth-child(2) { animation-duration: .55s; } .inf-eq i:nth-child(3) { animation-duration: 1.05s; } .inf-eq i:nth-child(4) { animation-duration: .7s; } .inf-eq i:nth-child(5) { animation-duration: .9s; }
+.inf-now-body { display: grid; gap: 4px; }
+.inf-now-body small { color: color-mix(in srgb, var(--c) 70%, #fff); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.inf-now-body strong { color: #fff; font-size: clamp(21px, 1.8vw, 27px); font-weight: 680; letter-spacing: -.04em; line-height: 1.02; }
+.inf-now-card.is-lead strong { font-size: clamp(38px, 4.4vw, 66px); letter-spacing: -.04em; }
+.inf-now-body em { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; color: #d1c9da; font-size: 13px; font-style: normal; }
+.inf-now-card.is-lead em { -webkit-line-clamp: 3; max-width: 48ch; font-size: 14.5px; line-height: 1.5; }
+.inf-now-bar { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 5px; background: #ffffff24; }
+.inf-now-bar i { display: block; width: var(--done); height: 100%; border-radius: inherit; background: var(--c); transform-origin: 0 50%; animation: inf-grow 1.3s var(--vp-ease) both; }
+.inf-now-time { display: flex; justify-content: space-between; gap: 8px; color: #bcb4c6; font-size: 12px; font-variant-numeric: tabular-nums; }
+.inf-now-time b { color: #efe9f6; font-weight: 700; }
+.inf-now-time span { color: color-mix(in srgb, var(--c) 75%, #fff); font-weight: 700; }
+.inf-now-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 6px; color: #bcb4c6; font-size: 12px; }
+.inf-now-foot > span { display: inline-flex; align-items: center; gap: 5px; }
+.inf-now-place { pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border: 1px solid #ffffff38; border-radius: 99px; background: #0d0b10b8; color: #efe9f6; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.inf-now-place:hover { border-color: var(--c); background: var(--c); color: #0e0617; }
+.inf-lineup-title { margin-top: 10px; }
+.inf-lineup-title small { margin-left: 8px; color: #968ea0; font: 700 13px/1 system-ui, sans-serif; letter-spacing: .02em; vertical-align: middle; }
+
+/* Artiști · the line-up grid in different shapes. */
+.inf-artist.is-tall { grid-row: span 3; }
+.inf-artist.is-big { grid-column: span 2; grid-row: span 3; display: block; }
+.inf-artist.is-big .inf-artist-photo { position: absolute; inset: 0; }
+.inf-artist.is-big .inf-artist-photo::before { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 18%, transparent) 0%, #0e0c1166 40%, #0e0c11f5 92%); }
+.inf-artist.is-big .inf-artist-body { position: absolute; inset: auto 0 0; padding: 22px 24px; }
+.inf-artist.is-big strong { font-size: clamp(32px, 3.2vw, 50px); letter-spacing: -.04em; line-height: 1; }
+.inf-artist.is-big em { font-size: 14px; }
+.inf-artist.is-wide, .inf-artist.is-banner { grid-column: span 2; grid-row: span 2; grid-template-columns: 40% minmax(0, 1fr); grid-template-rows: none; }
+.inf-artist.is-banner { grid-column: 1 / -1; grid-template-columns: 30% minmax(0, 1fr); }
+.inf-artist.is-wide .inf-artist-body, .inf-artist.is-banner .inf-artist-body { align-content: center; padding: 16px 18px; }
+.inf-artist-body p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; color: #bcb4c6; font-size: 12.5px; line-height: 1.45; }
+.inf-artist.is-mini { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 14px 22px; background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--c) 26%, transparent), transparent 62%), linear-gradient(160deg, #19141f, #0e0c11); }
+.inf-artist.is-mini::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 3px; background: radial-gradient(circle, color-mix(in srgb, var(--c) 70%, transparent) 1.5px, transparent 2px) 0 0 / 3px 9px repeat-y; }
+.inf-mini-time { color: var(--c); font-size: 34px; font-weight: 750; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.inf-artist.is-mini .inf-artist-body { position: relative; padding: 0; }
+.inf-mini-mark { position: absolute; right: -6px; top: 40%; translate: 0 -50%; color: transparent; font-size: 120px; font-weight: 850; letter-spacing: -.04em; line-height: 1; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c) 35%, transparent); transition: translate .5s var(--vp-ease), -webkit-text-stroke-color .3s; pointer-events: none; }
+.inf-artist.is-mini:hover .inf-mini-mark { translate: -10px -50%; -webkit-text-stroke-color: var(--c); }
+.inf-artist.is-mini strong { font-size: 16px; }
+.inf-artist.is-mini em { font-size: 12px; }
+.inf-fans { display: grid; gap: 5px; margin-top: 8px; }
+.inf-fans i { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--p), #ffffff1a var(--p)); }
+.inf-fans small { display: inline-flex; align-items: center; gap: 5px; color: #aca4b6 !important; font-size: 11.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+.inf-artist:hover .inf-artist-photo { background-size: 112%; }
+@keyframes inf-eq { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
+@media (max-width: 1100px) {
+  .inf-now-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(220px, auto); }
+  .inf-now-card.is-lead { grid-column: 1 / -1; grid-row: span 1; min-height: 300px; }
+  .inf-artists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .inf-now-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .inf-now-card { min-height: 210px; }
+  .inf-now-card.is-lead { min-height: 330px; }
+  .inf-artists { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .inf-artist.is-big, .inf-artist.is-wide, .inf-artist.is-banner, .inf-artist.is-tall, .inf-artist.is-mini { grid-column: auto; grid-row: auto; }
+  .inf-artist.is-big { min-height: 280px; }
+  .inf-artist.is-tall { grid-template-rows: 150px auto; }
+  .inf-artist.is-wide, .inf-artist.is-banner { grid-template-columns: 36% minmax(0, 1fr); min-height: 150px; }
+  .inf-artist.is-mini { min-height: 120px; }
+}
+
+/* ============================== Afișul serii („Mai târziu în seara asta”) ============================== */
+/* Ca afișul unui festival: headlinerul cu litere mari, apoi rândul din mijloc, apoi restul; scena headlinerului pe fundal. */
+.inf-poster {
+  position: relative; isolation: isolate; display: grid; justify-items: center; gap: clamp(18px, 2.4vw, 30px);
+  padding: clamp(30px, 4vw, 58px) clamp(18px, 4vw, 60px) clamp(34px, 4vw, 56px); overflow: hidden; text-align: center;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, #ffffff14); border-radius: 26px;
+  background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--c) 20%, transparent), transparent 70%), #100d13;
+  box-shadow: 0 30px 80px #0007, inset 0 1px #ffffff12;
+}
+.inf-poster::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--img) center 35% / cover; opacity: .2;
+  -webkit-mask: linear-gradient(180deg, #000 0%, #0008 45%, transparent 90%); mask: linear-gradient(180deg, #000 0%, #0008 45%, transparent 90%);
+}
+.inf-poster::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 50%, #ffffff0b 1px, transparent 1.6px) 0 0 / 22px 22px; opacity: .6; pointer-events: none; }
+.inf-poster-kicker { margin: 0; color: color-mix(in srgb, var(--c) 70%, #fff); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.inf-poster-tier { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px clamp(10px, 2vw, 26px); width: 100%; }
+.inf-poster-tier + .inf-poster-tier { padding-top: clamp(16px, 2vw, 24px); border-top: 1px solid #ffffff10; }
+.inf-act {
+  display: inline-grid; justify-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 14px; background: none;
+  color: #f3edf9; cursor: pointer; transition: background .25s, translate .3s cubic-bezier(.16,.84,.24,1), color .25s;
+}
+.inf-act strong { display: inline-flex; align-items: center; gap: 8px; font-weight: 780; line-height: .95; letter-spacing: -.04em; transition: color .25s, text-shadow .25s; }
+.inf-act small { display: inline-flex; align-items: center; gap: 7px; color: #b8aec5; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.inf-act small i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.inf-act small span { color: #8f859c; font-weight: 600; }
+.inf-act small span::before { content: "·"; margin-right: 7px; color: #6e6579; }
+.inf-act:hover, .inf-act:focus-visible { background: #ffffff08; translate: 0 -3px; }
+.inf-act:hover strong, .inf-act:focus-visible strong { color: color-mix(in srgb, var(--c) 75%, #fff); text-shadow: 0 0 26px color-mix(in srgb, var(--c) 45%, transparent); }
+.inf-act-saved { display: inline-grid; color: var(--c); }
+.inf-act.is-cancelled strong { color: #8f859c; text-decoration: line-through; text-decoration-thickness: 2px; }
+.inf-act.is-cancelled small { color: #ff9ba7; }
+.is-head .inf-act strong { font-size: clamp(54px, 7vw, 112px); font-weight: 820; text-transform: uppercase; }
+.is-head .inf-act small { font-size: 14px; }
+.is-mid .inf-act strong { font-size: clamp(28px, 3vw, 44px); text-transform: uppercase; }
+.is-low .inf-act strong { color: #ddd4e8; font-size: clamp(19px, 1.8vw, 25px); font-weight: 720; }
+.is-low .inf-act small span { display: none; }
+
+/* ============================== Cardul artistului: compact, plutește în dreapta ============================== */
+/* Ca cardul de pe hartă: nu mai ocupă toată înălțimea, e rotunjit, centrat pe verticală și glisează din dreapta. */
+.dialog.is-drawer.is-artist {
+  inset: 50% 24px auto auto; translate: 0 -50%; display: flex; flex-direction: column;
+  width: min(380px, 100vw - 32px); height: auto; max-height: calc(100dvh - 112px); padding: 0; overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--c, #b788ec) 40%, #c3addc33); border-radius: 20px;
+  background: linear-gradient(160deg, #18131df5, #100d13f2 70%);
+  box-shadow: 0 30px 90px #030205b3, 0 0 0 1px #0006, inset 0 1px #e0d0f31f;
+  animation: inf-card-in .5s cubic-bezier(.16,.84,.24,1) both;
+}
+.dialog.is-drawer.is-artist.is-closing { animation: inf-card-out .3s cubic-bezier(.55,0,.85,.35) both; }
+.dialog.is-drawer.is-artist::backdrop { background: #06050759; backdrop-filter: none; }
+@keyframes inf-card-in { from { opacity: 0; transform: translateX(70px); } }
+@keyframes inf-card-out { to { opacity: 0; transform: translateX(70px); } }
+.dialog.is-artist .inf-drawer-hero { order: -1; flex: none; height: 132px; margin: 0; border-radius: 0; }
+.dialog.is-artist .inf-drawer-hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 18%, transparent), #120f15 96%); }
+.dialog.is-drawer.is-artist .dialog-head { position: static; margin: -38px 0 0; padding: 0 18px; background: none; }
+.dialog.is-artist .dialog-head .eyebrow { color: color-mix(in srgb, var(--c) 70%, #fff); font-size: 11px; letter-spacing: .12em; }
+.dialog.is-artist .dialog-head h2 { position: relative; font-size: 32px; line-height: 1; letter-spacing: -.045em; }
+.dialog.is-artist .panel-close { position: absolute; top: 12px; right: 12px; z-index: 2; background: #0d0b10b8; }
+.inf-card-body { display: grid; gap: 12px; padding: 12px 18px 18px; }
+.inf-card-body .inf-drawer-genre { margin: 0; }
+.inf-card-body .detail-copy { margin: 0; color: #c9c0d3; font-size: 13.5px; line-height: 1.5; }
+.inf-facts.is-row { grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.inf-facts.is-row div { padding: 8px 10px; }
+.inf-facts.is-row dd { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.inf-similar.is-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.inf-similar.is-row > span { margin-right: 2px; color: #968ea0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.inf-similar.is-row .inf-similar-item { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 99px; }
+.inf-similar.is-row .inf-similar-item b { font-size: 12.5px; }
+.inf-similar.is-row .inf-similar-item small { font-size: 11.5px; }
+.inf-similar.is-row .inf-similar-item:hover { translate: 0 -2px; }
+.inf-card-body .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 0 0; }
+.inf-card-body .dialog-actions button { width: 100%; justify-content: center; }
+
+/* ============================== Ghidul zilelor (Artiști) ============================== */
+/* Zilele sus, ca file; dedesubt ziua aleasă (evenimentul și data), apoi scenele și genul pe un singur rând, apoi afișul. */
+.wk { display: grid; gap: 22px; }
+.wk-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.wk-tab {
+  position: relative; display: grid; justify-items: start; gap: 3px; padding: 13px 16px; border: 1px solid #ffffff14; border-radius: 16px;
+  background: #120f16d9; color: #efe9f6; text-align: left; cursor: pointer;
+  transition: translate .25s cubic-bezier(.16,.84,.24,1), border-color .2s, background .2s, box-shadow .25s;
+}
+.wk-tab b { font-size: 18px; font-weight: 780; line-height: 1.1; letter-spacing: -.02em; }
+.wk-tab span { color: #a99cba; font-size: 13px; font-weight: 600; }
+.wk-tab.is-past b { color: #c4bacf; }
+.wk-tab i { position: absolute; top: 11px; right: 12px; padding: 3px 8px; border-radius: 99px; background: #b788ec; color: #140f19; font: 800 10px/1.3 system-ui, sans-serif; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+.wk-tab:hover { translate: 0 -2px; border-color: #b788ec59; }
+.wk-tab[aria-selected="true"] { border-color: #b788ec; background: linear-gradient(160deg, #b788ec38, #b788ec0f); box-shadow: 0 0 0 1px #b788ec4d, 0 16px 40px #0007; }
+.wk-tab[aria-selected="true"] span { color: #e6dbf3; }
+
+.wk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.wk-event { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 8px; color: #d9cbea; font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.wk-event i { width: 8px; height: 8px; border-radius: 50%; background: #b788ec; box-shadow: 0 0 12px #b788ec; }
+.wk-past { padding: 7px 14px; border: 1px solid #ffffff1f; border-radius: 99px; color: #a99cba; font-size: 12.5px; font-weight: 700; }
+.wk-program { border-radius: 99px; }
+
+.wk-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.wk-filters .inf-chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 15px; font-weight: 650; }
+.wk-filters .inf-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+/* Genul: nu mai e meniul gri al browserului, ci o pastilă în culoarea festivalului; plină când e ales un gen. */
+.wk-genre {
+  -webkit-appearance: none; appearance: none; height: 38px; padding: 0 40px 0 16px; border: 1px solid #b788ec73; border-radius: 99px;
+  background: #b788ec1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23efe9f6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 15px center / 11px;
+  color: #f2ecf9; font: 700 13px/1 inherit; cursor: pointer; transition: border-color .2s, background-color .2s, box-shadow .25s;
+}
+.wk-genre:hover, .wk-genre:focus-visible { border-color: #b788ec; box-shadow: 0 0 0 3px #b788ec29; outline: none; }
+.wk-genre.is-active {
+  border-color: #b788ec; background-color: #b788ec; color: #140f19;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23140f19' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.wk-genre option { background: #141019; color: #f2ecf9; }
+
+.wk .inf-poster { margin-top: -4px; }
+.wk-card-event { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, #ffffff1a); border-radius: 99px; color: #e6dbf3; font-size: 12px; font-weight: 700; }
+.inf-card-body .dialog-actions:has(> :only-child) { grid-template-columns: 1fr; }
+
+/* Schimbarea de scenă / gen / zi: afișul are o înălțime minimă (un singur artist nu-l face cât o bandă), iar după schimbare
+   numele apar pe rând și poza scenei din fundal se aprinde lin (înălțimea o animează artisti.js). */
+.wk .inf-poster { min-height: 340px; align-content: center; }
+.inf-poster.is-swapping .inf-act { animation: inf-act-in .55s cubic-bezier(.16,.84,.24,1) both; animation-delay: calc(min(var(--k, 0), 14) * 32ms); }
+.inf-poster.is-swapping::before { animation: inf-poster-bg .7s ease both; }
+@keyframes inf-act-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes inf-poster-bg { from { opacity: 0; } }

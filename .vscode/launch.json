@@ -1,0 +1,39 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // Deschide Chrome într-o fereastră îngustă (sub 820 px), deci apare varianta de telefon.
+            "type": "chrome",
+            "request": "launch",
+            "name": "Telefon",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "Start server",
+            "postDebugTask": "Stop server",
+            "runtimeArgs": ["--window-size=430,900"]
+        },
+        {
+            // Pagina organizatorului: alertele SOS live, pe ecran mare.
+            "type": "chrome",
+            "request": "launch",
+            "name": "Organizator",
+            "url": "http://localhost:8080/organizator.html",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "Start server",
+            "postDebugTask": "Stop server",
+            "runtimeArgs": ["--window-size=1400,900"]
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome against localhost",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "Start server",
+            "postDebugTask": "Stop server"
+        }
+    ]
+}

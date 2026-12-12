@@ -1,0 +1,452 @@
+/* Macheta festivalului (filmul la derulare), zonele, cardurile zonelor, selectorul de festival din header. (fost journey.css) */
+
+/* Landing page: one realistic video journey over the festival model (journey.js) */
+.journey[hidden] { display: none; }
+.page.has-entry > .intro, .page.has-entry #cinema { display: none; }
+.journey {
+  --journey-top: 73px;
+  position: relative;
+  height: calc(var(--journey-length, 30) * 82svh + 100svh);
+  background: #0c0b0e;
+  color: #f2eef6;
+}
+.journey-stage {
+  position: sticky;
+  top: var(--journey-top);
+  height: calc(100svh - var(--journey-top));
+  min-height: 480px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.journey-canvas, .journey-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.journey-canvas { z-index: -3; }
+.journey-video { z-index: -2; object-fit: cover; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+.journey-video.is-on { opacity: 1; }
+.journey-stage::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,#0c0b0eb3 0%,transparent 18%,transparent 70%,#0c0b0ed9 100%),
+    radial-gradient(ellipse at 50% 50%,transparent 62%,#0c0b0e66 100%);
+}
+
+/* Hero copy over the empty table; it lifts away as the festival starts building. */
+.journey .festival-entry {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+  opacity: var(--hero-show, 1);
+  transform: translateY(calc((1 - var(--hero-show, 1)) * -40px));
+}
+.journey .festival-entry.is-faded { visibility: hidden; }
+.journey .festival-entry :is(button,a,.entry-lineup) { pointer-events: auto; }
+.journey .entry-media { background: none; }
+.journey .entry-media canvas { display: none; }
+.journey .entry-media::after {
+  background:
+    linear-gradient(90deg,#0c0b0ef2 0%,#0c0b0eb8 30%,#0c0b0e33 55%,transparent 72%),
+    linear-gradient(0deg,#0c0b0ee6 0%,transparent 26%);
+}
+.journey .entry-inner { height: 100%; min-height: 0; }
+
+/* The running label, like "The Kitchen" in the reel. */
+.journey-say {
+  position: absolute;
+  z-index: 3;
+  top: clamp(16px,3.2vh,30px);
+  left: 50%;
+  margin: 0;
+  padding: 9px 18px;
+  border: 1px solid #c3addc40;
+  border-radius: 100vw;
+  background: #110e14cc;
+  backdrop-filter: blur(12px);
+  color: #f0eaf7;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.journey-say:empty { display: none; }
+.journey-say span { color: #b6a6c8; font-weight: 600; font-variant-numeric: tabular-nums; }
+.journey-say.is-new { animation: journey-say .55s cubic-bezier(.2,.7,.2,1); }
+@keyframes journey-say { from { opacity: 0; transform: translate(-50%,-8px); } }
+
+/* Toolbar: Beach, Please! / NIBIRU and search. */
+.journey-tools {
+  position: absolute;
+  z-index: 4;
+  top: clamp(14px,3vh,28px);
+  right: clamp(16px,3.4vw,52px);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+.journey:not(:has(.festival-entry:not(.is-faded))) .journey-tools { opacity: 1; pointer-events: auto; }
+.journey-mode { display: flex; padding: 3px; border: 1px solid #c3addc33; border-radius: 100vw; background: #110e14cc; backdrop-filter: blur(10px); }
+.journey-mode button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 100vw; background: none; color: #ccc4d6; font-size: 12px; font-weight: 750; }
+.journey-mode button[aria-pressed="true"] { background: #bd92ee; color: #170f21; }
+.journey-search { position: relative; }
+.journey-search input {
+  width: min(230px,40vw);
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid #c3addc40;
+  border-radius: 100vw;
+  background: #110e14cc;
+  backdrop-filter: blur(10px);
+  color: #f0eaf7;
+  font: inherit;
+  font-size: 13px;
+}
+.journey-search input::placeholder { color: #9a8ea7; }
+.journey-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(320px,86vw);
+  max-height: 50vh;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid #c3addc33;
+  border-radius: 12px;
+  background: #110e14f2;
+  backdrop-filter: blur(14px);
+}
+.journey-results[hidden] { display: none; }
+.journey-results button { display: block; width: 100%; min-height: 42px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: #f0eaf7; text-align: left; font-size: 13px; font-weight: 650; }
+.journey-results button:hover:not(:disabled) { background: #241733; }
+.journey-results button:disabled { opacity: .6; }
+.journey-results small { display: block; color: #9e93ab; font-size: 11px; font-weight: 500; }
+.journey-results p { margin: 10px; color: #b7adc2; font-size: 13px; }
+
+/* Clickable zones on the whole model. */
+.journey-spots { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.journey-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f2ecf8;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s;
+}
+.journey.shows-model .journey-spot { opacity: 1; pointer-events: auto; }
+.journey-spot i {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border: 2px solid #fff4fb;
+  border-radius: 50%;
+  background: #ff3ea5;
+  box-shadow: 0 0 0 4px #ff3ea533;
+}
+.journey-spot i::after { position: absolute; inset: -9px; content: ""; border: 1px solid #ff3ea599; border-radius: 50%; animation: journey-pulse 2.2s ease-out infinite; }
+@keyframes journey-pulse { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.5); } }
+.journey-spot span { margin-top: -6.5px; padding: 5px 9px; border: 1px solid #ffffff26; border-radius: 100vw; background: #120c18d9; backdrop-filter: blur(8px); transition: background .2s, color .2s; }
+.journey-spot:hover span, .journey-spot:focus-visible span, .journey-spot.is-aimed span { background: #bd92ee; color: #170f21; }
+/* The zone under the cursor: wheel up flies into it. */
+.journey-spot.is-aimed i { background: #bd92ee; border-color: #170f21; box-shadow: 0 0 0 5px #bd92ee44; transform: scale(1.25); }
+.journey-spot i { transition: transform .2s, background .2s, box-shadow .2s; }
+.journey-spot.label-left { flex-direction: row-reverse; translate: -100% 0; }
+.journey-spot.label-left i { margin: -6.5px -6.5px 0 0; }
+
+/* Zone card, glass, on the left like the room cards in the reel. */
+.journey-card {
+  position: absolute;
+  z-index: 3;
+  left: clamp(16px,4vw,64px);
+  top: 50%;
+  width: min(400px,100% - 32px);
+  max-height: calc(100% - 150px);
+  overflow: auto;
+  padding: 20px 20px 18px;
+  border: 1px solid #c3addc33;
+  border-radius: 18px;
+  background: linear-gradient(160deg,#18131de8,#100d13e6 70%);
+  box-shadow: 0 30px 90px #030205b3, inset 0 1px #e0d0f31f;
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translateY(calc(-50% + 22px));
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+  pointer-events: none;
+}
+.journey.shows-card .journey-card { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+.journey-card h2 { margin: 0; font-size: clamp(32px,3vw,48px); font-weight: 620; line-height: .98; letter-spacing: -.04em; }
+.journey-card h2 em { color: #e0d2ef; font: italic 400 1em/1.02 Georgia,serif; letter-spacing: -.04em; }
+/* Numărul zonei stă sub titlu, ca semnătură; titlul vine primul. */
+.journey-card > .entry-kicker { margin: 10px 0 0; gap: 6px; color: #ddd4e7; font: 600 13px/1.3 "Inter", system-ui, sans-serif; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.journey-card > .entry-kicker > span:first-child { display: none; }
+.journey-card > p:not(.entry-kicker) { margin: 10px 0 0; color: #c3bccb; font-size: 14px; line-height: 1.5; }
+.journey-card .journey-alt { color: #bd92ee !important; font-size: 12px !important; font-weight: 700; letter-spacing: .02em; }
+.journey-card details { margin-top: 12px; border-top: 1px solid #c3addc26; padding-top: 10px; }
+.journey-card summary { cursor: pointer; color: #ede6f4; font-size: 13px; font-weight: 750; }
+.journey-card summary span { color: #9e93ab; font-weight: 600; }
+.journey-card ol { margin: 8px 0 0; padding-left: 2.3em; columns: 2; column-gap: 16px; color: #cbc4d4; font-size: 12.5px; line-height: 1.55; }
+.journey-card li { break-inside: avoid; }
+.journey-turn { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.journey-turn button:disabled { opacity: .35; }
+.journey-turn button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 5px 12px; border: 1px solid #c3addc40; border-radius: 100vw; background: #0d0b10; color: #e4ddec; font-size: 12.5px; font-weight: 700; }
+.journey-turn button:hover { border-color: #bd92ee; }
+.journey-turn button[aria-pressed="true"] { border-color: #bd92ee; background: #bd92ee; color: #170f21; }
+
+/* Zones along the bottom, jump anywhere. */
+.journey-rail {
+  position: absolute;
+  z-index: 3;
+  left: clamp(16px,4vw,64px);
+  right: clamp(16px,4vw,64px);
+  bottom: clamp(16px,3.2vh,30px);
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+.journey-rail::-webkit-scrollbar { display: none; }
+.journey:not(:has(.festival-entry:not(.is-faded))) .journey-rail { opacity: 1; pointer-events: auto; }
+.journey-rail button { display: inline-flex; flex: none; align-items: center; gap: 7px; min-height: 32px; padding: 4px 12px; border: 1px solid #c3addc33; border-radius: 100vw; background: #110e14c4; backdrop-filter: blur(8px); color: #ccc4d6; font-size: 12px; font-weight: 650; }
+.journey-rail i { width: 6px; height: 6px; border-radius: 50%; background: #80738f; }
+.journey-rail button:hover { border-color: #bd92eea6; color: #eee2fc; }
+.journey-rail [aria-current="true"] { border-color: #bd92ee; background: #241733e6; color: #eee2fc; }
+.journey-rail [aria-current="true"] i { background: #bd92ee; }
+.journey-skip {
+  position: absolute;
+  z-index: 3;
+  right: clamp(16px,3.4vw,52px);
+  bottom: calc(clamp(16px,3.2vh,30px) + 44px);
+  min-height: 34px;
+  padding: 5px 13px;
+  border: 1px solid #c3addc40;
+  border-radius: 100vw;
+  background: #110e14c4;
+  color: #ddd5e7;
+  font-size: 12px;
+  font-weight: 700;
+}
+.journey-loading { position: absolute; z-index: 3; right: clamp(16px,3.4vw,52px); bottom: calc(clamp(16px,3.2vh,30px) + 88px); margin: 0; color: #b3a8c0; font: 600 11px/1.3 "Segoe UI",sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.journey-loading[hidden] { display: none; }
+.journey-bar { position: absolute; z-index: 3; inset: auto 0 0; height: 2px; background: linear-gradient(90deg,#bd92ee,#ff3ea5); transform: scaleX(0); transform-origin: left; }
+
+@media (max-width: 700px) {
+  .journey { height: calc(var(--journey-length, 30) * 70svh + 100svh); }
+  .journey .entry-lineup { display: none; }
+  .journey-tools { top: auto; bottom: 62px; left: 12px; right: 12px; }
+  .journey-search { flex: 1; }
+  .journey-search input { width: 100%; }
+  .journey-say { top: 12px; font-size: 12px; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+  /* Above the tool buttons (Acum pe scene, Traseu…), like the tool panels, so ◀ ▶ stay visible and tappable. */
+  .journey-card { left: 10px; right: 10px; top: auto; bottom: 152px; width: auto; max-height: 46%; padding: 14px; transform: translateY(22px); }
+  .journey.shows-card .journey-card { transform: none; }
+  .journey-card h2 { font-size: 30px; }
+  .journey-card ol { columns: 1; }
+  .journey-spot span { display: none; }
+  .journey-rail { left: 10px; right: 10px; bottom: 14px; }
+  .journey-skip, .journey-loading { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-spot i::after { animation: none; }
+  .journey-say.is-new { animation: none; }
+}
+
+/* ---------- Map tools on the model: live now, route, crowds, SOS ---------- */
+.journey-overlay { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.journey-heat { filter: drop-shadow(0 0 14px currentColor); }
+.journey-heat-label { fill: #fff; font: 800 13px/1 "Segoe UI",sans-serif; text-anchor: middle; paint-order: stroke; stroke: #0c0b0eb3; stroke-width: 3px; }
+.journey-route, .journey-route-glow, .journey-sos-path { fill: none; stroke-linecap: round; }
+.journey-route-glow, .journey-sos-glow { stroke: #bd92ee; stroke-width: 14; opacity: .4; filter: blur(4px); fill: none; stroke-linecap: round; }
+.journey-sos-glow { stroke: #ff5a6e; }
+.journey-route { stroke: #f2e8fc; stroke-width: 5; stroke-dasharray: 9 9; animation: journey-flow 1s linear infinite; }
+.journey-route-start { fill: #110e14; stroke: #bd92ee; stroke-width: 3; }
+.journey-route-end { fill: #bd92ee; stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 10px #bd92ee); }
+.journey-sos-path { stroke: #ffe3e7; stroke-width: 5; stroke-dasharray: 9 9; animation: journey-flow 1s linear infinite; filter: drop-shadow(0 0 6px #ff5a6e); }
+.journey-sos-you { fill: #ff5a6e33; stroke: #ff5a6e; stroke-width: 2; animation: journey-sos 1.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.journey-sos-dot { fill: #ff5a6e; stroke: #fff; stroke-width: 2.5; }
+.journey-aid circle { fill: #2ed47a; stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 10px #2ed47a); }
+.journey-aid path { fill: #fff; }
+@keyframes journey-flow { to { stroke-dashoffset: -36; } }
+@keyframes journey-sos { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(2.2); } }
+
+.journey-actions {
+  position: absolute;
+  z-index: 4;
+  right: clamp(16px,3.4vw,52px);
+  top: calc(clamp(14px,3vh,28px) + 50px);
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+.journey:not(:has(.festival-entry:not(.is-faded))) .journey-actions { opacity: 1; pointer-events: auto; }
+.journey-actions button {
+  min-height: 36px;
+  padding: 5px 13px;
+  border: 1px solid #c3addc40;
+  border-radius: 100vw;
+  background: #110e14cc;
+  backdrop-filter: blur(10px);
+  color: #e2daeb;
+  font-size: 12.5px;
+  font-weight: 750;
+}
+.journey-actions button:hover { border-color: #bd92ee; }
+.journey-actions button[aria-pressed="true"] { border-color: #bd92ee; background: #bd92ee; color: #170f21; }
+.journey-actions .journey-sos-button { border-color: #ff5a6e99; background: #3a0f17d9; color: #ffd6dc; }
+.journey-actions .journey-sos-button[aria-pressed="true"] { background: #ff5a6e; border-color: #ff5a6e; color: #fff; }
+
+.journey-panel {
+  position: absolute;
+  z-index: 4;
+  right: clamp(16px,3.4vw,52px);
+  top: calc(clamp(14px,3vh,28px) + 98px);
+  width: min(340px,100% - 32px);
+  max-height: calc(100% - 210px);
+  overflow: auto;
+  padding: 16px 16px 18px;
+  border: 1px solid #c3addc33;
+  border-radius: 16px;
+  background: linear-gradient(160deg,#18131df0,#100d13eb 70%);
+  box-shadow: 0 24px 70px #030205b3;
+  backdrop-filter: blur(16px);
+  color: #ece6f3;
+}
+.journey-panel:empty { display: none; }
+.journey-panel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.journey-panel-close { width: 30px; height: 30px; min-height: 0; padding: 0; border: 1px solid #c3addc33; border-radius: 50%; background: none; color: #ddd5e7; font-size: 13px; }
+.journey-panel h3 { margin: 8px 0 12px; font-size: 28px; font-weight: 620; line-height: 1; letter-spacing: -.04em; }
+.journey-panel h3 em { color: #e0d2ef; font: italic 400 1em/1 Georgia,serif; }
+.journey-panel p { margin: 8px 0 0; color: #c7c0d0; font-size: 13.5px; line-height: 1.5; }
+.journey-panel p strong { color: #f2ecf8; }
+.journey-panel label { display: grid; gap: 5px; margin-top: 10px; color: #ada3b9; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.journey-panel select { min-height: 40px; padding: 6px 10px; border: 1px solid #c3addc40; border-radius: 10px; background: #0d0b10; color: #f0eaf7; font: inherit; font-size: 14px; letter-spacing: 0; text-transform: none; }
+.journey-panel .journey-hint { color: #988ca5; font-size: 12px; }
+.journey-route-sum { padding: 10px 12px; border-radius: 10px; background: #0d0b10; }
+.journey-route-sum strong { color: #bd92ee !important; font-size: 18px; }
+.journey-live { display: grid; gap: 2px; width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid #c3addc2e; border-radius: 12px; background: #0d0b1099; color: #ece6f3; text-align: left; }
+.journey-live:hover { border-color: #bd92eea6; }
+.journey-live span { color: #9e93ab; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.journey-live strong { font-size: 16px; }
+.journey-live small { color: #b7adc2; font-size: 12px; }
+.journey-wide { width: 100%; margin-top: 12px; }
+.journey-crowd { margin: 0; padding: 0; list-style: none; }
+.journey-crowd button { display: grid; grid-template-columns: 1fr 80px 40px; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 4px 2px; border: 0; background: none; color: #e2daeb; text-align: left; font-size: 13px; }
+.journey-crowd i { height: 6px; border-radius: 9px; background: linear-gradient(90deg,#af86dd var(--v),#ffffff1a var(--v)); }
+.journey-crowd i.warm { background: linear-gradient(90deg,#ffc24d var(--v),#ffffff1a var(--v)); }
+.journey-crowd i.hot { background: linear-gradient(90deg,#ff5a6e var(--v),#ffffff1a var(--v)); }
+.journey-crowd b { text-align: right; font-variant-numeric: tabular-nums; }
+.journey-sos-send { width: 100%; min-height: 48px; margin-top: 14px; border: 0; border-radius: 12px; background: #ff5a6e; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 10px 30px rgba(0,0,0,0.33); }
+.journey.has-tool .journey-card { opacity: 0 !important; pointer-events: none !important; }
+
+/* Without a route of their own, "Programul meu" is the only card in that row (renderFestivalLinks). */
+.links-inner.links-single { grid-template-columns: minmax(0,1fr); }
+
+/* The page you are on, in the header menu: a soft box in the theme's accent (lime at Beach, Please!, lilac at NIBIRU),
+   so it never reads as a focus ring or an error (no underline). */
+/* The buttons carry their own padding and box now, so the menu needs only a small gap: the old 36px (made for the
+   underline) pushed "Ieși" out of the screen at 1440px once you were signed in (SOS + name + Ieși). */
+.site-header .main-nav { gap: clamp(2px, .5vw, 8px); }
+.site-header .nav-button { min-height: 34px; padding: 0 12px; border-radius: 9px; transition: background-color .2s, box-shadow .2s, color .2s; }
+.site-header .nav-button[aria-current]::after { display: none; }
+.site-header .nav-button[aria-current] { background: color-mix(in srgb,var(--accent) 16%,transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent); }
+.site-header .nav-button:not([aria-current]):hover { background: #ffffff0d; }
+@media (max-width: 900px) {
+  .site-header .main-nav { gap: 6px; }
+  .site-header .nav-button { padding: 0 9px; }
+}
+
+/* The model replaces the old 3D map on the pages that still use the map area (organizer, memories). */
+.festival-page:not(.has-entry) .map-viewport { background: #0c0b0e var(--macheta-master, url("../assets/macheta/img/master.webp")) center / cover no-repeat; }
+.festival-page:not(.has-entry) :is(#festival-map, .map-markers, .map-tools, .map-tour, .map-instruction, .map-mode, .view-caption) { display: none !important; }
+
+@media (max-width: 700px) {
+  .journey-actions { top: auto; bottom: 108px; left: 10px; right: 10px; overflow-x: auto; }
+  .journey-actions button { flex: none; }
+  .journey-panel { top: auto; bottom: 152px; left: 10px; right: 10px; width: auto; max-height: 50%; }
+}
+
+/* ---------- Festival picker in the header ---------- */
+.festival-picker { position: relative; margin-right: auto; margin-left: 18px; }
+.festival-current {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 14px;
+  border: 1px solid #c3addc40;
+  border-radius: 12px;
+  background: #141019;
+  color: #f0eaf7;
+  text-align: left;
+}
+.festival-current small { grid-column: 1; color: #a99fb5; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.1; }
+.festival-current span { grid-column: 1; font-size: 14px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.festival-current i { grid-column: 2; grid-row: 1 / 3; color: #bd92ee; font-style: normal; font-size: 12px; }
+.festival-current:hover, .festival-current[aria-expanded="true"] { border-color: #bd92ee; }
+.festival-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(330px,90vw);
+  padding: 10px;
+  border: 1px solid #c3addc40;
+  border-radius: 14px;
+  background: #110e14f7;
+  box-shadow: 0 24px 60px #000a;
+  backdrop-filter: blur(14px);
+}
+.festival-menu[hidden] { display: none; }
+.festival-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; padding: 3px; border-radius: 10px; background: #0c0a0f; }
+.festival-tabs button { min-height: 34px; border: 0; border-radius: 8px; background: none; color: #b7adc3; font-size: 13px; font-weight: 750; }
+.festival-tabs button[aria-selected="true"] { background: #bd92ee; color: #170f21; }
+.festival-list { display: grid; gap: 6px; margin-top: 8px; }
+.festival-option {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 11px 36px 11px 12px;
+  border: 1px solid #c3addc2e;
+  border-radius: 11px;
+  background: #16111b;
+  color: #f0eaf7;
+  text-align: left;
+}
+.festival-option:hover { border-color: #bd92eea6; }
+.festival-option[aria-current="true"] { border-color: #bd92ee; background: #1e1528; }
+.festival-option strong { font-size: 15px; }
+.festival-option small { color: #9e93ab; font-size: 12px; }
+.festival-option i { position: absolute; right: 12px; top: 50%; color: #bd92ee; font-style: normal; transform: translateY(-50%); }
+.festival-empty { margin: 4px; padding: 12px; border: 1px dashed #c3addc40; border-radius: 11px; color: #a99eb5; font-size: 13px; line-height: 1.45; }
+@media (max-width: 700px) {
+  .festival-picker { margin-left: 8px; }
+  .festival-current { min-height: 38px; padding: 4px 10px; }
+  .festival-current small { display: none; }
+  .festival-current span { font-size: 13px; }
+}

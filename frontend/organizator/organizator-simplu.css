@@ -1,0 +1,89 @@
+/* Varianta simplă a organizatorului (fără animații), pornită din vibesync-settings.js. (fost organizer-simple.css) */
+
+/* Partea de organizator, varianta simplă: fără animații, fără strălucire, fără blur, fără gradiente.
+   Se aplică doar când vibesync-settings.js are organizerSimple: true (clasa org-simple pe <html>).
+   Pentru aspectul de dinainte: pune organizerSimple: false. Nu trebuie șters nimic. */
+
+/* ---------- Panoul organizatorului (pagina „Panou”) ---------- */
+.od { display: grid; gap: 16px; }
+.od-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.od-head h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.od-head p { margin: 4px 0 0; color: #b3acbd; font-size: 14px; }
+.od-demand { min-width: 200px; }
+.od-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.od-kpi { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid #2c2733; border-radius: 10px; background: #15121a; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.od-kpi:hover { border-color: #4a4155; }
+.od-kpi small { color: #b3acbd; font-size: 12px; font-weight: 600; }
+.od-kpi b { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.od-kpi span { color: #b3acbd; font-size: 12.5px; }
+.od-kpi.is-warn { border-color: #6b5328; }
+.od-kpi.is-warn b { color: #f6c981; }
+.od-kpi.is-alert { border-color: #7a2f3b; }
+.od-kpi.is-alert b { color: #ff9ba7; }
+.od-box { padding: 16px 18px; border: 1px solid #2c2733; border-radius: 10px; background: #121016; }
+.od-box:focus { outline: none; }
+.od-box-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.od-box-head h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.od-box h4 { margin: 16px 0 6px; color: #cfc8d8; font-size: 13px; font-weight: 700; }
+.od-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.od-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.od-table th, .od-table td { padding: 8px 10px; border-bottom: 1px solid #241f2a; text-align: left; vertical-align: middle; }
+.od-table thead th { color: #9d96a8; font-size: 12px; font-weight: 600; }
+.od-table tbody th { font-weight: 600; }
+.od-num { font-variant-numeric: tabular-nums; }
+.od-num.is-warn { color: #f6c981; font-weight: 700; }
+.od-act { text-align: right; }
+.od-bar { display: block; width: 100%; min-width: 120px; height: 8px; border-radius: 4px; background: #241f2a; overflow: hidden; }
+.od-bar i { display: block; height: 100%; }
+.od-level { color: var(--c); font-weight: 600; }
+.od-new { color: #ff9ba7; }
+.od-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.od-cols h4:first-child { margin-top: 0; }
+.od-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.od-list li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid #241f2a; font-size: 14px; }
+.od-list span { color: #a7a0b2; font-size: 12.5px; }
+.od-empty { color: #a7a0b2; font-size: 14px; }
+@media (max-width: 900px) {
+  .od-kpis { grid-template-columns: 1fr 1fr; }
+  .od-cols { grid-template-columns: 1fr; }
+  .od-table { font-size: 13px; }
+}
+
+/* ---------- Cont în antet ---------- */
+.account-control { display: flex; align-items: center; gap: 8px; }
+.account-chip { display: inline-flex; align-items: center; gap: 7px; color: #e6e0ee; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.account-chip small { display: block; color: #b788ec; font-size: 10.5px; font-weight: 700; }
+.account-in { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+.account-out { font-size: 13px; }
+.login-tabs { display: flex; gap: 4px; margin-bottom: 14px; }
+.login-tabs button { flex: 1; }
+.login-form { display: grid; gap: 10px; }
+.login-form input { width: 100%; }
+.login-error { margin: 0; color: #ff9ba7; font-size: 13.5px; }
+.login-note { margin-top: 12px; }
+
+/* ---------- Modul simplu: tot ce ține de organizator, fără efecte ---------- */
+html.org-simple.is-organizer *,
+html.org-simple.is-organizer *::before,
+html.org-simple.is-organizer *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+html.org-simple.is-organizer body::before,
+html.org-simple.is-organizer body::after { display: none !important; }
+html.org-simple.is-organizer body { background: #0d0b10 !important; }
+html.org-simple.is-organizer :is(.org-kpi, .org-panel, .org-sum, .stage-column, .compare-card, .secondary-section, .show-card, .chg-card, .detail-panel, .org-message, .org-chip) {
+  background: #121016 !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+html.org-simple.is-organizer :is(.org-kpi, .stage-column, .variant, .org-sum, .od-kpi):hover { translate: none !important; box-shadow: none !important; }
+html.org-simple.is-organizer :is(.primary-button, .secondary-button, .entry-button)::before { display: none !important; }
+html.org-simple.is-organizer :is(.primary-button, .secondary-button):hover { translate: none !important; box-shadow: none !important; }
+html.org-simple.is-organizer .org-kpi-bar i { box-shadow: none !important; }
+/* Antetul organizatorului are mai multe butoane: textele se strâng, numele contului nu mai iese din ecran. */
+html.is-organizer .site-header .nav-button { padding-inline: 9px; }
+.account-chip > span { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1500px) { html.is-organizer .role-switch button { font-size: 0; gap: 0; } html.is-organizer .role-switch button svg { margin: 0; } }

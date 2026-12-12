@@ -1,0 +1,32 @@
+/* Cozile live pe telefon (backend/cozi/cozi-telefon.js) și în panoul organizatorului.
+   Culoarea nivelului vine din cod: --c (verde = mică, galben = medie, roșu = mare). */
+.q-best { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.q-best-card {
+  display: grid; gap: 4px; text-align: left; padding: 12px; border-radius: 16px; cursor: pointer; color: var(--m-text);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, var(--m-surface)), var(--m-surface));
+  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--m-stroke));
+}
+.q-best-top { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--m-sub); }
+.q-best-card b { font-size: 22px; color: var(--c); font-variant-numeric: tabular-nums; }
+.q-best-card small { font-size: 12px; color: var(--m-sub); line-height: 1.3; }
+
+.q-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.q-row {
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "icon who pill" "acts acts acts";
+  align-items: center; gap: 8px 12px; padding: 12px; border-radius: 14px; background: var(--m-surface); border: 1px solid var(--m-stroke);
+}
+.q-icon { grid-area: icon; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.q-who { grid-area: who; display: grid; gap: 2px; min-width: 0; }
+.q-who b { font-size: 14.5px; }
+.q-who small { font-size: 12px; color: var(--m-sub); }
+.q-pill { grid-area: pill; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 750; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.q-actions { grid-area: acts; display: flex; gap: 8px; justify-content: flex-end; }
+.q-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Pe hartă: punctul în culoarea nivelului, cu minutele. */
+.m-spot.q-spot i { width: 12px; height: 12px; }
+.m-spot.q-spot span { background: color-mix(in srgb, var(--c) 85%, #000); color: #0b0b0f; font-weight: 800; }
+
+/* Panoul organizatorului: cozile live. */
+.od-queue-src { font-size: 12px; opacity: .75; }
+.od-queue-level { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }

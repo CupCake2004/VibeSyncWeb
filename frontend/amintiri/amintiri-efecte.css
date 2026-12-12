@@ -1,0 +1,81 @@
+/* Arhiva de după festival și comunitatea (mini rețea socială). (din vibe-plus.css) */
+
+/* ============================== 9. Arhiva de după festival ============================== */
+.archive-days { display: inline-flex; gap: 4px; margin: 0 0 12px; padding: 3px; border: 1px solid #ffffff14; border-radius: 9px; background: #ffffff06; }
+.archive-days button { padding: 6px 12px; border: 0; border-radius: 7px; background: none; color: #b9b3c9; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.archive-days button[aria-pressed="true"] { background: var(--vp-lime); color: var(--vp-ink); }
+.archive-sets { display: grid; margin: 0 0 14px; padding: 0; list-style: none; }
+.archive-sets li { display: grid; grid-template-columns: 86px 1fr auto; align-items: center; gap: 10px; padding: 9px 2px; border-top: 1px solid #ffffff0f; font-size: 13.5px; }
+.archive-sets time { color: #b9b3c9; font-variant-numeric: tabular-nums; font-size: 12px; }
+.archive-sets strong { display: block; font-weight: 700; }
+.archive-sets small { display: block; color: #a39db2; font-size: 11.5px; }
+.archive-sets em { padding: 3px 7px; border-radius: 6px; background: #15372c; color: #86eac1; font-size: 11px; font-style: normal; font-weight: 700; }
+.archive-empty { display: block !important; color: #a39db2; }
+.archive-media { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-bottom: 14px; }
+.archive-thumb { position: relative; aspect-ratio: 4/3; padding: 0; overflow: hidden; border: 1px solid #ffffff14; border-radius: 8px; background: #000; cursor: pointer; }
+.archive-thumb img, .archive-thumb video { width: 100%; height: 100%; object-fit: cover; transition: scale .3s var(--vp-ease); }
+.archive-thumb:hover img, .archive-thumb:hover video { scale: 1.06; }
+.archive-thumb.is-clip span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: #0006; }
+.archive-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 12px; }
+.archive-card { display: grid; grid-template-rows: 130px auto; padding: 0; overflow: hidden; border: 1px solid #ffffff14; border-top: 2px solid var(--tone,#c396ff); border-radius: 12px; background: #ffffff06; color: inherit; text-align: left; cursor: pointer; transition: translate .2s var(--vp-ease), border-color .2s; }
+.archive-card:hover { translate: 0 -3px; border-color: #ffffff2a; }
+.archive-card img { width: 100%; height: 100%; object-fit: cover; }
+.archive-card > span { display: grid; gap: 4px; padding: 12px 14px; }
+.archive-card strong { font-size: 15px; }
+.archive-card small { color: #aaa4b8; font-size: 12px; line-height: 1.4; }
+.secondary-section .section-head .archive-days { margin: 0; }
+.mm-tabs { display: inline-flex; gap: 4px; margin: 0 0 18px; padding: 4px; border: 1px solid #ffffff14; border-radius: 11px; background: #ffffff06; }
+.mm-tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border: 0; border-radius: 8px; background: none; color: #bdb6cc; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.mm-tabs button[aria-selected="true"] { background: var(--vp-lime); color: var(--vp-ink); }
+.ar-pin { position: absolute; display: flex; align-items: center; gap: 7px; translate: -50% -50%; padding: 5px 10px 5px 5px; border: 1px solid #ffffff30; border-radius: 100vw; background: #0d0b14e0; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; backdrop-filter: blur(6px); transition: scale .2s var(--vp-ease), border-color .2s; }
+.ar-pin i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tone); color: #0d0b14; }
+.ar-pin small { display: block; color: #c5bed6; font-size: 10.5px; font-weight: 500; }
+.ar-pin:hover, .ar-pin.is-picked { scale: 1.08; border-color: var(--tone); z-index: 2; }
+.ar-pin.is-picked { box-shadow: 0 0 0 4px #0008; }
+.ar-hint { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border-radius: 8px; background: #0d0b14cc; color: #ddd6ec; font-size: 12px; }
+.ar-card h3 { margin: 2px 0 12px; }
+.ar-label { margin: 0 0 8px; color: #bdb6cc; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.archive-card.is-picked { border-color: var(--tone); }
+
+/* ============================== 10. Amintiri · Comunitate (mini rețea socială) ============================== */
+.fd { display: grid; grid-template-columns: minmax(280px,360px) minmax(0,620px); gap: 24px; align-items: start; justify-content: center; }
+.fd-side { position: sticky; top: 84px; display: grid; gap: 12px; }
+.fd-box { display: grid; gap: 12px; padding: 16px; border: 1px solid #ffffff14; border-radius: 12px; background: #15121a; }
+.fd-title { margin: 0; font-size: 15px; font-weight: 700; }
+.fd-signin p { margin: 0; color: #cfc8d8; font-size: 14px; }
+.fd-pick { display: grid; place-items: center; min-height: 150px; overflow: hidden; border: 1px dashed #ffffff30; border-radius: 10px; background: #0f0d13; cursor: pointer; text-align: center; }
+.fd-pick:hover { border-color: var(--vp-lime); }
+.fd-pick span { display: grid; gap: 4px; justify-items: center; color: #cfc8d8; }
+.fd-pick small { color: #9d96a8; font-size: 12px; }
+.fd-pick.has-image { border-style: solid; }
+.fd-pick img { width: 100%; max-height: 260px; object-fit: cover; }
+.fd-composer textarea { width: 100%; resize: vertical; font: inherit; }
+.fd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fd-error { margin: 0; color: #ff9ba7; font-size: 13px; }
+.fd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fd-chip { padding: 5px 10px; border: 1px solid #ffffff1f; border-radius: 99px; background: none; color: #cfc8d8; font: inherit; font-size: 12.5px; cursor: pointer; }
+.fd-chip[aria-pressed="true"] { border-color: var(--vp-lime); background: var(--vp-lime); color: var(--vp-ink); font-weight: 700; }
+.fd-feed { display: grid; gap: 18px; }
+.fd-empty { padding: 40px 16px; border: 1px dashed #ffffff1f; border-radius: 12px; color: #b3acbd; text-align: center; }
+.fd-post { overflow: hidden; border: 1px solid #ffffff14; border-radius: 14px; background: #15121a; }
+.fd-post-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.fd-avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: #2b2236; color: #e6dcf3; font-weight: 700; }
+.fd-avatar.is-official { background: var(--vp-lime); color: var(--vp-ink); }
+.fd-who { display: grid; flex: 1; min-width: 0; }
+.fd-who b { font-size: 14px; }
+.fd-who small { color: #a39cae; font-size: 12px; }
+.fd-official { margin-left: 4px; padding: 1px 6px; border-radius: 5px; background: #b788ec26; color: var(--vp-lime); font-size: 10.5px; font-style: normal; font-weight: 700; }
+.fd-delete { color: #ff9ba7; font-size: 12.5px; }
+.fd-photo { display: block; width: 100%; padding: 0; border: 0; background: #000; cursor: zoom-in; }
+.fd-photo img { display: block; width: 100%; max-height: 640px; object-fit: cover; }
+.fd-actions { display: flex; align-items: center; gap: 14px; padding: 10px 14px 4px; }
+.fd-like { padding: 5px 12px; border: 1px solid #ffffff1f; border-radius: 99px; background: none; color: #e6dcf3; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.fd-like[aria-pressed="true"] { border-color: #ff8fb0; color: #ff8fb0; }
+.fd-count { color: #a39cae; font-size: 13px; }
+.fd-caption { margin: 6px 14px 0; font-size: 14px; line-height: 1.45; }
+.fd-more { margin: 4px 14px 0; font-size: 13px; }
+.fd-comments { display: grid; gap: 4px; margin: 6px 14px 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.4; color: #ddd5e8; }
+.fd-comment-form { display: flex; gap: 8px; margin: 10px 14px 14px; padding-top: 10px; border-top: 1px solid #ffffff10; }
+.fd-comment-form input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #ffffff1a; border-radius: 8px; background: #0f0d13; color: inherit; font: inherit; font-size: 13.5px; }
+.fd-post > :last-child:not(form) { margin-bottom: 14px; }
+@media (max-width: 900px) { .fd { grid-template-columns: minmax(0,1fr); } .fd-side { position: static; } }

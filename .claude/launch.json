@@ -1,0 +1,41 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vibesync",
+      "runtimeExecutable": "firebase",
+      "runtimeArgs": [
+        "serve",
+        "--only",
+        "hosting",
+        "--port",
+        "5173"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "vibesync-static",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5181",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 5181
+    },
+    {
+      "name": "vibesync-stripe",
+      "runtimeExecutable": "firebase",
+      "runtimeArgs": [
+        "emulators:start",
+        "--only",
+        "functions,hosting",
+        "--project",
+        "hackstage2026"
+      ],
+      "port": 5180
+    }
+  ]
+}

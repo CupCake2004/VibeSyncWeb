@@ -1,0 +1,131 @@
+/* Ce urmează pe scene, cardul de modificare de program și efectul asupra biletului. (din vibe-plus.css) */
+
+/* ============================== 2. Ce urmează ============================== */
+.up-layout { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: clamp(14px,2vw,26px); align-items: start; }
+.up-list { display: grid; gap: 10px; }
+.up-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 14px 18px;
+  border: 1px solid var(--vp-line);
+  border-radius: 14px;
+  background: var(--vp-card);
+  overflow: hidden;
+  isolation: isolate;
+  transition: translate .3s var(--vp-ease), scale .3s var(--vp-ease), rotate .3s var(--vp-ease), border-color .25s, box-shadow .3s;
+}
+.up-card:hover { translate: 3px 0; border-color: color-mix(in srgb,var(--tone) 55%,transparent); box-shadow: 0 10px 34px #00000055; }
+.up-time strong { display: block; color: #f3edf9; font-size: 26px; font-weight: 640; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+.up-time small { color: color-mix(in srgb,var(--tone) 70%,#fff); font-size: 12px; font-weight: 650; }
+.up-main { display: grid; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+.up-main strong { color: #f3eef8; font-size: 17px; font-weight: 660; letter-spacing: -.02em; transition: color .2s, letter-spacing .3s var(--vp-ease); }
+.up-main span { display: flex; align-items: center; gap: 7px; color: #bcb4c6; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up-main span i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--tone); }
+.up-card:hover .up-main strong { color: color-mix(in srgb,var(--tone) 45%,#fff); letter-spacing: -.01em; }
+.up-saves { color: #aca4b6; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.up-save { width: 40px; height: 40px; }
+.up-more {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  margin-top: 4px;
+  padding: 16px 20px;
+  border: 1px solid #b788ec55;
+  border-radius: 14px;
+  background: linear-gradient(100deg,#b788ec1c,#b788ec06 60%);
+  color: #ede3f8;
+  text-align: left;
+  overflow: hidden;
+  position: relative;
+  transition: translate .3s var(--vp-ease), scale .3s var(--vp-ease), rotate .3s var(--vp-ease), box-shadow .3s, border-color .25s;
+}
+.up-more span { font-size: 16px; font-weight: 680; }
+.up-more small { grid-row: 2; color: #b9adc6; font-size: 12px; }
+.up-more svg { grid-row: 1 / 3; grid-column: 2; color: var(--vp-lime); transition: transform .3s var(--vp-ease); }
+.up-more:hover { translate: 0 -2px; border-color: var(--vp-lime); }
+.up-more:hover svg { transform: translateX(6px); }
+/* Eticheta urcă deasupra rândului, ca primul card din dreapta să înceapă la aceeași înălțime cu lista. */
+.up-side { display: grid; gap: 10px; margin-top: -24px; }
+.up-side-label { display: flex; align-items: center; gap: 7px; color: #c5b7d5; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.up-side-label svg { color: #ffb2be; animation: vp-ring 2.6s ease-in-out 1; }
+
+/* A schedule change: before → after, or stamped "anulat". */
+.chg-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: clamp(16px,2vw,24px);
+  border: 1px solid color-mix(in srgb,var(--tone-2) 35%,#2f2836);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--tone-2) 20%,transparent),transparent 55%),
+    linear-gradient(160deg,#1d1823,#120f15);
+  overflow: hidden;
+  isolation: isolate;
+  transition: translate .35s var(--vp-ease), scale .35s var(--vp-ease), rotate .35s var(--vp-ease), box-shadow .35s, border-color .3s;
+}
+.chg-card.is-cancelled { --tone-2: #ff6b7d; }
+.chg-card:hover { translate: 0 -4px; box-shadow: 0 18px 44px #0000006b; border-color: color-mix(in srgb,var(--tone-2) 65%,transparent); }
+.chg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.chg-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 99px; background: color-mix(in srgb,var(--tone-2) 18%,transparent); color: color-mix(in srgb,var(--tone-2) 70%,#fff); font-size: 11px; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; }
+.chg-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--tone-2); }
+.chg-saves { display: inline-flex; align-items: center; gap: 5px; color: #aca4b6; font-size: 12px; }
+.chg-card h3 { color: #f5effb; font-size: clamp(21px,2.2vw,28px); font-weight: 650; letter-spacing: -.04em; line-height: 1.05; }
+.chg-genre { margin-top: -8px; color: #b1a9bb; font-size: 13px; }
+.chg-flow { display: grid; grid-template-columns: minmax(0,1fr) 56px minmax(0,1fr); align-items: stretch; }
+.chg-slot { position: relative; display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid #ffffff14; background: #0e0c11b8; overflow: hidden; }
+.chg-slot small { color: #958ca0; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.chg-slot strong { color: #f4eff9; font-size: 26px; font-weight: 640; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.chg-slot span { color: #b9b0c3; font-size: 12.5px; }
+.chg-slot.is-before { opacity: .72; }
+.chg-slot.is-before strong { text-decoration: line-through; text-decoration-color: color-mix(in srgb,var(--tone-2) 80%,#fff); text-decoration-thickness: 2px; }
+.chg-slot.is-after { border-color: color-mix(in srgb,var(--tone-2) 60%,transparent); background: color-mix(in srgb,var(--tone-2) 12%,#0e0c11); }
+.chg-slot.is-after strong { color: color-mix(in srgb,var(--tone-2) 40%,#fff); }
+/* Anulat: o singură linie cu ce era (eticheta „Anulat” e deja sus), apoi alternativa, mare. */
+.chg-was { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: -6px; color: #b1a9bb; font-size: 13px; }
+.chg-was small { color: #958ca0; font-size: 12px; font-weight: 600; }
+.chg-was s { color: #f4eff9; font-weight: 650; font-variant-numeric: tabular-nums; text-decoration-color: var(--tone-2); text-decoration-thickness: 2px; }
+.chg-was span::before { content: "· "; color: #958ca0; }
+.chg-arrow { position: relative; display: grid; place-items: center; }
+.chg-arrow span { position: relative; width: 70%; height: 2px; background: linear-gradient(90deg,var(--tone),var(--tone-2)); border-radius: 2px; overflow: hidden; }
+.chg-arrow::after { content: ""; position: absolute; right: 13%; width: 8px; height: 8px; border-top: 2px solid var(--tone-2); border-right: 2px solid var(--tone-2); transform: rotate(45deg); }
+.chg-alt { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px; align-items: center; padding: 11px 13px; border-radius: 12px; background: #b788ec12; border: 1px solid #b788ec33; }
+.chg-alt > svg { color: var(--vp-lime); }
+.chg-alt div { display: grid; gap: 1px; }
+.chg-alt small { color: #b3a0c8; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.chg-alt strong { color: #efe7f9; font-size: 15px; }
+.chg-alt.is-lead { gap: 12px; padding: 14px 16px; }
+.chg-alt.is-lead strong { font-size: clamp(19px,1.7vw,22px); letter-spacing: -.03em; line-height: 1.15; }
+.chg-alt.is-lead span { font-size: 13.5px; }
+.chg-alt span { color: #bcb4c6; font-size: 12.5px; }
+.chg-actions { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+.chg-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 8px 16px; border: 1px solid var(--vp-lime); border-radius: 99px; background: var(--vp-lime); color: #160d21; font-size: 13px; font-weight: 720;
+  /* aceeași tranziție ca toate butoanele (comun/efecte.css), cum era înainte de împărțirea fișierelor */
+  transition: translate .2s var(--vp-ease), scale .2s var(--vp-ease), rotate .2s var(--vp-ease), box-shadow .25s, background-color .2s, border-color .2s, color .2s; }
+.chg-btn:hover { translate: 0 -2px; }
+.chg-note { display: inline-flex; align-items: center; gap: 6px; color: #af8cd6; font-size: 12.5px; }
+
+@media (max-width: 1000px) {
+  .up-layout { grid-template-columns: 1fr !important; }
+  .up-side { margin-top: 0; }
+  .up-card { grid-template-columns: 78px minmax(0,1fr) auto; }
+  .up-card .up-saves, .up-card .status { display: none; }
+}
+
+/* Ce înseamnă o modificare de program pentru biletul tău (în „Vezi opțiunile”). */
+
+.impact-box { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid #ffffff14; border-radius: 12px; background: #ffffff06; }
+.impact-box .section-label { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; }
+.impact-list { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; color: #d9d4e6; font-size: 13px; line-height: 1.4; }
+.impact-list li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
+.impact-list svg { margin-top: 2px; color: #86eac1; }
+.impact-offers { display: grid; gap: 7px; }
+.impact-offer { display: grid; gap: 3px; width: 100%; padding: 10px 12px; border: 1px solid #ffffff1f; border-radius: 10px; background: #ffffff08; color: inherit; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+.impact-offer:hover:not(:disabled) { border-color: var(--vp-lime); }
+.impact-offer[aria-pressed="true"] { border-color: #86eac1; background: #15372c; }
+.impact-offer:disabled { opacity: .45; cursor: default; }
+.impact-offer small { color: #b5aec4; font-size: 12px; }

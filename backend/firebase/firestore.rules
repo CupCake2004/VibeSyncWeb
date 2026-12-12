@@ -1,0 +1,311 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // Organizatorul: un cont Firebase cu role "organizer" la users/<uid>. Rolul îl pune serverul (funcția syncRole, pentru
+    // adresele din ORGANIZER_EMAILS) sau consola, și ajunge și în token (custom claim „role”, pus de onUserWritten):
+    // tokenul se verifică întâi, fără nicio citire; documentul rămâne pentru tokenurile emise înainte de schimbare.
+    function isOrganizer() {
+      return signedIn() && (request.auth.token.get("role", "") == "organizer"
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "organizer"));
+    }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function text(value, max) { return value is string && value.size() <= max; }
+
+    // ---------------- Conturi ----------------
+    // Fiecare cont își vede doar propriul profil.
+    // La creare, rolul poate fi doar "participant"; rolul "organizer" îl pune serverul (Cloud Functions) sau consola.
+    // stats (seria, momentele prinse) le scrie doar serverul; users/<uid>/devices (tokenurile push) la fel.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == "participant" && !("stats" in request.resource.data);
+      allow update: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == resource.data.role
+                    && request.resource.data.get("stats", null) == resource.data.get("stats", null);
+      allow delete: if false;
+    }
+
+    // ---------------- SOS ----------------
+    // Oricine poate cere ajutor, și fără cont: o apăsare SOS nu trebuie să depindă de login.
+    // Fiecare apăsare e un document în sos/<incident>/reports. Incidentul ține numerele (câte persoane, ce tip)
+    // și se poate schimba doar cu +1 la o apăsare nouă, -1 la o apăsare retrasă, sau de organizator.
+    // Calea principală e prin funcțiile sosReport / sosCancel / sosUpdate (Admin SDK, ocolesc regulile); regulile de mai jos
+    // păstrează scrierea directă ca rezervă, ca o cerere de ajutor să plece și când funcțiile nu răspund.
+    function report(incident, id) { return /databases/$(database)/documents/sos/$(incident)/reports/$(id); }
+    function validCounts(counts) {
+      return counts.keys().hasOnly(["aid", "lost", "security"])
+        && counts.aid is int && counts.lost is int && counts.security is int;
+    }
+
+    match /sos/{incident} {
+      allow read: if true;
+
+      // Prima apăsare dintr-un loc creează incidentul, împreună cu apăsarea ei.
+      allow create: if request.resource.data.keys().hasOnly(["spot", "spotName", "festivalTime", "status", "stagePause", "count", "counts",
+                         "forOther", "lastReport", "cancelled", "createdAt", "updatedAt", "lastReportAt"])
+        && text(request.resource.data.spot, 40) && request.resource.data.spot.size() > 0
+        && text(request.resource.data.spotName, 80) && text(request.resource.data.festivalTime, 5)
+        && request.resource.data.status == "nou" && request.resource.data.stagePause == false
+        && request.resource.data.count == 1 && validCounts(request.resource.data.counts)
+        && request.resource.data.counts[getAfter(report(incident, request.resource.data.lastReport)).data.type] == 1
+        && request.resource.data.counts.aid + request.resource.data.counts.lost + request.resource.data.counts.security == 1
+        && request.resource.data.forOther == (getAfter(report(incident, request.resource.data.lastReport)).data.who == "other" ? 1 : 0)
+        && !exists(report(incident, request.resource.data.lastReport))
+        && request.resource.data.cancelled == ""
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastReportAt == request.time;
+
+      allow update: if
+        // O apăsare nouă în același loc: +1 la total și la tipul ei.
+        (onlyChanged(["count", "counts", "forOther", "lastReport", "lastReportAt", "updatedAt"])
+          && resource.data.status in ["nou", "echipa-trimisa"]
+          && request.resource.data.count == resource.data.count + 1
+          && !exists(report(incident, request.resource.data.lastReport))
+          && existsAfter(report(incident, request.resource.data.lastReport))
+          && validCounts(request.resource.data.counts)
+          && request.resource.data.counts.diff(resource.data.counts).affectedKeys().hasOnly([getAfter(report(incident, request.resource.data.lastReport)).data.type])
+          && request.resource.data.counts[getAfter(report(incident, request.resource.data.lastReport)).data.type]
+             == resource.data.counts[getAfter(report(incident, request.resource.data.lastReport)).data.type] + 1
+          && request.resource.data.forOther == resource.data.forOther + (getAfter(report(incident, request.resource.data.lastReport)).data.who == "other" ? 1 : 0)
+          && request.resource.data.updatedAt == request.time && request.resource.data.lastReportAt == request.time)
+        // Participantul își retrage apăsarea: -1, iar apăsarea lui se șterge în același timp.
+        || (onlyChanged(["count", "counts", "forOther", "cancelled", "status", "updatedAt"])
+          && exists(report(incident, request.resource.data.cancelled))
+          && !existsAfter(report(incident, request.resource.data.cancelled))
+          && request.resource.data.count == resource.data.count - 1
+          && validCounts(request.resource.data.counts)
+          && request.resource.data.counts.diff(resource.data.counts).affectedKeys().hasOnly([get(report(incident, request.resource.data.cancelled)).data.type])
+          && request.resource.data.counts[get(report(incident, request.resource.data.cancelled)).data.type]
+             == resource.data.counts[get(report(incident, request.resource.data.cancelled)).data.type] - 1
+          && request.resource.data.forOther == resource.data.forOther - (get(report(incident, request.resource.data.cancelled)).data.who == "other" ? 1 : 0)
+          && (request.resource.data.status == resource.data.status
+              || (request.resource.data.status == "anulat" && resource.data.status == "nou" && request.resource.data.count == 0))
+          && request.resource.data.updatedAt == request.time)
+        // Organizatorul: trimite echipa, închide, cere pauză pe scenă.
+        || (isOrganizer() && onlyChanged(["status", "stagePause", "updatedAt"])
+          && request.resource.data.status in ["nou", "echipa-trimisa", "rezolvat", "anulat"]
+          && request.resource.data.stagePause is bool
+          && request.resource.data.updatedAt == request.time);
+
+      allow delete: if false;
+
+      // Apăsările: doar organizatorul le poate lista. Id-ul unei apăsări îl știe doar telefonul care a trimis-o,
+      // de aceea poate s-o retragă.
+      match /reports/{id} {
+        allow read: if isOrganizer();
+        allow get: if true;
+        allow create: if request.resource.data.keys().hasOnly(["type", "who", "method", "at"])
+          && request.resource.data.type in ["aid", "lost", "security"]
+          && request.resource.data.who in ["self", "other"]
+          && request.resource.data.method in ["gps", "map", "code"]
+          && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/sos/$(incident)).data.lastReport == id;
+        allow delete: if getAfter(/databases/$(database)/documents/sos/$(incident)).data.cancelled == id;
+        allow update: if false;
+      }
+    }
+
+    // Ce incident e deschis acum în fiecare loc, ca apăsările de acolo să ajungă în același incident.
+    match /sosOpen/{spot} {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasOnly(["incidentId"]) && text(request.resource.data.incidentId, 40)
+        && existsAfter(/databases/$(database)/documents/sos/$(request.resource.data.incidentId));
+    }
+
+    // ---------------- Momentul VibeSync ----------------
+    // Momentul automat (o dată pe oră, la un minut surpriză) se calculează pe telefon, din dată și oră
+    // (backend/amintiri/momente.js), iar serverul (tickMoment) îl scrie aici când începe, cu notificarea push.
+    // Organizatorul îl pornește prin funcția startMoment; scrierea directă de mai jos rămâne ca rezervă.
+    match /moments/{id} {
+      allow read: if true;
+      allow create: if isOrganizer() && request.resource.data.keys().hasOnly(["startedAt", "source", "by"])
+        && request.resource.data.startedAt == request.time && request.resource.data.source == "organizer"
+        && request.resource.data.by == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------------- Concert-surpriză ----------------
+    // Îl citește oricine (apare în program și ca notificare); îl trimite și îl retrage doar organizatorul.
+    function validTime(value) { return value is string && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'); }
+    match /surprises/{id} {
+      allow read: if true;
+      allow create: if isOrganizer()
+        && request.resource.data.keys().hasOnly(["artist", "stage", "start", "end", "genre", "note", "active", "sentAt", "by"])
+        && text(request.resource.data.artist, 60) && request.resource.data.artist.size() > 0
+        && request.resource.data.stage in ["main", "orbit", "neon", "deck", "arena", "chevron"]
+        && validTime(request.resource.data.start) && validTime(request.resource.data.end)
+        && request.resource.data.start < request.resource.data.end
+        && text(request.resource.data.genre, 40) && text(request.resource.data.note, 200)
+        && request.resource.data.active == true
+        && request.resource.data.sentAt == request.time && request.resource.data.by == request.auth.uid;
+      // Retragerea: doar active trece din true în false.
+      allow update: if isOrganizer() && onlyChanged(["active"]) && request.resource.data.active == false;
+      allow delete: if false;
+    }
+
+    // ---------------- Ocuparea zonelor ----------------
+    // Valorile live pentru Pulsul festivalului. Le scrie organizatorul din panou; senzorii scriu prin Admin SDK
+    // (o funcție de server ocolește regulile), cu source: "sensor".
+    match /occupancy/{zone} {
+      allow read: if true;
+      allow write: if isOrganizer()
+        && zone in ["gold", "general", "orbit", "neon", "deck", "arena", "chevron", "vip"]
+        && request.resource.data.keys().hasOnly(["crowd", "updatedAt", "source", "by"])
+        && request.resource.data.crowd is int && request.resource.data.crowd >= 0 && request.resource.data.crowd <= 100
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.source == "organizer" && request.resource.data.by == request.auth.uid;
+    }
+
+    // ---------------- Gașca mea ----------------
+    // squads/<COD>: un grup de prieteni (cel mult 12). Cine știe codul (6 caractere, din codul QR al unui prieten) poate
+    // citi gașca ca să intre; fiecare se pune sau se scoate doar pe el. Alerta „m-am pierdut” (ping) o pune un membru
+    // pentru el și o închide oricare membru. Locurile membrilor (members/<uid>) le văd doar membrii.
+    function squadPing(p) {
+      return p == null || (p.keys().hasOnly(["id", "uid", "name", "spot", "spotName", "at"])
+        && p.uid == request.auth.uid && text(p.id, 20) && text(p.name, 60) && text(p.spot, 20) && text(p.spotName, 60)
+        && p.at == request.time);
+    }
+    match /squads/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && code.matches('^[A-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(["name", "owner", "members", "createdAt", "ping"])
+        && text(request.resource.data.name, 40) && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid] && request.resource.data.createdAt == request.time
+        && request.resource.data.ping == null;
+      allow update: if signedIn() && (
+        // Intri: doar tu te adaugi, până la 12.
+        (onlyChanged(["members"])
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()) == [request.auth.uid].toSet()
+          && resource.data.members.toSet().difference(request.resource.data.members.toSet()).size() == 0
+          && request.resource.data.members.size() <= 12)
+        // Ieși: doar tu te scoți.
+        || (onlyChanged(["members"])
+          && resource.data.members.toSet().difference(request.resource.data.members.toSet()) == [request.auth.uid].toSet()
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0)
+        // Un membru: alerta „m-am pierdut” (pentru el) sau închiderea ei, ori numele gășcii.
+        || (request.auth.uid in resource.data.members && onlyChanged(["ping"]) && squadPing(request.resource.data.ping))
+        || (request.auth.uid in resource.data.members && onlyChanged(["name"]) && text(request.resource.data.name, 40)));
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/squads/$(code)).data.members;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.auth.uid in getAfter(/databases/$(database)/documents/squads/$(code)).data.members
+          && request.resource.data.keys().hasOnly(["name", "spot", "spotName", "sharing", "at", "trail"])
+          && text(request.resource.data.name, 60) && text(request.resource.data.spot, 20) && text(request.resource.data.spotName, 60)
+          && request.resource.data.sharing is bool && request.resource.data.at == request.time
+          // Traseul pentru Wrapped („loc|ora” la fiecare „Sunt aici”): doar cât își arată locul, cel mult 200.
+          && (!("trail" in request.resource.data) || (request.resource.data.trail is list && request.resource.data.trail.size() <= 200
+            && (request.resource.data.sharing || request.resource.data.trail.size() == 0)));
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // ---------------- Alerte meteo ----------------
+    // O citește oricine (bandă sus pe telefon); o trimite și o retrage doar organizatorul. Calea principală e prin funcțiile
+    // sendWeatherAlert / retractWeatherAlert (cu push); scrierea directă de mai jos rămâne ca rezervă.
+    match /weatherAlerts/{id} {
+      allow read: if true;
+      allow create: if isOrganizer()
+        && request.resource.data.keys().hasOnly(["kind", "level", "title", "text", "stages", "active", "sentAt", "by"])
+        && request.resource.data.kind in ["storm", "wind", "heat", "rain", "uv", "other"]
+        && request.resource.data.level in ["info", "atentie", "pericol"]
+        && text(request.resource.data.title, 60) && request.resource.data.title.size() > 0 && text(request.resource.data.text, 240)
+        && request.resource.data.stages is list && request.resource.data.stages.size() <= 6
+        && request.resource.data.stages.toSet().difference(["main", "orbit", "neon", "deck", "arena", "chevron"].toSet()).size() == 0
+        && request.resource.data.active == true && request.resource.data.sentAt == request.time && request.resource.data.by == request.auth.uid;
+      allow update: if isOrganizer() && onlyChanged(["active"]) && request.resource.data.active == false;
+      allow delete: if false;
+    }
+
+    // ---------------- Cozi live ----------------
+    // queues/<loc>: coada pusă de organizator (senzorii scriu prin Admin SDK, cu source: "sensor").
+    // queueReports/<loc>_<uid>: „cât ai stat”, un raport pe om și loc (se suprascrie). Le citește oricine (fără nume).
+    match /queues/{place} {
+      allow read: if true;
+      allow write: if isOrganizer() && place.matches('^[a-z0-9-]{1,30}$')
+        && request.resource.data.keys().hasOnly(["minutes", "updatedAt", "source", "by"])
+        && request.resource.data.minutes is int && request.resource.data.minutes >= 0 && request.resource.data.minutes <= 120
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.source == "organizer" && request.resource.data.by == request.auth.uid;
+    }
+    match /queueReports/{id} {
+      allow read: if true;
+      allow create, update: if signedIn() && id == request.resource.data.place + "_" + request.auth.uid
+        && request.resource.data.keys().hasOnly(["place", "minutes", "at"])
+        && request.resource.data.place is string && request.resource.data.place.matches('^[a-z0-9-]{1,30}$')
+        && request.resource.data.minutes is int && request.resource.data.minutes >= 0 && request.resource.data.minutes <= 120
+        && request.resource.data.at == request.time;
+      allow delete: if signedIn() && id.matches('^[a-z0-9-]{1,30}_' + request.auth.uid + '$');
+    }
+
+    // ---------------- Remindere ----------------
+    // reminders/<uid>_<concert>: ora la care trebuie să pleci spre un concert salvat. Le scrie doar contul lor (telefonul);
+    // serverul (tickReminders) trimite push-ul și pune sent: true.
+    match /reminders/{id} {
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn() && id.matches('^' + request.auth.uid + '_[a-z0-9-]{1,40}$')
+        && request.resource.data.keys().hasOnly(["uid", "show", "name", "stage", "stageName", "start", "walk", "lead", "at", "sent"])
+        && request.resource.data.uid == request.auth.uid && id == request.auth.uid + "_" + request.resource.data.show
+        && text(request.resource.data.name, 60) && text(request.resource.data.stage, 20) && text(request.resource.data.stageName, 60)
+        && text(request.resource.data.start, 5) && request.resource.data.walk is int && request.resource.data.lead is int
+        && request.resource.data.at is timestamp && request.resource.data.sent == false;
+    }
+
+    // ---------------- Amintiri ----------------
+    // O postare = poza din spate (photo) și, opțional, selfie-ul separat (selfie), ca aplicația să le poată schimba între ele.
+    // Reacțiile FaceMoji: reactions.<uid> = { kind, face, name, at }; fiecare cont își pune, schimbă sau șterge doar reacția lui.
+    function validReaction(r) {
+      return r.keys().hasOnly(["kind", "face", "name", "at"])
+        && r.kind in ["like", "smile", "wow", "love", "laugh", "bolt"]
+        && text(r.face, 1000) && text(r.name, 60) && text(r.at, 40);
+    }
+
+    match /memories/{id} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["authorId", "author", "role", "stage", "day", "caption", "photo", "photoPath",
+             "selfie", "selfiePath", "momentId", "late", "createdAt", "likes", "reactions", "comments"])
+        && request.resource.data.authorId == request.auth.uid
+        && text(request.resource.data.author, 60) && text(request.resource.data.stage, 20) && text(request.resource.data.day, 4)
+        && text(request.resource.data.caption, 300) && text(request.resource.data.photo, 1000)
+        && request.resource.data.photoPath == "memories/" + request.auth.uid + "/" + id + ".jpg"
+        && text(request.resource.data.get("selfie", ""), 1000)
+        && request.resource.data.get("selfiePath", "") in ["", "memories/" + request.auth.uid + "/" + id + "-front.jpg"]
+        && (request.resource.data.role == "participant" || (request.resource.data.role == "organizer" && isOrganizer()))
+        && text(request.resource.data.momentId, 20)
+        && (request.resource.data.momentId == "" || id == request.resource.data.momentId + "_" + request.auth.uid)
+        && request.resource.data.late is int && request.resource.data.late >= 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.likes.size() == 0 && request.resource.data.comments.size() == 0
+        && request.resource.data.get("reactions", {}).size() == 0;
+
+      allow update: if signedIn() && (
+        // Like / unlike: doar propriul uid intră sau iese din listă.
+        (onlyChanged(["likes"])
+          && request.resource.data.likes.toSet().difference(resource.data.likes.toSet())
+               .union(resource.data.likes.toSet().difference(request.resource.data.likes.toSet())) == [request.auth.uid].toSet())
+        // FaceMoji: doar cheia contului care trimite se schimbă (se pune, se înlocuiește sau se șterge).
+        || (onlyChanged(["reactions"])
+          && request.resource.data.reactions.diff(resource.data.get("reactions", {})).affectedKeys().hasOnly([request.auth.uid])
+          && (!(request.auth.uid in request.resource.data.reactions)
+              || validReaction(request.resource.data.reactions[request.auth.uid])))
+        // Comentariu: se adaugă unul la sfârșit, scris de contul care trimite.
+        || (onlyChanged(["comments"])
+          && request.resource.data.comments.size() == resource.data.comments.size() + 1
+          && request.resource.data.comments[0:resource.data.comments.size()] == resource.data.comments
+          && request.resource.data.comments[resource.data.comments.size()].authorId == request.auth.uid
+          && text(request.resource.data.comments[resource.data.comments.size()].text, 300)
+          && (request.resource.data.comments[resource.data.comments.size()].role == "participant" || isOrganizer()))
+      );
+
+      // Autorul își șterge postarea; organizatorul poate șterge orice postare (moderare).
+      allow delete: if signedIn() && (resource.data.authorId == request.auth.uid || isOrganizer());
+    }
+  }
+}

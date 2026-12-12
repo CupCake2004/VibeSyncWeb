@@ -1,0 +1,33 @@
+/* Componente comune paginilor Artiști, Ghid, Bilete și Contul meu: secțiuni, titluri, cipuri, note. (din info.css) */
+
+/* Participant pages: Artiști, Ghid (acces, autobuze, camping, VIP, reguli, experiențe, FAQ, știri, contact),
+   Bilete (shop) and Contul meu. Built on the same palette and motion as vibe-plus.css. */
+.inf { display: grid; gap: 18px; }
+.inf-tabs { position: sticky; top: calc(var(--site-header-h, 72px) + 2px); z-index: 5; display: flex; gap: 6px; padding: 6px; overflow-x: auto; border: 1px solid #ffffff14; border-radius: 16px; background: #0d0b10d9; backdrop-filter: blur(12px); scrollbar-width: none; }
+.inf-tab { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 9px 14px; border: 0; border-radius: 11px; background: none; color: #bcb4c6; font-size: 13.5px; font-weight: 620; white-space: nowrap; transition: background .2s, color .2s, translate .2s var(--vp-ease); }
+.inf-tab:hover { color: #fff; background: #ffffff0a; translate: 0 -1px; }
+.inf-tab[aria-current="true"] { color: #160d21; background: var(--vp-lime, #b788ec); }
+.inf-section { display: grid; gap: 18px; animation: inf-in .5s var(--vp-ease) both; }
+.inf-h2, .inf-side h2, .inf-form h2, .inf-hero h2 { color: #f5effb; font-size: clamp(26px,3vw,42px); font-weight: 640; letter-spacing: -.04em; line-height: 1.02; }
+.inf-h2 em, .inf-side h2 em, .inf-form h2 em, .inf-hero h2 em { font: italic 400 1.04em Georgia, serif; color: #d1bbea; }
+.inf-lead { color: #bcb4c6; font-size: 14px; }
+.inf-note { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c, #b788ec) 30%, transparent); background: color-mix(in srgb, var(--c, #b788ec) 8%, transparent); color: #dbcfe8; font-size: 13px; }
+.inf-note svg { flex: none; color: var(--c, #b788ec); }
+.inf-empty { padding: 24px; border: 1px dashed #ffffff1f; border-radius: 14px; color: #aaa2b3; }
+.inf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.inf-chip { padding: 8px 14px; border: 1px solid #ffffff17; border-radius: 99px; background: #ffffff06; color: #d6d0dd; font-size: 13px; transition: translate .2s var(--vp-ease), border-color .2s, background .2s; }
+.inf-chip:hover { translate: 0 -2px; border-color: color-mix(in srgb, var(--c, #b788ec) 55%, transparent); }
+.inf-chip[aria-pressed="true"] { border-color: var(--c, #b788ec); background: color-mix(in srgb, var(--c, #b788ec) 16%, transparent); color: #fff; }
+
+@keyframes inf-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes inf-grow { from { transform: scaleX(0); } }
+@keyframes inf-pop { from { opacity: 0; transform: scale(.4); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .inf *, .acc *, .inf, .acc { animation: none !important; }
+}
+
+/* Header with more pages: keep the festival name on one line and the nav compact. */
+.festival-current-name { white-space: nowrap; }
+@media (max-width: 1500px) { .main-nav .nav-button { padding-inline: 9px; gap: 5px; font-size: 13px; } }
+@media (max-width: 1250px) { .main-nav .nav-button svg { display: none; } }

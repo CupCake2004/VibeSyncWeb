@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>VibeSync</title>
+  <link rel="icon" type="image/svg+xml" href="frontend/assets/mark.svg">
+  <!-- Intrarea în site. Paginile stau în frontend/ (design), logica în backend/ (funcționalitate).
+       Pe Firebase Hosting redirecționarea o face și firebase.json; pagina asta acoperă orice alt server local. -->
+  <meta http-equiv="refresh" content="0; url=frontend/index.html">
+  <script>location.replace("frontend/index.html" + location.search + location.hash);</script>
+</head>
+<body><a href="frontend/index.html">Deschide VibeSync</a></body>
+</html>

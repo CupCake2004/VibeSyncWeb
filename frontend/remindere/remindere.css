@@ -1,0 +1,21 @@
+/* Reminderele dinaintea concertelor (backend/remindere): cardul „Pleacă acum” și lista serii, în Notificări. */
+.rm-due { border-left: 4px solid var(--c, var(--m-accent)); animation: m-drop 300ms var(--m-ease, ease) both; }
+.rm-section .m-row { align-items: center; }
+.rm-leads { margin: 0; }
+.rm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rm-list li {
+  display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 14px; background: var(--m-surface); border: 1px solid var(--m-stroke);
+}
+.rm-list time { font: 800 15px/1 ui-monospace, Menlo, monospace; color: var(--m-accent); }
+.rm-list b { display: block; font-size: 14.5px; }
+.rm-list small { display: block; margin-top: 2px; color: var(--m-sub); font-size: 12px; }
+.rm-list li.is-due { border-color: color-mix(in srgb, var(--m-accent) 55%, var(--m-stroke)); }
+.rm-list li.is-muted { opacity: .55; }
+.rm-list li.is-muted time { color: var(--m-sub); text-decoration: line-through; }
+.rm-bell {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--m-stroke); background: transparent; color: var(--m-text);
+}
+.rm-bell[aria-pressed="true"] { color: var(--m-accent); border-color: color-mix(in srgb, var(--m-accent) 45%, var(--m-stroke)); }
+.rm-inline { display: inline-flex; align-items: center; gap: 5px; color: var(--m-accent) !important; font-size: 12px !important; }

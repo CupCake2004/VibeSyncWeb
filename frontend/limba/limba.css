@@ -1,0 +1,39 @@
+/* Butoanele de limbă RO / EN (backend/limba/limba.js → vsLang.switcher()).
+   Apar pe ecranul de login (colțul cardului), pe telefon în Mai multe și pe site în header. */
+.vs-lang {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #ffffff1f;
+  border-radius: 999px;
+  background: #ffffff0d;
+}
+.vs-lang button {
+  min-width: 36px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 700 11.5px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: .07em;
+  opacity: .62;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, opacity .2s ease;
+}
+.vs-lang button:hover { opacity: 1; }
+.vs-lang button[aria-pressed="true"] { background: var(--m-accent, var(--accent, #b788ec)); color: #07060a; opacity: 1; }
+.vs-lang button:focus-visible { outline: 2px solid var(--m-accent, var(--accent, #b788ec)); outline-offset: 2px; }
+
+/* Login: în colțul din dreapta sus al cardului. */
+.vs-gate-card > .vs-lang { position: absolute; top: clamp(16px, 4vw, 26px); right: clamp(16px, 4vw, 26px); }
+
+/* Telefon, Mai multe: un rând cu titlul și butoanele. */
+.m-lang { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.m-lang b { display: block; font-size: 15px; }
+.m-lang small { color: var(--m-sub, #a59cb3); font-size: 12.5px; }
+
+/* Site: în header, lângă cont. Pe ecrane înguste, mai mic. */
+.header-tools .vs-lang button { min-width: 32px; min-height: 26px; padding: 0 8px; }

@@ -1,0 +1,55 @@
+/* Gașca mea pe telefon (backend/gasca/gasca.js): lista prietenilor, comutatorul „arată-mi locul”, alerta „m-am
+   pierdut”, codul QR și prietenii pe hartă. Folosește variabilele telefonului (--m-accent, --m-red…). */
+.sq-code { font-family: ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--m-accent); }
+
+.sq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sq-member {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 14px; background: var(--m-surface); border: 1px solid var(--m-stroke);
+}
+.sq-member.is-me { border-color: color-mix(in srgb, var(--m-accent) 40%, var(--m-stroke)); }
+.sq-who { display: grid; gap: 2px; min-width: 0; }
+.sq-who b { font-size: 15px; }
+.sq-who b em { font-style: normal; font-weight: 500; color: var(--m-sub); }
+.sq-who small { color: var(--m-sub); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sq-join { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.sq-join input {
+  font: 700 18px/1 ui-monospace, Menlo, monospace; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--m-text); background: var(--m-surface); border: 1px solid var(--m-stroke); border-radius: 12px;
+  padding: 12px; min-height: 46px; width: 100%; box-sizing: border-box;
+}
+.sq-join .m-btn { width: auto; padding-inline: 20px; }
+
+.sq-switch {
+  flex: none; width: 52px; height: 32px; border-radius: 99px; border: 0; padding: 3px; cursor: pointer;
+  background: var(--m-stroke); transition: background .2s ease;
+}
+.sq-switch i { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s ease; }
+.sq-switch[aria-checked="true"] { background: var(--m-accent); }
+.sq-switch[aria-checked="true"] i { transform: translateX(20px); }
+.sq-switch:focus-visible { outline: 2px solid var(--m-accent); outline-offset: 3px; }
+
+.sq-lost { margin-top: 2px; }
+.sq-invite summary { cursor: pointer; font-weight: 650; display: flex; align-items: center; gap: 8px; list-style: none; }
+.sq-invite summary::-webkit-details-marker { display: none; }
+.sq-qr { width: min(220px, 70%); margin: 6px auto 0; padding: 10px; border-radius: 16px; background: #fff; }
+.sq-qr svg { display: block; width: 100%; height: auto; }
+.sq-leave { justify-self: center; color: var(--m-sub) !important; font-weight: 500; }
+.sq-ping { animation: sq-shake .5s ease 1; }
+@keyframes sq-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+/* Prietenii pe hartă: inițiala lor în locul ales, puțin deasupra punctului; câte unul lângă altul. */
+.sq-dot {
+  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+  transform: translate(calc(-50% + (var(--i) * 26px) - 6px), -175%);
+  display: grid; justify-items: center; gap: 2px; pointer-events: none; z-index: 2;
+}
+.sq-dot .dp-face { width: 26px; height: 26px; font-size: 12px; box-shadow: 0 0 0 2px #fff, 0 3px 10px #000; }
+.sq-dot small { font: 700 10px/1 "Inter", system-ui, sans-serif; color: #fff; background: rgba(12, 10, 18, .8); padding: 2px 6px; border-radius: 99px; white-space: nowrap; }
+.sq-dot.is-lost .dp-face { box-shadow: 0 0 0 2px var(--m-red), 0 0 0 6px color-mix(in srgb, var(--m-red) 35%, transparent); animation: sq-pulse 1.2s ease-in-out infinite; }
+@keyframes sq-pulse { 50% { box-shadow: 0 0 0 2px var(--m-red), 0 0 0 11px color-mix(in srgb, var(--m-red) 8%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .sq-ping, .sq-dot.is-lost .dp-face { animation: none; } }
+
+/* Eticheta „Gașca ta” pe pozele prietenilor din Amintiri. */
+.mx-squad { margin-left: 4px; padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, var(--m-teal) 20%, transparent); color: var(--m-teal); font-size: 10.5px; font-style: normal; font-weight: 700; }

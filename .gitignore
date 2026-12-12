@@ -1,0 +1,9 @@
+backend/date/
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
+node_modules/
+.DS_Store
+backend/functions/shared/
+backend/functions/.env.local
+backend/functions/.secret.local

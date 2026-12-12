@@ -1,0 +1,57 @@
+/* Firul luminos din cardul de pe intrare. (fost hero-motion.css) */
+
+/* Hero card "Între scene" (hero-motion.js) */
+.entry-lineup {
+  transform: perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.entry-lineup::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--glare-x,50%) 0%,#e1ccf91f,transparent 55%);
+}
+.entry-diagram.is-live {
+  grid-template-columns: auto minmax(40px,1fr) auto;
+  overflow: hidden;
+}
+.entry-diagram.is-live .entry-stop {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 8px 24px #04020699, 0 0 0 1px #0000;
+  will-change: transform;
+}
+.entry-diagram.is-live .entry-stop:hover { box-shadow: 0 8px 24px #04020699; }
+.entry-diagram.is-live .entry-connection {
+  position: static;
+  height: auto;
+  border: 0;
+  transform: none;
+}
+.entry-diagram.is-live .entry-connection span {
+  z-index: 1;
+  transform: translate(-50%,-50%);
+  border: 1px solid #a78ac955;
+  box-shadow: 0 6px 18px #040206b3;
+}
+.entry-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.entry-wire path { fill: none; stroke-linecap: round; }
+.entry-wire-glow { stroke: #b386e6; stroke-width: 7; opacity: .16; filter: blur(4px); }
+.entry-wire-base { stroke: url(#entry-wire-tone); stroke-width: 1.4; }
+.entry-wire-flow { stroke: #e9dafa; stroke-width: 1.4; stroke-dasharray: 2 13; animation: entry-wire-flow 1.6s linear infinite; opacity: .85; }
+.entry-wire-spark { fill: #f0e5fc; filter: drop-shadow(0 0 5px #b788ec) drop-shadow(0 0 12px #b788ec); }
+@keyframes entry-wire-flow { to { stroke-dashoffset: -30; } }
+@media (prefers-reduced-motion: reduce) {
+  .entry-lineup { transform: none; }
+  .entry-wire-flow { animation: none; }
+}

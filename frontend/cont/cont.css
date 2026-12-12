@@ -1,0 +1,75 @@
+/* Pagina Contul meu: profil, bilete, brățara cashless, comenzi, notificări. (din info.css) */
+
+/* Contul meu */
+.acc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: start; }
+.acc-nav { position: sticky; top: 90px; display: grid; gap: 4px; padding: 8px; border: 1px solid #ffffff14; border-radius: 18px; background: #0d0b10cc; }
+.acc-nav button { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 0; border-radius: 12px; background: none; color: #bcb4c6; font-size: 14px; text-align: left; transition: background .2s, color .2s, translate .2s var(--vp-ease); }
+.acc-nav button:hover { background: #ffffff08; color: #fff; translate: 3px 0; }
+.acc-nav button[aria-current="true"] { background: #b788ec; color: #160d21; font-weight: 700; }
+.acc-panel { display: grid; gap: 16px; animation: inf-in .45s var(--vp-ease) both; }
+.acc-profile { display: flex; align-items: center; gap: 18px; padding: 20px; border: 1px solid #ffffff14; border-radius: 20px; background: radial-gradient(circle at 0% 0%, #b788ec18, transparent 50%), linear-gradient(160deg, #1b1521, #0e0c11); }
+.acc-avatar { display: grid; place-items: center; flex: none; width: 76px; height: 76px; border-radius: 24px; background: linear-gradient(135deg, #b788ec, #5dffb0); color: #0e0617; font-size: 28px; font-weight: 850; animation: inf-pop .6s cubic-bezier(.16,1,.3,1) both; }
+.acc-profile h2 { color: #f5effb; font-size: 24px; letter-spacing: -.03em; }
+.acc-profile p { color: #a9a1b3; }
+.acc-profile small { color: #a9a1b3; font-size: 12px; }
+.acc-progress { width: min(320px, 60vw); height: 7px; margin: 10px 0 5px; border-radius: 9px; background: #ffffff14; overflow: hidden; }
+.acc-progress i { display: block; height: 100%; width: calc(var(--p) * 1%); border-radius: inherit; background: linear-gradient(90deg, #5dffb0, #b788ec); animation: inf-grow 1s var(--vp-ease) both; transform-origin: 0 50%; }
+.acc-tickets, .acc-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.acc-ticket, .acc-order { display: grid; gap: 8px; padding: 18px; border: 1px solid #ffffff14; border-radius: 18px; background: linear-gradient(160deg, #1b1521, #0e0c11); animation: inf-in .45s var(--vp-ease) both; animation-delay: calc(var(--i, 0) * 60ms); transition: translate .3s var(--vp-ease), border-color .25s; }
+.acc-ticket:hover, .acc-order:hover { translate: 0 -3px; border-color: #b788ec44; }
+.acc-ticket header, .acc-order header { display: flex; justify-content: space-between; gap: 10px; }
+.acc-ticket header b, .acc-order header b { color: #f5effb; font-size: 16px; }
+.acc-ticket header span, .acc-order header span { color: #a9a1b3; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.acc-ticket p, .acc-order p { color: #c5bdcf; font-size: 13.5px; }
+.acc-order small { color: #a9a1b3; font-size: 12.5px; }
+.acc-ok { display: flex; align-items: center; gap: 6px; color: #8ff0b8 !important; }
+.acc-warn { display: flex; align-items: center; gap: 6px; color: #ffcf8a !important; font-size: 12.5px !important; }
+.acc-inline { display: flex; gap: 8px; }
+.acc-empty { margin: 0 0 14px; color: var(--muted, rgba(255,255,255,.66)); font-size: 14px; }
+.acc-note { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--muted, rgba(255,255,255,.66)); font-size: 12.5px; }
+.acc-inline .secondary-button { flex: none; border-radius: 99px; }
+.acc-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.acc-wallet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.acc-card { position: relative; display: grid; align-content: end; gap: 2px; min-height: 190px; padding: 22px; overflow: hidden; border-radius: 22px; background: linear-gradient(135deg, #2c0e4e, #0f2a1f 55%, #1a1230); border: 1px solid #b788ec44; box-shadow: 0 20px 50px #0008; }
+.acc-card i { position: absolute; inset: -40% -30% auto auto; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #b788ec33, transparent 65%); }
+.acc-card small { color: #cdb8e4; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.acc-card strong { color: #fff; font-size: 44px; letter-spacing: -.04em; line-height: 1; }
+.acc-card span { color: #baa8cf; font-size: 13px; }
+.acc-topup { display: grid; align-content: center; gap: 10px; padding: 18px; border: 1px solid #ffffff14; border-radius: 22px; background: #0d0b10cc; }
+.acc-topup p { color: #a9a1b3; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.acc-topup div { display: flex; flex-wrap: wrap; gap: 8px; }
+.acc-topup .secondary-button { border-radius: 99px; }
+.acc-h3 { color: #f2ecf8; font-size: 16px; }
+.acc-history { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.acc-history li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #ffffff06; color: #d4cddd; font-size: 13.5px; animation: inf-in .4s var(--vp-ease) both; }
+.acc-history time { color: #968ea0; font-variant-numeric: tabular-nums; }
+.acc-history b { color: #ffb3bd; font-variant-numeric: tabular-nums; }
+.acc-history b.is-in { color: #8ff0b8; }
+.acc-rates { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.acc-rates i { height: 9px; border-radius: 5px; background: #ffffff14; }
+.acc-rates i.is-paid { background: #b788ec; }
+.acc-prefs { display: grid; gap: 8px; }
+.acc-pref { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 18px; border: 1px solid #ffffff12; border-radius: 16px; background: linear-gradient(160deg, #19141f, #0e0c11); cursor: pointer; transition: border-color .2s; }
+.acc-pref:hover { border-color: #b788ec44; }
+.acc-pref b { display: block; color: #f2ecf8; }
+.acc-pref small { color: #a9a1b3; font-size: 12.5px; }
+.acc-pref input { position: absolute; opacity: 0; }
+.acc-pref i { flex: none; }
+
+@media (max-width: 1100px) {
+  .acc, .acc-wallet { grid-template-columns: 1fr; }
+  .acc-nav { position: static; grid-auto-flow: column; overflow-x: auto; }
+}
+
+/* Contul meu · Profil: the festival's model behind the profile, and four quick numbers that open their page. */
+.acc-hero { position: relative; overflow: hidden; border: 1px solid #ffffff14; border-radius: 22px; background: var(--img) center 40% / cover no-repeat #0e0c11; }
+.acc-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0d0b10f2 0%, #0d0b10cc 45%, #0d0b1033 100%); }
+.acc-hero .acc-profile { position: relative; min-height: 210px; padding: clamp(20px, 3vw, 34px); border: 0; border-radius: 0; background: none; }
+.acc-kicker { margin: 0 0 4px; color: #b788ec !important; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.acc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.acc-stat { display: grid; justify-items: start; gap: 4px; padding: 16px 18px; border: 1px solid #ffffff12; border-radius: 18px; background: radial-gradient(circle at 100% 0%, #b788ec14, transparent 55%), linear-gradient(160deg, #17121d, #0e0c11); color: #efe9f6; text-align: left; cursor: pointer; transition: translate .25s var(--vp-ease), border-color .2s; }
+.acc-stat svg { color: #b788ec; }
+.acc-stat b { color: #f5effb; font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.04em; }
+.acc-stat small { color: #a9a1b3; font-size: 12.5px; }
+.acc-stat:hover { translate: 0 -4px; border-color: #b788ec55; }
+@media (max-width: 700px) { .acc-stats { grid-template-columns: 1fr 1fr; } .acc-hero .acc-profile { min-height: 0; } }

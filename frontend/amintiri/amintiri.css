@@ -1,0 +1,100 @@
+/* Pagina Harta amintirilor. (din pages.css) */
+
+/* ---------- Memories ---------- */
+.mm-board { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.mm-map { position: relative; aspect-ratio: 1920 / 1086; border: 1px solid #c3addc26; border-radius: 20px; background: #0c0b0e center / 100% 100% no-repeat; box-shadow: 0 30px 70px #0009; }
+.mm-map::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #0000 55%, #06050780); pointer-events: none; }
+.mm-path { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; }
+.mm-path path { fill: none; stroke: #bd92ee; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 9; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px #bd92ee); animation: mm-walk 1.2s linear infinite; }
+@keyframes mm-walk { to { stroke-dashoffset: -11; } }
+.mm-pin {
+  position: absolute; z-index: 2; translate: -50% -100%; display: grid; gap: 4px; justify-items: center;
+  width: clamp(58px, 6.2vw, 92px); padding: 5px 5px 4px; border: 0; border-radius: 6px; background: #f6f3ea; color: #1b1620; cursor: pointer;
+  rotate: var(--tilt); box-shadow: 0 12px 26px #000b; transition: scale .25s cubic-bezier(.16,1,.3,1), rotate .25s, box-shadow .25s;
+}
+.mm-pin::after { content: ""; position: absolute; bottom: -10px; left: 50%; width: 2px; height: 10px; background: #f6f3ea; translate: -50% 0; }
+.mm-pin img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+.mm-pin span { font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mm-pin b { position: absolute; top: -9px; left: -9px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #110e14; color: #bd92ee; border: 2px solid #bd92ee; font-size: 11px; }
+.mm-pin:hover { scale: 1.08; rotate: 0deg; z-index: 3; }
+.mm-pin.is-picked { scale: 1.22; rotate: 0deg; z-index: 4; box-shadow: 0 0 0 3px #bd92ee, 0 18px 40px #000d; }
+.mm-card { position: sticky; top: 96px; display: grid; gap: 10px; padding: 16px; border: 1px solid #c3addc26; border-radius: 18px; background: #141019; }
+.mm-photo { position: relative; padding: 0; overflow: hidden; border: 0; border-radius: 12px; background: #0c0b0e; cursor: zoom-in; }
+.mm-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: scale .5s; }
+.mm-photo:hover img { scale: 1.05; }
+.mm-photo svg { position: absolute; right: 10px; bottom: 10px; padding: 6px; width: 30px; height: 30px; border-radius: 8px; background: #0c0b0ecc; color: #fff; }
+.mm-card h3 { margin: 0; color: #f2ecf9; font-size: 28px; letter-spacing: -.04em; line-height: 1; }
+.mm-card > p:not(.pg-kicker) { margin: 0; color: #c3bccb; font-size: 14px; line-height: 1.5; }
+.mm-tracks { display: flex; flex-wrap: wrap; gap: 6px; }
+.mm-tracks span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 100vw; background: #1e1725; color: #e1d6ed; font-size: 12px; font-weight: 650; }
+.mm-tracks svg { color: #bd92ee; }
+.mm-card .text-button { justify-self: start; }
+.mm-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mm-moment { position: relative; display: grid; gap: 0; width: 100%; padding: 0; overflow: hidden; border: 1px solid #c3addc26; border-radius: 14px; background: #141019; color: inherit; text-align: left; cursor: pointer; transition: border-color .2s, translate .25s; }
+.mm-moment img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.mm-moment span { display: grid; gap: 2px; padding: 10px 12px 12px; }
+.mm-moment time { color: #bd92ee; font-size: 12px; font-weight: 800; }
+.mm-moment strong { color: #f0eaf7; font-size: 14.5px; }
+.mm-moment small { color: #afa6ba; font-size: 12px; }
+.mm-moment b { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #110e14cc; color: #bd92ee; font-size: 11px; }
+.mm-moment:hover { translate: 0 -3px; border-color: #bd92ee88; }
+.mm-moment.is-picked { border-color: #bd92ee; box-shadow: 0 0 0 1px #bd92ee; }
+
+@media (max-width: 1000px) {
+  .mm-board { grid-template-columns: minmax(0, 1fr); }
+  .mm-card { position: static; }
+  .mm-strip { grid-auto-flow: column; grid-auto-columns: 62%; grid-template-columns: none; overflow-x: auto; padding-bottom: 6px; }
+}
+@media (max-width: 600px) {
+  .mm-pin span { display: none; }
+  .mm-pin { width: 44px; padding: 3px; }
+}
+
+/* Ce ai făcut: bandă care explică exemplul și duce la Program și la Pozele festivalului. */
+.mm-example { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; border: 1px solid #d3b2ff40; border-radius: 16px; background: #1a1322cc; color: #ddd3ea; font-size: 13.5px; }
+.mm-example > svg { flex: none; color: #d3b2ff; }
+.mm-example > span { flex: 1 1 320px; }
+.mm-example b { color: #f4effa; }
+.mm-example .secondary-button { border-radius: 99px; }
+@media (max-width: 700px) { .ar2-grid { grid-template-columns: 1fr; } }
+
+/* ============================== Ce ai făcut ============================== */
+/* Linia drumului: o umbră desenată (o linie mai lată, transparentă) în loc de filter: drop-shadow. Filtrul se recalcula la
+   fiecare cadru al animației, pe toată harta, și bloca pagina; așa linia arată la fel, iar animația punctelor e ușoară. */
+.mm-path path { filter: none !important; animation-duration: 2.4s; }
+.mm-path .mm-path-glow { stroke: #bd92ee44; stroke-width: 10; stroke-dasharray: none; animation: none; }
+
+.mm-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.mm-title { margin: 0; color: #f0eaf7; font-size: clamp(32px, 3.6vw, 52px); font-weight: 620; letter-spacing: -.04em; line-height: 1; }
+.mm-title em { color: #d9cbea; font: italic 400 1em/1 Georgia, serif; letter-spacing: -.04em; }
+.mm-stats { display: flex; gap: 10px; }
+.mm-stats span { display: grid; gap: 2px; min-width: 104px; padding: 12px 16px; border: 1px solid #ffffff14; border-radius: 16px; background: linear-gradient(160deg, #18131e, #0e0c11); }
+.mm-stats b { color: #fff; font-size: 24px; font-weight: 760; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-stats small { color: #a99cba; font-size: 12px; font-weight: 650; }
+
+.mm-film { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center; padding: 20px; border: 1px solid #b788ec33; border-radius: 24px;
+  background: radial-gradient(ellipse at 100% 0%, #b788ec1c, transparent 55%), linear-gradient(160deg, #18131e, #0e0c11); }
+.mm-film-poster {
+  position: relative; display: grid; place-items: center; aspect-ratio: 9 / 16; padding: 0; overflow: hidden; border: 1px solid #ffffff1f; border-radius: 20px; cursor: pointer;
+  background: linear-gradient(180deg, #0d0b1022, #0d0b10cc), var(--wr-map) 32% center / cover; box-shadow: 0 20px 50px #0009;
+  transition: translate .3s cubic-bezier(.16,.84,.24,1), box-shadow .3s;
+}
+.mm-film-badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 99px; background: #b788ec; color: #140f19; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.mm-film-play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #ffffff; color: #140f19; box-shadow: 0 0 0 10px #ffffff22, 0 16px 36px #0008; transition: scale .3s cubic-bezier(.16,.84,.24,1); }
+.mm-film-play svg { margin-left: 4px; }
+.mm-film-fest { position: absolute; left: 14px; right: 14px; bottom: 14px; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: -.01em; text-align: left; }
+.mm-film-poster:hover { translate: 0 -4px; box-shadow: 0 26px 60px #000b; }
+.mm-film-poster:hover .mm-film-play { scale: 1.08; }
+.mm-film-text { display: grid; gap: 10px; }
+.mm-film-kicker { color: #d9cbea; font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.mm-film-text h3 { margin: 0; color: #f5effb; font-size: clamp(28px, 2.8vw, 40px); font-weight: 660; letter-spacing: -.04em; line-height: 1; }
+.mm-film-text h3 em { font: italic 400 1.04em Georgia, serif; color: #d9cbea; }
+.mm-film-text > p { margin: 0; color: #b9afc6; font-size: 14px; }
+.mm-film-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mm-film-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid #ffffff12; border-radius: 14px; background: #0d0b1099; }
+.mm-film-steps svg { margin-top: 2px; color: #d9cbea; }
+.mm-film-steps b { display: block; color: #f2ecf8; font-size: 14px; }
+.mm-film-steps small { color: #a99cba; font-size: 12.5px; line-height: 1.35; }
+.mm-film-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.mm-film-actions .primary-button, .mm-film-actions .secondary-button { min-height: 44px; border-radius: 99px; padding-inline: 20px; }
+@media (max-width: 1000px) { .mm-film { grid-template-columns: 160px minmax(0, 1fr); } .mm-film-steps { grid-template-columns: minmax(0, 1fr); } }

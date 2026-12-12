@@ -1,0 +1,12 @@
+/* Panoul concertului-surpriză. (din vibe-plus.css) */
+
+.sp-panel { display: grid; gap: 12px; align-content: start; background: radial-gradient(ellipse at 85% 10%,#5a2a7a66,transparent 55%), radial-gradient(ellipse at 10% 100%,#2b5a3a55,transparent 60%), #17141a !important; }
+.sp-glow { position: absolute; z-index: -1; width: 260px; height: 260px; right: -60px; top: -80px; border-radius: 50%; background: radial-gradient(circle,#c98bff33,transparent 70%); }
+.sp-stats { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 20px; align-items: end; margin: 6px 0 4px; }
+.sp-count strong { display: block; color: #f4e8ff; font-size: clamp(44px,5vw,66px); font-weight: 600; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; }
+.sp-count small, .sp-seats small { color: #cdbfe0; font-size: 12px; }
+.sp-seats { display: grid; gap: 8px; }
+.sp-seat-row { display: grid; grid-template-columns: repeat(9,1fr); gap: 5px; max-width: 260px; }
+.sp-seat-row i { aspect-ratio: 1; border-radius: 5px 5px 3px 3px; background: #c98bff; }
+.sp-seat-row i.is-taken { background: #ffffff1f; box-shadow: none; animation: none; }
+.sp-button { justify-self: start; }

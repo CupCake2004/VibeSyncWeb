@@ -1,0 +1,90 @@
+/* Animațiile de intrare la derulare (reveal.js). (fost reveal.css) */
+
+/* Entrances (reveal.js). Only active with .rv-ready on <html>, so without JavaScript (or with reduced motion) everything
+   is simply visible. Each block waits in its starting pose until it scrolls into view, then glides into place. */
+.rv-scope { overflow-x: clip; }
+
+/* The transition lives only on the arrived state: hiding a block in its starting pose is instant (nothing fades out
+   first), and arriving glides. */
+.rv-ready [data-rv] { transition: none; }
+.rv-ready [data-rv].rv-in {
+  transition:
+    opacity .8s cubic-bezier(.2,.7,.2,1),
+    transform 1s cubic-bezier(.16,.84,.24,1),
+    filter .9s ease,
+    clip-path 1.15s cubic-bezier(.65,0,.25,1),
+    /* the blocks' own hover effects keep working, without waiting for the entrance delay */
+    background-color .2s, border-color .2s, color .2s, box-shadow .25s, scale .25s, rotate .25s, translate .25s;
+  transition-delay: calc(var(--rv-i, 0) * 110ms), calc(var(--rv-i, 0) * 110ms), calc(var(--rv-i, 0) * 110ms), calc(var(--rv-i, 0) * 110ms), 0s, 0s, 0s, 0s, 0s, 0s, 0s;
+}
+/* Leaving the screen: quicker, all together, accelerating away into the starting pose. */
+.rv-ready [data-rv].rv-out {
+  transition:
+    opacity .45s ease-in,
+    transform .55s cubic-bezier(.55,0,.85,.35),
+    filter .45s ease-in,
+    clip-path .55s cubic-bezier(.55,0,.85,.35);
+  transition-delay: 0s;
+}
+/* Re-rendered while on screen: just there, no replay. */
+.rv-ready [data-rv].rv-instant, .rv-ready [data-rv].rv-instant * { transition: none !important; }
+.rv-ready [data-rv]:not(.rv-in) { opacity: 0; }
+.rv-ready [data-rv].rv-in { opacity: 1; transform: none; filter: none; }
+
+/* From one side. */
+.rv-ready [data-rv="left"]:not(.rv-in) { transform: translateX(calc(-1 * clamp(40px, 8vw, 130px))); }
+.rv-ready [data-rv="right"]:not(.rv-in) { transform: translateX(clamp(40px, 8vw, 130px)); }
+.rv-ready [data-rv="up"]:not(.rv-in) { transform: translateY(80px); }
+.rv-ready [data-rv="down"]:not(.rv-in) { transform: translateY(-70px); }
+.rv-ready [data-rv="cascade"]:not(.rv-in) { transform: translateY(46px); }
+.rv-ready [data-rv="rise"]:not(.rv-in) { transform: translateY(160px) scale(.94); }
+
+/* From every side at once, each card from its own corner, with a small turn. */
+.rv-ready [data-rv="assemble"]:not(.rv-in) { transform: translate(var(--rv-x, 0), var(--rv-y, 60px)) rotate(var(--rv-r, 0deg)) scale(.86); }
+
+/* Growing out of nothing. */
+.rv-ready [data-rv="zoom"]:not(.rv-in) { transform: scale(.82); }
+.rv-ready [data-rv="pop"].rv-in { transition-timing-function: cubic-bezier(.2,.7,.2,1), cubic-bezier(.16,1,.3,1), ease, ease; }
+.rv-ready [data-rv="pop"]:not(.rv-in) { transform: scale(.85); }
+.rv-ready [data-rv="flip"]:not(.rv-in) { transform: perspective(900px) rotateX(-78deg); transform-origin: 50% 100%; }
+.rv-ready [data-rv="blur"]:not(.rv-in) { transform: translateY(14px); filter: blur(14px); }
+
+/* Bars that grow from their base. */
+.rv-ready [data-rv="grow"]:not(.rv-in) { transform: scaleX(0); }
+.rv-ready [data-rv="grow"] { transform-origin: 0 50%; }
+.rv-ready [data-rv="rise-up"]:not(.rv-in) { transform: scaleY(0); }
+.rv-ready [data-rv="rise-up"] { transform-origin: 50% 100%; }
+
+/* Opening like a lens, or wiped in from the left: the shape does the reveal, no fading. */
+.rv-ready [data-rv="iris"]:not(.rv-in) { opacity: 1; clip-path: circle(0% at 50% 50%); }
+.rv-ready [data-rv="iris"].rv-in { clip-path: circle(75% at 50% 50%); }
+.rv-ready [data-rv="wipe"]:not(.rv-in) { opacity: 1; clip-path: inset(0 100% 0 0 round 14px); }
+.rv-ready [data-rv="wipe"].rv-in { clip-path: inset(0 0 0 0 round 14px); }
+
+/* Word by word, rising out of a mask (the heading itself stays put). */
+.rv-w { display: inline-block; }
+.rv-ready [data-rv="words"] { opacity: 1 !important; transform: none !important; }
+.rv-ready [data-rv="words"] .rv-w { overflow: hidden; padding: 0 .06em .1em 0; margin: 0 -.06em -.1em 0; vertical-align: top; }
+.rv-ready [data-rv="words"] .rv-w > span { display: inline-block; transform: translateY(110%) rotate(4deg); }
+.rv-ready [data-rv="words"].rv-in .rv-w > span { transform: none; transition: transform .9s cubic-bezier(.16,.84,.24,1); transition-delay: calc(var(--n, 0) * 70ms); }
+.rv-ready [data-rv="words"].rv-out .rv-w > span { transition: transform .45s cubic-bezier(.55,0,.85,.35); }
+
+/* Letter by letter, falling from above. */
+.rv-ready [data-rv="letters"] { opacity: 1 !important; transform: none !important; }
+.rv-ready [data-rv="letters"] .rv-w { white-space: nowrap; }
+.rv-c { display: inline-block; }
+.rv-ready [data-rv="letters"] .rv-c { opacity: 0; transform: translateY(.25em); }
+.rv-ready [data-rv="letters"].rv-in .rv-c { opacity: 1; transform: none; transition: opacity .45s ease, transform .75s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--n, 0) * 26ms); }
+.rv-ready [data-rv="letters"].rv-out .rv-c { transition: opacity .35s ease-in, transform .45s ease-in; transition-delay: calc(var(--n, 0) * 8ms); }
+
+/* The interlude's two lines slide against each other while it crosses the screen. */
+.rv-ready #festival-interlude h2 .rv-line,
+.rv-ready #festival-interlude h2 em { display: inline-block; transition: translate .2s linear; }
+.rv-ready #festival-interlude h2 .rv-line { translate: calc((var(--rv-p, .5) - .5) * -16vw) 0; }
+.rv-ready #festival-interlude h2 em { translate: calc((var(--rv-p, .5) - .5) * 16vw) 0; }
+
+/* The boards of "Planul serii" drift a little slower than the text beside them. */
+.rv-ready .story-row > .story-board { translate: 0 var(--rv-drift, 0px); }
+
+/* The old scroll animation of the pulse cards would fight the new entrance. */
+.rv-ready .pulse-card { animation: none; }

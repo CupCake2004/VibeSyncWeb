@@ -1,0 +1,22 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            // Pornește site-ul local cu Firebase (firebase serve) în fundal, dacă nu rulează deja, și așteaptă până răspunde.
+            // Datele (SOS, Amintiri, Moment) vin direct din Firebase; nu mai e nevoie de alt server.
+            "label": "Start server",
+            "type": "shell",
+            "command": "lsof -ti tcp:8080 >/dev/null || (nohup firebase serve --only hosting --port 8080 --host 0.0.0.0 >/dev/null 2>&1 &); for i in $(seq 1 100); do curl -s -o /dev/null http://localhost:8080/ && echo 'Site-ul rulează pe http://localhost:8080' && exit 0; sleep 0.2; done; echo 'Site-ul nu a pornit. Verifică dacă firebase e instalat (npm install -g firebase-tools).'; exit 1",
+            "problemMatcher": [],
+            "presentation": { "reveal": "silent", "panel": "shared" }
+        },
+        {
+            // Oprește site-ul local când închizi sesiunea de debug.
+            "label": "Stop server",
+            "type": "shell",
+            "command": "lsof -ti tcp:8080 | xargs kill 2>/dev/null; true",
+            "problemMatcher": [],
+            "presentation": { "reveal": "never", "panel": "shared" }
+        }
+    ]
+}

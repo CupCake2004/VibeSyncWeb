@@ -1,0 +1,148 @@
+/* Wrapped-ul de festival pe tot ecranul (backend/wrapped/wrapped-film.js): filmul se desenează pe canvas, aici sunt doar
+   rama (pe telefon tot ecranul, pe calculator un cadru vertical 9:16), barele de sus, butoanele de la final și cardul de
+   intrare din Amintiri. Culoarea vine din festival: --wr-accent (verde-lime la Beach, Please!, mov la NIBIRU). */
+.wr {
+  --wr-accent: #b788ec;
+  position: fixed; inset: 0; z-index: 9100;
+  display: grid; place-items: center;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--wr-accent) 16%, transparent), transparent 60%), #040406;
+  color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  user-select: none; -webkit-user-select: none;
+  animation: wr-in .3s cubic-bezier(.2, .8, .2, 1);
+}
+.wr.is-leaving { animation: wr-out .2s ease forwards; }
+@keyframes wr-in { from { opacity: 0; transform: scale(1.02); } }
+@keyframes wr-out { to { opacity: 0; } }
+html.wr-open, html.wr-open body { overflow: hidden; }
+
+.wr-frame {
+  position: relative; overflow: hidden;
+  width: 100vw; height: 100vh; height: 100dvh;
+  background: #060609;
+}
+@media (min-width: 700px) and (min-aspect-ratio: 3/4) {
+  .wr-frame { height: min(94vh, 960px); width: auto; aspect-ratio: 9 / 16; border-radius: 28px;
+    box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+}
+.wr-canvas { display: block; width: 100%; height: 100%; object-fit: cover; touch-action: manipulation; cursor: pointer;
+  transform-origin: 50% 0; transition: transform .55s cubic-bezier(.2, .8, .2, 1), border-radius .55s; }
+/* La final, cardul de distribuit se micșorează și urcă: se vede întreg, deasupra butoanelor. */
+.wr.is-ended .wr-canvas { transform: translateY(calc(max(env(safe-area-inset-top), 12px) + 20px)) scale(.68); border-radius: 30px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+.wr.is-ended .wr-bars { opacity: 0; }
+.wr-rec-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #040406; }
+
+.wr-bars {
+  position: absolute; top: max(env(safe-area-inset-top), 12px); left: 16px; right: 66px;
+  display: flex; gap: 5px; pointer-events: none; transition: opacity .3s;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.4));
+}
+.wr-bars span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.24); overflow: hidden; }
+.wr-bars i { display: block; height: 100%; width: 0; background: #fff; border-radius: inherit; }
+
+.wr-close {
+  position: absolute; top: max(env(safe-area-inset-top), 4px); right: 10px;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(0,0,0,.35); color: #fff; cursor: pointer;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.wr-close:focus-visible, .wr-btn:focus-visible { outline: 2px solid var(--wr-accent); outline-offset: 3px; }
+
+.wr-loading {
+  position: absolute; inset: 0; margin: 0; display: grid; place-content: center; justify-items: center; gap: 16px;
+  font-size: 15px; font-weight: 600; color: rgba(255,255,255,.75);
+}
+.wr-loading i {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.15); border-top-color: var(--wr-accent);
+  animation: wr-spin .8s linear infinite;
+}
+@keyframes wr-spin { to { transform: rotate(360deg); } }
+.wr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+
+/* Butoanele de la final: peste partea de jos a filmului (în clip nu apar). */
+.wr-end {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: grid; gap: 10px; padding: 48px 18px max(env(safe-area-inset-bottom), 18px);
+  background: linear-gradient(to bottom, rgba(6,6,9,0), rgba(6,6,9,.97) 34%);
+  animation: wr-rise .4s cubic-bezier(.2, .8, .2, 1);
+}
+.wr.is-ended .wr-end { background: none; padding-top: 12px; }
+.wr-end[hidden], .wr-rec[hidden] { display: none; }
+@keyframes wr-rise { from { opacity: 0; transform: translateY(16px); } }
+.wr-end-note { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.75); text-align: center; }
+.wr-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.wr-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--wr-accent); color: #08080b; font: inherit; font-size: 16px; font-weight: 800;
+}
+.wr-btn.is-ghost { background: #1c1c24; color: #fff; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.wr-btn.is-small { min-height: 40px; font-size: 14px; }
+.wr-btn:disabled { opacity: .6; cursor: progress; }
+
+/* Se face clipul: filmul rulează o dată, în timp real, pe un canvas 720 × 1280. */
+.wr-rec {
+  position: absolute; left: 16px; right: 16px; bottom: max(env(safe-area-inset-bottom), 16px);
+  display: grid; gap: 10px; padding: 16px 18px; border-radius: 22px;
+  background: rgba(6,6,9,.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.1);
+}
+.wr-rec p { margin: 0; display: flex; justify-content: space-between; font-size: 15px; }
+.wr-rec p span { font-variant-numeric: tabular-nums; color: var(--wr-accent); font-weight: 800; }
+.wr-rec-bar { display: block; height: 6px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+.wr-rec-bar i { display: block; height: 100%; width: 0; background: var(--wr-accent); border-radius: inherit; }
+
+.wr-toast {
+  position: absolute; left: 50%; top: 70px; transform: translateX(-50%);
+  padding: 11px 18px; border-radius: 999px; background: rgba(255,255,255,.95); color: #08080b;
+  font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 12px 30px rgba(0,0,0,.35);
+  animation: wr-rise .25s ease;
+}
+
+/* Cardul de intrare (Amintiri pe telefon, Ce ai făcut pe site): mai mare decât al recapului, cu macheta în spate. */
+.wr-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px;
+  width: 100%; min-height: 150px; padding: 18px; border: 1px solid color-mix(in srgb, var(--wr-accent, #b788ec) 55%, transparent);
+  border-radius: 22px; cursor: pointer; text-align: left; color: #fff; font: inherit;
+  background: #0b0b10;
+}
+.wr-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: var(--wr-map) center / cover no-repeat; opacity: .55; transform: scale(1.12);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.wr-card::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(8,8,11,.1), rgba(8,8,11,.92) 78%),
+    radial-gradient(80% 60% at 100% 0%, color-mix(in srgb, var(--wr-accent, #b788ec) 35%, transparent), transparent 70%);
+}
+.wr-card:hover::before, .wr-card:focus-visible::before { transform: scale(1.18); }
+.wr-card:focus-visible { outline: 2px solid var(--wr-accent, #b788ec); outline-offset: 3px; }
+.wr-card .wr-kicker { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--wr-accent, #b788ec); }
+.wr-card b { display: block; font-size: 20px; line-height: 1.15; }
+.wr-card small { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4; opacity: .8; max-width: 36ch; }
+.wr-card .wr-go {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--wr-accent, #b788ec); color: #08080b;
+}
+.wr-card .wr-go svg { margin-left: 3px; }
+.theme-bp .wr-card, .wr-card.is-bp { --wr-accent: #c6ff00; }
+.mm-wrapped { margin: 0 0 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wr, .wr.is-leaving, .wr-end, .wr-toast { animation: none; }
+  .wr-canvas { transition: none; }
+  .wr-card::before { transition: none; }
+}
+
+/* Pe site (nu în aplicația de telefon), filmul e orizontal și mare: 16:9, cât încape pe ecran. Cardurile cu macheta
+   ocupă tot cadrul; celelalte stau în dreapta, cu macheta în stânga (backend/wrapped/wrapped-film.js → renderLand). */
+@media (min-width: 900px) {
+  html:not(.is-phone) .wr-frame {
+    width: min(94vw, 1680px, calc(88vh * 16 / 9)); height: auto; aspect-ratio: 16 / 9; border-radius: 28px;
+    box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+  }
+  html:not(.is-phone) .wr.is-ended .wr-canvas { transform: translateY(16px) scale(.74); }
+}

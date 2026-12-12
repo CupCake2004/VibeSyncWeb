@@ -1,0 +1,103 @@
+/* Recapul de festival pe tot ecranul (backend/amintiri/recap-poveste.js), același pe telefon și pe site.
+   Culoarea vine din festival: --rc-accent (verde-lime la Beach, Please!, mov la NIBIRU). */
+.rc {
+  --rc-accent: #b788ec;
+  position: fixed; inset: 0; z-index: 9000;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(120% 70% at 85% 0%, color-mix(in srgb, var(--rc-accent) 34%, transparent), transparent 62%),
+    radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--rc-accent) 18%, transparent), transparent 70%),
+    #08080b;
+  color: #fff;
+  font-family: inherit;
+  user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+  animation: rc-in .28s cubic-bezier(.2, .8, .2, 1);
+  padding: max(env(safe-area-inset-top), 16px) 16px max(env(safe-area-inset-bottom), 16px);
+}
+.rc.is-leaving { animation: rc-out .2s ease forwards; }
+@keyframes rc-in { from { opacity: 0; transform: scale(1.03); } }
+@keyframes rc-out { to { opacity: 0; transform: scale(.98); } }
+
+.rc-bars {
+  position: absolute; top: max(env(safe-area-inset-top), 12px); left: 16px; right: 64px;
+  display: flex; gap: 5px;
+}
+.rc-bars span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+.rc-bars i { display: block; height: 100%; width: 0; background: #fff; border-radius: inherit; }
+
+.rc-close {
+  position: absolute; top: max(env(safe-area-inset-top), 4px); right: 10px;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; cursor: pointer;
+}
+.rc-close:focus-visible, .rc-btn:focus-visible { outline: 2px solid var(--rc-accent); outline-offset: 3px; }
+
+.rc-stage { width: min(100%, 460px); }
+.rc-slide { display: grid; gap: 14px; justify-items: start; text-align: left; }
+.rc-slide.is-in > * { animation: rc-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.rc-slide.is-in > *:nth-child(2) { animation-delay: .06s; }
+.rc-slide.is-in > *:nth-child(3) { animation-delay: .12s; }
+.rc-slide.is-in > *:nth-child(4) { animation-delay: .18s; }
+.rc-slide.is-in > *:nth-child(5) { animation-delay: .24s; }
+.rc-slide.is-in > *:nth-child(n+6) { animation-delay: .3s; }
+@keyframes rc-rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .rc, .rc.is-leaving, .rc-slide.is-in > * { animation: none; }
+}
+
+.rc-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rc-accent); }
+.rc-slide h2 { margin: 0; font-size: clamp(32px, 9vw, 46px); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; }
+.rc-slide h2 em { font-style: normal; color: var(--rc-accent); }
+.rc-slide h2.rc-big { font-size: clamp(36px, 11vw, 56px); }
+.rc-huge { margin: 0; font-size: clamp(84px, 30vw, 150px); line-height: .9; font-weight: 800; letter-spacing: -.04em; color: var(--rc-accent); font-variant-numeric: tabular-nums; }
+.rc-text { margin: 0; font-size: 17px; line-height: 1.45; color: rgba(255,255,255,.8); max-width: 34ch; }
+.rc-chip {
+  margin: 4px 0 0; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 15px; font-weight: 600;
+}
+.rc-emoji { margin: 0; font-size: 72px; line-height: 1; }
+
+.rc-hours { width: 100%; height: 120px; display: flex; align-items: flex-end; gap: 3px; margin-top: 10px; }
+.rc-hours i { flex: 1; height: max(var(--h), 3%); border-radius: 3px 3px 1px 1px; background: rgba(255,255,255,.2); }
+.rc-hours i.is-top { background: var(--rc-accent); }
+.rc-hours-axis { width: 100%; display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
+
+.rc-slide.is-photo .rc-photo, .rc-slide.is-photo .dp { width: 100%; max-height: 56vh; border-radius: 22px; overflow: hidden; }
+.rc-slide.is-photo img.rc-photo { aspect-ratio: 3 / 4; object-fit: cover; }
+
+.rc-stats { width: 100%; margin: 6px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rc-stats div { padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.08); }
+.rc-stats dt { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.rc-stats dd { margin: 4px 0 0; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rc-stats div:first-child dd { color: var(--rc-accent); }
+
+.rc-actions { width: 100%; display: grid; gap: 10px; margin-top: 8px; }
+.rc-btn {
+  min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  border: 0; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+  background: var(--rc-accent); color: #0b0b0f;
+}
+.rc-btn.is-ghost { background: rgba(255,255,255,.1); color: #fff; }
+.rc-btn:disabled { opacity: .6; cursor: progress; }
+
+.rc-toast {
+  position: absolute; left: 50%; bottom: max(env(safe-area-inset-bottom), 24px); transform: translateX(-50%);
+  padding: 12px 18px; border-radius: 14px; background: rgba(20,20,26,.94); color: #fff; font-size: 14px; font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Cardul care deschide recapul (telefon: Amintirile mele; site: Ce ai făcut). */
+.rc-card {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  width: 100%; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--rc-accent, #b788ec) 45%, transparent);
+  border-radius: 20px; cursor: pointer; text-align: left; color: inherit; font: inherit;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--rc-accent, #b788ec) 22%, transparent), rgba(255,255,255,.03));
+}
+.rc-card > span:first-child { font-size: 30px; line-height: 1; }
+.rc-card b { display: block; font-size: 16px; }
+.rc-card small { display: block; margin-top: 3px; font-size: 13px; opacity: .75; }
+.rc-card > i { font-style: normal; font-size: 20px; opacity: .8; }
+.theme-bp .rc-card { --rc-accent: #c6ff00; }
+
+.mm-recap { margin: 0 0 18px; }

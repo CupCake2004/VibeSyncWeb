@@ -1,0 +1,325 @@
+{
+ "titlu": "Hărți de acces · Beach, Please! și NIBIRU",
+ "note": "Higgsfield, trial nelimitat: GPT Image 2.6 (2k, medium, 16:9) + Seedance 2.5 (720p, 16:9, 8 s, fără sunet, bitrate high, start_image = close-up). x/y = procente pe fiecare hartă de acces (0,0 = stânga-sus), verificate pe imagine.",
+ "harti": {
+  "beach_please": {
+   "job_id": "5e151939-9be0-41e0-9e1f-09c886603f95",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215102_5e151939-9be0-41e0-9e1f-09c886603f95.png"
+  },
+  "nibiru": {
+   "job_id": "ff5c9713-1199-47dc-ba86-6e697e6e6d23",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215102_ff5c9713-1199-47dc-ba86-6e697e6e6d23.png"
+  }
+ },
+ "puncte": [
+  {
+   "id": "P1",
+   "name": "Parcare P1",
+   "pos": {
+    "beach_please": [
+     23.1,
+     10
+    ],
+    "nibiru": [
+     25,
+     11
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "name": "Parcare P2",
+   "pos": {
+    "beach_please": [
+     21.6,
+     19.5
+    ],
+    "nibiru": [
+     22.8,
+     22.8
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "name": "Parcare P3",
+   "pos": {
+    "beach_please": [
+     20,
+     29.4
+    ],
+    "nibiru": [
+     20,
+     32.7
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "name": "Parcare P4 · acces facil",
+   "pos": {
+    "beach_please": [
+     31.8,
+     29
+    ],
+    "nibiru": [
+     30.4,
+     34.3
+    ]
+   }
+  },
+  {
+   "id": "a_parking",
+   "name": "Parcarea de nord-vest (P1–P4)",
+   "festival": "ambele",
+   "pos": {
+    "beach_please": [
+     23.8,
+     21
+    ],
+    "nibiru": [
+     24.4,
+     22
+    ]
+   },
+   "image": {
+    "job_id": "2dafb5e7-153b-45d7-befa-3f772a0425f1",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215310_2dafb5e7-153b-45d7-befa-3f772a0425f1.png"
+   },
+   "clip": {
+    "job_id": "606496ad-f0d4-4180-9da8-461925a3f7f0",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215506_606496ad-f0d4-4180-9da8-461925a3f7f0.mp4"
+   }
+  },
+  {
+   "id": "b_bus_heli",
+   "name": "Stația de autobuz + heliport",
+   "festival": "ambele",
+   "pos": {
+    "beach_please": [
+     21.9,
+     45.4
+    ],
+    "nibiru": [
+     21.2,
+     44.2
+    ]
+   },
+   "image": {
+    "job_id": "472e069c-6dca-4bf0-b702-21ec66ab0c6a",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215310_472e069c-6dca-4bf0-b702-21ec66ab0c6a.png"
+   },
+   "clip": {
+    "job_id": "43609c3b-12d2-4e4f-b69c-dba4684b5d6b",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215507_43609c3b-12d2-4e4f-b69c-dba4684b5d6b.mp4"
+   }
+  },
+  {
+   "id": "c_crossing",
+   "name": "Trecerea peste calea ferată spre poarta NV",
+   "festival": "ambele",
+   "pos": {
+    "beach_please": [
+     35.6,
+     34.3
+    ],
+    "nibiru": [
+     33.3,
+     31.4
+    ]
+   },
+   "image": {
+    "job_id": "4f6e351a-0748-4088-b38d-e2f9cdb2c1a4",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215309_4f6e351a-0748-4088-b38d-e2f9cdb2c1a4.png"
+   },
+   "clip": {
+    "job_id": "a1ce7616-c9fa-459b-8f08-eaa0d09733cb",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215507_a1ce7616-c9fa-459b-8f08-eaa0d09733cb.mp4"
+   }
+  },
+  {
+   "id": "d_station",
+   "name": "Gara Costinești",
+   "festival": "ambele",
+   "pos": {
+    "beach_please": [
+     19.4,
+     70.8
+    ],
+    "nibiru": [
+     20.3,
+     70.8
+    ]
+   },
+   "image": {
+    "job_id": "9dfb9453-f8ef-4865-a50a-7c6689ba4ea8",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215310_9dfb9453-f8ef-4865-a50a-7c6689ba4ea8.png"
+   },
+   "clip": {
+    "job_id": "5c99b695-91b2-41c6-b652-4a95591f92e1",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215508_5c99b695-91b2-41c6-b652-4a95591f92e1.mp4"
+   }
+  },
+  {
+   "id": "e_taxi",
+   "name": "Taxi / Kiss & Ride",
+   "festival": "ambele",
+   "pos": {
+    "beach_please": [
+     23.8,
+     80.8
+    ],
+    "nibiru": [
+     24.4,
+     78.5
+    ]
+   },
+   "image": {
+    "job_id": "21b2ec66-fc7d-43b0-8b9f-f3b2eda8847d",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215311_21b2ec66-fc7d-43b0-8b9f-f3b2eda8847d.png"
+   },
+   "clip": {
+    "job_id": "d2de842f-a66b-42c0-b124-a5cd9fb2146f",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215506_d2de842f-a66b-42c0-b124-a5cd9fb2146f.mp4"
+   }
+  },
+  {
+   "id": "f_camping",
+   "name": "Camping",
+   "festival": "ambele",
+   "pos": {
+    "beach_please": [
+     60,
+     17.7
+    ],
+    "nibiru": [
+     59,
+     16.6
+    ]
+   },
+   "image": {
+    "job_id": "a8d97362-9e83-40d8-bc2b-18033735c6e1",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215310_a8d97362-9e83-40d8-bc2b-18033735c6e1.png"
+   },
+   "clip": {
+    "job_id": "42f99e50-8839-40b6-b444-d1d34ee11f96",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215644_42f99e50-8839-40b6-b444-d1d34ee11f96.mp4"
+   }
+  },
+  {
+   "id": "g_beach",
+   "name": "Strada Emil Costinescu + plaja",
+   "festival": "ambele",
+   "pos": {
+    "beach_please": [
+     87.5,
+     53
+    ],
+    "nibiru": [
+     87.5,
+     53
+    ]
+   },
+   "image": {
+    "job_id": "c4ff6b9a-e98c-465d-a7ec-605569078367",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215311_c4ff6b9a-e98c-465d-a7ec-605569078367.png"
+   },
+   "clip": {
+    "job_id": "388fe407-2624-4acc-aac7-181a67fd17f7",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215643_388fe407-2624-4acc-aac7-181a67fd17f7.mp4"
+   }
+  },
+  {
+   "id": "h_gate_nw_bp",
+   "name": "Poarta de nord-vest · Beach, Please!",
+   "festival": "beach_please",
+   "pos": {
+    "beach_please": [
+     39,
+     32.5
+    ],
+    "nibiru": [
+     37.3,
+     29.9
+    ]
+   },
+   "image": {
+    "job_id": "a510b964-2e4e-4a0d-ba1f-9bb012d2faf7",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215311_a510b964-2e4e-4a0d-ba1f-9bb012d2faf7.png"
+   },
+   "clip": {
+    "job_id": "0e2c25f7-c492-40ec-930f-b51b9a1c5569",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215644_0e2c25f7-c492-40ec-930f-b51b9a1c5569.mp4"
+   }
+  },
+  {
+   "id": "h_gate_nw_nb",
+   "name": "Poarta de nord-vest · NIBIRU",
+   "festival": "nibiru",
+   "pos": {
+    "beach_please": [
+     39,
+     32.5
+    ],
+    "nibiru": [
+     37.3,
+     29.9
+    ]
+   },
+   "image": {
+    "job_id": "b9a9d550-3921-4c9b-9c39-dd57711f2844",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215504_b9a9d550-3921-4c9b-9c39-dd57711f2844.png"
+   },
+   "clip": {
+    "job_id": "e7d9087b-3088-4799-bff0-619ee5eb53b4",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_220041_e7d9087b-3088-4799-bff0-619ee5eb53b4.mp4"
+   }
+  },
+  {
+   "id": "i_gate_se_bp",
+   "name": "Poarta de sud-est · Beach, Please!",
+   "festival": "beach_please",
+   "pos": {
+    "beach_please": [
+     79.5,
+     70.4
+    ],
+    "nibiru": [
+     81.9,
+     68.1
+    ]
+   },
+   "image": {
+    "job_id": "0c240522-48f3-4182-91a4-b18539152953",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215501_0c240522-48f3-4182-91a4-b18539152953.png"
+   },
+   "clip": {
+    "job_id": "9fc479fb-739a-4321-b4a0-7e89fb01f092",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_220042_9fc479fb-739a-4321-b4a0-7e89fb01f092.mp4"
+   }
+  },
+  {
+   "id": "i_gate_se_nb",
+   "name": "Poarta de sud-est · NIBIRU",
+   "festival": "nibiru",
+   "pos": {
+    "beach_please": [
+     79.5,
+     70.4
+    ],
+    "nibiru": [
+     81.9,
+     68.1
+    ]
+   },
+   "image": {
+    "job_id": "3dcc8aff-43bd-49e7-8eea-14856f49aca9",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_215501_3dcc8aff-43bd-49e7-8eea-14856f49aca9.png"
+   },
+   "clip": {
+    "job_id": "490912f9-2ce5-42b6-adba-11506e5e2c60",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Mhix4R3RiTEqyBqhzJA9DPfA0Q/hf_20261129_220042_490912f9-2ce5-42b6-adba-11506e5e2c60.mp4"
+   }
+  }
+ ]
+}

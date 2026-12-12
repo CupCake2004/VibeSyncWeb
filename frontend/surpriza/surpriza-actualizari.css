@@ -1,0 +1,14 @@
+/* Runda 2: concertul-surpriză trimis de organizator, sau mesajul că nu e niciunul. (din vibe-2.css) */
+
+/* ============================== Concertul-surpriză ============================== */
+.sp-panel.is-empty { align-content: start; }
+.sp-empty { color: #efe6fa !important; font-size: clamp(17px, 1.6vw, 21px) !important; font-weight: 600; line-height: 1.35 !important; letter-spacing: -.01em; }
+.sp-hint { display: flex; align-items: center; gap: 7px; color: #b9aec8 !important; font-size: 13px !important; }
+.sp-artist { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+.sp-artist strong { color: #fff; font-size: clamp(26px, 2.6vw, 36px); font-weight: 680; letter-spacing: -.04em; line-height: 1.05; }
+.sp-where { display: grid; gap: 4px; }
+.sp-where small { color: #cdbfe0; font-size: 12px; }
+.sp-where b { display: flex; align-items: center; gap: 8px; color: #f4ecfd; font-size: 17px; }
+.sp-where b i { width: 9px; height: 9px; border-radius: 50%; background: var(--tone); }
+.sp-where span { color: #c9bdd8; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }

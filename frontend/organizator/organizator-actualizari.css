@@ -1,0 +1,20 @@
+/* Runda 2: trimiterea concertului-surpriză și ocuparea live din panou. (din vibe-2.css) */
+
+/* ============================== Panoul organizatorului: surpriză + ocupare live ============================== */
+.od-surprise-now { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid #b788ec55; border-radius: 10px; background: #b788ec12; }
+.od-surprise-now b { display: block; color: #fff; font-size: 16px; }
+.od-surprise-now span { display: block; color: #d8cfe3; font-size: 13px; }
+.od-surprise-now small { color: #a99fb6; font-size: 12px; }
+.od-live-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #b788ec; box-shadow: 0 0 0 4px #b788ec33; }
+.od-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.od-form label { display: grid; gap: 5px; color: #c9c1d3; font-size: 12px; font-weight: 650; }
+.od-form input, .od-form select { min-height: 38px; padding: 7px 10px; border: 1px solid #3a3347; border-radius: 8px; background: #0d0b11; color: #f2edf7; font: 14px inherit; font-family: inherit; }
+.od-form .od-wide { grid-column: span 3; }
+.od-form button { min-height: 38px; }
+.od-error { grid-column: 1 / -1; margin: 0; color: #ffb3bd; font-size: 13px; }
+.od-occ { display: inline-flex; align-items: center; gap: 4px; color: #a99fb6; font-size: 12px; }
+.od-occ input { width: 62px; min-height: 30px; padding: 4px 6px; border: 1px solid #3a3347; border-radius: 6px; background: #0d0b11; color: #f2edf7; font: 13px inherit; font-family: inherit; text-align: right; }
+@media (max-width: 900px) { .od-form { grid-template-columns: 1fr 1fr; } .od-form .od-wide { grid-column: 1 / -1; } }
+
+.od-surprise h3 { display: flex; align-items: center; gap: 8px; }
+.od-surprise .od-empty { margin-bottom: 12px; }

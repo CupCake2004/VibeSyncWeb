@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050506">
+  <title>VibeSync · Organizator · SOS live</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="sos/sos-live.css">
+  <link rel="stylesheet" href="limba/limba.css">
+  <script src="../backend/limba/limba.js"></script>
+  <script src="../backend/limba/en.js"></script>
+  <script src="../backend/comun/vibesync-settings.js"></script>
+  <script>if (window.VIBESYNC_SETTINGS?.organizerSimple) document.documentElement.classList.add("org-simple");</script>
+  <script src="../backend/comun/firebase-config.js"></script>
+  <script src="../backend/cont/auth-local-seed.js"></script>
+  <script src="../backend/cont/auth.js"></script>
+  <script src="../backend/comun/api.js"></script>
+  <script src="../backend/comun/push.js"></script>
+  <script src="../backend/sos/sos-api.js"></script>
+  <script src="../backend/harta/spots.js" defer></script>
+  <script src="../backend/sos/organizator.js" defer></script>
+</head>
+<body>
+  <div class="gate" id="gate"><div><h1>Doar pentru organizatori</h1><p id="gate-text">Se verifică contul…</p><a href="index.html?login=sos" id="gate-login">Intră în cont</a></div></div>
+  <script>
+    vsAuth.ready.then(() => {
+      /* Contul de organizator fără sesiune Firebase (connected: false): butoanele n-ar salva nimic, deci cere intrarea din nou. */
+      const show = user => {
+        const offline = user?.role === "organizer" && user.connected === false;
+        const ok = user?.role === "organizer" && !offline;
+        document.getElementById("gate").hidden = ok;
+        document.getElementById("gate-text").textContent = offline
+          ? "Contul de organizator nu mai e conectat la Firebase, așa că schimbările nu s-ar salva. Intră din nou în cont."
+            + (user.linkError ? " (Firebase a răspuns: " + user.linkError + ")" : "")
+          : user ? "Contul " + user.email + " nu are drept de organizator." : "Intră în contul de organizator ca să vezi alertele SOS.";
+        document.getElementById("gate-login").textContent = offline ? "Intră din nou" : "Intră în cont";
+        document.getElementById("gate-login").onclick = offline ? event => {
+          event.preventDefault();
+          vsAuth.signOut().finally(() => { location.href = "index.html?login=sos"; });
+        } : null;
+      };
+      show(vsAuth.user);
+      vsAuth.onChange(show);
+    });
+  </script>
+  <header>
+    <a class="back" href="index.html">← Înapoi la panou</a>
+    <div class="brand"><img src="assets/mark.svg" alt=""><span>Vibe<b>Sync</b></span><small>Organizator</small></div>
+    <span id="connection" class="live">SOS LIVE</span>
+    <div class="tools">
+      <button type="button" class="chip" id="filter" aria-pressed="true">Doar active</button>
+      <button type="button" class="chip" id="sound" aria-pressed="false">Sunet la alertă nouă</button>
+    </div>
+  </header>
+  <main>
+    <section aria-label="Harta live">
+      <div class="stats" id="stats"></div>
+      <div class="map" id="map"><img src="assets/macheta/img/master.webp" alt="Macheta festivalului văzută de sus" width="1920" height="1086"></div>
+      <div class="legend">
+        <span><i style="background:var(--red)"></i>SOS nou, așteaptă echipa (cifra = câte persoane au raportat)</span>
+        <span><i style="background:var(--gold)"></i>Echipă trimisă</span>
+        <span><i style="background:var(--accent);border-radius:3px"></i>Punct de prim ajutor</span>
+      </div>
+    </section>
+    <aside aria-label="Alerte SOS">
+      <div><h1>Incidente SOS</h1><p class="muted">Se actualizează singur la 2 secunde. Apăsările din același loc formează un incident; cele cu mai multe persoane sunt sus.</p></div>
+      <div id="alerts" aria-live="polite"></div>
+    </aside>
+  </main>
+</body>
+</html>

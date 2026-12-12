@@ -1,0 +1,121 @@
+/* Stratul de mișcare: variabile, selectorul de festival, hover și lumină sub cursor, cadre cheie, sertarul de notificări. (din vibe-plus.css) */
+
+/* VibeSync, layer of motion and new blocks.
+   1. Festival picker   2. "Ce urmează" + schedule-change cards   3. The bright band with the stages
+   4. Pulse, surprise, memories, tickets, footer   5. Motion everywhere (hover, pulse, light under the pointer)
+   6. Organizer: background, compact cards. Everything still works without motion (prefers-reduced-motion). */
+
+:root {
+  --vp-lime: #b788ec;
+  --vp-neon: #9850ec;
+  --vp-mint: #5dffb0;
+  --vp-ink: #0c0b0e;
+  --vp-card: linear-gradient(150deg,#1e1825,#140f19 75%);
+  --vp-line: #aa97bf2d;
+  --vp-ease: cubic-bezier(.2,.8,.2,1);
+}
+
+/* ============================== 1. Festival picker ============================== */
+.festival-menu { min-width: 330px; padding: 10px; }
+.festival-menu-title { margin: 2px 6px 9px; color: #bcb2c7; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.festival-list { display: grid; gap: 6px; }
+.festival-option {
+  display: grid !important;
+  grid-template-columns: 64px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 12px 7px 7px !important;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+  background: #ffffff06;
+  text-align: left;
+  animation: vp-drop .45s var(--vp-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+  transition: translate .25s var(--vp-ease), scale .25s var(--vp-ease), rotate .25s var(--vp-ease), border-color .2s, background .2s, box-shadow .25s;
+}
+.festival-option img { width: 64px; height: 42px; object-fit: cover; border-radius: 8px; transition: transform .4s var(--vp-ease), filter .3s; filter: saturate(.85); }
+.festival-option > span { display: grid; gap: 2px; min-width: 0; }
+.festival-option strong { font-size: 14px; color: #f3eef8; }
+.festival-option small { color: #aca4b6; font-size: 12px; }
+.festival-option > i { font-style: normal; color: var(--vp-lime); font-weight: 800; transition: transform .25s var(--vp-ease); }
+.festival-option:hover, .festival-option:focus-visible { translate: 3px 0; border-color: #b788ec66; background: #b788ec10; }
+.festival-option:hover img { transform: scale(1.08); filter: saturate(1.15); }
+.festival-option:hover > i { transform: translateX(4px); }
+.festival-option[aria-current="true"] { border-color: #b788ec88; background: #b788ec14; }
+@keyframes vp-drop { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ============================== 5. Motion everywhere ============================== */
+/* Cards lift a little on hover; no light follows the pointer. */
+.vp-glow { position: relative; isolation: isolate; }
+.pulse-card, .access-card, .feature-panel, .story-board, .pg-live-card, .tk-tier, .number-card, .stage-column, .compare-card, .show-card, .mm-moment {
+  transition: translate .35s var(--vp-ease), scale .35s var(--vp-ease), rotate .35s var(--vp-ease), box-shadow .35s, border-color .3s, background-color .3s;
+}
+.pulse-card:hover, .access-card:hover, .feature-panel:hover, .pg-live-card:hover, .tk-tier:hover, .compare-card:hover, .mm-moment:hover {
+  translate: 0 -3px;
+  border-color: #b788ec4d;
+  box-shadow: 0 18px 40px #00000059;
+}
+.show-card:hover { translate: 4px 0; border-color: color-mix(in srgb,var(--tone, #b788ec) 50%,transparent); }
+
+/* Buttons: they lift on hover and press in on click. */
+.primary-button, .secondary-button, .entry-button, .entry-link, .chg-btn, .nav-button, .filter, .map-action, .sp-button {
+  position: relative; overflow: hidden;
+  transition: translate .2s var(--vp-ease), scale .2s var(--vp-ease), rotate .2s var(--vp-ease), box-shadow .25s, background-color .2s, border-color .2s, color .2s;
+}
+.primary-button:hover, .entry-button:hover { translate: 0 -2px; box-shadow: 0 8px 26px rgba(0,0,0,0.25), 0 0 0 3px #b788ec22; }
+.secondary-button:hover { translate: 0 -2px; }
+.primary-button:active, .secondary-button:active, .entry-button:active, .chg-btn:active, .up-more:active, .il-card:active { scale: .96; }
+
+/* Text buttons: the underline grows from the left. */
+.text-button { position: relative; }
+.text-button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--vp-ease); opacity: .8; }
+.text-button:hover::after { transform: scaleX(1); }
+.text-button svg { transition: transform .3s var(--vp-ease); }
+.text-button:hover svg:last-child { transform: translateX(4px); }
+
+/* The italic words of the headings keep one solid colour (their own, from each heading's rule). */
+.nav-button:hover { translate: 0 -1px; color: #fff; }
+.festival-current { transition: border-color .2s, box-shadow .25s; }
+.festival-current:hover { border-color: #b788ec66; }
+
+/* ============================== Keyframes ============================== */
+@keyframes vp-ring { 0%,60%,100% { transform: rotate(0); } 65% { transform: rotate(16deg); } 72% { transform: rotate(-14deg); } 79% { transform: rotate(8deg); } 86% { transform: rotate(-4deg); } }
+@keyframes vp-stamp { from { opacity: 0; transform: rotate(-10deg) scale(2.4); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+/* ============================== Notifications drawer ============================== */
+.dialog.is-drawer {
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 24px 22px;
+  border-width: 0 0 0 1px;
+  border-color: #b788ec33;
+  border-radius: 22px 0 0 22px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #b788ec1a, transparent 50%),
+    linear-gradient(180deg, #18131d, #0e0c11);
+  box-shadow: -30px 0 80px #000000aa;
+  animation: vp-drawer-in .42s cubic-bezier(.16,.84,.24,1) both;
+}
+.dialog.is-drawer.is-closing { animation: vp-drawer-out .3s cubic-bezier(.55,0,.85,.35) both; }
+.dialog.is-drawer::backdrop { background: #06050799; backdrop-filter: blur(4px); animation: vp-fade-in .35s ease both; }
+.dialog.is-drawer.is-closing::backdrop { animation: vp-fade-out .3s ease both; }
+.dialog.is-drawer .dialog-head { position: sticky; top: -24px; z-index: 1; margin: -24px -22px 16px; padding: 24px 22px 14px; background: linear-gradient(180deg, #18131d 80%, transparent); }
+.drawer-list { display: grid; gap: 10px; }
+.drawer-list .alert-item { width: 100%; padding: 14px; border: 1px solid #ffffff14; border-radius: 14px; background: #ffffff06; animation: vp-drawer-item .45s cubic-bezier(.16,.84,.24,1) both; transition: translate .25s var(--vp-ease), border-color .2s, background .2s; }
+.drawer-list .alert-item:nth-child(2) { animation-delay: 70ms; }
+.drawer-list .alert-item:nth-child(3) { animation-delay: 140ms; }
+.drawer-list .alert-item:nth-child(4) { animation-delay: 210ms; }
+.drawer-list .alert-item:hover { translate: -4px 0; border-color: #b788ec55; background: #b788ec0d; }
+@keyframes vp-drawer-in { from { transform: translateX(105%); } }
+@keyframes vp-drawer-out { to { transform: translateX(105%); } }
+@keyframes vp-drawer-item { from { opacity: 0; transform: translateX(40px); } }
+@keyframes vp-fade-in { from { opacity: 0; } }
+@keyframes vp-fade-out { to { opacity: 0; } }
