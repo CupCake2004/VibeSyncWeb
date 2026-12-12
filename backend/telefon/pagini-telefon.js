@@ -50,11 +50,11 @@ function renderStandalone() {
 }
 function render() { phoneApp()?.refresh(); }
 function switchPage(page) { phoneApp()?.go(page); }
-/* Pe site acestea redesenează antetul, panoul hărții și pagina de intrare; pe telefon le face mobile.js. */
+/* Pe site acestea redesenează antetul și panoul hărții; pe telefon le face mobile.js. renderSecondary (pe site în
+   acasa/acasa.js) e înlocuită aici, fiindcă fișierul ăsta se încarcă după el. */
 function renderHeader() { phoneApp()?.renderTabs(); }
 function renderSecondary() { phoneApp()?.refresh(); }
 function renderPanel() {}
-function renderFestivalStory() {}
 function locate(id) { phoneApp()?.goToSpot(phoneSpot(id)); }
 function goToRoute() { phoneApp()?.showRoute(); }
 
@@ -70,6 +70,22 @@ document.addEventListener("click", event => {
   event.stopPropagation();
   phoneApp()?.memView(tab ? tab.dataset.id : "feed");
 }, true);
+
+/* Pagina principală a telefonului (tab-ul Hartă): sub hartă, secțiunile paginii principale de pe site, desenate de
+   același cod (acasa/acasa.js, aglomeratie/puls.js) în cutiile pe care mobile.js le pune sub hartă. */
+window.vsPhoneHome = () => {
+  const box = document.getElementById("m-home");
+  if (!box) return;
+  for (const id of ["story-content", "festival-interlude", "pulse-content", "festival-footer"]) nodes[id] = document.getElementById(id);
+  phoneReloadDemo();
+  const venue = conditions(), shows = allShows();
+  try {
+    renderFestivalStory(venue, shows);
+    renderInterlude(shows);
+    renderFestivalPulse(venue, shows);
+    renderFestivalFooter();
+  } catch (error) { console.error(error); }
+};
 
 /* ---------- ferestre și mesaje ---------- */
 function openDialog(kicker, title, html, gallery = false, drawer = false) {
@@ -116,10 +132,12 @@ const phonePageActions = {
   "surprise": () => { if (nodes.dialog.open) nodes.dialog.close(); phoneApp()?.openInvite(); },
   "open-login": () => window.vsNeedAccount?.("Intră în cont sau fă-ți unul nou.", () => render()),
   "sign-out": async () => { await window.vsAuth?.signOut(); showToast("Ai ieșit din cont."); },
+  /* „Înapoi sus” din footer. */
+  "scroll-to-section": () => window.scrollTo({ top:0, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
 };
 document.addEventListener("click", event => {
   const target = event.target.closest("button, a");
-  if (!target || !target.closest("#standalone-content, #dialog")) return;
+  if (!target || !target.closest("#standalone-content, #dialog, #m-home")) return;
   const { nav, place, action, value } = target.dataset;
   if (nav) {
     if (nodes.dialog.open) nodes.dialog.close();

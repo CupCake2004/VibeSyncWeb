@@ -1,5 +1,5 @@
 /* Generat de instrumente/textura.py din foile lui mobile.html: nu edita de mână, rulează din nou scriptul.
-   Grăunțe (assets/textura.png) și un luciu ușor peste fundalul a 113 feluri de carduri. */
+   Grăunțe (assets/textura.png) și un luciu ușor peste fundalul a 126 feluri de carduri. */
 .live-summary { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #1a1723; }
 .ticket { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 80% 15%, #573484, #281d3d 58%, #21182d); }
 .ticket.gold { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 80% 15%, #5e4230, #34261e 58%, #241c1b); }
@@ -97,6 +97,26 @@
 .ph-day { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ffffff07; }
 .ph-gate-note { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ffffff08; }
 .ph-side { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, #18131e, #0e0c11); }
+.entry-lineup { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(155deg,#1b1621dc,#131016eb 65%); }
+.pulse-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(145deg,#1d1823,#15101a 78%); }
+.pulse-card.pulse-memories { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg,#160f1f 4%,#17101eec 34%,#0f261a80 100%),
+    url("../assets/orbit-memory.webp") center 49% / cover; }
+.story-board { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(149deg,#1e1824f2,#110d16f5 82%); }
+.festival-interlude { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(circle,#2012312d 1px,transparent 1.5px) center / 21px 21px,
+    radial-gradient(ellipse at 47% 40%,#c59bf4,#a673e1 76%,#9e6ada); }
+.footer-ticket { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 96% 4%,#372d42,#1c1721 70%); }
+.up-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--vp-card); }
+.up-more { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(100deg,#b788ec1c,#b788ec06 60%); }
+.chg-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--tone-2) 20%,transparent),transparent 55%),
+    linear-gradient(160deg,#1d1823,#120f15); }
+.chg-slot { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #0e0c11b8; }
+.chg-slot.is-after { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), color-mix(in srgb,var(--tone-2) 12%,#0e0c11); }
+.chg-alt { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #b788ec12; }
+.impact-box { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #ffffff06; }
+.festival-interlude { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(115deg,#9143ea,#b17af0 28%,#6dff9a 55%,#9d58ec 78%,#974eeb) 0 50% / 300% 300% !important; }
+.il-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #170f21; }
+.ft-contact { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), #120d19b3; }
+.pulse-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(145deg,#1d1823e0,#15101ae6 78%) !important; }
 .m-card { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), var(--m-surface); }
 .m-card.is-hero { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(160deg, color-mix(in srgb, var(--m-accent) 22%, var(--m-surface)), var(--m-surface)); }
 .m-card.is-alert { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%), linear-gradient(170deg, color-mix(in srgb, var(--m-gold) 12%, var(--m-surface)), var(--m-surface)); }

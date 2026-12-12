@@ -275,7 +275,7 @@
       title.insertAdjacentHTML("beforebegin", `<p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p>`);
     }
     if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
-    if (own.tab === "map") afterMap();
+    if (own.tab === "map") { afterMap(); window.vsPhoneHome?.(); }
     if (own.tab === "account" && ui.sub === "ticket") drawQr();
   }
 
@@ -321,8 +321,19 @@
         </button>
         <div class="m-map-tools"><button type="button" data-act="zoom-in" aria-label="Mărește">+</button><button type="button" data-act="zoom-out" aria-label="Micșorează">−</button></div>
       </div>
-`;
+      ${homeSections()}`;
   }
+  /* Sub hartă, ca pe pagina principală a site-ului: Ce urmează pe scene, cele șase scene, Pulsul festivalului și
+     footer-ul festivalului. Le desenează codul site-ului (acasa/acasa.js, aglomeratie/puls.js), prin pagini-telefon.js. */
+  const homeSections = () => `
+      <div id="m-home" class="m-home">
+        <section id="festival-story" class="festival-story" aria-labelledby="festival-story-title"><div id="story-content"></div></section>
+        <section id="festival-interlude" class="festival-interlude" aria-labelledby="festival-interlude-title">
+          <h2 id="festival-interlude-title">Șase scene.<br><em>Un singur loc de explorat.</em></h2>
+        </section>
+        <section id="festival-pulse" class="festival-pulse" aria-labelledby="festival-pulse-title"><div id="pulse-content"></div></section>
+        <footer id="festival-footer" class="festival-footer"></footer>
+      </div>`;
   function routeCaption(id) {
     if (!stages[id]) return `Spre ${esc(spotName(id))}`;
     const walk = route(own.here, id);
