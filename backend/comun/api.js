@@ -93,7 +93,8 @@ window.vsApi = (() => {
       return host ? { host, port: Number(port) || 5001 } : null;
     } catch { return null; }
   })();
-  async function call(name, data = {}) {
+  /* timeout: cât așteaptă pagina; mai mult doar la ce durează firesc (verificarea pozelor, backend/functions/src/moderare.js). */
+  async function call(name, data = {}, { timeout = 20000 } = {}) {
     if (Date.now() < downUntil) throw Object.assign(new Error("Funcțiile nu răspund."), { fallback: true });
     if (!functions) {
       const module = await import(fb.SDK + "firebase-functions.js");
@@ -101,7 +102,7 @@ window.vsApi = (() => {
       if (EMULATOR) module.connectFunctionsEmulator(functions.f, EMULATOR.host, EMULATOR.port);
     }
     try {
-      return (await functions.httpsCallable(functions.f, name, { timeout: 20000 })(data)).data;
+      return (await functions.httpsCallable(functions.f, name, { timeout })(data)).data;
     } catch (error) {
       const code = String(error.code || "").replace("functions/", "");
       /* Funcție nepublicată: browserul vede o eroare CORS, pe care Firebase o raportează ca „internal” goală.

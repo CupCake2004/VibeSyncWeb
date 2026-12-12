@@ -607,7 +607,7 @@
       <p class="muted">${state?.on ? `Fiecare poză nouă e verificată pe server cu ${esc(state.provider)}: simboluri de ură, nuditate și violență. Ce nu trece dispare singur.` : "Pe server nu se verifică încă pozele. Rămân filtrul de nuditate de pe telefon și raportările."}</p>
       ${why ? `<p class="gate-error" role="alert">${esc(why)}</p>` : result ? `<p class="sub" role="status">Verificate acum: ${result.checked}. Scoase: ${result.removed}.${result.left ? ` Au mai rămas ${result.left}: apasă din nou.` : ""}</p>` : ""}
       ${(result?.blocked || []).slice(0, 5).map(item => `<p class="muted">${esc(ago(ms(item.at)))} · ${esc(item.name || "Cont șters")} · ${esc(item.why)}</p>`).join("")}
-      <div class="row"><button type="button" class="btn" data-act="moderation" ${ui.moderating ? "disabled" : ""}>${ico("shield")}${ui.moderating ? "Se verifică…" : "Verifică moderarea"}</button></div></div>`;
+      <div class="row"><button type="button" class="btn" data-act="moderation" ${ui.moderating ? "disabled" : ""}>${ico("shield")}${ui.moderating ? "Se verifică… (până la 2 minute)" : "Verifică moderarea"}</button></div></div>`;
   }
   function flagged() {
     const counts = new Map();
@@ -658,7 +658,7 @@
     }
     if (act === "moderation") {
       ui.moderating = true; render();
-      try { ui.moderation = await lib.call("checkModeration"); data.moderation = { ...data.moderation, provider: "Sightengine", on: ui.moderation.on }; }
+      try { ui.moderation = await lib.call("checkModeration", {}, { timeout: 170000 }); data.moderation = { ...data.moderation, provider: "Sightengine", on: ui.moderation.on }; }
       catch (error) { toast(error.message || "Verificarea nu a mers."); }
       ui.moderating = false; return render();
     }
