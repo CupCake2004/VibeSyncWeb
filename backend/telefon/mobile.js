@@ -474,7 +474,7 @@
   }
 
   /* După desen: pagina aleasă din meniu, Programul site-ului în pagina lui, înălțimea meniului după pagina deschisă și
-     „blocarea” hărții (intro-ul dispare după ce ai ajuns la hartă). */
+     harta de sub intro. */
   function afterHome() {
     const pager = root.querySelector("#h-pager");
     if (!pager) return;
@@ -582,7 +582,6 @@
       if (reduced.matches) fit();
       deferSettle();
     };
-    lockMap(events.signal);
     afterMap();
     const showNav = () => {
       const rect = deck.getBoundingClientRect();
@@ -603,34 +602,20 @@
     };
     if (ui.toDeck) {
       ui.toDeck = false;
+      /* Sare peste intro și hartă direct la meniu: „lipirea” de secțiuni se oprește cât durează saltul, altfel s-ar opri pe hartă. */
       requestAnimationFrame(() => {
-        if (deck.isConnected) window.scrollBy(0, deck.getBoundingClientRect().top - $top.getBoundingClientRect().bottom + ui.homeScroll);
+        if (!deck.isConnected) return;
+        const html = document.documentElement;
+        html.style.scrollSnapType = "none";
+        window.scrollBy(0, deck.getBoundingClientRect().top - $top.getBoundingClientRect().bottom + ui.homeScroll);
+        html.classList.add("is-deck");
+        requestAnimationFrame(() => html.style.removeProperty("scroll-snap-type"));
       });
     }
   }
-  /* Când harta ajunge sus, intro-ul se scoate, iar pagina rămâne pe hartă: de aici nu mai urci înapoi la intro. */
-  /* La deschidere, Acasă începe mereu de sus (cu intro-ul), nu unde rămăsese pagina data trecută. */
+  /* Intro-ul, harta și meniul rămân toate în pagină: derulezi în jos și înapoi în sus oricând.
+     La deschidere, Acasă începe mereu de sus (cu intro-ul), nu unde rămăsese pagina data trecută. */
   try { history.scrollRestoration = "manual"; } catch {}
-  function lockMap(signal) {
-    const intro = root.querySelector("#h-intro"), stage = root.querySelector("#h-mapstage");
-    if (!intro || !stage || ui.introDone) return;
-    /* Doar derularea pornită de participant închide intro-ul. */
-    let touched = false;
-    const touch = () => { touched = true; };
-    ["touchstart", "wheel", "keydown", "pointerdown"].forEach(name => addEventListener(name, touch, { passive: true, once: true, signal }));
-    const check = () => {
-      const headerBottom = $top.getBoundingClientRect().bottom;
-      if (!touched || stage.getBoundingClientRect().top > headerBottom + 2) return;
-      removeEventListener("scroll", check);
-      ui.introDone = true;
-      const html = document.documentElement;
-      html.style.scrollSnapType = "none";
-      intro.remove();
-      window.scrollBy(0, stage.getBoundingClientRect().top - headerBottom);
-      html.style.removeProperty("scroll-snap-type");
-    };
-    addEventListener("scroll", check, { passive: true, signal });
-  }
 
   /* ---------- tab 1: Hartă ---------- */
   /* Harta arată toate locurile; cozile pe hartă vin din Mai multe → Cozi acum. */
@@ -1384,7 +1369,7 @@
       const deck = root.querySelector("#h-deck");
       ui.homeScroll = Math.max(0, $top.getBoundingClientRect().bottom - deck.getBoundingClientRect().top);
     }
-    if (tab === "home" && own.tab !== "home") { ui.introDone = true; ui.toDeck = true; }
+    if (tab === "home" && own.tab !== "home") ui.toDeck = true;
     const changed = own.tab !== tab || ui.sub !== sub || ui.more !== more;
     ui.sub = sub;
     ui.more = more;
@@ -1395,7 +1380,7 @@
   }
 
   function openDashboard() {
-    Object.assign(ui, { homePane: 0, homeScroll: 0, introDone: true, toDeck: true });
+    Object.assign(ui, { homePane: 0, homeScroll: 0, toDeck: true });
     setTab("home");
   }
 
