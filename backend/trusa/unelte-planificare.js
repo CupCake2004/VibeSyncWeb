@@ -29,7 +29,7 @@
     walkDFS(0, [], 0);
     return out.filter(p => p.path.length).sort((a, b) => b.path.length - a.path.length || a.walked - b.walked).slice(0, limit);
   }
-  const planList = (h, plan) => `<ol class="k-plan">${plan.path.map((s, i) => `<li><b>${s.start}</b> ${h.esc(s.name)} <small>${h.esc(stageName(s.stage))}${i ? ` · ${vsOps.walk(plan.path[i - 1].stage, s.stage, crowdAt(s.stage))} min de mers` : ""}</small></li>`).join("")}</ol>`;
+  const planList = (h, plan) => `<ol class="k-plan">${plan.path.map((s, i) => `<li><b>${s.start}</b> ${h.esc(s.name)} <small>${h.esc(stageName(s.stage))}${i ? (plan.path[i - 1].stage === s.stage ? " · rămâi la aceeași scenă" : ` · ${vsOps.walk(plan.path[i - 1].stage, s.stage, crowdAt(s.stage))} min de mers`) : ""}</small></li>`).join("")}</ol>`;
 
   T.planificator = { title: "Planificator de seară", icon: "calendar", group: "plan", tone: "#f1c573", text: "Alegi artiștii obligatorii, cât mergi și pauzele; primești seri care chiar se pot face",
     open(h) {

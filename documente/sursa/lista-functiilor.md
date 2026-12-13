@@ -1,7 +1,7 @@
 # VibeSync: lista finală a funcțiilor
 13 decembrie 2026
 ## Pe scurt
-**VibeSync are 55 de funcții: 23 pentru participant, 18 unelte în Trusa de festival, 13 pentru organizator și pagina Staff pentru voluntari.** Toate sunt live pe [hackstage2026.web.app](https://hackstage2026.web.app), iar aplicația Android le adaugă pe cele pe care un browser nu le poate face.
+**VibeSync are 100 de funcții: 23 pentru participant, 47 de unelte în Trusa de festival, 25 pentru organizator și 5 pentru staff.** Toate sunt live pe [hackstage2026.web.app](https://hackstage2026.web.app), iar aplicația Android le adaugă pe cele pe care un browser nu le poate face.
 ## Cum se leagă laptopul, telefonul și Android
 Toate trei folosesc același cont și aceeași bază de date (Firebase). Ce faci pe unul apare imediat pe celelalte. E un singur login: organizatorul și staff-ul ajung singuri pe pagina lor.
 [latimi] 2197,2243,4920
@@ -85,6 +85,62 @@ Se văd doar cu un cont cu rol de organizator. Toate sunt într-o singură inter
 [latimi] 720,2039,4520,2081
 | Nr. | Funcția | Ce face | Unde |
 | 55 | Pagina Staff | Voluntarul trimite la bază ce se întâmplă (medical, siguranță, aglomerație, om pierdut), spune cât e de plin la el și primește mesajele bazei | Doar pe telefon, după login |
+## Cele 45 de funcții noi (56–100)
+Adăugate pe 13 decembrie 2026. Cele de participant sunt în Trusa de festival, pe telefon și în aplicația Android; cele marcate „legat” folosesc aceleași date ca organizatorul și staff-ul (backend/operatiuni/ops-api.js).
+### Participant: Planifică seara, Drum, Accesibilitate, De la organizator, Creație și știință
+[latimi] 720,2310,4207,2123
+| Nr. | Unealta | Ce face | Legătura |
+| 56 | Planificator de seară | Alegi artiștii obligatorii, mersul maxim și pauzele; primești seri care chiar se pot face | Programul live |
+| 57 | Compromis pentru gașcă | Fiecare își alege 3 concerte; planul îl favorizează pe cel care pierde cel mai mult | Legat, între conturile găștii |
+| 58 | Plan de rezervă | Ce faci dacă se decalează un set, dacă vă pierdeți sau dacă pleci devreme | Se trimite gășcii |
+| 59 | Cât de sigur e programul | Confirmat de organizator, orientativ sau schimbat, pentru fiecare oră | Programul live |
+| 60 | Întreabă festivalul | „Ce pot vedea până la 22:30 de la intrarea B?”, cu datele folosite | Program, hartă, aglomerație |
+| 61 | Bugetul zilei | Două variante comparate: bilet, drum, mâncare, cazare | Prețurile biletelor |
+| 62 | Calendarul serii | Concertele salvate și alarma de plecare, în calendarul telefonului | Fișier .ics |
+| 63 | Traseu cu marjă | Timpul obișnuit și cel prudent, după aglomerație | Harta |
+| 64 | Punct de întâlnire corect | Locul unde ajunge cel mai repede și prietenul cel mai îndepărtat | Gașca |
+| 65 | Rută fără trepte și nisip | Suprafață fermă, ritm mai lent, punctul ferm cel mai apropiat | Harta |
+| 66 | Unde e liniște | Zonele calme acum, peste 30 și peste 60 de minute | Programul |
+| 67 | Ultima conexiune spre casă | Ora la care pleci ca să prinzi trenul sau autobuzul | Orarul transportului |
+| 68 | Navigație vorbită | Indicații după repere, citite cu voce, repetabile | Harta |
+| 69 | Ce include fiecare bilet | Zonele și intrarea fiecărui tip de bilet, comparate | Magazinul |
+| 70 | Descarcă festivalul | Harta, programul și ghidul salvate înainte de intrare, cu ora ultimei descărcări | Fără semnal |
+| 71 | Harta umbrei | Unde e umbră la ora aleasă, după poziția reală a soarelui | Calcul pe telefon |
+| 72 | Panoul oficial | Ce poartă, scenă sau serviciu merge, cine a anunțat și până când; avertizările de lumini | Legat, de la organizator |
+| 73 | Shuttle și parcare | Locurile libere din următoarele curse și din fiecare parcare | Legat, de la organizator |
+| 74 | Vot pentru bis | Votezi piesa de final când artistul deschide votul | Legat, rezultatul la organizator |
+| 75 | Asistență la intrare | Ceri ajutor la o poartă și o oră; echipa confirmă | Legat, cu staff-ul |
+| 76 | Unde e semnal | Măsori semnalul și vezi unde au reușit alții să trimită | Legat, măsurători voluntare |
+| 77 | Recalibrare la reper | Scanezi codul de pe stâlp și harta știe unde ești | Repere tipărite de organizator |
+| 78 | Ascunde fețe înainte să postezi | Estompezi fețe și brățări direct pe telefon | Fără upload |
+| 79 | Cele mai bune cadre | Ordonează o rafală după claritate și lumină | Fără upload |
+| 80 | Cerul de deasupra scenei | Luna și planetele acum, cu busola | Calcul astronomic |
+| 81 | Samplerul festivalului | 8 sunete și un ritm de 16 pași, salvat pe telefon | Fără semnal |
+| 82 | Dubla fantă | Particulele trec una câte una și apare interferența | Simulare |
+| 83 | Gravitația pe ecran | Pui stele, alegi masa, urmărești orbitele și ciocnirile | Simulare |
+| 84 | Card de comunicare | Pictograme și mesaje mari, în 4 limbi, fără semnal | Fără semnal |
+### Organizator: Operațiuni și Logistică
+[latimi] 720,2039,4520,2081
+| Nr. | Funcția | Ce face | Unde |
+| 85 | Panou oficial de stare | Publici starea porților, scenelor și serviciilor, cu valabilitate | Operațiuni |
+| 86 | Jurnal operațional | Incident, responsabil, stare și confirmarea din teren | Operațiuni |
+| 87 | Reluarea serii | Schimbările, incidentele și SOS-urile, în ordine, cu un cursor | Operațiuni |
+| 88 | Încrederea în date | Pentru fiecare zonă: vârsta măsurătorii, sursele și cât diferă | Operațiuni |
+| 89 | Contorizare reconciliată | O singură valoare pe zonă, din cameră, staff, organizator și estimare | Operațiuni |
+| 90 | Prognoza după set | Unde merge lumea la 10, 20 și 30 de minute, cu interval | Operațiuni |
+| 91 | Repere QR | Foaia de tipărit cu codurile de recalibrare | Operațiuni |
+| 92 | Shuttle și parcare | Curse, locuri ocupate la urcare, locuri libere pe sectoare | Logistică |
+| 93 | Vot pentru bis | Deschizi votul cu piesele aprobate, vezi rezultatul live, îl închizi | Logistică |
+| 94 | Avertizări de lumini | Stroboscoape și lasere pe set și interval | Logistică |
+| 95 | Planul de ture | Cine, ce zonă, ce interval, ce pauză; ajunge la staff | Logistică |
+| 96 | Apă și stocuri | Nivel și consum; când se golește fiecare punct | Logistică |
+### Staff: fila Poartă
+[latimi] 720,2039,4520,2081
+| Nr. | Funcția | Ce face | Unde |
+| 97 | Tura și zona mea | Tura dată de bază; rapoartele merg în zona turii | Poartă |
+| 98 | Asistență la intrare | Vezi cererile participanților, le confirmi și le închizi | Poartă |
+| 99 | Validarea biletelor fără internet | Scanezi sau scrii codul; formatul și dublurile se verifică pe telefon | Poartă |
+| 100 | Sincronizarea scanărilor | Scanările făcute fără semnal pleacă singure; dublurile ajung la bază | Poartă |
 ## Cum e moderat feed-ul
 - **Pe telefon:** un filtru de nuditate (NSFWJS) verifică poza înainte să plece.
 - **Pe server:** fiecare poză postată e verificată automat cu [Sightengine](https://sightengine.com): simboluri de ură, nuditate și violență. Ce nu trece dispare singur, iar autorul primește o notificare.

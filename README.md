@@ -56,7 +56,7 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 | Wrapped | Festivalul tău ca film, din zilele biletului | Amintiri | da | da | da |
 | Harta vie 3D | Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese la un incident | – | – | – | Doar organizatorul: Panou → Harta vie 3D |
 
-**În total, 55 de funcții:** 23 pentru participant, 18 unelte în Trusă, 13 pentru organizator și pagina Staff. Programul apare o singură dată pe telefon, în tabul Program.
+**În total, 100 de funcții:** 23 pentru participant, 47 de unelte în Trusă, 25 pentru organizator și 5 pentru staff. Lista completă: [documente/lista-functiilor.pdf](documente/lista-functiilor.pdf). Programul apare o singură dată pe telefon, în tabul Program.
 
 **Festival Intelligence** (`backend/aglomeratie/intelligence.js`, `puls.js`) dă fiecărei zone un Crowd Vibe Score, acum și peste 15 minute, la ambele festivaluri: E = (0,40·ρ/4,5 + 0,35·σ/11 + 0,25·(L−60)/45)·100, cu ρ = oameni/m² (100% ocupare = 5), σ = mișcarea telefoanelor și L = decibelii, când telefoanele le trimit. Riscul: galben de la 2 oameni/m², roșu de la 4,5. Coada: Legea lui Little. Prognoza simulează 1.200 de oameni virtuali; nu sunt oameni numărați și nu e AI.
 
