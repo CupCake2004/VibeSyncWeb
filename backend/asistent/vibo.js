@@ -60,9 +60,38 @@ window.vsVibo = phone => {
     }
     return null;
   }
+  /* „Ce cântă diseară la Beach Arena?”, „Cine cântă acum?”: răspunsul vine direct din programul de pe telefon, și fără
+     cont sau internet. Recunoaște scena după nume sau după cuvântul ei propriu (arena, space, hype...). */
+  const GENERIC = new Set(["stage", "beach", "please", "music", "spot", "scena", "the"]);
+  function scheduleReply(question) {
+    const q = plain(question);
+    const stage = Object.entries(festivalModel.stages || {}).find(([, s]) => {
+      const name = plain(s.name);
+      return q.includes(name) || name.split(/[^a-z0-9]+/).some(w => w.length > 3 && !GENERIC.has(w) && new RegExp(`\\b${w}\\b`).test(q));
+    });
+    const about = /\b(concert\w*|canta|canti|programul?|line-?up|setul|diseara|playing|plays|tonight)\b/.test(q)
+      || (/\b(cine|acum|urmeaza|urmatorul|who|now)\b/.test(q) && (stage || /\b(canta|scena|scene)\b/.test(q)));
+    if (!about) return null;
+    const all = phone.shows().filter(s => !stage || s.stage === stage[0]);
+    const where = stage ? ` la ${stage[1].name}` : "";
+    const dot = text => /[.!?]$/.test(text) ? text : text + ".";
+    const line = s => `${s.start}–${s.end} ${s.name}${stage ? "" : ` (${festivalModel.stages[s.stage]?.name || s.stage})`}${s.cancelled ? ", anulat" : ""}`;
+    if (/\b(acum|now)\b/.test(q)) {
+      const live = all.filter(s => s.status === "live" && !s.cancelled);
+      const next = all.find(s => s.status !== "live" && s.status !== "finished" && !s.cancelled);
+      const reply = live.length ? dot(`Acum cântă${where}: ${live.map(line).join("; ")}`)
+        : `Acum nu cântă nimeni${where}.${next ? ` Urmează ${dot(line(next))}` : ""}`;
+      return { reply, tools: ["pagina:program"] };
+    }
+    const left = all.filter(s => s.status !== "finished");
+    if (!left.length) return { reply: `Diseară nu mai e niciun concert${where}.`, tools: ["pagina:program"] };
+    return { reply: dot(`Diseară${where}: ${left.slice(0, 6).map(line).join("; ")}${left.length > 6 ? `, și încă ${left.length - 6}` : ""}`), tools: ["pagina:program"] };
+  }
   function local(question, suggested = []) {
     const words = [...new Set(plain(question).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)))];
     if (suggested.length) return { reply: "Uite ce te poate ajuta:", tools: suggested };
+    const schedule = scheduleReply(question);
+    if (schedule) return schedule;
     const scored = [...PAGES.map(([id, title, , text]) => ({ id, title, text })), ...tools()].map(t => { const hay = plain(`${t.title} ${t.text} ${WORDS[t.id] || ""}`); return { t, score: words.reduce((s, w) => s + (hay.includes(w) ? (WORDS[t.id] && plain(WORDS[t.id]).includes(w) ? 3 : 1) : 0), 0) }; })
       .filter(x => x.score > 0).sort((a, b) => b.score - a.score).filter((x, i, all) => x.score * 2 > all[0].score).slice(0, 3);
     return scored.length ? { reply: scored.length === 1 ? "Asta te ajută:" : "Uite ce te poate ajuta:", tools: scored.map(x => x.t.id) }
