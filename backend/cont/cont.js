@@ -36,13 +36,11 @@ function syncAccountUser(user) {
   saveAccount();
   if (document.getElementById("h-account-content") || (typeof state !== "undefined" && state.page === "account")) renderAccountPage();
 }
-window.vsAuth?.onChange?.(syncAccountUser);
-if (window.vsAuth?.user) syncAccountUser(window.vsAuth.user);
-
 /* Contul de pe server: biletele, comenzile și brățara, în forma pe care o desenează pagina. */
 const accDate = (ms, withTime = false) => ms ? new Intl.DateTimeFormat("ro-RO", withTime
   ? { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" } : { day:"numeric", month:"long" }).format(new Date(ms)) : "";
 function applyServerAccount(data) {
+  if (!Array.isArray(data?.tickets) || !Array.isArray(data.orders) || !Array.isArray(data.wallet?.history)) return;
   const a = accountState;
   a.tickets = data.tickets.map(ticket => ({ id:ticket.id, type:ticket.tier, name:ticket.tierName, festival:ticket.festival,
     festivalName:ticket.festivalName, validity:ticket.when, holder:ticket.holder, bought:accDate(ticket.bought), order:ticket.order, zone:ticket.zone }));
@@ -55,9 +53,6 @@ function applyServerAccount(data) {
   saveAccount();
   if (document.getElementById("h-account-content") || (typeof state !== "undefined" && state.page === "account")) renderAccountPage();
 }
-window.addEventListener("vs-account", event => applyServerAccount(event.detail));
-if (window.vsPay?.last) applyServerAccount(window.vsPay.last);
-
 const ACCOUNT_TABS = [["profile","Profil","user"],["tickets","Biletele mele","ticket"],["delegate","Delegare","handoff"],["wallet","Brățara cashless","wallet"],["orders","Comenzi și rate","layers"],["settings","Notificări","bell"]];
 
 const TICKET_NAMES = { general:"General Access", gaplus:"General Access Plus", gold:"Golden Circle", vip:"VIP", ultra:"Ultra VIP", camp:"Camping" };
@@ -207,3 +202,8 @@ document.addEventListener("submit", event => {
     }, "Se salvează…");
   }
 });
+
+window.vsAuth?.onChange?.(syncAccountUser);
+if (window.vsAuth?.user) syncAccountUser(window.vsAuth.user);
+window.addEventListener("vs-account", event => applyServerAccount(event.detail));
+if (window.vsPay?.last) applyServerAccount(window.vsPay.last);
