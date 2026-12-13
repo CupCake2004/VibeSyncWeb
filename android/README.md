@@ -13,6 +13,9 @@ cd android
 
 Fișierul de instalat iese în `android/app/build/outputs/apk/debug/app-debug.apk`. Dacă schimbi site-ul, compilează din nou: aplicația are propria copie a paginilor. Testele rețelei: `.\gradlew.bat :app:testDebugUnitTest`.
 
+**Fără Android Studio:** GitHub o construiește singur la fiecare schimbare din `android/` sau de mână, din Actions → „Aplicația
+Android” → Run workflow (`.github/workflows/android.yml`). Fișierul de instalat e jos pe pagina rulării, la Artifacts.
+
 ## Ce face fiecare fișier
 
 | Fișier | Rol |

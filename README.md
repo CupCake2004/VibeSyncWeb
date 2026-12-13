@@ -15,6 +15,7 @@ Documentele, de citit fără cod:
 
 - **Lista finală a funcțiilor**, în tabele, cu ce e real și ce e simulat: [PDF](documente/lista-functiilor.pdf) · [Word](documente/lista-functiilor.docx)
 - **Funcțiile explicate pe înțeles**, cu exemple: [PDF](documente/functiile-explicate.pdf) · [Word](documente/functiile-explicate.docx)
+  Textul lor se schimbă în `documente/sursa/`, apoi `python3 instrumente/documente.py` face din el Word și PDF.
 - **Pitch-ul și scenariul demo-ului**: [JURIZARE.md](JURIZARE.md)
 
 ## Cum e împărțit codul
@@ -49,17 +50,17 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 | Amintiri: comentarii | Scriu la poza cuiva | Amintiri → poza | da | da | văd |
 | Bilete și plată | Cumperi, upgrade, plată prin Stripe (mod de test) | Bilete | da | da | da |
 | Contul meu | Bilet cu cod QR, notificări, gașca | Cont | da | da | da |
-| Gașca mea | Prietenii pe hartă, „M-am pierdut” | Cont → Gașca mea | da | da | – |
+| Gașca mea | Prietenii pe hartă, „M-am pierdut” | Gașca mea | da | da | – |
 | SOS | Ține apăsat 2 secunde; anunță echipa | SOS, sus | da | da, și fără internet, prin alte telefoane | demonstrație |
-| Cozi | Cea mai scurtă coadă, cu drum cu tot | Mai multe → Cozi acum | da | da | în panoul organizatorului |
-| Wrapped și Recap | Festivalul tău ca film | Amintiri | da | da | da |
+| Cozi | Cea mai scurtă coadă, cu drum cu tot | Acasă → Cozi acum | da | da | în panoul organizatorului |
+| Wrapped | Festivalul tău ca film, din zilele biletului | Amintiri | da | da | da |
 | Harta vie 3D | Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese la un incident | – | – | – | Doar organizatorul: Panou → Harta vie 3D |
 
-**În total, 52 de funcții:** 24 pentru participant, 18 unelte în Trusă, 10 pentru organizator. Programul apare o singură dată pe telefon, în tabul Program.
+**În total, 55 de funcții:** 23 pentru participant, 18 unelte în Trusă, 13 pentru organizator și pagina Staff. Programul apare o singură dată pe telefon, în tabul Program.
 
 **Festival Intelligence** (`backend/aglomeratie/intelligence.js`, `puls.js`) dă fiecărei zone un Crowd Vibe Score, acum și peste 15 minute, la ambele festivaluri: E = (0,40·ρ/4,5 + 0,35·σ/11 + 0,25·(L−60)/45)·100, cu ρ = oameni/m² (100% ocupare = 5), σ = mișcarea telefoanelor și L = decibelii, când telefoanele le trimit. Riscul: galben de la 2 oameni/m², roșu de la 4,5. Coada: Legea lui Little. Prognoza simulează 1.200 de oameni virtuali; nu sunt oameni numărați și nu e AI.
 
-### Trusa de festival (telefon: Mai multe → Trusa de festival)
+### Trusa de festival (telefon: Acasă → Alte funcții → Trusa de festival)
 
 | Unealtă | Ce face | În browser | În aplicația Android |
 |---|---|---|---|
@@ -96,6 +97,8 @@ Panoul complet de dinainte rămâne la `index.html?panou=complet`, iar harta SOS
 | Echipa | Codul echipei, cine e pe teren, ce trimit voluntarii (Văzut / Trimit echipa / Rezolvat / răspuns), mesaj către toată echipa | `staffCodes`, `staff`, `staffReports`, `staffBroadcasts` |
 | Aglomerație | Zonele cu sursa datelor (cameră AI, staff, manual, estimare); camere cu numărare AI (COCO-SSD în browser) pe camera laptopului, o filmare, clipul demo sau un live de pe YouTube (playerul oficial, fără descărcare; doar Chrome/Edge pe calculator) | `occupancy` (sursa `camera` / `staff` / `organizer`) |
 | Implicare | Poze, oameni, reacții, la timp la Moment; ce ai făcut tu azi; postările raportate din feed | `memories`, `memoryReports` |
+
+Staff-ul se adaugă după e-mail (Echipa → Adaugă staff, funcția `addStaff`) sau intră cu codul echipei.
 
 Feed-ul Amintiri îl văd doar cei cu bilet (`passes/<uid>`, pus de server în `plata.js` la plată și la `myAccount`).
 Pozele trec printr-un filtru de nuditate (NSFWJS, în browser), comentariile printr-o listă de jigniri (aceeași în
@@ -167,7 +170,7 @@ VibeSync/
 | `surpriza/` | Concertul-surpriză: trimis de organizator, notificare la participanți (+ surpriza-api.js) |
 | `organizator/` | Panoul organizatorului, biletele și mesajele lui, compararea variantelor |
 | `impact/` | Pagina Impact a organizatorului: implicarea live (poze, oameni, interacțiuni, la timp), momentele, scenele și raportul pentru fiecare artist (impact-calcul.js are calculul, testat în Node) |
-| `telefon/` | Varianta de telefon (doar în mobile.html): aceleași pagini ca site-ul, cu meniul jos (Hartă · Program · Amintiri · Bilete · Cont, plus „Mai multe” în antet). Programul, Biletele, Contul meu, Artiștii și Ghidul sunt chiar paginile site-ului, legate de telefon prin pagini-telefon.js; harta, Amintirile (camera, feed-ul, profilul cu calendarul), Gașca, cozile, reminderele și SOS-ul sunt ale telefonului |
+| `telefon/` | Varianta de telefon (doar în mobile.html): aceleași pagini ca site-ul, cu meniul jos (Acasă · Program · Amintiri · Gașca mea · Contul meu, plus „Mai multe” în antet). Programul, Biletele, Contul meu, Artiștii și Ghidul sunt chiar paginile site-ului, legate de telefon prin pagini-telefon.js; harta, Amintirile (camera, feed-ul, profilul cu calendarul), Gașca, cozile, reminderele și SOS-ul sunt ale telefonului |
 | `gasca/` | Gașca mea: prietenii pe aceeași hartă, cod + cod QR de intrare, alerta „M-am pierdut de gașcă” (+ gasca-api.js) |
 | `remindere/` | Reminderele „pleacă acum”: ora plecării din programul salvat, drum și aglomerație (+ remindere-api.js) |
 | `cozi/` | Cozile live la baruri, mâncare, toalete, apă, intrări: organizator, senzori și participanți (+ cozi-api.js) |
@@ -185,7 +188,7 @@ VibeSync/
 - **Radar Gașca:** direcție pe machetă și timp estimat de mers din ultimul punct declarat, cu marcaj pentru informații vechi. Nu este GPS live, BLE sau UWB.
 - **Canal local WebRTC (experimental):** în Gașca mea, schimb manual de ofertă/răspuns pentru conexiuni DataChannel pe o rețea locală accesibilă, până la 6 legături și retransmitere de mesaje cu TTL de 3 salturi. Necesită testare pe telefoane; nu folosește SOS și nu garantează livrarea.
 - **CRDT local:** notițe de întâlnire sincronizate opțional între peer-uri folosind același cod și festival; reunire deterministă, deduplicare, 32 de notițe recente, fără sincronizarea celor mai vechi de două ore. Nu este autentificare și nu se transmit SOS sau coordonate.
-- **Jurnal GPS/Wrapped:** Mai multe → Jurnal GPS; măsurători de geolocație filtrate Kalman, respingerea salturilor, contorizare aproximativă a mișcării; local se păstrează doar statistici agregate, separate per cont/festival, nu coordonate. Se oprește când aplicația nu mai este vizibilă. Wrapped integrează statisticile disponibile pentru zilele sale reale.
+- **Jurnal GPS/Wrapped:** Acasă → Alte funcții → Jurnal GPS; măsurători de geolocație filtrate Kalman, respingerea salturilor, contorizare aproximativă a mișcării; local se păstrează doar statistici agregate, separate per cont/festival, nu coordonate. Se oprește când aplicația nu mai este vizibilă. Wrapped integrează statisticile disponibile pentru zilele sale reale.
 - **WebXR AR (experimental):** marcaj virtual ancorat în spațiul sesiunii AR pentru un reper selectat. Nu este direcție sau poziție reală a prietenului; disponibil numai dacă browserul și dispozitivul suportă WebXR.
 - **Dynamic Happy Hour:** scenariu de planificare pentru organizator, cu presiune estimată din ocupare/prognoză, Quadtree și cozi. Propunerile se suspendă dacă SOS nu este confirmat sau există un incident activ. Nicio ofertă comercială nu se emite automat. Valorile de ocupare din cache sau mai vechi de 20 min devin estimări.
 - **Laborator SOS 3D:** multilaterare ponderată cu 4+ repere și reziduu RMS; scenariul folosește distanțe sintetice și detectează geometria degenerată. Nu este conectat la alertele reale și nu demonstrează precizia hardware din incintă.
@@ -247,7 +250,7 @@ Cameră a telefonului, prin alegerea unei poze.
   concertul salvat dinainte (dacă se termină la timp) sau de unde ești, cu drumul pe jos și aglomerația, plus 0/5/10/15
   minute de rezervă. Apar în Notificări și în program („Pleci la 20:05”); se pot opri pe concert. Serverul trimite push la
   ora plecării (`tickReminders`, din `reminders/<uid>_<concert>`); butonul „Trimite-mi un reminder de probă” vine într-un minut.
-- **Cozi live** (`backend/cozi/`): pe telefon, Mai multe → Cozi acum (cea mai scurtă coadă de lângă tine, cu tot cu drum)
+- **Cozi live** (`backend/cozi/`): pe telefon, Acasă → Cozi acum (cea mai scurtă coadă de lângă tine, cu tot cu drum)
   și filtrul „Cozi” de pe hartă. Valoarea vine, în ordine, de la organizator (din panou, ține 20 de minute), de la senzori
   (`occupancySensor` cu `{ queues: { "bar-main": 7 } }`), din mediana rapoartelor „Cât ai stat?” ale participanților din
   ultimele 20 de minute, altfel o estimare.
@@ -271,7 +274,7 @@ Cameră a telefonului, prin alegerea unei poze.
   niciodată) și umple toată înălțimea hărții; restul festivalului e în stânga și în dreapta și se mută cu degetul, ca pe
   orice hartă. Mini-harta din colț arată tot festivalul, bucata de pe ecran și unde ești; un tap pe ea duce harta acolo.
   Harta pornește centrată pe locul ales (sau pe tine), iar cu + / − se mărește de până la 2,2 ori.
-- **Limba engleză** (`backend/limba/`): butoanele RO / EN sunt pe ecranul de login, pe telefon în Mai multe și pe site în
+- **Limba engleză** (`backend/limba/`): butoanele RO / EN sunt pe ecranul de login, pe telefon în Contul meu și pe site în
   header. Codul rămâne scris în română; `limba.js` traduce textul din pagină pe loc, din dicționarul `en.js` (fraze întregi,
   tipare cu goluri ca „Pleci la {t}” și titluri cu marcaj). Rămân în română textele scrise de oameni și notificările push
   trimise de server. În consolă, `vsLang.missing()` arată ce text din pagină nu are încă traducere: îl adaugi în `en.js`.
@@ -367,7 +370,7 @@ firebase deploy --only functions,firestore
 
 ## Trusa de festival, Harta vie și aplicația Android
 
-- **Trusa de festival** (telefon: Mai multe → Trusa de festival; cod în `backend/trusa/`): cort și mașină (GPS, pași și busolă, unite cu un filtru Kalman), modul 3%, rețea fără semnal, drum sigur, pierdute și găsite, detectarea căderii, apă și odihnă, show sincronizat, simte basul, energia ta, setlist, unde se aude bine, replay multi-unghi cu montaj, nota comună semnată, contact rapid, geamănul muzical, mesaj în nisip, scena secretă.
+- **Trusa de festival** (telefon: Acasă → Alte funcții → Trusa de festival; cod în `backend/trusa/`): cort și mașină (GPS, pași și busolă, unite cu un filtru Kalman), modul 3%, rețea fără semnal, drum sigur, pierdute și găsite, detectarea căderii, apă și odihnă, show sincronizat, simte basul, energia ta, setlist, unde se aude bine, replay multi-unghi cu montaj, nota comună semnată, contact rapid, geamănul muzical, mesaj în nisip, scena secretă.
 - **Harta vie 3D** (`frontend/harta-vie.html`): trei moduri, pe fotografia machetei. **1. Mulțimea:** câți oameni sunt la fiecare scenă, oră cu oră, cu lumini și sunet spațial după muzică. **2. Locuri periculoase:** risc în oameni/m² (galben de la 2, roșu de la 4,5) și ora cea mai aglomerată. **3. Un incident:** apeși pe hartă, iar ieșirile, triangularea și drumul echipei medicale se recalculează. Tastele 1, 2, 3 schimbă modul. Crowd Vibe Score apare la o scenă când telefoanele de acolo trimit mișcare sau sunet. Mulțimea e simulată; energia, sunetul, pozele și SOS-urile sunt reale când vin din Firebase.
 - **Happy Hour** (panoul organizatorului): propune singur o ofertă când la un bar se stă peste 12 minute și altul e liber; pleacă doar după ce organizatorul apasă Trimite.
 - **Aplicația Android** (`android/`, cu README propriu): site-ul, plus Bluetooth între telefoane, NFC, barometru, busolă, lanternă.

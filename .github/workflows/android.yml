@@ -1,0 +1,69 @@
+# Construiește aplicația Android (APK de probă) pe serverele GitHub, cu paginile de acum ale site-ului în ea.
+# Pornește când se schimbă ceva în android/ sau de mână: GitHub → Actions → Aplicația Android → Run workflow.
+# Rezultatul: aceeași pagină, jos, la Artifacts → VibeSync-android.
+name: Aplicația Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Doar ce intră în aplicație: filmele și cadrele machetei (2,4 GB) rămân pe server.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            android
+            backend
+            frontend/acasa
+            frontend/aglomeratie
+            frontend/amintiri
+            frontend/artisti
+            frontend/bilete
+            frontend/comun
+            frontend/cont
+            frontend/cozi
+            frontend/gasca
+            frontend/ghid
+            frontend/harta
+            frontend/impact
+            frontend/limba
+            frontend/meteo
+            frontend/organizator
+            frontend/program
+            frontend/remindere
+            frontend/sos
+            frontend/surpriza
+            frontend/telefon
+            frontend/wrapped
+            frontend/assets/app
+            frontend/assets/macheta/img
+            frontend/assets/macheta-bp/img
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Testele rețelei și aplicația
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Paginile sunt în aplicație
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk VibeSync.apk
+          unzip -l VibeSync.apk > lista.txt
+          for f in frontend/mobile.html frontend/telefon/acasa-telefon.css backend/telefon/mobile.js backend/comun/schimba-pe-loc.js backend/comun/cere-notificari.js frontend/assets/macheta-bp/img/master.webp; do
+            grep -q "assets/site/$f" lista.txt || { echo "Lipsește din aplicație: $f"; exit 1; }
+            unzip -p VibeSync.apk "assets/site/$f" | cmp - "$f"
+          done
+          ls -la VibeSync.apk; sha256sum VibeSync.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VibeSync-android
+          path: VibeSync.apk

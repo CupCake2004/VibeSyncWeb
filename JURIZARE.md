@@ -4,11 +4,11 @@
 > telefoanele, festivalul postează ce vede, iar organizatorul primește înapoi cifre: cine, unde și cât de implicat.
 > Participantul are harta, programul live cu remindere „pleacă acum”, biletul, gașca lui pe hartă, cozile live și SOS
 > într-un singur loc, în română sau engleză; artistul primește după concert raportul cu publicul lui, iar fiecare
-> participant pleacă acasă cu recapul lui. Când pică rețeaua, aplicația Android leagă telefoanele direct între ele, și
+> participant pleacă acasă cu Wrapped-ul lui. Când pică rețeaua, aplicația Android leagă telefoanele direct între ele, și
 > pentru SOS.
 
-**52 de funcții:** 24 pentru participant, 18 unelte în Trusa de festival, 10 pentru organizator. Lista lor, cu ce merge pe
-telefon, în aplicația Android și pe laptop, e în [README.md](README.md).
+**55 de funcții:** 23 pentru participant, 18 unelte în Trusa de festival, 13 pentru organizator și pagina Staff pentru
+voluntari. Lista lor, cu ce merge pe telefon, în aplicația Android și pe laptop: [PDF](documente/lista-functiilor.pdf).
 
 Documentul urmează criteriile în ordinea ponderii: ce arătăm la fiecare, unde se vede în demo și ce spunem dacă juriul
 întreabă. Nu se publică pe site (`firebase.json` ignoră fișierele `*.md`).
@@ -16,8 +16,8 @@ Documentul urmează criteriile în ordinea ponderii: ce arătăm la fiecare, und
 | Criteriu | Pondere | Ce arătăm |
 |---|---|---|
 | Impact | 30% | Pagina **Impact** (organizator): implicarea live, scenele, raportul pentru fiecare artist |
-| Funcționalitate | 25% | Totul merge pe Firebase, live, pe două ecrane: telefonul participantului și panoul organizatorului (alertă meteo, cozi, gașcă, remindere); aplicația Android merge și fără semnal |
-| Originalitate | 20% | Momentul VibeSync sincronizat pe tot festivalul, poza dublă, Wrapped-ul cu drumul tău pe machetă, gașca pe hartă, Harta vie 3D care arată unde devine periculos și pe unde iese lumea, SOS din telefon în telefon |
+| Funcționalitate | 25% | Totul merge pe Firebase, live, pe două ecrane: telefonul participantului și pagina organizatorului (alerte, program live, staff, gașcă, remindere), cu poze moderate automat; aplicația Android merge și fără semnal |
+| Originalitate | 20% | Momentul VibeSync sincronizat pe tot festivalul, poza dublă, Wrapped-ul cu drumul tău pe machetă, gașca pe hartă, camera AI care numără oamenii, Harta vie 3D care arată unde devine periculos și pe unde iese lumea, SOS din telefon în telefon |
 | Aplicabilitate | 15% | Fără server propriu, fără instalare din magazin, costuri mici, în română și engleză, se mută pe orice festival |
 | Prezentare | 10% | Scenariul de 4 minute de mai jos, cu juriul care postează din sală |
 
@@ -34,12 +34,10 @@ Criteriul: cât crește audiența, implicarea sau vizualizările, ori serviciul 
 - Reacțiile (inițiala ta + un emoji, fără poze de profil), comentariile și **Pozele festivalului** pe zile, ore și scene:
   conținutul rămâne după festival. Pe calculator se privesc și se reacționează; pozele se fac din telefon.
 - Programul personal, alternativele când un concert e mutat sau anulat, concertul-surpriză trimis ca notificare.
-- **Recapul tău**: la final, pozele tale de la Momentul VibeSync devin o poveste (momente prinse, cât de des la timp,
-  seria, scena și ora ta, poza preferată de ceilalți, un titlu ca „Pasăre de noapte”), distribuită ca imagine pe
-  rețele: fiecare participant face reclamă festivalului după ce s-a terminat.
 - **Wrapped-ul de festival**: la final, festivalul tău în carduri, ca un clip vertical: serile, drumul tău desenat pe
   macheta festivalului cu pozele exact unde le-ai făcut, kilometrii, top 5 locuri, gașca (unde v-ați pierdut și unde
-  v-ați regăsit) și titlul tău. Clipul se distribuie direct din telefon, cu macheta festivalului în fiecare cadru.
+  v-ați regăsit) și titlul tău. Se înregistrează doar în zilele biletului. Clipul se distribuie direct din telefon, cu
+  macheta festivalului în fiecare cadru: fiecare participant face reclamă festivalului după ce s-a terminat.
 - **Remindere „pleacă acum”**: pentru fiecare concert salvat, ora la care trebuie să pleci (drum + aglomerație). Mai
   puține concerte ratate, scene mai pline.
 - **Gașca mea**: prietenii pe aceeași hartă, cu un cod sau un cod QR; „M-am pierdut de gașcă” anunță gașca cu locul tău.
@@ -64,38 +62,45 @@ Criteriul: cât crește audiența, implicarea sau vizualizările, ori serviciul 
   mișcarea telefoanelor (35%) și decibeli (25%). Riscul se colorează galben de la 2 oameni/m² și roșu de la 4,5.
 - **Happy Hour**: când la un bar se stă peste 12 minute și altul e liber, panoul propune o reducere pentru cei de lângă
   barul aglomerat. Pleacă doar după ce organizatorul apasă Trimite; cât e un SOS activ, propunerile sunt oprite.
-- **Alertă meteo**: panoul propune alerte din prognoza pentru Costinești (furtună, rafale, caniculă); trimisă, ajunge
+- **Camera AI**: numără oamenii dintr-o cameră, o filmare sau un live de pe YouTube și trimite ocuparea zonei la 10 secunde.
+  Rulează în browser: imaginea nu pleacă nicăieri, doar numărul.
+- **Staff pe teren**: organizatorul adaugă un voluntar după e-mail; voluntarul trimite de pe telefon ce se întâmplă și cât e
+  de plin la el, iar baza îi răspunde pe loc.
+- **Alertă meteo**: pagina Alerte propune alerte din prognoza pentru Costinești (furtună, rafale, caniculă); trimisă, ajunge
   într-o secundă sus pe toate telefoanele, cu drumul spre adăpost sau spre apă și pauză pe scene dacă e nevoie.
 
-**În demo:** Panou → „Vezi impactul”. Cifrele de sus (poze, oameni implicați, interacțiuni, cât la sută la timp) se
+**În demo:** Panoul complet → „Vezi impactul”. Cifrele de sus (poze, oameni implicați, interacțiuni, cât la sută la timp) se
 schimbă singure când cineva postează sau reacționează.
 
 **Ce spunem sincer:** salvările din program, biletele și cozile fără raport sunt date demonstrative; mulțimea din Harta vie
-și prognoza Festival Intelligence sunt simulări, nu oameni numărați și nu AI. Pozele, oamenii și interacțiunile sunt live,
+și prognoza Festival Intelligence sunt simulări, nu AI. Oamenii numărați de AI vin de la Camera AI, care într-o mulțime
+deasă vede mai puțini decât sunt. Pozele, oamenii și interacțiunile sunt live,
 din Firebase. În festival, pozele se leagă de artist și după ora setului,
 nu doar după scenă și zi.
 
 ## 2. Funcționalitate (25%)
 
 Ce merge cap-coadă, pe date reale:
-- Conturi (Firebase Auth); participantul ajunge pe telefon în `mobile.html`, organizatorul în panou.
+- Un singur login (Firebase Auth): participantul ajunge în aplicație, organizatorul pe pagina lui, staff-ul pe pagina Staff.
 - Momentul VibeSync automat, o dată pe oră, același minut pe toate telefoanele, fără server; organizatorul îl poate
-  porni oricând. Postarea (Storage), reacțiile, comentariile, ștergerea și moderarea, toate live.
+  porni oricând. Postarea (Storage), reacțiile, comentariile și ștergerea, toate live.
+- **Feed moderat automat**: telefonul oprește nuditatea înainte de postare, iar serverul verifică fiecare poză cu Sightengine
+  (simboluri de ură, nuditate, violență). Ce nu trece dispare singur; o poză rămasă neverificată e reluată la 10 minute.
+- **Ora reală**: pe telefon, concertele trec singure în „live” și „încheiat”, după ora României.
 - SOS cu localizare (poziție, punct pe hartă sau codul reperului) → panoul SOS live al echipei → starea revine la participant.
 - Ocuparea zonelor trimisă din panou → Pulsul festivalului la participanți, imediat.
 - Concertul-surpriză trimis din panou → notificare și program la participanți.
 - Alerta meteo trimisă din panou (propusă din prognoza Open-Meteo) → bandă sus pe toate telefoanele, vibrație, push.
-- Cozile: valoarea din panou, de la senzori sau din rapoartele participanților → Mai multe → Cozi acum și filtrul de pe hartă.
+- Cozile: valoarea din panou, de la senzori sau din rapoartele participanților → Acasă → Cozi acum și filtrul de pe hartă.
 - Gașca mea: cod + cod QR, locurile prietenilor pe hartă, alerta „M-am pierdut” cu push la ceilalți.
 - Remindere: ora plecării pentru fiecare concert salvat, în aplicație și ca push de pe server (`tickReminders`).
-- Recapul: povestea pe ecran întreg și imaginea 1080×1920 de distribuit.
-- Limba: RO / EN pe login, pe telefon (Mai multe) și pe site (header).
+- Limba: RO / EN pe login, pe telefon (Contul meu) și pe site (header).
 - Reacțiile merg și de pe laptop; pozele și comentariile se fac de pe telefon.
-- Trusa de festival (telefon: Mai multe): busola spre cort, modul 3%, nota comună, montaj video din mai multe unghiuri,
+- Trusa de festival (telefon: Acasă → Alte funcții): busola spre cort, modul 3%, nota comună, montaj video din mai multe unghiuri,
   show pe ritmul muzicii, drum sigur, pierdute și găsite și restul celor 18 unelte.
 - Aplicația Android (`android/`): pornește în mod avion; mesaje și SOS prin Bluetooth, cel mult 6 salturi.
 - Regulile Firestore și Storage verifică tot ce se scrie (`backend/firebase/`).
-- 121 de teste automate: `node backend/functions/scripts/run-tests.cjs`, plus 7 pentru rețeaua Android și 3 seturi pentru
+- 131 de teste automate: `node backend/functions/scripts/run-tests.cjs`, plus 7 pentru rețeaua Android și 3 seturi pentru
   regulile bazei de date, pe emulatorul local.
 
 **Ce spunem sincer despre partea fără semnal:** am testat-o între două telefoane virtuale, unde confirmarea SOS-ului a venit
@@ -107,7 +112,9 @@ Ce merge cap-coadă, pe date reale:
    reminderele au nevoie de regulile și indexul noi) și `firebase deploy --only functions` (notificarea orară cu poză,
    push-ul gășcii, reminderele, alerta meteo).
 2. `firebase deploy --only hosting` și demo-ul de pe site-ul publicat: codul QR de pe `localhost` nu ajunge la telefon.
-3. Contul de organizator cu `role: "organizer"` în Firestore (nu doar contul local `admin`).
+3. Intră o dată cu contul de organizator și verifică pe pagina Implicare că moderarea pozelor scrie „Pornită”.
+   Programul serii e între 19:00 și 23:45, după ora reală: dacă prezentați ziua, pe telefon nu cântă nimeni „acum”.
+   Mutați din Organizator → Program câteva concerte în jurul orei voastre.
 4. Cu o zi înainte, echipa postează la câteva momente de pe scene diferite: pagina Impact nu pornește de la zero.
 5. Două dispozitive pregătite: laptopul cu panoul organizatorului, un telefon logat ca participant. Wi-Fi de rezervă
    (hotspot).
@@ -133,7 +140,6 @@ Ce merge cap-coadă, pe date reale:
   periculoase, în oameni pe metru pătrat; un incident, care recalculează ieșirile și drumul echipei medicale când apeși pe hartă.
 - **Replay multi-unghi**: filmările prietenilor se potrivesc singure după sunet și devin un montaj.
 - **Simte basul**: basul devine vibrație, pentru cine nu aude.
-- **Recapul-poveste**: nu o statistică seacă, ci festivalul tău spus în slide-uri, cu un titlu pe care îl distribui.
 - **Wrapped-ul pe machetă**: nimeni nu are drumul tău prin festival desenat pe macheta 3D a festivalului, seară după
   seară, cu pozele tale înfipte unde le-ai făcut și cu momentul în care v-ați pierdut și v-ați regăsit cu gașca.
 - **Gașca pe hartă**: ce faci de obicei pe un grup de chat („unde sunteți?”) devine o hartă cu fețele prietenilor și un
@@ -156,8 +162,8 @@ loc și de scenă, și produce date pentru organizator, artiști și parteneri.
   Open-Meteo (gratuit, fără cheie).
 - **Pentru public internațional**: română și engleză din același cod; o limbă nouă e un dicționar nou (`backend/limba/`).
 - **Ce mai trebuie pentru producție** (dacă întreabă): probe pe teren pentru Bluetooth și precizia SOS; semnarea aplicației
-  Android pentru Google Play; contul `admin` încorporat se scoate (rolul de organizator vine doar
-  din Firestore); acordul pentru folosirea pozelor (GDPR) la prima postare; legarea pozelor de artist după ora setului;
+  Android pentru Google Play; parole noi pentru conturile demo; acordul pentru folosirea pozelor (GDPR) la prima postare,
+  inclusiv verificarea lor de către Sightengine, și un plan Sightengine plătit; plăți Stripe reale; legarea pozelor de artist după ora setului;
   clipurile machetei pe un CDN.
 
 ## 5. Prezentare (10%): scenariul de 4 minute
@@ -166,9 +172,9 @@ loc și de scenă, și produce date pentru organizator, artiști și parteneri.
 |---|---|
 | 0:00–0:30 | **Problema.** La un festival cu zeci de mii de oameni, organizatorul nu vede ce trăiește publicul, artistul pleacă fără nimic în afară de aplauze, iar partenerii primesc estimări. |
 | 0:30–1:15 | **Participantul** (pe ecran, telefonul): macheta care se construiește, harta 3D, programul meu cu „Pleci la 20:05”, un concert mutat cu alternativa lui, gașca pe hartă, cea mai scurtă coadă. |
-| 1:15–2:15 | **Momentul VibeSync, live.** Organizatorul apasă „Pornește momentul acum”. Juriul scanează codul QR de pe ecran și postează. Pozele celorlalți se deblochează după postare. |
+| 1:15–2:15 | **Momentul VibeSync, live.** Organizatorul apasă „Pornește momentul acum” (Panoul complet). Juriul scanează codul QR de pe ecran și postează. Pozele celorlalți se deblochează după postare. |
 | 2:15–3:15 | **Impactul.** Pagina Impact: cifrele s-au schimbat cu pozele juriului. Raportul pentru artist: „Copiază raportul”, gata de trimis managementului. |
-| 3:15–3:45 | **Organizatorul în festival.** SOS live, alerta meteo propusă din prognoză care apare pe telefon în aceeași secundă. **Harta vie 3D:** „Locuri periculoase” și „Vezi ora cea mai aglomerată”, apoi „Un incident” și un clic pe hartă (sau tastele 2 și 3). Wrapped-ul unui participant, ca final de festival: drumul pe machetă și clipul gata de distribuit. |
+| 3:15–3:45 | **Organizatorul în festival.** SOS live, o alertă care apare pe telefon în aceeași secundă, un voluntar care trimite un mesaj de pe pagina Staff, camera AI care numără oamenii. **Harta vie 3D:** „Locuri periculoase” și „Vezi ora cea mai aglomerată”, apoi „Un incident” și un clic pe hartă (sau tastele 2 și 3). Wrapped-ul unui participant, ca final de festival: drumul pe machetă și clipul gata de distribuit. |
 | 3:45–4:00 | **De ce acum:** merge pe Firebase, fără server, fără instalare, iar pe Android și fără semnal, în română și engleză, se mută pe orice festival. |
 
 Regula de aur: demo-ul arată întâi ce produce aplicația (pozele juriului devin cifre), apoi cum e făcută.
