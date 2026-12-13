@@ -7,6 +7,7 @@ const test = require("node:test");
 globalThis.localStorage = { getItem: key => key === "vibesync-lang" ? "en" : null, setItem() {} };
 globalThis.vsLang = require("../limba/limba.js");
 require("../limba/en.js");
+require("../limba/en-trusa.js");
 const t = vsLang.t;
 
 test("whole phrases and phrases with gaps", () => {
@@ -53,4 +54,14 @@ test("numbers, the schedule and the festival names that were left in Romanian", 
   assert.equal(t("Nimeni n-a postat pe 7 iulie."), "Nobody posted on 7 July.");
   assert.equal(t("Aplicația Beach, Please!"), "The Beach, Please! app");
   assert.equal(t("Acum e perioada NIBIRU; aici sunt pozele de la Beach, Please!"), "It's NIBIRU season now; here are the photos from Beach, Please!");
+});
+
+test("the toolkit, Vibo and planning texts (en-trusa.js)", () => {
+  assert.equal(t("Întreabă-l pe Vibo"), "Ask Vibo");
+  assert.equal(t("Asistentul festivalului: drum, program, cort, tren, ajutor"), "Your festival assistant: directions, schedule, tent, train, help");
+  assert.equal(t("Momentul VibeSync · o dată pe oră · postează o amintire"), "The VibeSync Moment · once an hour · post a memory");
+  assert.equal(t("Fă o poză acum"), "Take a photo now");
+  assert.equal(t("Acces general 82%"), "General access 82%");
+  assert.equal(t("Ține apăsat 2 secunde ca să trimiți · prim ajutor la Beach, Please! Stage"), "Hold for 2 seconds to send · first aid at Beach, Please! Stage");
+  assert.equal(t("Mergi la B.U.G. Mafia"), "Go to B.U.G. Mafia");
 });

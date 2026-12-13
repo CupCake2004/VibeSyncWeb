@@ -7,3 +7,8 @@ node_modules/
 backend/functions/shared/
 backend/functions/.env.local
 backend/functions/.secret.local
+
+# Notițe și exporturi locale de conversații
+/Notes.md
+/documente/istoric-chat-curent-codex.md
+/documente/istoric-chat-vibesync-jurizare.md

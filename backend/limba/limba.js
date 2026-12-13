@@ -192,6 +192,12 @@ const vsLang = (() => {
     });
     for (let node = walker.nextNode(); node; node = walker.nextNode()) node.nodeType === 3 ? text(node) : attrs(node);
   }
+  /* Pagina redesenată pe loc (schimba-pe-loc.js) schimbă doar textele dintr-un titlu. Titlul se traduce tot întreg, altfel
+     „Gașca <em>mea</em>” ar ajunge „Squad mea”. */
+  function changed(node) {
+    const title = node.parentElement?.closest("h1,h2,h3," + TITLE);
+    if (!title || title.closest(BLOCK) || !heading(title)) text(node);
+  }
   let queued = false;
   function refresh() {
     if (!on || queued || typeof document === "undefined") return;
@@ -204,7 +210,7 @@ const vsLang = (() => {
     new MutationObserver(records => {
       for (const record of records) {
         if (record.type === "childList") record.addedNodes.forEach(walk);
-        else if (record.type === "characterData") text(record.target);
+        else if (record.type === "characterData") changed(record.target);
         else attrs(record.target, record.attributeName);
       }
     }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });

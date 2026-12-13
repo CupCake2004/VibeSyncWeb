@@ -87,7 +87,7 @@ window.vsVibo = phone => {
   }
 
   /* ---------- pagina ---------- */
-  const toolButton = id => { const page = PAGES.find(([p]) => p === id); if (page) return `<button type="button" class="vb-tool" data-act="vibo-tool" data-id="${esc(id)}" style="--tone:var(--m-accent)">${ico(page[2], 16)}<span>${esc(page[1])}</span>${ico("chevron", 14)}</button>`;
+  const toolButton = id => { const page = PAGES.find(([p]) => p === id); if (page) return `<button type="button" class="vb-tool" data-act="vibo-tool" data-id="${esc(id)}" style="--tone:var(--m-accent)">${ico(page[2], 16)}<span>${esc(id === "pagina:cont" && !window.vsAuth?.user ? "Intră în cont" : page[1])}</span>${ico("chevron", 14)}</button>`;
     const t = (window.vsKitTools || {})[id]; return t && !t.hidden ? `<button type="button" class="vb-tool" data-act="vibo-tool" data-id="${esc(id)}" style="--tone:${t.tone}">${ico(t.icon, 16)}<span>${esc(t.title)}</span>${ico("chevron", 14)}</button>` : ""; };
   const bubble = m => `<div class="vb-msg is-${m.role}"><p${m.role === "user" ? ' translate="no"' : ""}>${esc(m.text)}</p>${(m.tools || []).map(toolButton).join("")}</div>`;
   function groups() {

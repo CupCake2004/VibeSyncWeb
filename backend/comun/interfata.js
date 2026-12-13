@@ -150,7 +150,7 @@ function render() {
 }
 
 /* Paginile care arată ce e al tău cer cont; fără cont, poarta de login le explică și le deschide după intrare. */
-const ACCOUNT_PAGES = { account:"Contul meu: biletele, comenzile și ratele, brățara cashless și notificările tale. Intră în cont sau fă-ți unul nou.",
+const ACCOUNT_PAGES = { account:"Biletele, comenzile și ratele, brățara cashless și notificările tale. Intră în cont sau fă-ți unul nou.",
   ticket:"Biletul tău, cu codul de intrare, apare aici după ce intri în cont." };
 function switchPage(page) {
   if (ACCOUNT_PAGES[page] && window.vsAuth && !vsAuth.user && window.vsNeedAccount && state.role!=="organizer")

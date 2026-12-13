@@ -76,7 +76,7 @@ window.vsPhoneSquad = phone => {
         <span class="m-label">Ai un cod de la un prieten?</span>
         <div class="sq-join">
           <input id="sq-code" maxlength="7" placeholder="K7M2QX" value="${esc(ui.code)}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codul gășcii">
-          <button type="button" class="m-btn" data-act="sq-join" ${ui.busy ? "disabled" : ""}>Intră</button>
+          <button type="button" class="m-btn" data-act="sq-join" ${ui.busy ? "disabled" : ""}>${window.vsLang?.pick("Intră", "Join") ?? "Intră"}</button>
         </div>
         <p class="m-meta">Sau scanează codul QR al prietenului cu camera telefonului.</p>
       </article>

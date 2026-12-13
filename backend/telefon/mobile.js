@@ -354,6 +354,8 @@
     ["squad", "Gașca mea", "tabSquad"],
     ["account", "Contul meu", "tabAccount"]
   ];
+  /* „Contul meu” apare doar după ce ai intrat în cont; până atunci, în locul lui e „Intră în cont”, ca în antetul site-ului. */
+  const accountLabel = () => window.vsAuth?.user ? "Contul meu" : "Intră în cont";
   const HOME_SHORTCUTS = [
     ["tab:map", "map", "Hartă", "var(--m-teal)"],
     ["tab:shop", "ticket", "Bilete", "var(--m-gold)"],
@@ -443,7 +445,7 @@
           <div class="h-pane" data-pane="account"></div>
         </div>
         <nav class="h-panes" aria-label="Meniu">${PANES.map(([id, label, symbol], index) =>
-          `<button type="button" data-act="home-pane" data-id="${index}" data-tab="${id}" aria-current="${index === pane}">${ico(symbol, 22)}<span>${label}</span></button>`).join("")}</nav>
+          `<button type="button" data-act="home-pane" data-id="${index}" data-tab="${id}" aria-current="${index === pane}">${ico(symbol, 22)}<span>${id === "account" ? accountLabel() : label}</span></button>`).join("")}</nav>
       </section>`;
   }
   function accountLanguage() {
@@ -452,13 +454,12 @@
 
   function accountHeading() {
     return `<header class="h-account-heading">
-      <h1 class="h-account-title">Contul <span>meu</span></h1>
+      <h1 class="h-account-title">${window.vsAuth?.user ? "Contul <span>meu</span>" : "Intră <span>în cont</span>"}</h1>
     </header>`;
   }
 
   function accountSignIn() {
     return `<article class="m-card is-hero h-account-sign-in">
-      <p class="m-name">Intră în cont</p>
       <p class="m-meta">Vezi biletele, comenzile și soldul brățării tale.</p>
       <button type="button" class="m-btn" data-act="account-login">${ico("user", 17)}Intră în cont</button>
     </article>`;
@@ -467,6 +468,8 @@
   function renderHomeAccount() {
     const pane = root.querySelector('[data-pane="account"]');
     if (!pane) return;
+    const tab = root.querySelector('.h-panes [data-tab="account"] span');
+    if (tab) tab.textContent = accountLabel();
     const user = window.vsAuth?.user;
     pane.innerHTML = `<section class="h-account-page">${accountHeading()}
       ${user ? '<div id="h-account-content" class="m-pages"></div>' : accountSignIn()}
@@ -800,9 +803,9 @@
   /* ---------- Cont: Contul meu de pe site, plus ce ține de telefon (biletul cu QR, notificările, gașca) ---------- */
   const ACCOUNT_SUBS = {ticket:"Biletul meu", alerts:"Notificări", gasca:"Gașca mea"};
   function viewAccount() {
-    if (ui.sub === "ticket") return subPage("Contul meu", viewTicket());
+    if (ui.sub === "ticket") return subPage(accountLabel(), viewTicket());
     if (ui.sub === "alerts") return viewAlerts();
-    if (ui.sub === "gasca") return subPage("Contul meu", squad?.view() || "");
+    if (ui.sub === "gasca") return subPage(accountLabel(), squad?.view() || "");
     return `<div class="h-account-page">${accountHeading()}
       ${window.vsAuth?.user ? "" : accountSignIn()}${accountLanguage()}</div>`;
   }
@@ -1405,7 +1408,7 @@
     if (page === "program" || page === "shop" || page === "memories") return setTab(page);
     if (page === "ticket") return setTab("account", "ticket");
     if (page === "account") {
-      if (!window.vsAuth?.user && window.vsNeedAccount) return window.vsNeedAccount("Contul meu: biletele, comenzile și ratele, brățara cashless și notificările tale. Intră în cont sau fă-ți unul nou.", () => setTab("account"));
+      if (!window.vsAuth?.user && window.vsNeedAccount) return window.vsNeedAccount("Biletele, comenzile și ratele, brățara cashless și notificările tale. Intră în cont sau fă-ți unul nou.", () => setTab("account"));
       return setTab("account");
     }
     if (page === "artists" || page === "guide") return setTab("more", "", page);
