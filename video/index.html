@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeSync · Videoclipul de prezentare</title>
+<link rel="icon" href="mark.svg">
+<!-- Pagina pentru juriu: hackstage2026.web.app/video/ redă videoclipul de prezentare, în română. -->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #0b0d09; color: #f2f6eb;
+    font: 16px/1.5 -apple-system, "Segoe UI", Inter, Arial, sans-serif; }
+  main { width: min(1100px, 100%); display: grid; gap: 18px; }
+  header { display: flex; align-items: center; gap: 12px; }
+  header img { width: 40px; height: 40px; border-radius: 11px; }
+  h1 { font-size: 22px; letter-spacing: -.01em; }
+  h1 span { color: #bce683; }
+  video { width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; }
+  p { color: #a3ab95; font-size: 15px; }
+  a { color: #bce683; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="mark.svg" alt=""><h1>Vibe<span>Sync</span> · videoclipul de prezentare</h1></header>
+  <video src="VibeSync-prezentare.mp4" poster="coperta.jpg" controls playsinline preload="metadata"></video>
+  <p>Aplicația: <a href="https://hackstage2026.web.app">hackstage2026.web.app</a></p>
+</main>
+</body>
+</html>
