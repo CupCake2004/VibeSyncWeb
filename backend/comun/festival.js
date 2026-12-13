@@ -143,6 +143,9 @@ const festivalModel = (() => {
   };
   const timeAt = value => String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");
 
+  /* Zona ca loc, pentru staff și organizator: „Acces general” e un bilet, pe teren e „Câmpul principal”. */
+  const placeName = id => id==="general" ? "Câmpul principal" : String(zones[id]?.name || id || "").replace(/^Public /, "");
+
   function audienceZone(stage) {
     return stage==="main" ? "general" : stage;
   }
@@ -299,7 +302,7 @@ const festivalModel = (() => {
     return day.label+" · "+day.weekday+", "+day.date+(withYear ? " "+year : "");
   };
 
-  return {get clock() { return clock; },realTime,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,routeBetween,showsWith,setLiveProgram,liveProgram,describeProposal,alternativeFor,days,today,year,dayName};
+  return {get clock() { return clock; },realTime,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,placeName,routeBetween,showsWith,setLiveProgram,liveProgram,describeProposal,alternativeFor,days,today,year,dayName};
 })();
 
 if (typeof module!=="undefined") module.exports = festivalModel;

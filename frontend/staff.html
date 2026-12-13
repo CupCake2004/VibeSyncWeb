@@ -10,6 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+  <script>try { if (localStorage.getItem("vibesync-festival") === "nibiru") document.documentElement.classList.add("theme-nibiru"); } catch {}</script>
   <link rel="stylesheet" href="organizator/organizator-hub.css">
   <link rel="stylesheet" href="organizator/staff.css">
   <!-- Pagina Staff: pentru voluntarii de pe teren. Trei lucruri, mari, ușor de apăsat cu o mână:
@@ -20,6 +21,7 @@
   <script src="../backend/cont/auth.js"></script>
   <script src="../backend/comun/api.js"></script>
   <script src="../backend/comun/push.js"></script>
+  <script src="../backend/comun/schimba-pe-loc.js"></script>
   <script src="comun/icons.js"></script>
   <script src="../backend/comun/festival.js" defer></script>
   <script src="../backend/program/program-live.js" defer></script>
@@ -31,6 +33,7 @@
     <span class="brand"><img src="assets/mark.svg" alt=""><span>Vibe<b>Sync</b></span></span>
     <span class="role">Staff</span>
     <span class="who" id="who"></span>
+    <a class="btn is-red is-small" href="tel:112" aria-label="Urgență: sună la 112">112</a>
   </header>
   <main class="main" id="main" tabindex="-1"><p class="sub">Se încarcă…</p></main>
   <div class="toast" id="toast" role="status" hidden></div>

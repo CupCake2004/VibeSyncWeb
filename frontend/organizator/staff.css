@@ -1,10 +1,7 @@
 /* Pagina Staff (staff.html): pentru voluntari, pe telefon. Butoane mari, puține lucruri pe ecran. */
-.staff .main { max-width: 560px; gap: 16px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.staff .main { max-width: 560px; gap: 16px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 .staff .who { display: inline; }
 .staff h2 { font-size: 24px; }
-.zone-pick { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--stroke); border-radius: var(--r); padding: 12px 14px; }
-.zone-pick span { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.zone-pick select { font-weight: 700; font-size: 16px; }
 .big-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .big { border: 1px solid var(--stroke); background: var(--panel); border-radius: 18px; padding: 18px 14px; display: grid; gap: 6px; justify-items: start; text-align: left; min-height: 104px; }
 .big span { font-size: 30px; line-height: 1; }
@@ -23,8 +20,18 @@
 .sheet > div { background: var(--panel); border-top: 1px solid var(--stroke); border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-width: 560px; width: 100%; margin: 0 auto; }
 .sheet h3 { font-size: 20px; }
 .btn.is-wide { width: 100%; padding: 15px; font-size: 16px; border-radius: 14px; }
-.emergency { display: flex; gap: 10px; }
-.emergency a { flex: 1; }
 .st-mine { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
 .st-mine strong { font-size: 28px; font-variant-numeric: tabular-nums; }
 .st-mine .bar, .st-mine small { grid-column: 1 / -1; }
+/* Aceeași textură ca la organizator; trei file jos, la îndemâna degetului mare. */
+.staff .card, .big, .crowd-btn, .sheet > div { background: var(--tex), var(--panel); }
+.big { background: var(--tex), var(--surface); } .crowd-btn { background: var(--tex), var(--surface); }
+.big.is-red { background: var(--tex), color-mix(in srgb, var(--red) 12%, var(--surface)); }
+.msg { width: 100%; text-align: left; background: var(--tex), color-mix(in srgb, var(--c, var(--blue)) 10%, var(--surface)); }
+.staff .field select { font-size: 17px; font-weight: 700; padding: 13px; color: var(--text); }
+.st-nav { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; translate: -50% 0; width: min(400px, calc(100vw - 28px)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; border: 1px solid var(--stroke); border-radius: 99px; background: var(--tex), var(--raise); box-shadow: 0 10px 30px #000a; }
+.st-nav button { position: relative; min-height: 46px; border: 0; border-radius: 99px; background: none; color: var(--sub); font-weight: 650; }
+.st-nav button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+.st-nav i { position: absolute; top: 9px; right: 18px; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+@media (max-width: 760px) { .staff .role { display: inline; } .staff .who { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.staff .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }

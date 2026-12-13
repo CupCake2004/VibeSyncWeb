@@ -20,11 +20,12 @@
   const STATUS = { new:"Trimis, așteaptă baza", seen:"Baza a văzut", sent:"Vine o echipă", done:"Rezolvat" };
   const LEVELS = { info:"#8adcff", atentie:"#f6c981", pericol:"#ff5a6e" };
   const CROWD = [[1,15,"Liber","#b6ff3b"],[2,35,"Ok","#b6ff3b"],[3,60,"Plin","#f1c573"],[4,80,"Foarte plin","#ff9b6b"],[5,95,"Blocaj","#ff5a6e"]];
-  const ui = { step: "loading", tab: "in", error: "", busy: false, sheet: "", crowd: 0 };
+  const ui = { step: "loading", view: ["send", "messages", "festival"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "send", tab: "in", error: "", busy: false, sheet: "", crowd: 0 };
   const data = { me: null, reports: [], broadcasts: [], occupancy: [], alert: null, seenBroadcast: localStorage.getItem("vibesync-staff-seen") || "" };
   const ms = value => value?.toMillis ? value.toMillis() : Date.parse(value || "") || 0;
   const clock = value => new Date(ms(value)).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
-  const zoneName = id => M.zones[id]?.name || id || "Alege zona";
+  const zoneName = id => M.zones[id] ? M.placeName(id) : id || "Alege zona";
+  const person = name => String(name || "").replace(/\s*demo$/i, "") || "Staff";
 
   function toast(text) { const el = $("toast"); el.textContent = text; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3000); }
   async function fs() { await lib.start(); return lib.fb.store; }
@@ -34,7 +35,7 @@
   let unsub = [];
   async function check(user) {
     unsub.forEach(stop => stop()); unsub = [];
-    $("who").textContent = user?.name || "";
+    $("who").textContent = user ? person(user.name) : "";
     if (!onPhone.matches) { ui.step = "desktop"; return render(); }
     if (!user) { ui.step = "login"; return render(); }
     if (user.connected === false && user.role === "organizer") { ui.step = "login"; ui.error = "Contul nu e conectat la Firebase. Intră din nou."; return render(); }
@@ -44,7 +45,7 @@
     if (!uid()) { ui.step = "login"; return render(); }
     const read = async () => { try { const snap = await store.getDoc(store.doc(lib.fb.db, "staff", uid())); return snap.exists() ? snap.data() : null; } catch { return null; } };
     data.me = await read();
-    /* Contul demo „staff”: serverul îl pune în echipă la intrare (syncRole); dacă încă n-a ajuns, îl cerem acum. */
+    /* Contul „staff” al echipei: serverul îl pune în echipă la intrare (syncRole); dacă încă n-a ajuns, îl cerem acum. */
     if (!data.me && user.role !== "organizer") { await lib.call("syncRole").catch(() => {}); data.me = await read(); }
     if (!data.me && user.role === "organizer") data.me = { name: user.name, zone: "general" };
     ui.step = data.me ? "home" : "code";
@@ -97,20 +98,23 @@
     const shows = M.showsWith({}).filter(show => !show.cancelled && show.id !== "surprise");
     const live = shows.filter(show => show.status === "live").slice(0, 3);
     const next = shows.filter(show => show.start > M.clock).sort((a, b) => a.start.localeCompare(b.start))[0];
-    const alert = data.alert;
-    return `${alert ? `<div class="msg" style="--c:${LEVELS[alert.level] || LEVELS.atentie}"><b>⚠️ Alertă către public: ${esc(alert.title)}</b><span class="sub">${esc(alert.text || "")}</span></div>` : ""}
-      <section class="card"><h3>Acum la festival · ${esc(M.clock)}</h3>
-        <div class="st-mine"><span>Zona ta · ${esc(zoneName(data.me.zone))}</span><strong style="color:${tone(mine.crowd)}">${mine.crowd}%</strong>
-          <span class="bar"><i style="--p:${mine.crowd}%;--c:${tone(mine.crowd)}"></i></span><small class="muted">${esc(mine.source)}${mine.at ? " · " + clock(mine.at) : ""}</small></div>
-        <p class="muted">Cele mai pline: ${top.map(([id, value]) => `<b style="color:${tone(value.crowd)}">${esc(zoneName(id))} ${value.crowd}%</b>`).join(" · ")}</p>
-        ${live.length ? `<p>🎤 Acum: ${live.map(show => `<b>${esc(show.name)}</b> <span class="muted">(${esc(M.stages[show.stage].name)})</span>`).join(", ")}</p>` : ""}
-        ${next ? `<p>⏭️ La ${next.start}: <b>${esc(next.name)}</b> <span class="muted">(${esc(M.stages[next.stage].name)})</span></p>` : ""}
-      </section>`;
+    return `<section class="card"><h3>Zona ta</h3>
+        <div class="st-mine"><span>${esc(zoneName(data.me.zone))}</span><strong style="color:${tone(mine.crowd)}">${mine.crowd}%</strong>
+          <span class="bar"><i style="--p:${mine.crowd}%;--c:${tone(mine.crowd)}"></i></span><small class="muted">${esc(mine.source)}${mine.at ? " · " + clock(mine.at) : ""}</small></div></section>
+      <section class="card"><h3>Cele mai pline locuri</h3>${top.map(([id, value]) => `<div class="line"><span>${esc(zoneName(id))}</span><b style="color:${tone(value.crowd)}">${value.crowd}%</b></div>`).join("")}</section>
+      <section class="card"><h3>Pe scene · ${esc(M.clock)}</h3>
+        ${live.map(show => `<div class="line"><span><b>${esc(show.name)}</b><br><small class="muted">${esc(M.stages[show.stage].name)}</small></span><span class="pill is-red">Acum</span></div>`).join("")}
+        ${next ? `<div class="line"><span><b>${esc(next.name)}</b><br><small class="muted">${esc(M.stages[next.stage].name)}</small></span><b>${next.start}</b></div>` : ""}
+        ${!live.length && !next ? '<p class="sub">Niciun concert azi de acum încolo.</p>' : ""}</section>`;
   }
 
   /* ---------- ecrane ---------- */
+  let drawn = "";
   function render() {
-    $("main").innerHTML = ({ loading: () => '<p class="sub">Se încarcă…</p>', desktop: viewDesktop, login: viewLogin, code: viewCode, home: viewHome }[ui.step])();
+    const html = ({ loading: () => '<p class="sub">Se încarcă…</p>', desktop: viewDesktop, login: viewLogin, code: viewCode, home: viewHome }[ui.step])();
+    const name = ui.step + ui.view + Boolean(ui.sheet);
+    if (drawn === name && ui.step === "home") vsPatch($("main"), html); else $("main").innerHTML = html;
+    drawn = name;
   }
   function viewDesktop() {
     const url = new URL("staff.html", location.href).href;
@@ -143,29 +147,33 @@
       <a class="btn" href="mobile.html?participant=1">Deschide aplicația festivalului</a>
       <button type="button" class="btn is-ghost" data-s="out">Ieși din cont</button>`;
   }
-  const zoneOptions = picked => Object.entries(M.zones).map(([id, zone]) => `<option value="${id}"${id === picked ? " selected" : ""}>${esc(zone.name)}</option>`).join("");
-  function viewHome() {
-    const me = data.me;
+  const zoneOptions = picked => Object.entries(M.zones).map(([id, zone]) => `<option value="${id}"${id === picked ? " selected" : ""}>${esc(M.placeName(id))}</option>`).join("");
+  const unread = () => data.broadcasts[0] && data.broadcasts[0].id !== data.seenBroadcast;
+  const alertCard = () => data.alert ? `<div class="msg" style="--c:${LEVELS[data.alert.level] || LEVELS.atentie}"><b>Alertă pentru public: ${esc(data.alert.title)}</b>${data.alert.text ? `<span class="sub">${esc(data.alert.text)}</span>` : ""}</div>` : "";
+  function viewSend() {
     const latest = data.broadcasts[0];
-    return `<label class="zone-pick"><span>Sunt la</span><select id="zone">${zoneOptions(me.zone)}</select></label>
-      ${latest ? `<div class="msg" style="--c:${LEVELS[latest.level] || LEVELS.info}"><b>📣 ${esc(latest.text)}</b><time>De la bază · ${latest.at ? clock(latest.at) : ""}</time></div>` : ""}
-      ${dataCard()}
-      <section class="card"><h3>Trimite la bază</h3>
-        <div class="big-grid">${KINDS.map(([id, emoji, name, hint]) => `<button type="button" class="big${id === "medical" || id === "security" ? " is-red" : ""}" data-s="kind" data-id="${id}"><span>${emoji}</span><b>${name}</b><small>${hint}</small></button>`).join("")}</div>
-      </section>
-      <section class="card"><h3>Cât e de plin aici?</h3>
+    return `${latest && unread() ? `<button type="button" class="msg" data-s="view" data-id="messages" style="--c:${LEVELS[latest.level] || LEVELS.info}"><b>Baza: ${esc(latest.text)}</b><time>${latest.at ? clock(latest.at) : ""} · vezi mesajele</time></button>` : ""}${alertCard()}
+      <section class="card"><label class="field">Unde ești acum<select id="zone">${zoneOptions(data.me.zone)}</select></label><p class="muted">${esc(M.zones[data.me.zone]?.description || "")}</p></section>
+      <section class="card"><h3>Ce se întâmplă?</h3>
+        <div class="big-grid">${KINDS.map(([id, emoji, name, hint]) => `<button type="button" class="big${id === "medical" || id === "security" ? " is-red" : ""}" data-s="kind" data-id="${id}"><span>${emoji}</span><b>${name}</b><small>${hint}</small></button>`).join("")}</div></section>
+      <section class="card"><h3>Cât e de plin la ${esc(zoneName(data.me.zone))}?</h3>
         <div class="crowd-row">${CROWD.map(([n, , label, color]) => `<button type="button" class="crowd-btn" data-s="crowd" data-id="${n}" style="--c:${color}" aria-pressed="${ui.crowd === n}"><i></i>${n}<small>${label}</small></button>`).join("")}</div>
-        <p class="muted">Apasă la 15–20 de minute sau când se schimbă ceva. Ajunge direct pe harta festivalului.</p>
-      </section>
-      ${data.reports.length ? `<section class="card"><h3>Ce ai trimis</h3><div class="list">${data.reports.slice(0, 5).map(item => {
-        const kind = KINDS.find(([id]) => id === item.kind) || KINDS[5];
-        return `<div class="msg" style="--c:${item.status === "done" ? "var(--accent)" : item.status === "new" ? "var(--red)" : "var(--gold)"}"><b>${kind[1]} ${kind[2]} · ${esc(zoneName(item.zone))}</b>
-          ${item.text ? `<span class="sub">${esc(item.text)}</span>` : ""}<span>${STATUS[item.status] || ""}${item.reply ? ` · <b>${esc(item.reply)}</b>` : ""}</span><time>${item.at ? clock(item.at) : ""}</time></div>`; }).join("")}</div></section>` : ""}
-      ${data.broadcasts.length > 1 ? `<section class="card"><h3>Mesajele bazei</h3>${data.broadcasts.slice(1, 6).map(item => `<div class="msg" style="--c:${LEVELS[item.level] || LEVELS.info}"><span>${esc(item.text)}</span><time>${item.at ? clock(item.at) : ""}</time></div>`).join("")}</section>` : ""}
-      <div class="emergency"><a class="btn is-red is-wide" href="tel:112">Urgență: sună la 112</a></div>
-      ${"Notification" in window && Notification.permission === "default" ? `<button type="button" class="btn is-wide" data-s="notify">🔔 Primește notificare la mesajele bazei</button>` : ""}
-      <a class="btn" href="mobile.html?participant=1">Deschide aplicația festivalului</a>
-      <button type="button" class="btn is-ghost" data-s="out">Ieși din cont</button>
+        <p class="muted">Apasă când se schimbă ceva. Ajunge direct pe hartă.</p></section>`;
+  }
+  function viewMessages() {
+    return `<section class="card"><h3>De la bază</h3>${data.broadcasts.length ? data.broadcasts.slice(0, 8).map(item => `<div class="msg" data-key="b-${item.id}" style="--c:${LEVELS[item.level] || LEVELS.info}"><b>${esc(item.text)}</b><time>${item.at ? clock(item.at) : ""}</time></div>`).join("") : '<p class="sub">Niciun mesaj încă.</p>'}</section>
+      <section class="card"><h3>Ce ai trimis</h3>${data.reports.length ? data.reports.slice(0, 10).map(item => { const kind = KINDS.find(([id]) => id === item.kind) || KINDS[5];
+        return `<div class="msg" data-key="r-${item.id}" style="--c:${item.status === "done" ? "var(--accent)" : item.status === "new" ? "var(--red)" : "var(--gold)"}"><b>${kind[1]} ${kind[2]} · ${esc(zoneName(item.zone))}</b>${item.text ? `<span class="sub">${esc(item.text)}</span>` : ""}<span>${STATUS[item.status] || ""}${item.reply ? ` · <b>${esc(item.reply)}</b>` : ""}</span><time>${item.at ? clock(item.at) : ""}</time></div>`; }).join("") : '<p class="sub">Nimic încă. Ce trimiți apare aici, cu răspunsul bazei.</p>'}</section>`;
+  }
+  const viewFestival = () => `${alertCard()}${dataCard()}
+      <section class="card"><h3>Contul tău</h3>
+        ${"Notification" in window && Notification.permission !== "granted" ? '<button type="button" class="btn is-primary is-wide" data-s="notify">Pornește notificările</button>' : ""}
+        <a class="btn is-wide" href="mobile.html?participant=1">Aplicația festivalului</a>
+        <button type="button" class="btn is-ghost is-wide" data-s="out">Ieși din cont</button></section>`;
+  function viewHome() {
+    if (ui.view === "messages" && unread()) { data.seenBroadcast = data.broadcasts[0].id; try { localStorage.setItem("vibesync-staff-seen", data.seenBroadcast); } catch {} }
+    return `${{ send: viewSend, messages: viewMessages, festival: viewFestival }[ui.view]()}
+      <nav class="st-nav" aria-label="Meniu">${[["send", "Trimite"], ["messages", "Mesaje"], ["festival", "Festival"]].map(([id, label]) => `<button type="button" data-s="view" data-id="${id}" aria-current="${ui.view === id ? "page" : "false"}">${label}${id === "messages" && unread() ? '<i aria-label="mesaj nou"></i>' : ""}</button>`).join("")}</nav>
       ${ui.sheet ? sheet() : ""}`;
   }
   function sheet() {
@@ -206,15 +214,16 @@
     if (s === "close-bg" && event.target !== target) return;
     if (s === "tab") { ui.tab = id; ui.error = ""; return render(); }
     if (s === "out") { await vsAuth.signOut(); try { localStorage.removeItem("vibesync-role"); sessionStorage.removeItem("vibesync-role"); } catch {} location.href = onPhone.matches ? "mobile.html" : "index.html"; return; }
+    if (s === "view") { ui.view = id; history.replaceState(null, "", "#" + id); render(); return scrollTo(0, 0); }
     if (s === "kind") { ui.sheet = id; render(); return $("report-text")?.focus(); }
     if (s === "close" || s === "close-bg") { ui.sheet = ""; return render(); }
-    if (s === "notify") { await window.vsPush?.enable(); return render(); }
+    if (s === "notify") { const ok = await window.vsPush?.enable(); toast(ok ? "Notificările sunt pornite." : "Nu au pornit: " + (window.vsPush?.lastError?.() || "browserul nu le permite") + "."); return render(); }
     if (s === "send") {
       const text = ($("report-text")?.value || "").trim().slice(0, 280);
       ui.busy = true; render();
       try {
         const store = await fs();
-        await store.addDoc(store.collection(lib.fb.db, "staffReports"), { kind: ui.sheet, zone: data.me.zone, text, name: data.me.name,
+        await store.addDoc(store.collection(lib.fb.db, "staffReports"), { kind: ui.sheet, zone: data.me.zone, text, name: person(data.me.name),
           by: uid(), at: store.serverTimestamp(), status: "new", reply: "" });
         toast("Trimis. Baza îl vede acum.");
         try { navigator.vibrate?.(30); } catch {}

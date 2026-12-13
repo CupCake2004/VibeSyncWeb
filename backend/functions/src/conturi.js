@@ -25,11 +25,11 @@ async function syncRole(ctx, auth, organizerEmails, staffEmails = "") {
   /* Tokenul are alt rol decât baza de date: îl punem acum, aplicația își reîmprospătează tokenul. */
   const refresh = who.claim !== role;
   if (refresh) await ctx.auth.setCustomUserClaims(who.uid, { role });
-  /* Conturile de staff fără cod (STAFF_EMAILS, de exemplu contul demo „staff”): intră direct în echipă (staff/<uid>). */
+  /* Conturile de staff fără cod (STAFF_EMAILS, de exemplu contul „staff” al echipei): intră direct în echipă (staff/<uid>). */
   const member = ctx.db.doc(`staff/${who.uid}`);
   let staff = (await member.get()).exists;
   if (!staff && who.email && emailsFrom(staffEmails).includes(who.email)) {
-    await member.set({ name: "Staff demo", code: "DEMO", zone: "general", joinedAt: ctx.ts(ctx.now()) });
+    await member.set({ name: "Staff", code: "ORG", zone: "general", joinedAt: ctx.ts(ctx.now()) });
     staff = true;
   }
   return staff ? { role, refresh, staff } : { role, refresh };

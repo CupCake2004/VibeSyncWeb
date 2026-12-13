@@ -159,7 +159,7 @@
     render();
   }
 
-  const zoneName = id => M.zones[id]?.name || M.stages[id]?.name || (id ? id : "Fără zonă");
+  const zoneName = id => (M.zones[id] && M.placeName(id)) || M.stages[id]?.name || (id ? id : "Fără zonă");
   const openSos = () => data.sos.filter(item => item.status === "nou" || item.status === "echipa-trimisa");
   const newReports = () => data.reports.filter(item => item.status === "new");
 
@@ -188,13 +188,13 @@
       <section class="grid ph-tiles">
         <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="#sos"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise</span></a>
         <div class="tile ${reports.length ? "is-red" : "is-ok"}"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} pe teren</span></div>
-        <div class="tile ${zones[0][2].crowd > 85 ? "is-red" : zones[0][2].crowd > 65 ? "is-gold" : "is-ok"}"><small>Cea mai plină zonă</small><b>${zones[0][2].crowd}%</b><span class="muted">${esc(zones[0][1].name)}</span></div>
+        <div class="tile ${zones[0][2].crowd > 85 ? "is-red" : zones[0][2].crowd > 65 ? "is-gold" : "is-ok"}"><small>Cea mai plină zonă</small><b>${zones[0][2].crowd}%</b><span class="muted">${esc(M.placeName(zones[0][0]))}</span></div>
         <div class="tile"><small>Poze azi</small><b>${posts.length}</b><span class="muted">${new Set(posts.map(post => post.authorId)).size} oameni</span></div>
       </section>
       ${alert ? `<div class="active-alert" style="--c:${vsWeather.LEVELS[alert.level]?.color}"><span>${vsWeather.KINDS[alert.kind]?.emoji || "📣"}</span><div><b>${esc(alert.title)}</b><span class="muted">trimisă ${ago(ms(alert.sentAt))}</span></div></div>` : ""}
       ${reports.length ? `<section class="card is-red"><h3>De la staff</h3>${reports.slice(0, 4).map(item => `<p><b>${(REPORT_KINDS[item.kind] || REPORT_KINDS.other)[0]} ${esc(zoneName(item.zone))}</b> · ${esc(item.text || (REPORT_KINDS[item.kind] || REPORT_KINDS.other)[1])} <span class="muted">${item.at ? ago(ms(item.at)) : ""}</span></p>`).join("")}</section>` : ""}
       <section class="card"><h3>Zonele</h3>
-        ${zones.map(([id, zone, value]) => `<div class="ph-zone"><span>${esc(zone.name)}</span><strong>${value.crowd}%</strong>
+        ${zones.map(([id, zone, value]) => `<div class="ph-zone"><span>${esc(M.placeName(id))}</span><strong>${value.crowd}%</strong>
           <span class="bar"><i style="--p:${value.crowd}%;--c:${color(value.crowd)}"></i></span><small class="muted">${esc(SOURCE_NAMES[value.source] || value.source)}${value.updatedAt ? " · " + ago(ms(value.updatedAt)) : ""}</small></div>`).join("")}
       </section>
       <section class="card"><h3>Programul serii</h3>
@@ -477,7 +477,7 @@
         <div class="staff-add">
           <label>E-mailul contului<input name="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="nume@exemplu.ro" value="${esc(ui.staffDraft?.email || "")}" required></label>
           <label>Nume (opțional)<input name="name" autocomplete="off" maxlength="60" value="${esc(ui.staffDraft?.name || "")}"></label>
-          <label>Zona<select name="zone">${Object.entries(M.zones).map(([id, zone]) => `<option value="${id}"${id === (ui.staffDraft?.zone || "general") ? " selected" : ""}>${esc(zone.name)}</option>`).join("")}</select></label>
+          <label>Zona<select name="zone">${Object.entries(M.zones).map(([id, zone]) => `<option value="${id}"${id === (ui.staffDraft?.zone || "general") ? " selected" : ""}>${esc(M.placeName(id))}</option>`).join("")}</select></label>
           <button type="submit" class="btn is-primary" ${ui.staffBusy ? "disabled" : ""}>${ui.staffBusy ? "Se adaugă…" : "Adaugă"}</button></div>
         ${ui.staffNote ? `<p class="${ui.staffNote.ok ? "sub" : "gate-error"}" role="${ui.staffNote.ok ? "status" : "alert"}">${esc(ui.staffNote.text)}</p>` : ""}
       </form>`;
@@ -503,7 +503,7 @@
           <div class="list">${data.reports.length ? data.reports.map(reportCard).join("") : `<p class="sub">${data.loaded.reports === "error" ? "Mesajele nu se pot citi (contul nu e organizator în Firebase)." : "Niciun mesaj încă. Apar aici pe loc, cu notificare."}</p>`}</div></div>
         <div class="card"><h3>Pe teren acum · ${data.members.length}</h3>
           ${data.members.length ? data.members.map(member => `<div class="member"><span class="avatar">${esc((member.name || "?").slice(0, 1).toUpperCase())}</span>
-            <span><b>${esc(member.name)}</b><br><small class="muted">${esc(zoneName(member.zone))}${member.email ? " · " + esc(member.email) : ""}</small></span>
+            <span><b>${esc(String(member.name).replace(/\s*demo$/i, ""))}</b><br><small class="muted">${esc(zoneName(member.zone))}${member.email ? " · " + esc(member.email) : ""}</small></span>
             <button type="button" class="icon-btn is-red" data-act="remove-staff" data-id="${esc(member.id)}" aria-label="Scoate din echipă">${ico("close")}</button></div>`).join("") : '<p class="sub">Nimeni încă.</p>'}</div>
       </section>`;
   }
@@ -546,14 +546,14 @@
     return `<section class="card" id="zones-card"><h3>Zonele, acum</h3>
         ${zones.map(([id, zone]) => { const live = data.occupancy[id] || { crowd: zone.crowd, source: "estimare" };
           const color = live.crowd > 85 ? "var(--red)" : live.crowd > 65 ? "var(--gold)" : "var(--accent)";
-          return `<div class="zone"><b>${esc(zone.name)}</b><span class="bar"><i style="--p:${live.crowd}%;--c:${color}"></i></span><strong>${live.crowd}%</strong>
+          return `<div class="zone"><b>${esc(M.placeName(id))}</b><span class="bar"><i style="--p:${live.crowd}%;--c:${color}"></i></span><strong>${live.crowd}%</strong>
             <span class="zone-src"><span class="pill ${live.source === "estimare" ? "is-muted" : live.source === "camera" ? "is-blue" : "is-ok"}">${esc(SOURCE_NAMES[live.source] || live.source)}</span> <small class="muted">${live.updatedAt ? ago(ms(live.updatedAt)) : ""}</small></span>
-            <span class="zone-set"><input type="range" min="0" max="100" step="5" value="${live.crowd}" data-zone="${id}" aria-label="Pune de mână ocuparea pentru ${esc(zone.name)}"></span></div>`; }).join("")}
+            <span class="zone-set"><input type="range" min="0" max="100" step="5" value="${live.crowd}" data-zone="${id}" aria-label="Pune de mână ocuparea pentru ${esc(M.placeName(id))}"></span></div>`; }).join("")}
         <p class="muted">Trage de bară ca să pui ocuparea de mână (o folosești când o cameră nu merge). O valoare e „live” 20 de minute; apoi zona revine la estimare până vine una nouă.</p></section>`;
   }
   /* Numărătoarea camerei (backend/aglomeratie/camere.js) ajunge aici: se scrie ca ocupare, sursa „camera”. */
   window.vsOrgCamera = {
-    zones: () => Object.entries(M.zones).map(([id, zone]) => [id, zone.name]),
+    zones: () => Object.entries(M.zones).map(([id, zone]) => [id, M.placeName(id)]),
     async send(zone, crowd, count) {
       const fs = await store();
       await fs.setDoc(fs.doc(lib.fb.db, "occupancy", M.festival + "_" + zone), { crowd: Math.max(0, Math.min(100, Math.round(crowd))), count: Math.max(0, Math.round(count)),
