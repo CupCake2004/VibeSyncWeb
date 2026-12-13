@@ -15,6 +15,7 @@
      syncRole               rolul de organizator pentru adresele din ORGANIZER_EMAILS
      checkModeration        organizatorul: merge moderarea pozelor? și verifică postările rămase
      addStaff               organizatorul pune un cont în echipa de pe teren, după e-mail
+     askVibo                Vibo, asistentul din aplicație (Claude; src/asistent.js)
      createCheckout  confirmCheckout  myAccount  refundWallet  setTicketHolder
                             plățile cu Stripe (sandbox, src/plata.js): bilete, upgrade, brățara, contul
    HTTP:      occupancySensor (senzorii de la porțile zonelor)
@@ -38,6 +39,7 @@ const amintiri = require("./src/amintiri");
 const sos = require("./src/sos");
 const organizator = require("./src/organizator");
 const conturi = require("./src/conturi");
+const asistent = require("./src/asistent");
 const moderare = require("./src/moderare");
 const gasca = require("./src/gasca");
 const remindere = require("./src/remindere");
@@ -57,6 +59,8 @@ const SITE_URL = defineString("SITE_URL", { default: "https://hackstage2026.web.
 /* Cheia secretă Stripe, de test (sk_test_…): firebase functions:secrets:set STRIPE_SECRET_KEY.
    În emulator se citește din backend/functions/.secret.local (STRIPE_SECRET_KEY=sk_test_…), care nu intră în git. */
 const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
+/* Cheia Anthropic pentru Vibo, asistentul din aplicație: firebase functions:secrets:set ANTHROPIC_API_KEY. */
+const ANTHROPIC_API_KEY = defineSecret("ANTHROPIC_API_KEY");
 /* Stripe întoarce cumpărătorul doar pe site (SITE_URL și domeniul firebaseapp al proiectului) sau pe localhost. */
 const siteOrigins = () => {
   const site = new URL(SITE_URL.value()).origin;
@@ -109,6 +113,7 @@ exports.confirmCheckout = callable(({ auth, data }) => plata.confirmCheckout(ctx
 exports.myAccount = callable(({ auth }) => plata.myAccount(ctx(), stripe(), auth), paying);
 exports.refundWallet = callable(({ auth }) => plata.refundWallet(ctx(), stripe(), auth), paying);
 exports.setTicketHolder = callable(({ auth, data }) => plata.setTicketHolder(ctx(), auth, data));
+exports.askVibo = callable(({ auth, data }) => asistent.askVibo(ctx(), asistent.makeClient(ANTHROPIC_API_KEY.value()), auth, data), { secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 60 });
 
 exports.occupancySensor = onRequest({ cors: false }, async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Doar POST." });

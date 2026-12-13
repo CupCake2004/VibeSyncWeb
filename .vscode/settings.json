@@ -1,0 +1,28 @@
+{
+  "files.exclude": {
+    "**/node_modules": true,
+    "android/.gradle": true,
+    "android/app/build": true,
+    "android/build": true,
+    "**/.DS_Store": true,
+    ".firebase": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "frontend/assets/**": true,
+    "jurizare/video/**": true,
+    "documente/*.pdf": true,
+    "documente/*.docx": true,
+    "frontend/telefon/tema-verde-telefon.css": true,
+    "frontend/comun/tema-verde.css": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "README.md": "PRODUCT.md, skills-lock.json",
+    "firebase.json": "firebase-messaging-sw.js, sw.js, index.html"
+  },
+  "files.associations": {
+    "*.rules": "plaintext"
+  },
+  "editor.tabSize": 2
+}

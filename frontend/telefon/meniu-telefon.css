@@ -94,3 +94,44 @@ html.is-home .m-site:has(.h-panes.is-on) .m-toast { bottom: calc(86px + env(safe
   html.is-phone .h-panes button, html.is-phone .h-panes button svg { transition: none; }
 }
 html.is-phone .h-pane[data-pane="squad"] .sq-code { color: var(--pane); }
+
+/* ---------- Vibo, asistentul festivalului (backend/asistent/vibo.js) ---------- */
+html.is-phone .h-vibo {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%;
+  padding: 14px; border-radius: 18px; text-align: left; color: var(--m-text);
+  border: 1px solid color-mix(in srgb, var(--m-accent) 45%, transparent);
+  background: url("../assets/textura.png") 0 0 / 160px 160px repeat,
+    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--m-accent) 30%, transparent), transparent 60%), var(--m-panel);
+}
+html.is-phone .h-vibo b { display: block; font-size: 16px; }
+html.is-phone .h-vibo small { display: block; color: var(--m-sub); font-size: 12.5px; margin-top: 2px; }
+html.is-phone .h-vibo-icon, html.is-phone .vb-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--m-accent); color: var(--m-on-accent, #0d1403); }
+html.is-phone .vb { display: grid; gap: 12px; }
+html.is-phone .vb-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+html.is-phone .vb-head .m-title { margin: 0; }
+html.is-phone .vb-head .m-lead { margin: 2px 0 0; }
+html.is-phone .vb-log { display: grid; gap: 10px; max-height: 52dvh; overflow-y: auto; padding: 4px 2px; overscroll-behavior: contain; }
+html.is-phone .vb-msg { max-width: 88%; display: grid; gap: 8px; padding: 11px 13px; border-radius: 18px; line-height: 1.4; font-size: 15px; }
+html.is-phone .vb-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+html.is-phone .vb-msg.is-user { justify-self: end; background: var(--m-accent); color: var(--m-on-accent, #0d1403); border-bottom-right-radius: 6px; }
+html.is-phone .vb-msg.is-assistant { justify-self: start; background: url("../assets/textura.png") 0 0 / 160px 160px repeat, var(--m-surface); border: 1px solid var(--m-stroke); border-bottom-left-radius: 6px; }
+html.is-phone .vb-tool { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 9px 11px; border-radius: 12px; text-align: left;
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--m-stroke)); background: color-mix(in srgb, var(--tone) 12%, var(--m-panel)); color: var(--m-text); font-weight: 650; font-size: 14px; }
+html.is-phone .vb-tool > svg:first-child { color: var(--tone); }
+html.is-phone .vb-tool span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.is-phone .vb-input { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px; border-radius: 99px;
+  background: color-mix(in srgb, var(--m-panel) 94%, transparent); border: 1px solid var(--m-stroke); box-shadow: 0 10px 30px #0009; z-index: 5; }
+html.is-phone .vb-input input { min-width: 0; border: 0; background: transparent; color: var(--m-text); font-size: 16px; padding: 0 12px; outline: none; }
+html.is-phone .vb-send { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--m-accent); color: var(--m-on-accent, #0d1403); }
+html.is-phone .vb-send:disabled { opacity: .5; }
+html.is-phone .vb-all { border: 1px solid var(--m-stroke); border-radius: 16px; padding: 12px; background: var(--m-panel); }
+html.is-phone .vb-all summary { cursor: pointer; font-weight: 650; display: flex; align-items: center; gap: 8px; list-style: none; }
+html.is-phone .vb-all summary::-webkit-details-marker { display: none; }
+html.is-phone .vb-all-list { display: grid; gap: 6px; }
+html.is-phone .vb-clear { justify-self: center; color: var(--m-sub) !important; }
+html.is-phone .vb-msg.is-typing p { display: flex; gap: 5px; }
+html.is-phone .vb-msg.is-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--m-sub); animation: vb-dot 1s ease-in-out infinite; }
+html.is-phone .vb-msg.is-typing i:nth-child(2) { animation-delay: .15s; }
+html.is-phone .vb-msg.is-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes vb-dot { 50% { transform: translateY(-4px); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { html.is-phone .vb-msg.is-typing i { animation: none; } }

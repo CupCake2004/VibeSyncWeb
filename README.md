@@ -16,7 +16,7 @@ Documentele, de citit fără cod:
 - **Lista finală a funcțiilor**, în tabele, cu ce e real și ce e simulat: [PDF](documente/lista-functiilor.pdf) · [Word](documente/lista-functiilor.docx)
 - **Funcțiile explicate pe înțeles**, cu exemple: [PDF](documente/functiile-explicate.pdf) · [Word](documente/functiile-explicate.docx)
   Textul lor se schimbă în `documente/sursa/`, apoi `python3 instrumente/documente.py` face din el Word și PDF.
-- **Pitch-ul și scenariul demo-ului**: [JURIZARE.md](JURIZARE.md)
+- **Pitch-ul și scenariul demo-ului**: [jurizare/JURIZARE.md](jurizare/JURIZARE.md)
 
 ## Cum e împărțit codul
 
@@ -118,12 +118,13 @@ Pozele trec printr-un filtru de nuditate (NSFWJS, în browser), comentariile pri
 ```
 VibeSync/
 ├── index.html              intrarea: trimite la frontend/index.html (pe Firebase o face și firebase.json)
-├── JURIZARE.md             pitch-ul pe criteriile juriului și scenariul demo-ului
+├── jurizare/               tot ce e pentru juriu: JURIZARE.md (pitch și demo), video/, prezentare/, jurnal/
 ├── documente/              lista funcțiilor și explicațiile lor, în PDF și Word
 ├── sw.js                   service worker Offline-First; cache pentru interfață și hărțile de bază
 ├── firebase-messaging-sw.js  service worker-ul notificărilor push (Firebase îl caută în rădăcină)
 ├── android/                aplicația Android (Kotlin): Bluetooth între telefoane, NFC, senzori; are README propriu
 ├── firebase.json           Firebase Hosting, Cloud Functions + căile spre regulile din backend/firebase/
+├── .vscode/                setările proiectului în VS Code: ce se ascunde, ce se caută, lansarea serverului
 ├── frontend/
 │   ├── index.html          site-ul web (participant) și interfața de administrare (organizator)
 │   ├── mobile.html         varianta de telefon

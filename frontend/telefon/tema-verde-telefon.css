@@ -2158,3 +2158,18 @@ html.theme-bp.is-phone .h-panes button { --pane: var(--m-accent); border: 0; bor
 html.theme-bp.is-phone .h-panes button[aria-current="true"] { background: color-mix(in srgb, var(--pane) 16%, transparent); color: var(--m-text, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pane) 34%, transparent); }
 html.theme-bp.is-phone .h-panes button[aria-current="true"] svg { color: var(--pane); }
 html.theme-bp.is-phone .h-pane[data-pane="squad"] .sq-code { color: var(--pane); }
+html.theme-bp.is-phone .h-vibo { border-radius: 18px; color: var(--m-text); border: 1px solid color-mix(in srgb, var(--m-accent) 45%, transparent); background: url("../assets/textura.png") 0 0 / 160px 160px repeat,
+    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--m-accent) 30%, transparent), transparent 60%), var(--m-panel); }
+html.theme-bp.is-phone .h-vibo small { color: var(--m-sub); }
+html.theme-bp.is-phone .h-vibo-icon, html.theme-bp.is-phone .vb-avatar { border-radius: 14px; background: var(--m-accent); color: var(--m-on-accent, #0d1403); }
+html.theme-bp.is-phone .vb-msg { border-radius: 18px; }
+html.theme-bp.is-phone .vb-msg.is-user { background: var(--m-accent); color: var(--m-on-accent, #0d1403); border-bottom-right-radius: 6px; }
+html.theme-bp.is-phone .vb-msg.is-assistant { background: url("../assets/textura.png") 0 0 / 160px 160px repeat, var(--m-surface); border: 1px solid var(--m-stroke); border-bottom-left-radius: 6px; }
+html.theme-bp.is-phone .vb-tool { border-radius: 12px; border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--m-stroke)); background: color-mix(in srgb, var(--tone) 12%, var(--m-panel)); color: var(--m-text); }
+html.theme-bp.is-phone .vb-tool > svg:first-child { color: var(--tone); }
+html.theme-bp.is-phone .vb-input { border-radius: 99px; background: color-mix(in srgb, var(--m-panel) 94%, transparent); border: 1px solid var(--m-stroke); box-shadow: 0 10px 30px #0009; }
+html.theme-bp.is-phone .vb-input input { border: 0; background: transparent; color: var(--m-text); outline: none; }
+html.theme-bp.is-phone .vb-send { border-radius: 50%; border: 0; background: var(--m-accent); color: var(--m-on-accent, #0d1403); }
+html.theme-bp.is-phone .vb-all { border: 1px solid var(--m-stroke); border-radius: 16px; background: var(--m-panel); }
+html.theme-bp.is-phone .vb-clear { color: var(--m-sub) !important; }
+html.theme-bp.is-phone .vb-msg.is-typing i { border-radius: 50%; background: var(--m-sub); }

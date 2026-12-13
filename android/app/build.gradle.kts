@@ -30,8 +30,8 @@ android {
         applicationId = "app.vibesync"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
     }
     sourceSets["main"].assets.srcDir(site)
     buildTypes {

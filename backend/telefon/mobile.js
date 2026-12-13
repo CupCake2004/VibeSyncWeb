@@ -20,6 +20,8 @@
   let weatherMarkup = "";
   /* Trusa de festival (backend/trusa/trusa-telefon.js), pornită mai jos. */
   let kit = null;
+  /* Vibo, asistentul festivalului (backend/asistent/vibo.js): ia locul listei Trusei și al Jurnalului GPS. */
+  let vibo = null;
   let crowdSnapshot = null, forecastEnabled = false;
   const {spots: SPOTS, nearestAid, image: MAP_IMAGE, ratio: MAP_RATIO} = festivalSpots;
   const ico = (name, size = 18) => typeof icon === "function" ? icon(name, size) : "";
@@ -336,6 +338,7 @@
     if (own.tab === "home") $main.classList.remove("is-entering");
     else if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
     if (own.tab === "map") { afterMap(); window.vsPhoneHome?.(); }
+    if (own.tab === "more" && !["artists", "guide", "live", "cozi"].includes(ui.more)) vibo?.mount();
     $main.dataset.page = own.tab;
     if (own.tab === "home") { drawn = { program: programSign(), account: accountSign() }; afterHome(); }
     if (keep !== null) window.scrollTo({ top: keep, behavior: "instant" });
@@ -378,8 +381,6 @@
       ["more:artists", "music", "Artiști", "var(--m-accent)", "Line-up și scene"],
       ["more:live", "users", "Pulsul festivalului", "var(--m-accent)", "Aglomerație și concerte live"],
       ["more:surprise", "sparkle", "Concert-surpriză", "var(--m-accent-2)", surprise ? `${esc(surprise.artist)} · ${esc(surprise.start)}` : "Niciunul anunțat acum"],
-      ["more:trusa", "sparkle", "Trusa de festival", "var(--m-accent)", kit ? esc(kit.tile()) : "Unelte pentru festival"],
-      ["more:routejournal", "route", "Jurnal GPS", "var(--m-teal)", "Statistici personale pentru Wrapped"],
       ["sos", "alert", "SOS și siguranță", "var(--m-red)", "Deschide opțiunile de ajutor"]
     ];
     return `<div class="h-dashboard">
@@ -388,6 +389,8 @@
         <h1 class="h-dashboard-title">${esc(FEST.name)}</h1>
       </header>
       ${weather ? `<section class="h-weather" data-home-weather aria-label="Vremea">${homeWeather()}</section>` : ""}
+      <button type="button" class="h-vibo" data-act="home-app" data-go="more:vibo"><span class="h-vibo-icon" aria-hidden="true">${ico("sparkle", 22)}</span>
+        <span><b>Întreabă-l pe Vibo</b><small>Asistentul festivalului: drum, program, cort, tren, ajutor</small></span>${ico("chevron", 16)}</button>
       <nav class="h-shortcuts" aria-label="Scurtături">${HOME_SHORTCUTS.map(homeTool).join("")}</nav>
       ${featured ? `<button type="button" class="h-tool h-featured" data-act="home-pane" data-id="1"
         style="--tone:${SPOTS[featured.stage]?.color || "var(--m-accent)"}">
@@ -973,35 +976,10 @@
     if (ui.more === "guide") return subPage("Acasă", pageHead("guide"));
     if (ui.more === "live") return subPage("Acasă", viewLive());
     if (ui.more === "cozi") return subPage("Acasă", queues?.view() || "");
-    if (ui.more === "routejournal") return subPage("Acasă", viewRouteJournal());
-    return subPage("Acasă", kit?.view() || "");
+    /* Trusa și Jurnalul GPS au fost înlocuite de Vibo; legăturile vechi duc tot la el. */
+    return subPage("Acasă", vibo?.view() || "");
   }
   const routeOwner=()=>window.vsAuth?.user?.uid||"guest";
-  function viewRouteJournal(){
-    const tracker=window.vsRouteTracker,s=tracker?.read(M.festival,routeOwner());
-    if(!s)return '<p class="m-meta">Jurnalul GPS nu este disponibil.</p>';
-    return `<div class="m-intro"><h1 class="m-title">Jurnal <span>GPS</span></h1><p class="m-lead">Statistici personale pentru Wrapped</p></div>
-      <article class="m-card"><p class="m-name">Măsurători ale telefonului</p><p class="m-meta">Pornește doar dacă vrei. Coordonatele nu sunt salvate și nu pleacă la Firebase. Se păstrează numai statistici pe acest dispozitiv.</p>
-        <p class="m-big" id="m-route-state">${esc(routeState(tracker))}</p><p class="m-meta" id="m-route-note">${esc(tracker.note?.() || "")}</p>
-        <div class="m-row"><div><span class="m-label">GPS filtrat</span><p class="m-name" id="m-route-km">${(s.meters/1000).toFixed(2)} km</p></div><div><span class="m-label">Pași estimați</span><p class="m-name" id="m-route-steps">${Math.round(s.steps)}</p></div></div>
-        <p class="m-meta" id="m-route-samples">${s.samples} măsurători GPS · ${Math.round(s.coveredMs/60000)} min acoperite</p>
-        <p class="m-meta">Estimări, nu măsurători de precizie. Senzorii se opresc când aplicația nu mai este vizibilă. Jurnalul nu transmite SOS.</p>
-        <button class="m-btn" id="m-route-start" data-act="route-start" ${tracker.active()?"disabled":""}>Pornește jurnalul GPS</button>
-        <button class="m-btn is-ghost" id="m-route-stop" data-act="route-stop" ${tracker.active()?"":"disabled"}>Oprește jurnalul</button>
-        <button class="m-btn is-ghost" data-act="route-clear">Șterge statisticile locale</button></article>`;
-  }
-  /* Starea jurnalului, pe înțeles. */
-  const ROUTE_STATES={"oprit":"Jurnalul e oprit","se așteaptă GPS":"Se caută semnalul GPS…","activ":"Jurnalul merge","semnal GPS slab":"Semnal GPS slab: ieși în aer liber","permisiune refuzată":"Nu ai dat voie la locație. Pornește-o din setările telefonului pentru VibeSync.","indisponibil":"Telefonul nu dă locația aici"};
-  const routeState=t=>ROUTE_STATES[t.state()]||t.state();
-  function updateRouteJournal(){
-    const t=window.vsRouteTracker, label=root.querySelector("#m-route-state");if(!t||!label)return;
-    const s=t.read(M.festival,routeOwner());label.textContent=routeState(t);const note=root.querySelector("#m-route-note");if(note)note.textContent=t.note?.()||"";
-    root.querySelector("#m-route-km").textContent=(s.meters/1000).toFixed(2)+" km";
-    root.querySelector("#m-route-steps").textContent=Math.round(s.steps);
-    root.querySelector("#m-route-samples").textContent=`${s.samples} măsurători GPS · ${Math.round(s.coveredMs/60000)} min acoperite`;
-    root.querySelector("#m-route-start").disabled=t.active();root.querySelector("#m-route-stop").disabled=!t.active();
-  }
-  window.addEventListener("vs-route-tracker",updateRouteJournal);
   window.vsAuth?.onChange(()=>window.vsRouteTracker?.stop());
   /* O pagină din Cont sau din Mai multe, cu butonul înapoi. */
   const subPage = (back, html) => `
@@ -1449,6 +1427,7 @@
     if (act?.startsWith("q-")) { queues?.click(act, target); return; }
     if (act?.startsWith("wx-")) { weather?.click(act, target); return; }
     if (act?.startsWith("k-")) { kit?.click(act, target); return; }
+    if (act?.startsWith("vibo-")) { vibo?.click(act, target); return; }
     if (target.dataset.tab && !act) { closeSheet(); if (pageDialog?.open) pageDialog.close(); return setTab(target.dataset.tab); }
     if (act === "sub") { closeSheet(); return setTab(target.dataset.tab, target.dataset.sub || ""); }
     if (act === "back") return showingAlerts() ? leaveNotifications() : setTab(own.tab === "more" ? "home" : own.tab);
@@ -1484,9 +1463,6 @@
         return;
       }
       case "close": return closeSheet();
-      case "route-start": return window.vsRouteTracker?.start(M.festival,routeOwner());
-      case "route-stop": return window.vsRouteTracker?.stop();
-      case "route-clear": if(confirm("Ștergi statisticile GPS și de mișcare salvate pe acest dispozitiv?"))window.vsRouteTracker?.clear(M.festival,routeOwner());return;
       case "fest":
         return openSheet(`
           ${sheetHead("Alege festivalul", "Festival")}
@@ -1681,15 +1657,16 @@
       if (ui.homePane !== 0) { showHomePane(0); return true; }
       return false;
     },
-    showKit: () => setTab("more", "", "trusa"),
+    showKit: () => setTab("more", "", "vibo"),
     /* Recalibrarea la un reper (codul de pe stâlp): locul tău devine reperul scanat. */
     setHere: id => { if (!SPOTS[id]) return; own.here = id; saveOwn(); window.vsWrappedLog?.add(id); squad?.onHere(id); kit?.onHere(id); syncReminders(); render(); },
     nearestWater: () => queues?.nearest("water") || null,
     heat: () => weather?.heat() ?? null,
-    showing: () => own.tab === "more" && ui.more === "trusa" && !$layer.firstChild,
+    showing: () => own.tab === "more" && (ui.more === "trusa" || ui.more === "vibo") && !$layer.firstChild,
     /* Un telefon din apropiere a dus cererea la server; cererea noastră rămâne și ea în coadă, cu același număr. */
     sosRelayed: id => { if (own.sos?.requestId !== id || own.sos.id) return; own.sos.relayed = true; saveOwn(); updateSosView(); nextSosAttempt = 0; attemptSos(); },
   }) : null;
+  vibo = typeof window.vsVibo === "function" ? window.vsVibo({ root, esc, ico, toast, here: () => own.here, spotName, shows, savedIds: () => [...shared.saved], kit: () => kit }) : null;
 
   /* Trimiterea SOS-ului: butonul se ține apăsat 2 secunde (cu degetul, mouse-ul sau Enter/Space), ca să nu plece
      alerte din buzunar. Ridicat mai devreme, nu se trimite nimic. */

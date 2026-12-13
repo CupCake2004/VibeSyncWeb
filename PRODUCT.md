@@ -10,7 +10,7 @@ web
 
 - **Juriul hackathonului (publicul decisiv).** Când două nevoi se bat cap în cap, designul decide pentru juriu. Juriul
   vede VibeSync într-un demo live de 4 minute, pe două ecrane (telefonul participantului și panoul organizatorului), și
-  postează el însuși din sală. Notează pe criteriile din [JURIZARE.md](JURIZARE.md): Impact 30%, Funcționalitate 25%,
+  postează el însuși din sală. Notează pe criteriile din [jurizare/JURIZARE.md](jurizare/JURIZARE.md): Impact 30%, Funcționalitate 25%,
   Originalitate 20%, Aplicabilitate 15%, Prezentare 10%.
 - **Participantul la festival**, pe telefon (`frontend/mobile.html`): harta, programul cu remindere, biletul,
   Momentul VibeSync, gașca, cozile, SOS, recapul și Wrapped-ul. Juriul judecă produsul prin ochii lui.
@@ -43,7 +43,7 @@ organizator și parteneri.
 ## Operating Context
 
 - Proiect de hackathon, prezentat live: scenariul de 4 minute și lista de verificare sunt în
-  [JURIZARE.md](JURIZARE.md). Demo-ul are mereu două ecrane: telefonul și panoul.
+  [jurizare/JURIZARE.md](jurizare/JURIZARE.md). Demo-ul are mereu două ecrane: telefonul și panoul.
 - Festivalurile: **Beach, Please!** (Costinești, pe malul Mării Negre; 7–11 iulie în fiecare an) și **NIBIRU** (tot
   restul anului, în logica aplicației). Se schimbă din selectorul de festival.
 - La festival, participantul folosește aplicația noaptea, afară, în mulțime, de pe telefon. Pornește dintr-un cod QR (de
@@ -77,7 +77,7 @@ organizator și parteneri.
 
 - Macheta fiecărui festival (imagini și clipuri): `frontend/assets/macheta-bp/` (Beach, Please!) și
   `frontend/assets/macheta/` (NIBIRU).
-- Pitch-ul pe criterii, scenariul demo-ului și răspunsurile sincere pentru juriu: [JURIZARE.md](JURIZARE.md).
+- Pitch-ul pe criterii, scenariul demo-ului și răspunsurile sincere pentru juriu: [jurizare/JURIZARE.md](jurizare/JURIZARE.md).
 - Date live din Firebase: pozele de la Momentul VibeSync, reacțiile, comentariile, SOS-urile, gașca.
 - **Lipsesc, nu se inventează:** utilizatori reali la un festival, testimoniale, cifre de adopție, parteneri semnați
   și prețuri. Exemplul cu Lidl din Mesaje e un mesaj demonstrativ, nu un parteneriat.

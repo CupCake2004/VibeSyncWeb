@@ -37,13 +37,13 @@ Toate merg pe telefon și în aplicația Android. Ultima coloană spune ce se po
 | 17 | SOS | Ții apăsat 2 secunde și vine echipa. E la vedere la orice oră | Sus, în orice pagină | Doar demonstrație |
 | 18 | Pulsul festivalului | Cât de plină e fiecare zonă | Acasă → Alte funcții | Da |
 | 19 | Festival Intelligence | Unde se va aglomera în 15 minute | Hartă, mai jos | Da |
-| 20 | Jurnal GPS | Pași și kilometri, păstrați doar pe telefon | Acasă → Alte funcții | Nu |
+| 20 | Vibo, asistentul festivalului | Întrebi în cuvintele tale („pierd trenul?”, „unde mi-e cortul?”) și îți dă răspunsul și unealta potrivită. Răspunde cu AI (Claude); fără internet caută singur pe telefon | Acasă → Vibo | Nu |
 | 21 | Cum se vede de aici | Scena principală văzută din mai multe locuri | Hartă → scena principală | Da |
 | 22 | Notificări | Moment, gașcă, remindere, alerte. Aplicația îți arată cum le pornești, și pe iPhone | Clopoțelul de sus | Da |
 | 23 | Română și engleză | Toată aplicația în două limbi | Contul meu | Da |
 Unde apare poza: la festivalul ales sus, Beach, Please! sau NIBIRU. Se postează oricând, la oricare dintre ele, cu cont.
 ## Trusa de festival: 14 unelte pe telefon
-O găsești la Acasă → Alte funcții → Trusa de festival. 13 unelte merg și în browser; Rețeaua fără semnal cere aplicația Android.
+Uneltele se deschid din Vibo (Acasă → Vibo): îl întrebi sau alegi din „Toate uneltele”. 13 unelte merg și în browser; Rețeaua fără semnal cere aplicația Android.
 [latimi] 720,2310,4207,2123
 | Nr. | Unealta | Ce face | În plus, pe Android |
 | 24 | Unde mi-e cortul | Salvezi locul, iar o săgeată te duce înapoi | Barometru și câmp magnetic |

@@ -8,7 +8,7 @@
 > pentru SOS.
 
 **100 de funcții:** 23 pentru participant, 38 de unelte în Trusa de festival, 30 pentru organizator și 9 pentru Staff (voluntari).
-Lista lor, cu ce merge pe telefon, în aplicația Android și pe laptop: [PDF](documente/lista-functiilor.pdf).
+Lista lor, cu ce merge pe telefon, în aplicația Android și pe laptop: [PDF](../documente/lista-functiilor.pdf).
 
 Documentul urmează criteriile în ordinea ponderii: ce arătăm la fiecare, unde se vede în demo și ce spunem dacă juriul
 întreabă. Nu se publică pe site (`firebase.json` ignoră fișierele `*.md`).
