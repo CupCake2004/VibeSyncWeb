@@ -136,8 +136,7 @@ window.vsKitTools = window.vsKitTools || {};
       if (!mesh?.available) {
         h.draw(`<p class="m-lead">Telefoanele VibeSync din jur se leagă direct între ele, iar mesajul tău sare din telefon în telefon până ajunge la gașcă sau la un telefon cu semnal.</p>
           <article class="m-card is-hero"><p class="m-name">Merge în aplicația Android</p><p class="m-meta">Browserul nu are voie să folosească Bluetooth-ul așa. Deschide VibeSync din aplicația Android ca s-o pornești.</p></article>
-          <article class="m-card"><p class="m-name">În browser, fără internet</p><p class="m-meta">SOS-ul se păstrează pe telefon și pleacă singur când revine semnalul. Pe același Wi-Fi poți deschide canalul local din Gașca mea.</p>
-          <button type="button" class="m-btn is-ghost" data-k="squad">Deschide Gașca mea</button></article>`);
+          <article class="m-card"><p class="m-name">În browser, fără internet</p><p class="m-meta">SOS-ul se păstrează pe telefon și pleacă singur când revine semnalul.</p></article>`);
         return h.act({ squad: () => { h.close(); h.phone.openSquad(); } });
       }
       let hot = "", typing = "";

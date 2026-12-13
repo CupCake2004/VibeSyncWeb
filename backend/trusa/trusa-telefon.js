@@ -23,7 +23,7 @@ window.vsPhoneKit = phone => {
     const rest = GROUPS.map(([group, name]) => [name, Object.keys(TOOLS).filter(id => TOOLS[id].group === group && !placed.has(id))]);
     return [...LAYOUT, ...rest].map(([name, ids]) => [name, ids.filter(id => TOOLS[id] && !TOOLS[id].hidden)]).filter(([, ids]) => ids.length);
   };
-  const badge = tool => tool.offline ? '<i>fără semnal</i>' : tool.android && !N?.on ? "<i>Android</i>" : "";
+  const badge = tool => tool.offline ? '<i>merge fără internet</i>' : tool.android && !N?.on ? "<i>doar pe Android</i>" : "";
   let current = null, vouchers = [], vouchersAt = 0;
 
   /* ---------- ținerea minte, doar pe telefon ---------- */
@@ -262,7 +262,7 @@ window.vsPhoneKit = phone => {
   function view() {
     loadVouchers();
     return `<div class="m-intro"><p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p><h1 class="m-title">Trusa de <span>festival</span></h1>
-        <p class="m-lead">Unelte care merg pe telefonul tău, multe și fără semnal.</p></div>
+        <p class="m-lead">Unelte care merg pe telefonul tău. Cele marcate „merge fără internet” funcționează și când nu ai semnal.</p></div>
       ${offers().map(offerCard).join("")}
       ${layout().map(([name, ids]) => `<section class="k-group"><h2 class="m-label">${name} <span>${ids.length}</span></h2><div class="k-list">${ids.map(id => [id, TOOLS[id]]).map(([id, tool]) => `
         <button type="button" class="k-item" style="--tone:${tool.tone}" data-act="k-open" data-id="${id}">
