@@ -405,6 +405,34 @@ service cloud.firestore {
         && request.resource.data.at is timestamp && request.resource.data.sent == false;
     }
 
+    // ---------------- Operațiuni (backend/operatiuni/ops-api.js) ----------------
+    // ops/<festival>_<fel>: ce publică organizatorul pentru toți (panoul de stare, shuttle și parcare, votul pentru bis,
+    // turele, apa și stocurile, avertizările de lumini, jurnalul). Le citește oricine, le scrie doar organizatorul.
+    match /ops/{id} {
+      allow read: if true;
+      allow write: if isOrganizer() && request.resource.data.size() < 60;
+    }
+    // Votul pentru bis: câte un vot pe cont și pe vot (id = <vot>_<uid>); numărătoarea o vede oricine are cont.
+    match /opsVotes/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && id.matches('^[a-z0-9_-]{1,60}_' + request.auth.uid + '$')
+        && request.resource.data.keys().hasOnly(["vote", "choice", "uid", "at"]) && request.resource.data.uid == request.auth.uid
+        && text(request.resource.data.vote, 60) && text(request.resource.data.choice, 80) && request.resource.data.at == request.time;
+    }
+    // Cereri: asistență la intrare, priorități pentru compromisul găștii, probe de semnal, scanări de bilete.
+    // Fiecare scrie doar în numele lui; staff-ul și organizatorul le văd și schimbă starea.
+    match /opsRequests/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid)
+        || (signedIn() && resource.data.kind in ["signal", "squadpick"]);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ["assist", "signal", "squadpick", "scan"]
+        && (request.resource.data.kind != "scan" || isStaff())
+        && request.resource.data.size() <= 16 && request.resource.data.at == request.time;
+      allow update: if (isStaff() && onlyChanged(["status", "by", "handledAt", "note"]))
+        || (signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && request.resource.data.size() <= 16);
+      allow delete: if isOrganizer() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
     // ---------------- Trusa de festival ----------------
     // Colecțiile din backend/trusa/trusa-api.js. Regula comună: fiecare scrie doar în numele lui.
 

@@ -9,7 +9,7 @@
 window.vsPhoneKit = phone => {
   const { esc, ico, toast } = phone;
   const TOOLS = window.vsKitTools || {}, N = window.vsNative;
-  const GROUPS = [["drum", "Siguranță și drum"], ["muzica", "Muzică și mulțime"], ["prieteni", "Prieteni și bani"]];
+  const GROUPS = [["drum", "Siguranță și drum"], ["plan", "Planifică seara"], ["oficial", "De la organizator"], ["acces", "Accesibilitate și confort"], ["muzica", "Muzică și mulțime"], ["prieteni", "Prieteni și bani"], ["lab", "Creație și știință"]];
   /* Cele 18 unelte, pe patru grupe după ce vrei să faci (4 + 4 + 5 + 5), nu după fișierul în care sunt scrise.
      O unealtă nouă, necunoscută aici, intră la grupa ei veche (GROUPS), la sfârșit. */
   const LAYOUT = [

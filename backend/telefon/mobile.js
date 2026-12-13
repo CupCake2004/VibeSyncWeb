@@ -1679,6 +1679,8 @@
       return false;
     },
     showKit: () => setTab("more", "", "trusa"),
+    /* Recalibrarea la un reper (codul de pe stâlp): locul tău devine reperul scanat. */
+    setHere: id => { if (!SPOTS[id]) return; own.here = id; saveOwn(); window.vsWrappedLog?.add(id); squad?.onHere(id); kit?.onHere(id); syncReminders(); render(); },
     nearestWater: () => queues?.nearest("water") || null,
     heat: () => weather?.heat() ?? null,
     showing: () => own.tab === "more" && ui.more === "trusa" && !$layer.firstChild,

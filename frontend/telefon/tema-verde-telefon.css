@@ -1855,6 +1855,24 @@ html.theme-bp .k-photo { border-radius: 12px; }
 html.theme-bp .k-locks i { border-radius: 50%; border: 2px dashed var(--m-stroke); color: var(--m-sub); }
 html.theme-bp .k-locks i.is-on { border: 2px solid var(--tone); color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
 html.theme-bp .k-fall { background: #1a0508; }
+html.theme-bp .k-plan small { color: var(--m-sub); }
+html.theme-bp .k-bar { border-radius: 99px; background: color-mix(in srgb, var(--tone, var(--m-accent)) 18%, transparent); }
+html.theme-bp .k-bar i { border-radius: inherit; background: var(--tone, var(--m-accent)); }
+html.theme-bp .k-shot { border-radius: 14px; border: 1px solid var(--m-stroke); background: var(--m-surface); }
+html.theme-bp .k-shot.is-best { border-color: var(--tone, var(--m-accent)); }
+html.theme-bp .k-shot figcaption { color: var(--m-sub); }
+html.theme-bp .k-shot.is-best figcaption { color: var(--m-text); }
+html.theme-bp .k-pad { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--m-stroke)); background: color-mix(in srgb, var(--tone) 14%, var(--m-surface)); color: var(--m-text); }
+html.theme-bp .k-pad:active { background: color-mix(in srgb, var(--tone) 40%, var(--m-surface)); }
+html.theme-bp .k-seq-row small { color: var(--m-sub); }
+html.theme-bp .k-step { border: 0; border-radius: 4px; background: color-mix(in srgb, #fff 9%, transparent); }
+html.theme-bp .k-step:nth-of-type(4n + 1) { background: color-mix(in srgb, #fff 15%, transparent); }
+html.theme-bp .k-step.is-on { background: var(--tone); }
+html.theme-bp .k-step.is-now { outline: 2px solid var(--m-text); }
+html.theme-bp .k-sim { border-radius: 16px; background: #060605; border: 1px solid var(--m-stroke); }
+html.theme-bp .k-cardbtn { border-radius: 16px; border: 1px solid var(--m-stroke); background: var(--m-surface); color: var(--m-text); }
+html.theme-bp .k-bigcard { border-radius: 24px; border: 0; background: #fff; color: #0b0b0a; }
+html.theme-bp .k-bigcard small { color: #555; }
 /* telefon/structura-telefon.css */
 html.theme-bp .k-item { border-radius: 18px; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone, var(--m-accent)) 20%, transparent), transparent 62%),
     linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--m-accent)) 6%, #191b15), #131410); border: 1px solid color-mix(in srgb, var(--tone, var(--m-accent)) 28%, rgba(255, 255, 255, .07)); }

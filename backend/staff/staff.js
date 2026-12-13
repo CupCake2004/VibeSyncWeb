@@ -20,7 +20,7 @@
   const STATUS = { new:"Trimis, așteaptă baza", seen:"Baza a văzut", sent:"Vine o echipă", done:"Rezolvat" };
   const LEVELS = { info:"#8adcff", atentie:"#f6c981", pericol:"#ff5a6e" };
   const CROWD = [[1,15,"Liber","#b6ff3b"],[2,35,"Ok","#b6ff3b"],[3,60,"Plin","#f1c573"],[4,80,"Foarte plin","#ff9b6b"],[5,95,"Blocaj","#ff5a6e"]];
-  const ui = { step: "loading", view: ["send", "messages", "festival"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "send", tab: "in", error: "", busy: false, sheet: "", crowd: 0 };
+  const ui = { step: "loading", view: ["send", "messages", "gate", "festival"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "send", tab: "in", error: "", busy: false, sheet: "", crowd: 0 };
   const data = { me: null, reports: [], broadcasts: [], occupancy: [], alert: null, seenBroadcast: localStorage.getItem("vibesync-staff-seen") || "" };
   const ms = value => value?.toMillis ? value.toMillis() : Date.parse(value || "") || 0;
   const clock = value => new Date(ms(value)).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
@@ -153,7 +153,7 @@
   function viewSend() {
     const latest = data.broadcasts[0];
     return `${latest && unread() ? `<button type="button" class="msg" data-s="view" data-id="messages" style="--c:${LEVELS[latest.level] || LEVELS.info}"><b>Baza: ${esc(latest.text)}</b><time>${latest.at ? clock(latest.at) : ""} · vezi mesajele</time></button>` : ""}${alertCard()}
-      <section class="card"><label class="field">Unde ești acum<select id="zone">${zoneOptions(data.me.zone)}</select></label><p class="muted">${esc(M.zones[data.me.zone]?.description || "")}</p></section>
+      <section class="card"><label class="field">Unde ești acum<select id="zone">${gate.shift && M.zones[gate.shift.zone] ? `<option value="${gate.shift.zone}" selected>${esc(M.placeName(gate.shift.zone))} (zona turii tale)</option>` : zoneOptions(data.me.zone)}</select></label><p class="muted">${esc(M.zones[data.me.zone]?.description || "")}</p></section>
       <section class="card"><h3>Ce se întâmplă?</h3>
         <div class="big-grid">${KINDS.map(([id, emoji, name, hint]) => `<button type="button" class="big${id === "medical" || id === "security" ? " is-red" : ""}" data-s="kind" data-id="${id}"><span>${emoji}</span><b>${name}</b><small>${hint}</small></button>`).join("")}</div></section>
       <section class="card"><h3>Cât e de plin la ${esc(zoneName(data.me.zone))}?</h3>
@@ -170,10 +170,58 @@
         ${"Notification" in window && Notification.permission !== "granted" ? '<button type="button" class="btn is-primary is-wide" data-s="notify">Pornește notificările</button>' : ""}
         <a class="btn is-wide" href="mobile.html?participant=1">Aplicația festivalului</a>
         <button type="button" class="btn is-ghost is-wide" data-s="out">Ieși din cont</button></section>`;
+  /* ---------- Poartă: tura mea, asistența la intrare, biletele (merge și fără internet) ---------- */
+  const gate = { shift: null, assist: [], scans: [], result: null, started: false, queue: JSON.parse(localStorage.getItem("vibesync-staff-scans") || "[]") };
+  const saveQueue = () => { try { localStorage.setItem("vibesync-staff-scans", JSON.stringify(gate.queue.slice(-500))); } catch {} };
+  const TICKET = /^VS-[A-Z0-9]+(?:-[A-Z0-9]+)*-2027-\d{6}$/;
+  function startGate() {
+    if (gate.started || typeof vsOps === "undefined") return; gate.started = true;
+    vsOps.watch("ture", value => { gate.shift = (value?.items || []).find(item => item.uid === uid()) || null; if (gate.shift?.zone && data.me && M.zones[gate.shift.zone]) data.me.zone = gate.shift.zone; render(); });
+    vsOps.requests("assist", list => { gate.assist = list || []; render(); });
+    vsOps.requests("scan", list => { gate.scans = list || []; render(); });
+    addEventListener("online", syncScans); syncScans();
+  }
+  async function syncScans() {
+    for (const item of gate.queue.filter(x => !x.synced)) { try { await vsOps.request("scan", { code: item.code, gate: item.gate, ok: item.ok, scannedAt: item.at, name: person(data.me?.name) }); item.synced = true; } catch { break; } }
+    saveQueue(); render();
+  }
+  function checkTicket(code) {
+    code = String(code || "").trim().toUpperCase();
+    const seen = [...gate.queue.map(x => ({ code: x.code, at: x.at, gate: x.gate, mine: true })), ...gate.scans.map(x => ({ code: x.code, at: x.scannedAt || x.at, gate: x.gate, name: x.name }))].filter(x => x.code === code && x.ok);
+    const ok = TICKET.test(code) && !seen.length;
+    gate.result = { code, ok, why: !TICKET.test(code) ? "Nu e un bilet VibeSync (formatul nu se potrivește)." : seen.length ? `Deja scanat la ${esc(seen[0].gate || "")}, ${clock(seen[0].at)}${seen[0].name ? " de " + esc(seen[0].name) : ""}.` : navigator.onLine ? "Bilet valid. Intră." : "Bilet valid (verificat pe telefon, fără internet). Se sincronizează când revine semnalul." };
+    gate.queue.push({ code, ok, at: Date.now(), gate: gate.shift ? zoneName(gate.shift.zone) : zoneName(data.me.zone), synced: false }); saveQueue();
+    try { navigator.vibrate?.(ok ? 40 : [80, 60, 80]); } catch {}
+    if (navigator.onLine) syncScans(); else render();
+  }
+  async function scanTicket() {
+    if (!("BarcodeDetector" in window)) return toast("Telefonul nu citește coduri QR aici: scrie codul de pe bilet.");
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch { return toast("Nu am voie la cameră."); }
+    const video = Object.assign(document.createElement("video"), { srcObject: stream, playsInline: true, muted: true }); video.className = "st-scan"; $("gate-scan").replaceChildren(video); await video.play();
+    const detector = new BarcodeDetector({ formats: ["qr_code"] }), stop = () => { stream.getTracks().forEach(t => t.stop()); video.remove(); };
+    const loop = async () => { if (!video.isConnected) return stop(); try { const [code] = await detector.detect(video); if (code) { stop(); return checkTicket(code.rawValue); } } catch {} requestAnimationFrame(loop); };
+    loop();
+  }
+  function viewGate() {
+    startGate();
+    const s = gate.shift, pending = gate.queue.filter(x => !x.synced).length, today = gate.queue.filter(x => Date.now() - x.at < 18 * 36e5);
+    const conflicts = gate.scans.filter((x, i, all) => x.ok && all.findIndex(y => y.code === x.code && y.ok) !== i);
+    const open = gate.assist.filter(r => r.status !== "gata");
+    return `<section class="card"><h3>Tura mea</h3>${s ? `<p><b>${esc(zoneName(s.zone))}</b> · ${esc(s.from)}–${esc(s.to)}${s.pause ? ` · pauză ${esc(s.pause)}` : ""}</p><p class="muted">Rapoartele tale merg în zona turii; după tură, zona se poate schimba din nou.</p>` : '<p class="muted">Baza nu ți-a dat încă o tură.</p>'}</section>
+      <section class="card"><h3>Bilete la poartă</h3>
+        <div id="gate-scan"></div>
+        <button type="button" class="btn is-primary is-wide" data-s="scan">Scanează biletul</button>
+        <form id="gate-form" class="row"><label class="field">Sau scrie codul<input name="code" autocomplete="off" autocapitalize="characters" placeholder="VS-…-2027-123456"></label><button class="btn">Verifică</button></form>
+        ${gate.result ? `<div class="msg" style="--c:${gate.result.ok ? "var(--accent)" : "var(--red)"}"><b>${gate.result.ok ? "✓ Valid" : "✕ Oprește"} · ${esc(gate.result.code)}</b><span class="sub">${gate.result.why}</span></div>` : ""}
+        <p class="muted">${today.length} scanări azi pe telefonul tău${pending ? ` · ${pending} așteaptă semnal` : " · toate sincronizate"}.</p>
+        ${conflicts.length ? `<div class="msg" style="--c:var(--gold)"><b>${conflicts.length} bilete scanate de două ori</b><span class="sub">Le vede și baza; verifică persoana și actul.</span></div>` : ""}</section>
+      <section class="card"><h3>Asistență la intrare</h3>${open.length ? open.map(r => `<div class="msg" style="--c:${r.status === "confirmat" ? "var(--accent)" : "var(--gold)"}"><b>${esc(r.time)} · ${esc(r.gate)} · ${esc(r.need)}</b><span class="sub">${esc(r.name || "")}${r.note ? " · " + esc(r.note) : ""}</span>
+        <div class="row">${r.status === "nou" ? `<button type="button" class="btn is-small is-primary" data-s="assist" data-id="${r.id}" data-to="confirmat">Mă ocup eu</button>` : ""}<button type="button" class="btn is-small is-ghost" data-s="assist" data-id="${r.id}" data-to="gata">Gata</button></div></div>`).join("") : '<p class="muted">Nicio cerere deschisă.</p>'}</section>`;
+  }
   function viewHome() {
     if (ui.view === "messages" && unread()) { data.seenBroadcast = data.broadcasts[0].id; try { localStorage.setItem("vibesync-staff-seen", data.seenBroadcast); } catch {} }
-    return `${{ send: viewSend, messages: viewMessages, festival: viewFestival }[ui.view]()}
-      <nav class="st-nav" aria-label="Meniu">${[["send", "Trimite"], ["messages", "Mesaje"], ["festival", "Festival"]].map(([id, label]) => `<button type="button" data-s="view" data-id="${id}" aria-current="${ui.view === id ? "page" : "false"}">${label}${id === "messages" && unread() ? '<i aria-label="mesaj nou"></i>' : ""}</button>`).join("")}</nav>
+    return `${{ send: viewSend, messages: viewMessages, gate: viewGate, festival: viewFestival }[ui.view]()}
+      <nav class="st-nav" aria-label="Meniu">${[["send", "Trimite"], ["messages", "Mesaje"], ["gate", "Poartă"], ["festival", "Festival"]].map(([id, label]) => `<button type="button" data-s="view" data-id="${id}" aria-current="${ui.view === id ? "page" : "false"}">${label}${id === "messages" && unread() ? '<i aria-label="mesaj nou"></i>' : ""}</button>`).join("")}</nav>
       ${ui.sheet ? sheet() : ""}`;
   }
   function sheet() {
@@ -189,6 +237,7 @@
   document.addEventListener("submit", async event => {
     event.preventDefault();
     const form = event.target, values = Object.fromEntries(new FormData(form));
+    if (form.id === "gate-form") return checkTicket(values.code);
     ui.busy = true; ui.error = ""; render();
     try {
       if (form.id === "login") {
@@ -216,6 +265,8 @@
     if (s === "out") { await vsAuth.signOut(); try { localStorage.removeItem("vibesync-role"); sessionStorage.removeItem("vibesync-role"); } catch {} location.href = onPhone.matches ? "mobile.html" : "index.html"; return; }
     if (s === "view") { ui.view = id; history.replaceState(null, "", "#" + id); render(); return scrollTo(0, 0); }
     if (s === "kind") { ui.sheet = id; render(); return $("report-text")?.focus(); }
+    if (s === "scan") return scanTicket();
+    if (s === "assist") { try { await vsOps.setRequest(id, { status: target.dataset.to, note: target.dataset.to === "confirmat" ? `Te așteaptă ${person(data.me.name)} la poartă.` : "" }); toast(target.dataset.to === "confirmat" ? "Participantul vede că vii." : "Cererea e încheiată."); } catch { toast("Nu s-a salvat. Verifică internetul."); } return; }
     if (s === "close" || s === "close-bg") { ui.sheet = ""; return render(); }
     if (s === "notify") { const ok = await window.vsPush?.enable(); toast(ok ? "Notificările sunt pornite." : "Nu au pornit: " + (window.vsPush?.lastError?.() || "browserul nu le permite") + "."); return render(); }
     if (s === "send") {

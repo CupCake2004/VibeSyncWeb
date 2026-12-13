@@ -19,7 +19,7 @@
   const STAGE_COLORS = { main:"#b6ff3b", orbit:"#8adcff", neon:"#c98bff", deck:"#ffb86b", arena:"#ff8fb8", chevron:"#66dfcf" };
   const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
   const SECTIONS = [["now","Acum","bell"],["sos","SOS","alert"],["alerts","Alerte","send"],["team","Echipa","users"],["crowd","Aglomerație","layers"],
-    ["program","Program","calendar"],["artists","Artiști","music"],["moment","Moment","bolt"],["impact","Public","trend"],["live","Harta vie","map"]];
+    ["program","Program","calendar"],["artists","Artiști","music"],["moment","Moment","bolt"],["impact","Public","trend"],["ops","Operațiuni","signal"],["logistics","Logistică","route"],["live","Harta vie","map"]];
   const REPORT_KINDS = { medical:["🩺","Medical"], security:["🛡️","Siguranță"], crowd:["👥","Aglomerație"], lost:["🧒","Copil / om pierdut"], tech:["🔧","Tehnic"], other:["💬","Altceva"] };
   const REPORT_STATUS = { new:["Nou","is-red"], seen:["Văzut","is-blue"], sent:["Echipă trimisă","is-gold"], done:["Rezolvat","is-ok"] };
   const SOURCE_NAMES = { camera:"Cameră AI", staff:"Staff pe teren", organizer:"Pus de mână", sensor:"Senzor", estimare:"Estimare (fără date)" };
@@ -123,7 +123,7 @@
       listen("moderation", () => fs.doc(db, "status", "moderation"), snap => { data.moderation = snap.exists() ? snap.data() : null; });
       listen("flags", () => fs.collection(db, "memoryReports"), snap => { data.flags = snap.docs.map(item => ({ id: item.id, ...item.data() })); });
     }).catch(error => console.warn("Organizator: fără Firebase", error.message));
-    loadOccupancy(); loadSos(); loadWeather(); loadPosts(); more.start();
+    loadOccupancy(); loadSos(); loadWeather(); loadPosts(); more.start(); ops.start();
     setInterval(() => { if (ui.tab === "sos" && !document.hidden) loadSos(); }, 2000);
     addEventListener("vs-live", event => { if (event.detail?.name === "memories") loadPosts(); });
     setInterval(loadSos, 5000);
@@ -209,6 +209,7 @@
 
   const more = window.vsOrgSections({ M, FEST_NAME, esc, ico, toast, data, ui, ago, ms, logAction, zoneName: id => zoneName(id), loadSos: () => loadSos(),
     render: () => render(), refresh: name => refresh(name), head: (...args) => head(...args) });
+  const ops = window.vsOrgOps({ M, esc, ico, toast, data, ago, ms, logAction, SOURCE_NAMES, zoneName: id => zoneName(id), render: () => render(), head: (...args) => head(...args) });
   /* Secțiunile care doar arată date se schimbă pe loc (comun/schimba-pe-loc.js): harta și pozele nu clipesc la fiecare citire. */
   const PATCH = new Set(["phone", "now", "sos", "impact"]);
   let drawn = "";
@@ -221,7 +222,7 @@
     renderTabs();
     if (dataOnly()) return draw("phone", viewPhone());
     if (ui.tab === "live" && drawn === "live") return;   /* harta vie rulează singură */
-    const view = { now: viewNow, sos: more.viewSos, program: viewProgram, artists: viewArtists, alerts: viewAlerts, team: viewTeam, crowd: viewCrowd, moment: more.viewMoment, impact: viewImpact, live: more.viewLive }[ui.tab];
+    const view = { now: viewNow, sos: more.viewSos, program: viewProgram, artists: viewArtists, alerts: viewAlerts, team: viewTeam, crowd: viewCrowd, moment: more.viewMoment, impact: viewImpact, live: more.viewLive, ops: ops.viewOps, logistics: ops.viewLogistics }[ui.tab];
     draw(ui.tab, view());
     if (ui.tab === "crowd") window.vsCamera?.mount?.($("main"));
   }
