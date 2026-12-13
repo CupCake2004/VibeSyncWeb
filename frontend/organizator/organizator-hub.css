@@ -273,3 +273,5 @@ select.fest { width: auto; padding: 6px 10px; color: var(--text); font-weight: 6
 @media (prefers-reduced-motion: reduce) { .sos-item.is-fresh { animation: none; } }
 .list { align-content: start; }
 @media (max-width: 760px) { .top { flex-wrap: nowrap; } select.fest { flex: 1; min-width: 0; max-width: 170px; } .top .live { font-size: 0; gap: 0; } }
+/* Textul pe roșu e închis la culoare: albul avea contrast sub 4,5:1 (butonul 112, numărul de pe SOS, cifra de pe hartă). */
+.btn.is-red, .tab .count, .sos-pin i { color: #2a0b10; }
