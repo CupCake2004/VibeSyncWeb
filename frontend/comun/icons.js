@@ -64,6 +64,12 @@ const iconPaths = {
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>',
   sendplay: '<path d="M6 4.5v15L19.5 12z" fill="currentColor"/>',
   home: '<path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  /* Meniul de jos al telefonului: o iconiță proprie pentru fiecare pagină. */
+  tabHome: '<path d="m3 10.5 9-7 9 7V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 17.5v-3M12 17.5v-6M15 17.5v-4"/>',
+  tabProgram: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M13.5 18.2v-5l3-.9"/><circle cx="11.8" cy="18.2" r="1.7"/>',
+  tabMemories: '<rect x="8" y="3" width="13" height="14" rx="2.5"/><path d="M5 7.5A2 2 0 0 0 3.5 9.4V19a2 2 0 0 0 2 2h9.6a2 2 0 0 0 1.9-1.5"/><circle cx="14.5" cy="8.5" r="1.8"/><path d="m8 15 3.2-3 2.6 2.2 2.2-1.7 5 3.5"/>',
+  tabSquad: '<circle cx="12" cy="7.5" r="2.8"/><circle cx="5.3" cy="10" r="2.1"/><circle cx="18.7" cy="10" r="2.1"/><path d="M7.2 20v-1.2a4.8 4.8 0 0 1 9.6 0V20M2 19.5v-.8a3.3 3.3 0 0 1 4.4-3.1M22 19.5v-.8a3.3 3.3 0 0 0-4.4-3.1"/>',
+  tabAccount: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.3 18.4a6.4 6.4 0 0 1 11.4 0"/>',
   grid: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
 };
 

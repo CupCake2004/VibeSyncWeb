@@ -45,7 +45,7 @@ const FEED_EXAMPLES = [
 function feedExamples() {
   return `<div class="bf-examples" role="group" aria-label="Poze demonstrative: așa arată feed-ul">${FEED_EXAMPLES.map(item => `<figure class="bf-example">
     ${vsDual.html(item, { alt:`Poză demonstrativă, ${stageLabel(item.stage)}` })}
-    <figcaption><b>${feedEsc(stageLabel(item.stage))}</b><small>${item.time} · demo</small></figcaption></figure>`).join("")}</div>`;
+    <figcaption><b>${feedEsc(stageLabel(item.stage))}</b><small>${item.time}</small></figcaption></figure>`).join("")}</div>`;
 }
 
 /* ---------- zilele ---------- */

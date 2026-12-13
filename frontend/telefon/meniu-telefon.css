@@ -1,0 +1,96 @@
+/* Meniul de jos al telefonului (Acasă, Program, Amintiri, Gașca mea, Contul meu) și tema fiecărei pagini.
+   Fiecare pagină are culoarea ei (--pane): iconița activă din meniu, cuvântul evidențiat din titlu și nuanța cardurilor
+   (--tone, folosit de .m-card și celelalte carduri în pagini-telefon.css / tema-verde-telefon.css).
+   Se încarcă ultimul, ca să treacă peste regulile vechi ale meniului. */
+
+html.is-phone .m-site {
+  --m-pink: #ff8fbd;
+  --m-blue: #8cb8ff;
+}
+
+/* ---------- culoarea fiecărei pagini ---------- */
+html.is-phone .h-pane[data-pane="home"], html.is-phone .h-panes button[data-tab="home"] { --pane: var(--m-accent); }
+html.is-phone .h-pane[data-pane="program"], html.is-phone .h-panes button[data-tab="program"] { --pane: var(--m-gold); }
+html.is-phone .h-pane[data-pane="memories"], html.is-phone .h-panes button[data-tab="memories"] { --pane: var(--m-pink); }
+html.is-phone .h-pane[data-pane="squad"], html.is-phone .h-panes button[data-tab="squad"] { --pane: var(--m-teal); }
+html.is-phone .h-pane[data-pane="account"], html.is-phone .h-panes button[data-tab="account"] { --pane: var(--m-blue); }
+
+/* Cardurile fără culoare proprie iau culoarea paginii; Acasă rămâne în culoarea festivalului. */
+html.is-phone .h-pane:not([data-pane="home"]) { --tone: var(--pane); }
+
+/* Cardurile principale ale fiecărei pagini: lumina din colț, marginea și cuvântul evidențiat în culoarea paginii.
+   Cardurile cu culoarea lor (scena unui concert, SOS, alertă) o păstrează. */
+html.is-phone .h-pane:not([data-pane="home"]) :is(
+  .m-card:not(.is-sos):not(.is-alert):not(.is-invite), .sq-member, .acc-stat, .acc-form, .mx-top, .pg-surprise, .pg-changes, .pg-step-card
+) {
+  background: url("../assets/textura.png") 0 0 / 160px 160px repeat,
+    linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%),
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--pane) 22%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--pane) 7%, #17181a), #121314);
+  border-color: color-mix(in srgb, var(--pane) 32%, rgba(255, 255, 255, .07));
+}
+html.is-phone .h-pane:not([data-pane="home"]) .m-card.is-hero {
+  background: url("../assets/textura.png") 0 0 / 160px 160px repeat,
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--pane) 34%, transparent), transparent 64%),
+    linear-gradient(160deg, color-mix(in srgb, var(--pane) 14%, #17181a), #121314);
+}
+html.is-phone .h-pane:not([data-pane="home"]) :is(h1, h2) > :is(em, span),
+html.is-phone .h-pane:not([data-pane="home"]) :is(.pg-kicker, .acc-kicker, .m-kicker.m-accent) { color: var(--pane); }
+/* Bara de pagini din Contul meu (Profil, Biletele mele…) și comutatoarele: tot în culoarea paginii. */
+html.is-phone .h-pane[data-pane="account"] .acc-nav > button[aria-current="true"] { background: var(--pane); color: #0b1222; border-color: transparent; }
+html.is-phone .h-pane[data-pane="squad"] .sq-switch[aria-checked="true"] { background: var(--pane); }
+html.is-phone .h-pane[data-pane="squad"] .sq-member.is-me { border-color: color-mix(in srgb, var(--pane) 55%, transparent); }
+
+/* Pagina are aer de jur împrejur, iar nimic din ea nu poate ieși în lateral (altfel glisarea între pagini „scapă”). */
+html.is-phone .h-pane { padding: 2px 1px 14px; overflow-x: clip; }
+html.is-phone .h-pane[data-pane="squad"] .m-title { font-size: clamp(30px, 9vw, 40px); }
+
+/* ---------- meniul de jos ---------- */
+html.is-phone .h-panes {
+  width: min(440px, 100% - 2 * var(--h-nav-inset));
+  gap: 4px;
+  padding: 6px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--m-panel, #0e0d0f) 92%, transparent);
+  border: 1px solid var(--m-stroke, #272b22);
+  box-shadow: 0 14px 40px #000a, inset 0 1px 0 #ffffff0d;
+}
+html.is-phone .h-panes button {
+  --pane: var(--m-accent);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 6px 2px 5px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--m-sub, #a9a3b0);
+  font-size: clamp(10px, 2.8vw, 11.5px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transition: background .22s ease, color .22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html.is-phone .h-panes button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+html.is-phone .h-panes button svg { width: 22px; height: 22px; transition: transform .3s var(--m-spring, ease), color .22s ease; }
+html.is-phone .h-panes button[aria-current="true"] {
+  background: color-mix(in srgb, var(--pane) 16%, transparent);
+  color: var(--m-text, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pane) 34%, transparent);
+}
+html.is-phone .h-panes button[aria-current="true"] svg { color: var(--pane); transform: translateY(-1px) scale(1.08); }
+html.is-phone .h-panes button:active svg { transform: scale(.92); }
+
+/* Meniul e mai înalt decât înainte: conținutul și mesajele scurte stau deasupra lui. */
+html.is-phone .h-deck { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+html.is-home .m-site:has(.h-panes.is-on) .m-toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-phone .h-panes button, html.is-phone .h-panes button svg { transition: none; }
+}
+html.is-phone .h-pane[data-pane="squad"] .sq-code { color: var(--pane); }

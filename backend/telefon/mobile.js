@@ -56,7 +56,7 @@
   if (firstSub) own.tab = "account";
   if (!TAB_IDS.includes(own.tab)) own.tab = "home";
   if (!Array.isArray(own.seen)) own.seen = [];
-  const ui = {homePane:0, homeScroll:0, introDone:isAndroid || Boolean(location.hash), sub:firstSub, filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
+  const ui = {homePane:0, homeScroll:0, introDone:Boolean(location.hash), sub:firstSub, filter:"all", mapFilter:"all", selected:"", target:"", targetKind:"", zoom:1, view:"gold", sosType:"aid", sosSpot:"", sosDiscreet:false, more:"", sending:false};
   const saveShared = () => writeKey(SHARED, {...readKey(SHARED), ...shared});
   const SOS_SCOPED = "vibesync-phone-sos-festivals";
   const savedSos = readKey(SOS_SCOPED);
@@ -343,7 +343,15 @@
   }
 
   /* ---------- Acasă ---------- */
-  const PANES = ["Acasă", "Program", "Amintiri", "Gașca mea", "Contul meu"];
+  /* Cele cinci pagini ale meniului: numele, iconița lor (comun/icons.js) și culoarea cardurilor din ele
+     (meniu-telefon.css, data-pane). */
+  const PANES = [
+    ["home", "Acasă", "tabHome"],
+    ["program", "Program", "tabProgram"],
+    ["memories", "Amintiri", "tabMemories"],
+    ["squad", "Gașca mea", "tabSquad"],
+    ["account", "Contul meu", "tabAccount"]
+  ];
   const HOME_SHORTCUTS = [
     ["tab:map", "map", "Hartă", "var(--m-teal)"],
     ["tab:shop", "ticket", "Bilete", "var(--m-gold)"],
@@ -412,7 +420,7 @@
           <button type="button" class="m-btn is-ghost" data-act="home-to-map">Deschide harta</button>
         </div>
       </section>`}
-      ${isAndroid ? "" : `<section class="h-mapstage" id="h-mapstage" aria-label="Harta festivalului">
+      ${`<section class="h-mapstage" id="h-mapstage" aria-label="Harta festivalului">
         <p class="h-map-hint">${esc(ui.mapCaption || "Trage harta, apasă pe un loc.")}</p>
         ${homeMap()}
         <div class="h-map-text">
@@ -433,8 +441,8 @@
           <div class="h-pane" data-pane="squad">${squad ? squad.view() : '<p class="m-meta">Gașca nu e disponibilă.</p>'}</div>
           <div class="h-pane" data-pane="account"></div>
         </div>
-        <nav class="h-panes" aria-label="Meniu">${PANES.map((label, index) =>
-          `<button type="button" data-act="home-pane" data-id="${index}" aria-current="${index === pane}">${label}</button>`).join("")}</nav>
+        <nav class="h-panes" aria-label="Meniu">${PANES.map(([id, label, symbol], index) =>
+          `<button type="button" data-act="home-pane" data-id="${index}" data-tab="${id}" aria-current="${index === pane}">${ico(symbol, 22)}<span>${label}</span></button>`).join("")}</nav>
       </section>`;
   }
   function accountLanguage() {
@@ -443,7 +451,7 @@
 
   function accountHeading() {
     return `<header class="h-account-heading">
-      <h1 class="h-account-title">Contul meu</h1>
+      <h1 class="h-account-title">Contul <span>meu</span></h1>
     </header>`;
   }
 
@@ -575,16 +583,14 @@
       if (reduced.matches) fit();
       deferSettle();
     };
-    if (!isAndroid) {
-      lockMap(events.signal);
-      afterMap();
-    }
+    lockMap(events.signal);
+    afterMap();
     const showNav = () => {
       const rect = deck.getBoundingClientRect();
       const headerBottom = $top.getBoundingClientRect().bottom;
       nav.classList.toggle("is-on", rect.top <= headerBottom + 2 && rect.bottom > headerBottom);
       /* În meniu derularea e liberă; „lipirea” de secțiuni rămâne doar între intro și hartă (acasa-telefon.css). */
-      document.documentElement.classList.toggle("is-deck", isAndroid || rect.top <= headerBottom + 2);
+      document.documentElement.classList.toggle("is-deck", rect.top <= headerBottom + 2);
     };
     addEventListener("scroll", showNav, scrollOptions);
     addEventListener("resize", showNav, scrollOptions);

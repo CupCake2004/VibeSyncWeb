@@ -1646,10 +1646,11 @@ html.theme-bp:not(.is-phone) .wr-frame { border-radius: 28px; box-shadow: 0 30px
 }
 /* gasca/gasca.css */
 html.theme-bp .sq-code { color: var(--m-accent); }
-html.theme-bp .sq-member { border-radius: 14px; background: var(--m-surface); border: 1px solid var(--m-stroke); }
+html.theme-bp .sq-member { border-radius: 16px; background: var(--m-surface); border: 1px solid var(--m-stroke); }
 html.theme-bp .sq-member.is-me { border-color: color-mix(in srgb, var(--m-accent) 40%, var(--m-stroke)); }
 html.theme-bp .sq-who b em { color: var(--m-sub); }
 html.theme-bp .sq-who small { color: var(--m-sub); }
+html.theme-bp .sq-radar { color: var(--pane, var(--m-accent)) !important; }
 html.theme-bp .sq-join input { color: var(--m-text); background: var(--m-surface); border: 1px solid var(--m-stroke); border-radius: 12px; }
 html.theme-bp .sq-switch { border-radius: 99px; border: 0; background: var(--m-stroke); }
 html.theme-bp .sq-switch i { border-radius: 50%; background: #fff; }
@@ -2112,3 +2113,29 @@ html.theme-bp .stage-view-note { color: #bccdc1; }
 html.theme-bp .stage-view-overlay { background: #121319; }
 html.theme-bp .stage-view-overlay .stage-view-credit { border: 1px solid #bbc1b84d; border-radius: 5px; background: #141918dd; color: #e2ebe2; }
 html.theme-bp .stage-view-credit button { border: 1px solid #879886; border-radius: 4px; background: #283b28; }
+/* telefon/meniu-telefon.css */
+html.theme-bp.is-phone .m-site { --m-pink: #ff8fbd; --m-blue: #8cb8ff; }
+html.theme-bp.is-phone .h-pane[data-pane="home"], html.theme-bp.is-phone .h-panes button[data-tab="home"] { --pane: var(--m-accent); }
+html.theme-bp.is-phone .h-pane[data-pane="program"], html.theme-bp.is-phone .h-panes button[data-tab="program"] { --pane: var(--m-gold); }
+html.theme-bp.is-phone .h-pane[data-pane="memories"], html.theme-bp.is-phone .h-panes button[data-tab="memories"] { --pane: var(--m-pink); }
+html.theme-bp.is-phone .h-pane[data-pane="squad"], html.theme-bp.is-phone .h-panes button[data-tab="squad"] { --pane: var(--m-teal); }
+html.theme-bp.is-phone .h-pane[data-pane="account"], html.theme-bp.is-phone .h-panes button[data-tab="account"] { --pane: var(--m-blue); }
+html.theme-bp.is-phone .h-pane:not([data-pane="home"]) { --tone: var(--pane); }
+html.theme-bp.is-phone .h-pane:not([data-pane="home"]) :is(
+  .m-card:not(.is-sos):not(.is-alert):not(.is-invite), .sq-member, .acc-stat, .acc-form, .mx-top, .pg-surprise, .pg-changes, .pg-step-card
+) { background: url("../assets/textura.png") 0 0 / 160px 160px repeat,
+    linear-gradient(150deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 45%),
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--pane) 22%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--pane) 7%, #17181a), #121314); border-color: color-mix(in srgb, var(--pane) 32%, rgba(255, 255, 255, .07)); }
+html.theme-bp.is-phone .h-pane:not([data-pane="home"]) .m-card.is-hero { background: url("../assets/textura.png") 0 0 / 160px 160px repeat,
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--pane) 34%, transparent), transparent 64%),
+    linear-gradient(160deg, color-mix(in srgb, var(--pane) 14%, #17181a), #121314); }
+html.theme-bp.is-phone .h-pane:not([data-pane="home"]) :is(h1, h2) > :is(em, span), html.theme-bp.is-phone .h-pane:not([data-pane="home"]) :is(.pg-kicker, .acc-kicker, .m-kicker.m-accent) { color: var(--pane); }
+html.theme-bp.is-phone .h-pane[data-pane="account"] .acc-nav > button[aria-current="true"] { background: var(--pane); color: #0b1222; border-color: transparent; }
+html.theme-bp.is-phone .h-pane[data-pane="squad"] .sq-switch[aria-checked="true"] { background: var(--pane); }
+html.theme-bp.is-phone .h-pane[data-pane="squad"] .sq-member.is-me { border-color: color-mix(in srgb, var(--pane) 55%, transparent); }
+html.theme-bp.is-phone .h-panes { border-radius: 26px; background: color-mix(in srgb, var(--m-panel, #0e0d0f) 92%, transparent); border: 1px solid var(--m-stroke, #272b22); box-shadow: 0 14px 40px #000a, inset 0 1px 0 #ffffff0d; }
+html.theme-bp.is-phone .h-panes button { --pane: var(--m-accent); border: 0; border-radius: 20px; background: transparent; color: var(--m-sub, #a9a3b0); }
+html.theme-bp.is-phone .h-panes button[aria-current="true"] { background: color-mix(in srgb, var(--pane) 16%, transparent); color: var(--m-text, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pane) 34%, transparent); }
+html.theme-bp.is-phone .h-panes button[aria-current="true"] svg { color: var(--pane); }
+html.theme-bp.is-phone .h-pane[data-pane="squad"] .sq-code { color: var(--pane); }

@@ -72,7 +72,7 @@ function renderIntro() {
   }
   const headingTag = state.entry ? "h2" : "h1";
   nodes.intro.innerHTML = `
-    <div><div class="eyebrow"><span class="eyebrow-line"></span>DEMO DE FESTIVAL <span aria-hidden="true">·</span> COSTINEȘTI</div>
+    <div><div class="eyebrow"><span class="eyebrow-line"></span>${PAGE_EYEBROW.split(" · ").join(' <span aria-hidden="true">·</span> ')}</div>
       <${headingTag} id="page-title" tabindex="-1">${headings[state.page]}</${headingTag}><p class="intro-text">${subtitles[state.page]}</p></div>
     ${state.page==="map" ? `<div class="live-summary">${statusPill("live","LIVE")}<hr><div><div class="live-date">${festivalModel.dayName(festivalModel.today,true)}</div><div class="live-time">${clock}</div></div></div>` : ""}`;
 }

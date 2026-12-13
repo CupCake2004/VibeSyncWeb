@@ -34,7 +34,8 @@ const cssUrl = path => `url('${new URL(path, document.baseURI).href}')`;
 
 /* Titlul și rândul de sub titlu ale fiecărei pagini a participantului: aceleași pe site (interfata.js, renderIntro)
    și pe telefon (telefon/mobile.js). Partea evidențiată e în <span> sau <em>. */
-const PAGE_EYEBROW = "Demo de festival · Costinești";
+/* Rândul mic de deasupra titlului: festivalul ales și locul lui. */
+const PAGE_EYEBROW = (typeof festivalModel !== "undefined" && festivalModel.festival === "nibiru" ? "NIBIRU" : "Beach, Please!") + " · Costinești";
 /* Numele și zilele festivalului ales (Beach, Please! sau NIBIRU), din festivalModel: biletul nu mai scrie Beach, Please!
    când e ales NIBIRU. Ex.: „7–11 iulie 2027 · Day 0–Day 4”. */
 function festivalDates() {

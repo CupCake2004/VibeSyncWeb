@@ -248,7 +248,7 @@ window.vsKitTools = window.vsKitTools || {};
         const r = K.squadUnlock(squad.members.map(m => close.has(m.uid) ? { ...m, spot, sharing: true, at: Date.now() } : m), spot, Date.now()), prize = { name: h.phone.spotName("beach"), id: "beach" };
         h.draw(`<article class="m-card ${r.open ? "is-hero" : ""} k-center"><div class="k-locks">${Array.from({ length: r.need }, (_, i) => `<i class="${i < r.here.length ? "is-on" : ""}">${h.ico(i < r.here.length ? "check" : "user", 22)}</i>`).join("")}</div>
             <p class="m-big">${r.open ? "Deblocat!" : `${r.here.length} din ${r.need} la ${h.esc(h.phone.spotName(spot))}`}</p><p class="m-meta">${r.here.length ? h.esc(r.here.join(", ")) : "Apăsați toți „Sunt aici” pe hartă, în același loc."}</p></article>
-          ${r.open ? `<article class="m-card"><span class="m-label">Scena secretă · demonstrativ</span><p class="m-big">Warm-up la apus, ${h.esc(prize.name)}</p><p class="m-meta">Arată codul la intrare.</p><div id="k-box" class="k-center"></div><button type="button" class="m-btn" data-k="go">${h.ico("route", 17)}Arată drumul</button></article>` : ""}
+          ${r.open ? `<article class="m-card"><span class="m-label">Scena secretă</span><p class="m-big">Warm-up la apus, ${h.esc(prize.name)}</p><p class="m-meta">Arată codul la intrare.</p><div id="k-box" class="k-center"></div><button type="button" class="m-btn" data-k="go">${h.ico("route", 17)}Arată drumul</button></article>` : ""}
           <p class="m-meta">Locul contează 20 de minute de la „Sunt aici”. Recompensa o stabilește organizatorul; cea de acum e un exemplu.</p>`);
         if (r.open) h.qr(h.$("#k-box"), `VS-SECRET-${squad.code}-${spot}`, "Codul scenei secrete");
       };

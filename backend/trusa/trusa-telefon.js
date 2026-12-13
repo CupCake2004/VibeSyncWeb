@@ -261,7 +261,7 @@ window.vsPhoneKit = phone => {
       <span class="m-meta">E liber la ${esc(v.toName)} · până la ${new Date(v.until).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}</span></button>`;
   function view() {
     loadVouchers();
-    return `<div class="m-intro"><p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}${N?.on ? " · Android" : ""}</p><h1 class="m-title">Trusa de <span>festival</span></h1>
+    return `<div class="m-intro"><p class="m-eyebrow">${esc(typeof PAGE_EYEBROW === "string" ? PAGE_EYEBROW : "Costinești")}</p><h1 class="m-title">Trusa de <span>festival</span></h1>
         <p class="m-lead">Unelte care merg pe telefonul tău, multe și fără semnal.</p></div>
       ${offers().map(offerCard).join("")}
       ${layout().map(([name, ids]) => `<section class="k-group"><h2 class="m-label">${name} <span>${ids.length}</span></h2><div class="k-list">${ids.map(id => [id, TOOLS[id]]).map(([id, tool]) => `

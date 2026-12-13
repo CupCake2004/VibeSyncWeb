@@ -1244,7 +1244,9 @@ vsLang.add({
   "Contul acesta nu are drept de organizator.": "This account isn't an organizer.",
   /* login unic, log out, staff pe telefon */
   "Un singur cont pentru tot festivalul.": "One account for the whole festival.", "Ieși din cont (log out)": "Log out", "Pagina Staff": "Staff page",
-  "Feed prietenos: pozele trec printr-un filtru automat de nuditate, iar comentariile printr-unul de jigniri.": "Friendly feed: photos go through an automatic nudity filter and comments through one for insults.",
+  "Feed prietenos: pozele și comentariile sunt verificate automat, ca să nu apară nuditate, violență, simboluri de ură sau jigniri.": "Friendly feed: photos and comments are checked automatically, so there's no nudity, violence, hate symbols or insults.",
+  "Feed prietenos: pozele și comentariile sunt verificate automat, ca să nu apară nuditate sau jigniri.": "Friendly feed: photos and comments are checked automatically, so there's no nudity or insults.",
+  "Ultimul loc știut · ": "Last known place · ", "min de mers": "min walk", "Beach, Please! · Costinești": "Beach, Please! · Costinești",
   "Pozele sunt moderate și pe server, cu Sightengine: simboluri de ură, nuditate și violență.": "Photos are also moderated on the server with Sightengine: hate symbols, nudity and violence.",
   /* fereastra „Activează notificările” (backend/comun/cere-notificari.js) */
   "Activează notificările": "Turn on notifications", "Activează": "Turn on", "Am înțeles": "Got it", "În regulă": "OK", "Mai e un pas": "One more step",

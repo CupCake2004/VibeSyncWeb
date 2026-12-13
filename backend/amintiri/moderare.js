@@ -89,8 +89,8 @@ window.vsModeration = (() => {
   /* Rândul de sub feed. */
   const credit = () => {
     const state = status();
-    return "Feed prietenos: pozele trec printr-un filtru automat de nuditate, iar comentariile printr-unul de jigniri."
-      + (state?.on ? ` Pozele sunt moderate și pe server, cu ${state.provider}: simboluri de ură, nuditate și violență.` : "");
+    return state?.on ? "Feed prietenos: pozele și comentariile sunt verificate automat, ca să nu apară nuditate, violență, simboluri de ură sau jigniri."
+      : "Feed prietenos: pozele și comentariile sunt verificate automat, ca să nu apară nuditate sau jigniri.";
   };
   return { text, image, images, warm, WORDS, status, credit };
 })();

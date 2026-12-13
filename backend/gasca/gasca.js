@@ -17,51 +17,6 @@ window.vsPhoneSquad = phone => {
   const T = typeof vsMoments !== "undefined" ? vsMoments : null;
   const ui = { busy: false, code: "", invite: "", error: "", lastPing: "" };
   let data = null;
-  let peer = null, localLog = [];
-  let board=null;
-  const boardPacket=()=>{if(!board)return null;board.records=vsLocalCRDT.merge([],board.records);vsLocalCRDT.write(board.room,board.records);return {kind:"board",room:board.room,records:board.records};};
-  function receiveBoard(packet) {
-    if(!board || packet.room!==board.room)return null;
-    const merged=vsLocalCRDT.merge(board.records,packet.records);
-    if(JSON.stringify(merged)===JSON.stringify(board.records))return null;
-    board.records=merged;vsLocalCRDT.write(board.room,merged);updateLocal();return boardPacket();
-  }
-  const localButton = '<button type="button" class="m-btn is-ghost" data-act="sq-local-open">Canal local WebRTC (experimental)</button>';
-  function updateLocal() {
-    const box=root.querySelector("#sq-local-log"), count=root.querySelector("#sq-local-count");
-    if(box)box.textContent=localLog.slice(-10).join("\n");
-    if(count)count.textContent=String(peer?.count()||0);
-    const boardLog=root.querySelector("#sq-board-log"), boardState=root.querySelector("#sq-board-state");
-    if(boardLog)boardLog.textContent=board?.records.map(note=>new Date(note.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · "+note.text).join("\n")||"";
-    if(boardState)boardState.textContent=board?board.room:"Oprit";
-  }
-  function openLocal() {
-    if(!peer) peer=vsPeerLocal.mesh(text=>{localLog.push("← "+text);localLog=localLog.slice(-30);updateLocal();},updateLocal,{current:boardPacket,receive:receiveBoard});
-    openSheet(`${sheetHead("Canal local WebRTC", "Experimental · nu este SOS")}
-      <p class="m-meta">Două telefoane pe aceeași rețea locală pot încerca să se asocieze prin schimb manual de coduri. Nu este garantată conexiunea.</p>
-      <p class="m-meta">Conexiuni active: <b id="sq-local-count">0</b></p>
-      <label class="m-field">Cod primit<textarea id="sq-local-in" rows="3" maxlength="123000" translate="no"></textarea></label>
-      <button class="m-btn is-ghost" data-act="sq-local-offer">1. Generează ofertă</button>
-      <button class="m-btn is-ghost" data-act="sq-local-answer">2. Generează răspuns</button>
-      <button class="m-btn is-ghost" data-act="sq-local-finish">3. Aplică răspunsul</button>
-      <label class="m-field">Cod de transmis<textarea id="sq-local-out" rows="3" readonly translate="no"></textarea></label>
-      <button class="m-btn is-ghost" data-act="sq-local-copy">Copiază codul</button>
-      <label class="m-field">Mesaj local<input id="sq-local-msg" maxlength="240" autocomplete="off"></label>
-      <button class="m-btn" data-act="sq-local-send">Trimite pe canalul local</button><pre id="sq-local-log" style="white-space:pre-wrap;overflow-wrap:anywhere" translate="no"></pre>
-      <button class="m-btn is-ghost" data-act="sq-local-close">Deconectează toate dispozitivele</button>
-      <details class="m-more-sos"><summary>Panou local sincronizat · CRDT</summary>
-        <p class="m-meta">Opțional: aceleași notițe apar pe dispozitivele asociate care folosesc același cod. Notițele mai vechi de două ore nu se mai sincronizează. Nu este o cameră autentificată.</p>
-        <p class="m-meta">Sincronizare: <b id="sq-board-state">Oprit</b></p>
-        <label class="m-field">Cod comun (4–17 caractere)<input id="sq-board-room" maxlength="17" autocomplete="off"></label>
-        <button class="m-btn is-ghost" data-act="sq-local-board-enable">Activează sincronizarea notițelor</button>
-        <label class="m-field">Notiță de întâlnire<input id="sq-board-note" maxlength="240" autocomplete="off"></label>
-        <button class="m-btn is-ghost" data-act="sq-local-board-post">Adaugă și sincronizează</button>
-        <pre id="sq-board-log" style="white-space:pre-wrap;overflow-wrap:anywhere" translate="no"></pre>
-        <button class="m-btn is-ghost" data-act="sq-local-board-clear">Oprește și șterge copia locală</button>
-      </details>
-      <p class="m-meta">Nu transmite date sensibile sau SOS. Mesajele nu sunt confirmări ale echipei de intervenție.</p>`);
-    updateLocal();
-  }
   const user = () => window.vsAuth?.user || null;
   /* „acum”, „acum 5 min”, „acum 2 h” sau data. */
   const ago = at => {
@@ -91,19 +46,23 @@ window.vsPhoneSquad = phone => {
   function memberRow(member) {
     const spot = member.spot && phone.spots[member.spot];
     const radar = !member.me && member.sharing && spot && typeof vsSquadRadar !== "undefined" ? vsSquadRadar.locate(phone.spots[phone.here()],spot,member.at) : null;
+    const where = member.sharing && spot ? `${ico("pin", 12)}<span>${esc(member.spotName || phone.spotName(member.spot))} · ${esc(ago(member.at))}</span>` : "<span>Nu își arată locul</span>";
     return `<li class="sq-member${member.me ? " is-me" : ""}">
       ${typeof vsDual !== "undefined" ? vsDual.face(member.name, "is-36") : ""}
       <span class="sq-who"><b>${esc(member.name)}${member.me ? " <em>(tu)</em>" : ""}</b>
-        <small>${member.sharing && spot ? `${ico("pin", 12)} ${esc(member.spotName || phone.spotName(member.spot))} · ${esc(ago(member.at))}` : "Nu își arată locul"}</small>
-        ${radar ? `<small class="sq-radar">${radar.stale ? "Ultim loc cunoscut · " : "Radar pe machetă · "}<span style="display:inline-block;transform:rotate(${radar.angle}deg)" aria-hidden="true">↑</span> ${esc(radar.direction)} · ~${radar.minutes} min</small>` : ""}</span>
-      ${!member.me && member.sharing && spot ? `<div><button type="button" class="m-btn is-ghost is-small" data-act="sq-go" data-id="${esc(member.spot)}">${ico("route", 15)}Drum</button><button type="button" class="m-btn is-ghost is-small" data-act="sq-ar" data-id="${esc(member.spot)}">AR demo</button></div>` : ""}
+        <small>${where}</small>
+        ${radar ? `<small class="sq-radar"><i style="transform:rotate(${radar.angle}deg)" aria-hidden="true">↑</i><span>${radar.stale ? "Ultimul loc știut · " : ""}${esc(radar.direction)} · ~${radar.minutes} min de mers</span></small>` : ""}</span>
+      ${!member.me && member.sharing && spot ? `<button type="button" class="m-btn is-ghost is-small sq-go" data-act="sq-go" data-id="${esc(member.spot)}">${ico("route", 15)}Drum</button>` : ""}
     </li>`;
   }
   function view() {
+    return `<div class="sq-page">${page()}</div>`;
+  }
+  function page() {
     if (!user()) return `<div><h1 class="m-title">Gașca <em>mea</em></h1><p class="m-lead">Prietenii tăi, pe aceeași hartă.</p></div>
       <article class="m-card is-hero"><p class="m-name">Intră în cont</p>
         <p class="m-meta">Gașca leagă conturile voastre: vedeți unde e fiecare și vă găsiți mai ușor.</p>
-        <button type="button" class="m-btn" data-act="mem-login">Intră în cont</button></article>${localButton}`;
+        <button type="button" class="m-btn" data-act="mem-login">Intră în cont</button></article>`;
     if (!data) return `<div><h1 class="m-title">Gașca <em>mea</em></h1><p class="m-lead">Vedeți unde e fiecare și vă găsiți când vă pierdeți.</p></div>
       ${ui.invite ? inviteCard() : ""}
       <article class="m-card is-hero sq-intro">
@@ -121,7 +80,7 @@ window.vsPhoneSquad = phone => {
         </div>
         <p class="m-meta">Sau scanează codul QR al prietenului cu camera telefonului.</p>
       </article>
-      ${ui.error ? `<p class="m-warn" role="alert">${esc(ui.error)}</p>` : ""}${localButton}`;
+      ${ui.error ? `<p class="m-warn" role="alert">${esc(ui.error)}</p>` : ""}`;
     const meMember = data.members.find(member => member.me);
     const sharing = Boolean(meMember?.share);
     const qr = typeof vsQR !== "undefined" ? vsQR.svg(link(data.code), { label: "Codul QR al gășcii" }) : "";
@@ -129,14 +88,12 @@ window.vsPhoneSquad = phone => {
       ${ui.invite && ui.invite !== data.code ? inviteCard() : ""}
       ${alerts().join("")}
       <ul class="sq-list">${data.members.map(memberRow).join("")}</ul>
-      <p class="m-meta">Radarul indică direcția pe machetă și timpul estimat de mers, după ultimul reper declarat. Nu este urmărire GPS live.</p>
       <article class="m-card sq-share-card">
         <div class="m-row"><div><p class="m-name">Arată-le unde ești</p>
           <p class="m-meta">${sharing ? `Gașca te vede la ${esc(phone.spotName(phone.here()))}. Schimbă locul cu „Sunt aici” pe hartă.` : "Gașca nu vede unde ești."}</p></div>
           <button type="button" class="sq-switch" role="switch" aria-checked="${sharing}" data-act="sq-sharing" aria-label="Arată-mi locul gășcii"><i></i></button></div>
       </article>
       ${alertsCard()}
-      ${localButton}
       <button type="button" class="m-btn is-red sq-lost" data-act="sq-lost" ${ui.busy ? "disabled" : ""}>${ico("alert", 17)}M-am pierdut de gașcă</button>
       <details class="m-card sq-invite">
         <summary>${ico("plus", 16)} Adaugă prieteni</summary>
@@ -154,7 +111,8 @@ window.vsPhoneSquad = phone => {
     key: "Notificările push nu sunt pornite încă pentru VibeSync. Cât ești cu aplicația deschisă, alerta apare oricum aici.",
     "ios-old": "Pe iPhone, notificările vin de la iOS 16.4 în sus. Actualizează telefonul din Configurări → General → Actualizare software.",
     browser: "Browserul ăsta nu primește notificări push. Pe Android deschide VibeSync în Chrome; pe iPhone, adaugă-l pe ecranul principal.",
-    denied: "Ai oprit notificările pentru VibeSync. Pornește-le din setările telefonului (sau ale browserului), apoi revino aici.",
+    denied: navigator.userAgent.includes("VibeSyncAndroid/") ? "Ai oprit notificările pentru VibeSync. Pornește-le din Setări → Aplicații → VibeSync → Notificări, apoi revino aici."
+      : "Ai oprit notificările pentru VibeSync. Pornește-le din setările telefonului (sau ale browserului), apoi revino aici.",
   };
   function alertsCard() {
     const why = blocked(), on = pushOn();
@@ -237,34 +195,6 @@ window.vsPhoneSquad = phone => {
   }
   async function click(act, target) {
     const id = target.dataset.id;
-    if(act.startsWith("sq-local-")) {
-      if(act==="sq-local-open")return openLocal();
-      if(!peer)return;
-      const input=root.querySelector("#sq-local-in"), output=root.querySelector("#sq-local-out"), msg=root.querySelector("#sq-local-msg");
-      try {
-        if(act==="sq-local-copy") { await navigator.clipboard.writeText(output.value);return toast("Codul a fost copiat."); }
-        if(act==="sq-local-send") { if(!peer.send(msg.value))return toast("Nicio conexiune locală activă sau mesaj gol."); localLog.push("→ "+msg.value);localLog=localLog.slice(-30);msg.value="";return updateLocal(); }
-        if(act==="sq-local-close") { peer.close();localLog=[];return updateLocal(); }
-        if(act==="sq-local-board-enable") {
-          const code=vsLocalCRDT.room(root.querySelector("#sq-board-room")?.value);
-          if(code.length<4 || code.length>17)return toast("Codul comun trebuie să aibă 4–17 caractere.");
-          const room=(typeof festivalModel!=="undefined"&&festivalModel.festival==="nibiru"?"NB-":"BP-")+code;
-          board={room,records:vsLocalCRDT.read(room)};peer.syncBoard();return updateLocal();
-        }
-        if(act==="sq-local-board-post") {
-          if(!board)return toast("Activează mai întâi sincronizarea.");
-          const input=root.querySelector("#sq-board-note"),text=input?.value.trim();if(!text)return;
-          board.records=vsLocalCRDT.merge(board.records,[vsLocalCRDT.note(text)]);vsLocalCRDT.write(board.room,board.records);
-          input.value="";peer.syncBoard();return updateLocal();
-        }
-        if(act==="sq-local-board-clear") { if(board)vsLocalCRDT.clear(board.room);board=null;return updateLocal(); }
-        target.disabled=true;
-        if(act==="sq-local-offer")output.value=await peer.offer();
-        else if(act==="sq-local-answer")output.value=await peer.answer(input.value);
-        else if(act==="sq-local-finish") {await peer.finish(input.value);toast("Se încearcă asocierea…");}
-      }catch(error){toast(error.message||"Conexiunea locală nu a reușit.");}finally{target.disabled=false;updateLocal();}
-      return;
-    }
     switch (act) {
       case "sq-create":
         return run(() => api("", { name: root.querySelector("#sq-name")?.value || "", ...here() }), "Gașca e gata. Trimite codul prietenilor.");
@@ -300,8 +230,6 @@ window.vsPhoneSquad = phone => {
       case "sq-lost": return lost(phone.here());
       case "sq-found": return run(() => api("/" + data.code + "/found"), "Alerta s-a închis. Ne bucurăm!");
       case "sq-go": closeSheet(); return phone.goToSpot(id);
-      case "sq-ar":
-        try { await vsWebXRRadar.start(phone.spotName(id)); } catch(error) { toast(error.message||"AR indisponibil."); } return;
       case "sq-share": {
         const url = link(data.code);
         const text = `Intră în gașca mea pe VibeSync: codul ${data.code}`;

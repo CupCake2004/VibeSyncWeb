@@ -58,7 +58,7 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk VibeSync.apk
           unzip -l VibeSync.apk > lista.txt
-          for f in frontend/mobile.html frontend/telefon/acasa-telefon.css backend/telefon/mobile.js backend/comun/schimba-pe-loc.js backend/comun/cere-notificari.js frontend/assets/macheta-bp/img/master.webp; do
+          for f in frontend/mobile.html frontend/telefon/acasa-telefon.css frontend/telefon/meniu-telefon.css frontend/comun/icons.js frontend/assets/festival-film.webp backend/telefon/mobile.js backend/comun/schimba-pe-loc.js backend/comun/cere-notificari.js frontend/assets/macheta-bp/img/master.webp; do
             grep -q "assets/site/$f" lista.txt || { echo "Lipsește din aplicație: $f"; exit 1; }
             unzip -p VibeSync.apk "assets/site/$f" | cmp - "$f"
           done
