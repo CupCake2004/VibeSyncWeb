@@ -10,8 +10,6 @@
   "search.exclude": {
     "**/node_modules": true,
     "frontend/assets/**": true,
-    "jurizare/video/**": true,
-    "documente/*.pdf": true,
     "documente/*.docx": true,
     "frontend/telefon/tema-verde-telefon.css": true,
     "frontend/comun/tema-verde.css": true

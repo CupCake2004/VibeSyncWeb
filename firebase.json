@@ -8,7 +8,6 @@
       "**/*-debug.log",
       "android/**",
       "documente/**",
-      "jurizare/**",
       "**/node_modules/**",
       "**/*.md",
       "firebase.json",

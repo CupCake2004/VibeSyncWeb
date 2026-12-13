@@ -2,7 +2,7 @@
 
 Aplicația de festival pentru Beach, Please! și NIBIRU. Participanții au harta, programul, biletele, amintirile și asistentul Vibo. Organizatorii și staff-ul gestionează alertele, accesul și aglomerația.
 
-[Deschide aplicația](https://hackstage2026.web.app) · [Materiale de jurizare](jurizare/README.md) · [Ghid tehnic](documente/ghid-proiect.md)
+[Deschide aplicația](https://hackstage2026.web.app) · [Lista celor 100 de funcții](documente/VibeSync%20lista%20final%C4%83%20a%20func%C8%9Biilor.docx)
 
 ## Aplicațiile
 
@@ -21,11 +21,13 @@ Aplicația de festival pentru Beach, Please! și NIBIRU. Participanții au harta
 | [frontend/](frontend/) | Pagini, stiluri și resurse vizuale, grupate pe funcții |
 | [backend/](backend/) | Logica aplicației, Cloud Functions, reguli Firebase și teste |
 | [android/](android/) | Aplicația Android și integrarea cu telefonul |
-| [jurizare/](jurizare/README.md) | Videoclip, pitch, scenariu demo și istoricul lucrului cu AI |
-| [documente/](documente/README.md) | Ghid tehnic, lista de funcții și documentele sursă |
+| [documente/](documente/) | Lista celor 100 de funcții, în Word |
 | [demo/](demo/) și [macheta/](macheta/) | Prototipurile interfeței și ale machetei festivalului |
 | [instrumente/](instrumente/), [data/](data/) și [prompturi/](prompturi/) | Scripturi pentru resurse, date demonstrative și materiale folosite la dezvoltare |
 
 ## Rulare și testare
 
-Pașii pentru serverul local, testele automate și configurarea Firebase sunt în ghidul tehnic. [Pornire locală](documente/ghid-proiect.md#pornire-locală)
+- Site-ul local: `firebase serve --only hosting --port 5173`, apoi http://localhost:5173
+- Cu plățile Stripe și funcțiile de server: `firebase emulators:start --only functions,hosting --project hackstage2026`
+- Testele automate: `node backend/functions/scripts/run-tests.cjs`
+- Publicarea: `firebase deploy`
