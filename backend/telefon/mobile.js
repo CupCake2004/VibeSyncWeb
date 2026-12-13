@@ -982,7 +982,7 @@
     if(!s)return '<p class="m-meta">Jurnalul GPS nu este disponibil.</p>';
     return `<div class="m-intro"><h1 class="m-title">Jurnal <span>GPS</span></h1><p class="m-lead">Statistici personale pentru Wrapped</p></div>
       <article class="m-card"><p class="m-name">Măsurători ale telefonului</p><p class="m-meta">Pornește doar dacă vrei. Coordonatele nu sunt salvate și nu pleacă la Firebase. Se păstrează numai statistici pe acest dispozitiv.</p>
-        <p class="m-meta">Stare: <b id="m-route-state">${esc(tracker.state())}</b></p>
+        <p class="m-big" id="m-route-state">${esc(routeState(tracker))}</p><p class="m-meta" id="m-route-note">${esc(tracker.note?.() || "")}</p>
         <div class="m-row"><div><span class="m-label">GPS filtrat</span><p class="m-name" id="m-route-km">${(s.meters/1000).toFixed(2)} km</p></div><div><span class="m-label">Pași estimați</span><p class="m-name" id="m-route-steps">${Math.round(s.steps)}</p></div></div>
         <p class="m-meta" id="m-route-samples">${s.samples} măsurători GPS · ${Math.round(s.coveredMs/60000)} min acoperite</p>
         <p class="m-meta">Estimări, nu măsurători de precizie. Senzorii se opresc când aplicația nu mai este vizibilă. Jurnalul nu transmite SOS.</p>
@@ -990,9 +990,12 @@
         <button class="m-btn is-ghost" id="m-route-stop" data-act="route-stop" ${tracker.active()?"":"disabled"}>Oprește jurnalul</button>
         <button class="m-btn is-ghost" data-act="route-clear">Șterge statisticile locale</button></article>`;
   }
+  /* Starea jurnalului, pe înțeles. */
+  const ROUTE_STATES={"oprit":"Jurnalul e oprit","se așteaptă GPS":"Se caută semnalul GPS…","activ":"Jurnalul merge","semnal GPS slab":"Semnal GPS slab: ieși în aer liber","permisiune refuzată":"Nu ai dat voie la locație. Pornește-o din setările telefonului pentru VibeSync.","indisponibil":"Telefonul nu dă locația aici"};
+  const routeState=t=>ROUTE_STATES[t.state()]||t.state();
   function updateRouteJournal(){
     const t=window.vsRouteTracker, label=root.querySelector("#m-route-state");if(!t||!label)return;
-    const s=t.read(M.festival,routeOwner());label.textContent=t.state();
+    const s=t.read(M.festival,routeOwner());label.textContent=routeState(t);const note=root.querySelector("#m-route-note");if(note)note.textContent=t.note?.()||"";
     root.querySelector("#m-route-km").textContent=(s.meters/1000).toFixed(2)+" km";
     root.querySelector("#m-route-steps").textContent=Math.round(s.steps);
     root.querySelector("#m-route-samples").textContent=`${s.samples} măsurători GPS · ${Math.round(s.coveredMs/60000)} min acoperite`;

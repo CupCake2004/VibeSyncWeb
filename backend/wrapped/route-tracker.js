@@ -39,7 +39,7 @@ const vsRouteCore=(()=>{
 
 if(typeof window!=="undefined") window.vsRouteTracker=(()=>{
   const KEY="vibesync-route-aggregates-v1";
-  let run=null, state="oprit", lastPersist=0;
+  let run=null, state="oprit", note="", lastPersist=0;
   const key=(festival,owner)=>`${festival}:${owner||"guest"}`;
   const day=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Bucharest",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const get=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch{return {};}};
@@ -61,8 +61,8 @@ if(typeof window!=="undefined") window.vsRouteTracker=(()=>{
   async function start(festival,owner){
     if(run)return false;
     if(!navigator.geolocation||!window.isSecureContext){state="indisponibil";emit();return false;}
-    /* Doar în zilele biletului tău (backend/bilete/permis.js). */
-    const ticket=window.vsPass?.recording?.(festival);if(ticket&&!ticket.ok){state=ticket.reason;emit();return false;}
+    /* Jurnalul măsoară în orice zi; Wrapped-ul ia din el doar zilele biletului tău (wrapped-film.js, read cu datele lor). */
+    const ticket=window.vsPass?.recording?.(festival);note=ticket&&!ticket.ok?"Azi nu e o zi din biletul tău: kilometrii se văd aici, dar nu intră în Wrapped.":"";
     const k=key(festival,owner),d=day();run={key:k,day:d,core:vsRouteCore.journey(),base:get()[k]?.[d],watch:null};
     const active=run;state="se așteaptă GPS";emit();
     try{
@@ -80,6 +80,6 @@ if(typeof window!=="undefined") window.vsRouteTracker=(()=>{
   }
   function clear(festival,owner){if(run?.key===key(festival,owner))stop();const data=get();delete data[key(festival,owner)];set(data);emit();}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});window.addEventListener("pagehide",stop);
-  return {start,stop,clear,read,active:()=>Boolean(run),state:()=>state};
+  return {start,stop,clear,read,active:()=>Boolean(run),state:()=>state,note:()=>note};
 })();
 if(typeof module!=="undefined")module.exports=vsRouteCore;
