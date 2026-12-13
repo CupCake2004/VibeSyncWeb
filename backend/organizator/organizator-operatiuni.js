@@ -8,7 +8,7 @@
    organizator-hub.js le pornește: window.vsOrgOps(ctx) → { viewOps, viewLogistics, start }. Acțiunile au data-op. */
 window.vsOrgOps = ctx => {
   const { M, esc, ico, toast, data, ago, ms, zoneName, render, head } = ctx;
-  const st = { stare: null, jurnal: null, transport: null, bis: null, lumini: null, ture: null, resurse: null, assist: [], votes: {}, replay: 100 };
+  const st = { stare: null, jurnal: null, transport: null, bis: null, lumini: null, ture: null, resurse: null, assist: [], votes: {}, replay: 100, scan: [], signal: [], count: [], handover: [], check: [] };
   const STATE = { ok: "Funcționează", slow: "Merge greu", closed: "Închis" };
   const hhmm = at => at ? new Date(at).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }) : "";
   const shows = () => M.showsWith({}).filter(s => s.id !== "surprise");
@@ -20,6 +20,7 @@ window.vsOrgOps = ctx => {
     if (started) return; started = true;
     for (const kind of ["stare", "jurnal", "transport", "bis", "lumini", "ture", "resurse"]) vsOps.watch(kind, value => { st[kind] = value || {}; if (kind === "bis") { stopVotes(); if (value?.id) stopVotes = vsOps.votes(value.id, count => { st.votes = count; redraw(); }); } redraw(); });
     vsOps.requests("assist", list => { st.assist = list || []; redraw(); });
+    for (const kind of ["scan", "signal", "count", "handover", "check"]) vsOps.requests(kind, list => { st[kind] = list || []; redraw(); });
   }
   const table = (cols, rows) => `<div class="table-wrap"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 
@@ -69,6 +70,7 @@ window.vsOrgOps = ctx => {
         ${table(["Zona", "Valoare împăcată", "Surse", "Ultima măsurătoare", "Diferență", "Încredere"], trust.map(t => `<tr><td>${esc(zoneName(t.id))}</td><td><b>${t.merged}%</b></td><td>${t.sources ? `${t.occ.source !== "estimare" ? esc(ctx.SOURCE_NAMES?.[t.occ.source] || t.occ.source) : ""}${t.staff ? ` + staff (${t.staff})` : ""}` : "doar estimare"}</td><td>${t.age === null ? "—" : Math.round(t.age) + " min"}</td><td>${t.spread} pp</td><td><span class="pill ${t.level}">${t.level === "is-ok" ? "bună" : t.level === "is-gold" ? "de verificat" : "fără măsurători"}</span></td></tr>`))}</section>
       <section class="card"><h3>${ico("trend")} După finalul setului</h3>${end ? `<p class="muted">${esc(end.name)} se termină la ${end.end}. Intervalul vine din simulări cu 800–1.700 de oameni virtuali.</p>
         ${table(["Zona", "+10 min", "+20 min", "+30 min"], forecast.map(f => `<tr><td>${esc(zoneName(f.id))}</td>${f.h.map(([a, b]) => `<td>${a}–${b}%</td>`).join("")}</tr>`))}` : '<p class="muted">Nu mai e niciun set în seara asta.</p>'}</section>
+      ${extraOps()}
       <section class="card"><h3>${ico("pin")} Repere QR pentru recalibrare</h3><p class="muted">Tipărește-le și pune-le pe stâlpi, la porți și lângă scene. Participantul le scanează în Trusă → Recalibrare la reper.</p>
         <button type="button" class="btn" data-op="qr-print">${ico("expand")}Deschide foaia de tipărit</button></section>`;
   }
@@ -98,7 +100,53 @@ window.vsOrgOps = ctx => {
       <section class="card"><h3>${ico("food")} Apă și stocuri</h3><p class="muted">Pui nivelul și consumul pe oră; vezi când se golește și ce trebuie adus pe culoarele logistice.</p>
         ${res.length ? table(["Punct", "Nivel", "Consum pe oră", "Se golește în", ""], res.map((r, i) => `<tr><td>${esc(r.name)}</td><td>${r.level} ${esc(r.unit)}</td><td>${r.use} ${esc(r.unit)}</td><td>${left(r) === null ? "—" : `<span class="pill ${left(r) < 45 ? "is-red" : left(r) < 120 ? "" : "is-ok"}">${left(r)} min</span>`}</td><td><button type="button" class="btn is-small is-ghost" data-op="res-refill" data-id="${i}">Reumplut</button></td></tr>`)) : '<p class="muted">Niciun punct.</p>'}
         <form class="row" data-op-form="resurse"><label class="field">Punct<input name="name" required maxlength="40" placeholder="Apă · centru"></label><label class="field">Nivel<input name="level" type="number" min="0" value="1000"></label><label class="field">Unitate<input name="unit" maxlength="10" value="litri"></label><label class="field">Consum pe oră<input name="use" type="number" min="0" value="300"></label><button class="btn is-primary">Adaugă</button></form></section>
+      ${gatesCard()}
       <section class="card"><h3>${ico("hand")} Asistență la intrare</h3>${st.assist.length ? table(["Ora", "Cine", "Nevoie", "Poarta", "Stare", ""], st.assist.map(r => `<tr><td>${esc(r.time)}</td><td>${esc(r.name || "")}</td><td>${esc(r.need)}${r.note ? ` · ${esc(r.note)}` : ""}</td><td>${esc(r.gate)}</td><td>${ASSIST[r.status] || esc(r.status)}</td><td>${r.status === "nou" ? `<button type="button" class="btn is-small" data-op="assist-ok" data-id="${r.id}">Confirmă</button>` : ""}</td></tr>`)) : '<p class="muted">Nicio cerere.</p>'}</section>`;
+  }
+
+  /* ============================ seara pe ore, porți, semnal, raport ============================ */
+  const hourOf = at => new Date(at).getHours();
+  const sosAt = s => ms(s.createdAt || s.at);
+  function extraOps() {
+    const sos = (data.sos || []).filter(s => sosAt(s));
+    const hours = [...new Set(sos.map(s => hourOf(sosAt(s))))].sort((a, b) => ((a + 12) % 24) - ((b + 12) % 24));
+    const zones = [...new Set(sos.map(s => s.zone || s.spot || "fără zonă"))];
+    const cell = (z, hr) => sos.filter(s => (s.zone || s.spot || "fără zonă") === z && hourOf(sosAt(s)) === hr).length;
+    const max = Math.max(1, ...zones.flatMap(z => hours.map(hr => cell(z, hr))));
+    const by = {}; st.signal.filter(p => Date.now() - p.at < 3 * 36e5).forEach(p => { (by[p.spot] = by[p.spot] || []).push(p); });
+    const sig = Object.entries(by).map(([spot, list]) => ({ spot, n: list.length, ok: Math.round(100 * list.filter(p => p.ok).length / list.length), rtt: Math.round(list.reduce((a, p) => a + (p.rtt || 0), 0) / list.length) })).sort((a, b) => a.ok - b.ok);
+    return `<section class="card"><h3>${ico("alert")} SOS-urile pe ore și zone</h3><p class="muted">Unde și când s-au cerut cele mai multe ajutoare în seara asta; culoarea mai tare înseamnă mai multe.</p>
+        ${sos.length ? table(["Zona", ...hours.map(hr => String(hr).padStart(2, "0") + ":00")], zones.map(z => `<tr><td>${esc(zoneName(z))}</td>${hours.map(hr => { const n = cell(z, hr); return `<td style="background:color-mix(in srgb, var(--red) ${Math.round(70 * n / max)}%, transparent)">${n || ""}</td>`; }).join("")}</tr>`)) : '<p class="muted">Niciun SOS în seara asta.</p>'}</section>
+      <section class="card"><h3>${ico("door")} Poartă plină</h3><p class="muted">Un singur buton: participanții văd poarta ca „merge greu” cu îndrumarea spre cealaltă, iar incidentul intră în jurnal.</p>
+        <div class="row">${[["Intrarea A", "Intrarea B"], ["Intrarea B", "Intrarea A"]].map(([full, other]) => { const on = (st.stare?.items || []).some(x => x.name === full && x.state !== "ok"); return `<button type="button" class="btn ${on ? "is-ghost" : "is-red"}" data-op="gate-full" data-id="${full}" data-to="${other}">${on ? `${full} s-a eliberat` : `${full} e plină → ${other}`}</button>`; }).join("")}</div></section>
+      <section class="card"><h3>${ico("signal")} Harta semnalului</h3><p class="muted">Din măsurătorile voluntare ale participanților (Trusă → Unde e semnal), ultimele 3 ore.</p>
+        ${sig.length ? table(["Locul", "Reușite", "Timp de răspuns", "Măsurători"], sig.map(x => `<tr><td>${esc(festivalSpots.spots[x.spot]?.name || x.spot)}</td><td><span class="pill ${x.ok > 80 ? "is-ok" : x.ok > 50 ? "" : "is-red"}">${x.ok}%</span></td><td>${x.rtt} ms</td><td>${x.n}</td></tr>`)) : '<p class="muted">Nicio măsurătoare încă.</p>'}</section>
+      <section class="card"><h3>${ico("share")} Raportul de final de seară</h3><p class="muted">Tot ce s-a întâmplat azi, pe o pagină de tipărit sau de trimis echipei.</p><button type="button" class="btn" data-op="report">Deschide raportul</button></section>`;
+  }
+  function gatesCard() {
+    const scans = st.scan, counts = st.count, gates = [...new Set([...scans.map(x => x.gate), ...counts.map(x => x.gate)].filter(Boolean))];
+    const dup = scans.filter((x, i, all) => x.ok && all.findIndex(y => y.code === x.code && y.ok) !== i);
+    const handovers = st.handover.slice(0, 4), checks = st.check.slice(0, 6);
+    return `<section class="card"><h3>${ico("ticket")} Porțile: bilete scanate și intrări numărate</h3>
+        ${gates.length ? table(["Poarta", "Bilete valide", "Oprite", "Intrări numărate", "Ultima oră"], gates.map(g => { const s = scans.filter(x => x.gate === g), c = counts.filter(x => x.gate === g), sum = list => list.reduce((a, x) => a + (+x.n || 0), 0);
+          return `<tr><td>${esc(g)}</td><td>${s.filter(x => x.ok).length}</td><td>${s.filter(x => !x.ok).length}</td><td>${sum(c)}</td><td>${s.filter(x => Date.now() - x.at < 36e5).length + sum(c.filter(x => Date.now() - x.at < 36e5))}</td></tr>`; })) : '<p class="muted">Staff-ul n-a scanat sau numărat încă (Staff → Poartă).</p>'}
+        ${dup.length ? `<p><span class="pill is-red">${dup.length} bilete scanate de două ori</span> ${dup.slice(0, 5).map(x => esc(x.code)).join(", ")}</p>` : ""}</section>
+      <section class="grid is-2"><div class="card"><h3>${ico("handoff")} Predări de tură</h3>${handovers.map(x => `<p><b>${esc(zoneName(x.zone))}</b> · ${esc(x.name || "")} · ${hhmm(x.at)}<br><span class="muted">${esc(x.text)}</span></p>`).join("") || '<p class="muted">Nicio predare încă.</p>'}</div>
+        <div class="card"><h3>${ico("check")} Verificări la deschidere</h3>${checks.map(x => `<p><b>${esc(zoneName(x.zone))}</b> · ${esc(x.name || "")} · ${x.done}/${x.total} ${x.done === x.total ? '<span class="pill is-ok">gata</span>' : `<span class="pill is-red">lipsă: ${esc((x.missing || []).join(", "))}</span>`}</p>`).join("") || '<p class="muted">Nicio verificare trimisă.</p>'}</div></section>`;
+  }
+  function report() {
+    const sos = data.sos || [], log = st.jurnal?.items || [], sum = list => list.reduce((a, x) => a + (+x.n || 0), 0);
+    const w = open("", "_blank"); if (!w) return toast("Permite ferestrele noi ca să deschizi raportul.");
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Raportul serii · ${esc(M.festival === "nibiru" ? "NIBIRU" : "Beach, Please!")}</title><style>body{font:15px system-ui;max-width:760px;margin:30px auto;padding:0 18px}th{text-align:left;padding:6px 18px 6px 0;color:#555}td{padding:6px 0}h2{margin-top:28px}</style>
+      <h1>Raportul serii · ${new Date().toLocaleDateString("ro-RO")}</h1><table>
+      ${row("SOS-uri", `${sos.length} (${sos.filter(s => s.status === "rezolvat" || s.status === "inchis").length} închise)`)}${row("Incidente în jurnal", `${log.length} (${log.filter(e => e.state === "confirmat").length} confirmate din teren)`)}
+      ${row("Bilete scanate", `${st.scan.filter(x => x.ok).length} valide, ${st.scan.filter(x => !x.ok).length} oprite`)}${row("Intrări numărate de staff", sum(st.count))}
+      ${row("Cereri de asistență", `${st.assist.length} (${st.assist.filter(r => r.status !== "nou").length} preluate)`)}${row("Voturi pentru bis", Object.values(st.votes).reduce((a, b) => a + b, 0))}
+      ${row("Mesaje de la staff", (data.reports || []).length)}</table>
+      <h2>Jurnal</h2><ol>${log.map(e => `<li>${hhmm(e.at)} · ${esc(e.title)} · ${esc(e.owner || "")} · ${esc(e.state)}</li>`).join("") || "<li>Gol</li>"}</ol>
+      <h2>Predări de tură</h2><ol>${st.handover.map(x => `<li>${hhmm(x.at)} · ${esc(zoneName(x.zone))} · ${esc(x.name || "")}: ${esc(x.text)}</li>`).join("") || "<li>Niciuna</li>"}</ol><p><button onclick="print()">Tipărește</button></p>`);
+    w.document.close();
   }
 
   /* ============================ acțiuni ============================ */
@@ -124,6 +172,12 @@ window.vsOrgOps = ctx => {
     "shift-del": b => save("ture", { items: (st.ture?.items || []).filter((_, i) => i !== +b.dataset.id) }, "Tura e scoasă."),
     "res-refill": b => save("resurse", { items: (st.resurse?.items || []).map((r, i) => i === +b.dataset.id ? { ...r, level: r.full || r.level } : r) }, "Punctul e plin din nou."),
     "assist-ok": async b => { try { await vsOps.setRequest(b.dataset.id, { status: "confirmat", note: "Te așteaptă un om din echipă la poartă." }); toast("Participantul vede confirmarea."); } catch { toast("Nu s-a salvat."); } },
+    "gate-full": b => { const full = b.dataset.id, other = b.dataset.to, on = (st.stare?.items || []).some(x => x.name === full && x.state !== "ok");
+      const items = (st.stare?.items || []).filter(x => x.name !== full);
+      if (!on) items.push({ name: full, state: "slow", note: `E plină. Folosiți ${other}.`, until: Date.now() + 2 * 36e5 });
+      save("jurnal", { items: [...(st.jurnal?.items || []), { title: on ? `${full} s-a eliberat` : `${full} plină, oamenii trimiși la ${other}`, owner: "Organizatorul", state: "trimis", at: Date.now() }].slice(-80) }, "Jurnalul e la zi.");
+      return save("stare", { items, author: "Organizatorul" }, on ? `${full} apare din nou normal.` : `Participanții sunt trimiși la ${other}.`); },
+    report,
     "qr-print": () => { const w = open("", "_blank"); if (!w) return toast("Permite ferestrele noi pentru tipărire.");
       w.document.write(`<!doctype html><meta charset="utf-8"><title>Repere VibeSync</title><style>body{font:14px system-ui;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:18px}figure{margin:0;border:1px solid #ccc;border-radius:12px;padding:12px;text-align:center;break-inside:avoid}svg{width:100%;height:auto}</style>${Object.entries(festivalSpots.spots).map(([id, s]) => `<figure>${vsQR.svg("VS-REPER:" + id, { label: s.name })}<figcaption><b>${esc(s.name)}</b><br>Scanează în VibeSync → Trusă → Recalibrare</figcaption></figure>`).join("")}`); w.document.close(); },
   };

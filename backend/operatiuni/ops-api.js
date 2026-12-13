@@ -5,7 +5,8 @@
                             ture (planul staff-ului), resurse (apă și stocuri), lumini (avertizări), jurnal (operațiuni)
      opsVotes/<vot>_<uid>   un vot pe cont pentru bis
      opsRequests/<id>       cereri de la participanți și staff: assist (asistență la intrare), signal (proba de semnal),
-                            squadpick (prioritățile găștii), scan (o scanare de bilet la poartă)
+                            squadpick (prioritățile găștii), scan (o scanare de bilet la poartă), handover (predarea turei),
+                            check (verificările la deschidere), count (intrările numărate la poartă)
    Regulile: backend/firebase/firestore.rules. Ultima valoare primită se păstrează pe telefon, ca să se vadă și fără semnal.
    Tot aici: distanța de mers între două locuri de pe machetă (walk), folosită de uneltele de drum. */
 window.vsOps = (() => {

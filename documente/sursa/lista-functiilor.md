@@ -1,7 +1,7 @@
 # VibeSync: lista finală a funcțiilor
 13 decembrie 2026
 ## Pe scurt
-**VibeSync are 100 de funcții: 23 pentru participant, 47 de unelte în Trusa de festival, 25 pentru organizator și 5 pentru staff.** Toate sunt live pe [hackstage2026.web.app](https://hackstage2026.web.app), iar aplicația Android le adaugă pe cele pe care un browser nu le poate face.
+**VibeSync are 100 de funcții: 23 pentru participant, 38 de unelte în Trusa de festival, 30 pentru organizator și 9 pentru staff.** Toate sunt live pe [hackstage2026.web.app](https://hackstage2026.web.app), iar aplicația Android le adaugă pe cele pe care un browser nu le poate face.
 ## Cum se leagă laptopul, telefonul și Android
 Toate trei folosesc același cont și aceeași bază de date (Firebase). Ce faci pe unul apare imediat pe celelalte. E un singur login: organizatorul și staff-ul ajung singuri pe pagina lor.
 [latimi] 2197,2243,4920
@@ -42,105 +42,105 @@ Toate merg pe telefon și în aplicația Android. Ultima coloană spune ce se po
 | 22 | Notificări | Moment, gașcă, remindere, alerte. Aplicația îți arată cum le pornești, și pe iPhone | Clopoțelul de sus | Da |
 | 23 | Română și engleză | Toată aplicația în două limbi | Contul meu | Da |
 Unde apare poza: la festivalul ales sus, Beach, Please! sau NIBIRU. Se postează oricând, la oricare dintre ele, cu cont.
-## Trusa de festival: 18 unelte pe telefon
-O găsești la Acasă → Alte funcții → Trusa de festival. 17 unelte merg și în browser; Rețeaua fără semnal cere aplicația Android.
+## Trusa de festival: 14 unelte pe telefon
+O găsești la Acasă → Alte funcții → Trusa de festival. 13 unelte merg și în browser; Rețeaua fără semnal cere aplicația Android.
 [latimi] 720,2310,4207,2123
 | Nr. | Unealta | Ce face | În plus, pe Android |
-| 24 | Cort și mașină | Salvezi locul, iar o săgeată te duce înapoi | Barometru și câmp magnetic |
-| 25 | Modul 3% | Ecran negru cu biletul, cortul și SOS | Scade luminozitatea |
+| 24 | Unde mi-e cortul | Salvezi locul, iar o săgeată te duce înapoi | Barometru și câmp magnetic |
+| 25 | Baterie pe terminate | Ecran negru cu biletul, cortul și SOS | Scade luminozitatea |
 | 26 | Rețea fără semnal | Mesaje și SOS din telefon în telefon, cel mult 6 salturi | Merge doar aici |
-| 27 | Drum sigur | Pleci în grup spre camping sau gară | La fel |
+| 27 | Mergem împreună | Pleci în grup spre camping sau gară | La fel |
 | 28 | Pierdute și găsite | Anunțuri și mesaje între oameni | Telefonul pierdut, auzit prin Bluetooth |
 | 29 | Detectarea căderii | Te întreabă dacă ești bine, apoi deschide SOS | Barometrul confirmă căderea |
 | 30 | Apă și odihnă | Îți spune când să bei apă | La fel |
-| 31 | Show sincronizat | Ecranul și lanterna pe ritmul muzicii | Lanterna merge pe orice telefon cu bliț |
-| 32 | Simte basul | Basul devine vibrație, și pentru cine nu aude | Vibrația urmează puterea basului |
-| 33 | Energia ta | Prinde momentele când sari și votează scena | La fel |
-| 34 | Setlistul serii | La ce concerte ai fost și unde ai dansat cel mai tare | La fel |
-| 35 | Unde se aude bine | Măsoară sunetul din loc în loc | La fel |
-| 36 | Replay multi-unghi | Unește filmările prietenilor după sunet și face montajul | La fel |
-| 37 | Nota comună | Cine a plătit și cine cui dă, fără internet | Schimb prin atingere (NFC) și Bluetooth |
-| 38 | Contact rapid | Dai contactul prin cod QR | Atingi telefoanele (NFC) |
-| 39 | Geamănul muzical | Cine a ascultat aceleași concerte ca tine | La fel |
-| 40 | Mesaj în nisip | Se deschide doar unde l-ai lăsat, la vreo 30 m | La fel |
-| 41 | Scena secretă | Se deblochează când trei din gașcă sunt împreună | Verifică și prin Bluetooth |
+| 31 | Simte basul | Basul devine vibrație, și pentru cine nu aude | Vibrația urmează puterea basului |
+| 32 | Setlistul serii | La ce concerte ai fost și unde ai dansat cel mai tare | La fel |
+| 33 | Unde se aude bine | Măsoară sunetul din loc în loc | La fel |
+| 34 | Nota comună | Cine a plătit și cine cui dă, fără internet | Schimb prin atingere (NFC) și Bluetooth |
+| 35 | Contact rapid | Dai contactul prin cod QR | Atingi telefoanele (NFC) |
+| 36 | Mesaj în nisip | Se deschide doar unde l-ai lăsat, la vreo 30 m | La fel |
+| 37 | Scena secretă | Se deblochează când trei din gașcă sunt împreună | Verifică și prin Bluetooth |
 ## Cele 13 funcții ale organizatorului
 Se văd doar cu un cont cu rol de organizator. Toate sunt într-o singură interfață, cu meniul în stânga; coloana „Unde” spune secțiunea.
 [latimi] 720,2039,4520,2081
 | Nr. | Funcția | Ce face | Unde |
-| 42 | Ce cere atenție acum | SOS-urile, mesajele staff-ului, cea mai plină zonă și alerta activă, pe o pagină | Acum |
-| 43 | Programul și artiștii | Tabele pe care le schimbi direct; cine a salvat concertul primește notificare | Program, Artiști |
-| 44 | Alerte către participanți | Furtună, vânt, caniculă, copil pierdut, evacuare sau un anunț, cu notificare la toți | Alerte |
-| 45 | Echipa | Adaugi staff după e-mail, vezi ce trimit voluntarii, le răspunzi | Echipa |
-| 46 | Aglomerație și cozi | Ocuparea fiecărei zone, cu sursa ei; cozile se calculează din câți oameni numeri | Aglomerație |
-| 47 | Camera AI | Numără oamenii dintr-o cameră, o filmare sau un live de pe YouTube și trimite ocuparea zonei | Aglomerație |
-| 48 | Moderarea feed-ului | Fiecare poză nouă e verificată automat; vezi ce a fost blocat și ce s-a raportat | Public |
-| 49 | Momentul și concertul-surpriză | Le pornești pentru tot festivalul | Moment |
-| 50 | Impactul | Câte poze, câți oameni și câte interacțiuni, live | Public |
-| 51 | Raportul pentru artist | Cifrele concertului lui, gata de trimis | Public → Raport |
-| 52 | SOS live | Alertele pe hartă și starea echipei, cu sunet la o cerere nouă | SOS |
-| 53 | Happy Hour | Propune o reducere când o coadă trece de 12 minute | Aglomerație |
-| 54 | Harta vie 3D | Unde se strânge lumea, unde devine periculos și pe unde iese la un incident | Harta vie |
+| 38 | Ce cere atenție acum | SOS-urile, mesajele staff-ului, cea mai plină zonă și alerta activă, pe o pagină | Acum |
+| 39 | Programul și artiștii | Tabele pe care le schimbi direct; cine a salvat concertul primește notificare | Program, Artiști |
+| 40 | Alerte către participanți | Furtună, vânt, caniculă, copil pierdut, evacuare sau un anunț, cu notificare la toți | Alerte |
+| 41 | Echipa | Adaugi staff după e-mail, vezi ce trimit voluntarii, le răspunzi | Echipa |
+| 42 | Aglomerație și cozi | Ocuparea fiecărei zone, cu sursa ei; cozile se calculează din câți oameni numeri | Aglomerație |
+| 43 | Camera AI | Numără oamenii dintr-o cameră, o filmare sau un live de pe YouTube și trimite ocuparea zonei | Aglomerație |
+| 44 | Moderarea feed-ului | Fiecare poză nouă e verificată automat; vezi ce a fost blocat și ce s-a raportat | Public |
+| 45 | Momentul și concertul-surpriză | Le pornești pentru tot festivalul | Moment |
+| 46 | Impactul | Câte poze, câți oameni și câte interacțiuni, live | Public |
+| 47 | Raportul pentru artist | Cifrele concertului lui, gata de trimis | Public → Raport |
+| 48 | SOS live | Alertele pe hartă și starea echipei, cu sunet la o cerere nouă | SOS |
+| 49 | Happy Hour | Propune o reducere când o coadă trece de 12 minute | Aglomerație |
+| 50 | Harta vie 3D | Unde se strânge lumea, unde devine periculos și pe unde iese la un incident | Harta vie |
 ## Pagina Staff, pentru voluntari
 [latimi] 720,2039,4520,2081
 | Nr. | Funcția | Ce face | Unde |
-| 55 | Pagina Staff | Voluntarul trimite la bază ce se întâmplă (medical, siguranță, aglomerație, om pierdut), spune cât e de plin la el și primește mesajele bazei | Doar pe telefon, după login |
-## Cele 45 de funcții noi (56–100)
+| 51 | Pagina Staff | Voluntarul trimite la bază ce se întâmplă (medical, siguranță, aglomerație, om pierdut), spune cât e de plin la el și primește mesajele bazei | Doar pe telefon, după login |
+## Funcțiile adăugate pe 13 decembrie
 Adăugate pe 13 decembrie 2026. Cele de participant sunt în Trusa de festival, pe telefon și în aplicația Android; cele marcate „legat” folosesc aceleași date ca organizatorul și staff-ul (backend/operatiuni/ops-api.js).
-### Participant: Planifică seara, Drum, Accesibilitate, De la organizator, Creație și știință
+### Participant: Planifică seara, Drum, Accesibilitate, De la organizator, Poze
 [latimi] 720,2310,4207,2123
 | Nr. | Unealta | Ce face | Legătura |
-| 56 | Planificator de seară | Alegi artiștii obligatorii, mersul maxim și pauzele; primești seri care chiar se pot face | Programul live |
-| 57 | Compromis pentru gașcă | Fiecare își alege 3 concerte; planul îl favorizează pe cel care pierde cel mai mult | Legat, între conturile găștii |
-| 58 | Plan de rezervă | Ce faci dacă se decalează un set, dacă vă pierdeți sau dacă pleci devreme | Se trimite gășcii |
-| 59 | Cât de sigur e programul | Confirmat de organizator, orientativ sau schimbat, pentru fiecare oră | Programul live |
-| 60 | Întreabă festivalul | „Ce pot vedea până la 22:30 de la intrarea B?”, cu datele folosite | Program, hartă, aglomerație |
-| 61 | Bugetul zilei | Două variante comparate: bilet, drum, mâncare, cazare | Prețurile biletelor |
-| 62 | Calendarul serii | Concertele salvate și alarma de plecare, în calendarul telefonului | Fișier .ics |
-| 63 | Traseu cu marjă | Timpul obișnuit și cel prudent, după aglomerație | Harta |
-| 64 | Punct de întâlnire corect | Locul unde ajunge cel mai repede și prietenul cel mai îndepărtat | Gașca |
-| 65 | Rută fără trepte și nisip | Suprafață fermă, ritm mai lent, punctul ferm cel mai apropiat | Harta |
-| 66 | Unde e liniște | Zonele calme acum, peste 30 și peste 60 de minute | Programul |
-| 67 | Ultima conexiune spre casă | Ora la care pleci ca să prinzi trenul sau autobuzul | Orarul transportului |
-| 68 | Navigație vorbită | Indicații după repere, citite cu voce, repetabile | Harta |
-| 69 | Ce include fiecare bilet | Zonele și intrarea fiecărui tip de bilet, comparate | Magazinul |
-| 70 | Descarcă festivalul | Harta, programul și ghidul salvate înainte de intrare, cu ora ultimei descărcări | Fără semnal |
-| 71 | Harta umbrei | Unde e umbră la ora aleasă, după poziția reală a soarelui | Calcul pe telefon |
-| 72 | Panoul oficial | Ce poartă, scenă sau serviciu merge, cine a anunțat și până când; avertizările de lumini | Legat, de la organizator |
-| 73 | Shuttle și parcare | Locurile libere din următoarele curse și din fiecare parcare | Legat, de la organizator |
-| 74 | Vot pentru bis | Votezi piesa de final când artistul deschide votul | Legat, rezultatul la organizator |
-| 75 | Asistență la intrare | Ceri ajutor la o poartă și o oră; echipa confirmă | Legat, cu staff-ul |
-| 76 | Unde e semnal | Măsori semnalul și vezi unde au reușit alții să trimită | Legat, măsurători voluntare |
-| 77 | Recalibrare la reper | Scanezi codul de pe stâlp și harta știe unde ești | Repere tipărite de organizator |
-| 78 | Ascunde fețe înainte să postezi | Estompezi fețe și brățări direct pe telefon | Fără upload |
-| 79 | Cele mai bune cadre | Ordonează o rafală după claritate și lumină | Fără upload |
-| 80 | Cerul de deasupra scenei | Luna și planetele acum, cu busola | Calcul astronomic |
-| 81 | Samplerul festivalului | 8 sunete și un ritm de 16 pași, salvat pe telefon | Fără semnal |
-| 82 | Dubla fantă | Particulele trec una câte una și apare interferența | Simulare |
-| 83 | Gravitația pe ecran | Pui stele, alegi masa, urmărești orbitele și ciocnirile | Simulare |
-| 84 | Card de comunicare | Pictograme și mesaje mari, în 4 limbi, fără semnal | Fără semnal |
+| 52 | Planificator de seară | Alegi artiștii obligatorii, mersul maxim și pauzele; primești seri care chiar se pot face | Programul live |
+| 53 | Compromis pentru gașcă | Fiecare își alege 3 concerte; planul îl favorizează pe cel care pierde cel mai mult | Legat, între conturile găștii |
+| 54 | Plan de rezervă | Ce faci dacă se decalează un set, dacă vă pierdeți sau dacă pleci devreme | Se trimite gășcii |
+| 55 | Cât de sigur e programul | Confirmat de organizator, orientativ sau schimbat, pentru fiecare oră | Programul live |
+| 56 | Întreabă festivalul | „Ce pot vedea până la 22:30 de la intrarea B?”, cu datele folosite | Program, hartă, aglomerație |
+| 57 | Bugetul zilei | Două variante comparate: bilet, drum, mâncare, cazare | Prețurile biletelor |
+| 58 | Concertele mele în calendar | Concertele salvate și alarma de plecare, în calendarul telefonului | Fișier .ics |
+| 59 | Traseu cu marjă | Timpul obișnuit și cel prudent, după aglomerație | Harta |
+| 60 | Punct de întâlnire corect | Locul unde ajunge cel mai repede și prietenul cel mai îndepărtat | Gașca |
+| 61 | Drum pentru scaun rulant | Suprafață fermă, ritm mai lent, punctul ferm cel mai apropiat | Harta |
+| 62 | Unde e liniște | Zonele calme acum, peste 30 și peste 60 de minute | Programul |
+| 63 | Ultima conexiune spre casă | Ora la care pleci ca să prinzi trenul sau autobuzul | Orarul transportului |
+| 64 | Drumul citit cu voce | Indicații după repere, citite cu voce, repetabile | Harta |
+| 65 | Ce include fiecare bilet | Zonele și intrarea fiecărui tip de bilet, comparate | Magazinul |
+| 66 | Descarcă festivalul | Harta, programul și ghidul salvate înainte de intrare, cu ora ultimei descărcări | Fără semnal |
+| 67 | Ce e închis acum | Ce poartă, scenă sau serviciu merge, cine a anunțat și până când; avertizările de lumini | Legat, de la organizator |
+| 68 | Shuttle și parcare | Locurile libere din următoarele curse și din fiecare parcare | Legat, de la organizator |
+| 69 | Vot pentru bis | Votezi piesa de final când artistul deschide votul | Legat, rezultatul la organizator |
+| 70 | Asistență la intrare | Ceri ajutor la o poartă și o oră; echipa confirmă | Legat, cu staff-ul |
+| 71 | Unde e semnal | Măsori semnalul și vezi unde au reușit alții să trimită | Legat, măsurători voluntare |
+| 72 | Recalibrare la reper | Scanezi codul de pe stâlp și harta știe unde ești | Repere tipărite de organizator |
+| 73 | Ascunde fețe în poză | Estompezi fețe și brățări direct pe telefon | Fără upload |
+| 74 | Cea mai bună poză | Ordonează o rafală după claritate și lumină | Fără upload |
+| 75 | Card de comunicare | Pictograme și mesaje mari, în 4 limbi, fără semnal | Fără semnal |
 ### Organizator: Operațiuni și Logistică
 [latimi] 720,2039,4520,2081
 | Nr. | Funcția | Ce face | Unde |
-| 85 | Panou oficial de stare | Publici starea porților, scenelor și serviciilor, cu valabilitate | Operațiuni |
-| 86 | Jurnal operațional | Incident, responsabil, stare și confirmarea din teren | Operațiuni |
-| 87 | Reluarea serii | Schimbările, incidentele și SOS-urile, în ordine, cu un cursor | Operațiuni |
-| 88 | Încrederea în date | Pentru fiecare zonă: vârsta măsurătorii, sursele și cât diferă | Operațiuni |
-| 89 | Contorizare reconciliată | O singură valoare pe zonă, din cameră, staff, organizator și estimare | Operațiuni |
-| 90 | Prognoza după set | Unde merge lumea la 10, 20 și 30 de minute, cu interval | Operațiuni |
-| 91 | Repere QR | Foaia de tipărit cu codurile de recalibrare | Operațiuni |
-| 92 | Shuttle și parcare | Curse, locuri ocupate la urcare, locuri libere pe sectoare | Logistică |
-| 93 | Vot pentru bis | Deschizi votul cu piesele aprobate, vezi rezultatul live, îl închizi | Logistică |
-| 94 | Avertizări de lumini | Stroboscoape și lasere pe set și interval | Logistică |
-| 95 | Planul de ture | Cine, ce zonă, ce interval, ce pauză; ajunge la staff | Logistică |
-| 96 | Apă și stocuri | Nivel și consum; când se golește fiecare punct | Logistică |
+| 76 | Panou oficial de stare | Publici starea porților, scenelor și serviciilor, cu valabilitate | Operațiuni |
+| 77 | Jurnal operațional | Incident, responsabil, stare și confirmarea din teren | Operațiuni |
+| 78 | Reluarea serii | Schimbările, incidentele și SOS-urile, în ordine, cu un cursor | Operațiuni |
+| 79 | Încrederea în date | Pentru fiecare zonă: vârsta măsurătorii, sursele și cât diferă | Operațiuni |
+| 80 | Contorizare reconciliată | O singură valoare pe zonă, din cameră, staff, organizator și estimare | Operațiuni |
+| 81 | Prognoza după set | Unde merge lumea la 10, 20 și 30 de minute, cu interval | Operațiuni |
+| 82 | Repere QR | Foaia de tipărit cu codurile de recalibrare | Operațiuni |
+| 83 | Shuttle și parcare | Curse, locuri ocupate la urcare, locuri libere pe sectoare | Logistică |
+| 84 | Vot pentru bis | Deschizi votul cu piesele aprobate, vezi rezultatul live, îl închizi | Logistică |
+| 85 | Avertizări de lumini | Stroboscoape și lasere pe set și interval | Logistică |
+| 86 | Planul de ture | Cine, ce zonă, ce interval, ce pauză; ajunge la staff | Logistică |
+| 87 | Apă și stocuri | Nivel și consum; când se golește fiecare punct | Logistică |
+| 88 | SOS-urile pe ore și zone | Unde și când s-au cerut cele mai multe ajutoare, ca un tabel colorat | Operațiuni |
+| 89 | Poartă plină | Un buton: participanții sunt trimiși la cealaltă intrare, iar incidentul intră în jurnal | Operațiuni |
+| 90 | Harta semnalului | Unde au internet participanții, din măsurătorile lor | Operațiuni |
+| 91 | Raportul de final de seară | SOS-uri, incidente, bilete, intrări, asistență și voturi, pe o pagină de tipărit | Operațiuni |
+| 92 | Porțile, pe cifre | Bilete scanate, bilete oprite și intrări numărate pe fiecare poartă, plus predările și verificările staff-ului | Logistică |
 ### Staff: fila Poartă
 [latimi] 720,2039,4520,2081
 | Nr. | Funcția | Ce face | Unde |
-| 97 | Tura și zona mea | Tura dată de bază; rapoartele merg în zona turii | Poartă |
-| 98 | Asistență la intrare | Vezi cererile participanților, le confirmi și le închizi | Poartă |
-| 99 | Validarea biletelor fără internet | Scanezi sau scrii codul; formatul și dublurile se verifică pe telefon | Poartă |
-| 100 | Sincronizarea scanărilor | Scanările făcute fără semnal pleacă singure; dublurile ajung la bază | Poartă |
+| 93 | Tura și zona mea | Tura dată de bază; rapoartele merg în zona turii | Poartă |
+| 94 | Asistență la intrare | Vezi cererile participanților, le confirmi și le închizi | Poartă |
+| 95 | Validarea biletelor fără internet | Scanezi sau scrii codul; formatul și dublurile se verifică pe telefon | Poartă |
+| 96 | Sincronizarea scanărilor | Scanările făcute fără semnal pleacă singure; dublurile ajung la bază | Poartă |
+| 97 | Numărătorul de intrări | +1 pentru fiecare om care intră; se trimite singur la bază | Poartă |
+| 98 | Verificări la deschidere | Gard, lumini, apă, prim ajutor, ieșire de urgență, stație: bifezi și trimiți | Poartă |
+| 99 | Predarea turei | Lași un mesaj pentru cine vine după tine în aceeași zonă | Poartă |
+| 100 | Ce faci când… | Pașii pentru leșin, copil pierdut, bătaie, om băut, furtună, foc; merge fără internet | Poartă |
 ## Cum e moderat feed-ul
 - **Pe telefon:** un filtru de nuditate (NSFWJS) verifică poza înainte să plece.
 - **Pe server:** fiecare poză postată e verificată automat cu [Sightengine](https://sightengine.com): simboluri de ură, nuditate și violență. Ce nu trece dispare singur, iar autorul primește o notificare.
@@ -155,7 +155,7 @@ E prognoza de aglomerație pentru următoarele 15 minute. Îi spune organizatoru
 Nota din 100 se numește Crowd Vibe Score și se calculează pentru fiecare zonă, la ambele festivaluri:
 **E = (0,40 · ρ/4,5 + 0,35 · σ/11 + 0,25 · (L − 60)/45) × 100**
 - **ρ** = câți oameni sunt pe metru pătrat. O zonă plină (100%) înseamnă 5 oameni/m².
-- **σ** = cât de tare se mișcă telefoanele, din unealta Energia ta.
+- **σ** = cât de tare se mișcă telefoanele, din senzorii lor, când participanții îi trimit.
 - **L** = decibelii, din unealta Unde se aude bine.
 - Dacă nu trimite nimeni mișcare sau sunet, contează doar densitatea.
 **Riscul:** verde sub 2 oameni/m², galben de la 2, roșu de la 4,5. **Coada:** Legea lui Little, oamenii din rând împărțiți la câți sunt serviți pe minut.

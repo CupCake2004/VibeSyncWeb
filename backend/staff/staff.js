@@ -171,7 +171,16 @@
         <a class="btn is-wide" href="mobile.html?participant=1">Aplicația festivalului</a>
         <button type="button" class="btn is-ghost is-wide" data-s="out">Ieși din cont</button></section>`;
   /* ---------- Poartă: tura mea, asistența la intrare, biletele (merge și fără internet) ---------- */
-  const gate = { shift: null, assist: [], scans: [], result: null, started: false, queue: JSON.parse(localStorage.getItem("vibesync-staff-scans") || "[]") };
+  const gate = { shift: null, assist: [], scans: [], handover: [], result: null, started: false, queue: JSON.parse(localStorage.getItem("vibesync-staff-scans") || "[]"),
+    count: Number(localStorage.getItem("vibesync-staff-count") || 0), sent: Number(localStorage.getItem("vibesync-staff-count-sent") || 0), checks: JSON.parse(localStorage.getItem("vibesync-staff-checks") || "{}") };
+  const CHECKS = ["Gardul e întreg", "Iluminatul merge", "Apă la punctul de apă", "Trusa de prim ajutor e plină", "Ieșirea de urgență e liberă", "Stația radio merge"];
+  const GUIDE = [["🫥 Cineva a leșinat", "Cheamă Medical din Trimite. Întinde-l pe o parte, nu-i da apă dacă nu răspunde. Rămâi lângă el până vine echipa."],
+    ["🧒 Copil pierdut", "Ține copilul lângă tine, la un loc vizibil. Trimite Om pierdut cu ce poartă. Nu-l da nimănui fără confirmarea bazei."],
+    ["👊 Bătaie", "Nu intra între ei. Trimite Siguranță cu locul exact și ține oamenii din jur la distanță."],
+    ["🍺 Om băut rău", "Dacă vomită sau nu stă în picioare, trimite Medical. Nu-l lăsa singur și nu-l pune să meargă."],
+    ["⛈️ Furtună", "Ascultă mesajul bazei. Îndrumă oamenii spre ieșiri, nu spre corturi sau structuri înalte."],
+    ["🔥 Foc sau fum", "Trimite Siguranță. Îndepărtează oamenii, nu încerca să stingi singur dacă e mare."]];
+  const keepCount = () => { try { localStorage.setItem("vibesync-staff-count", gate.count); localStorage.setItem("vibesync-staff-count-sent", gate.sent); } catch {} };
   const saveQueue = () => { try { localStorage.setItem("vibesync-staff-scans", JSON.stringify(gate.queue.slice(-500))); } catch {} };
   const TICKET = /^VS-[A-Z0-9]+(?:-[A-Z0-9]+)*-2027-\d{6}$/;
   function startGate() {
@@ -179,6 +188,7 @@
     vsOps.watch("ture", value => { gate.shift = (value?.items || []).find(item => item.uid === uid()) || null; if (gate.shift?.zone && data.me && M.zones[gate.shift.zone]) data.me.zone = gate.shift.zone; render(); });
     vsOps.requests("assist", list => { gate.assist = list || []; render(); });
     vsOps.requests("scan", list => { gate.scans = list || []; render(); });
+    vsOps.requests("handover", list => { gate.handover = list || []; render(); });
     addEventListener("online", syncScans); syncScans();
   }
   async function syncScans() {
@@ -215,6 +225,14 @@
         ${gate.result ? `<div class="msg" style="--c:${gate.result.ok ? "var(--accent)" : "var(--red)"}"><b>${gate.result.ok ? "✓ Valid" : "✕ Oprește"} · ${esc(gate.result.code)}</b><span class="sub">${gate.result.why}</span></div>` : ""}
         <p class="muted">${today.length} scanări azi pe telefonul tău${pending ? ` · ${pending} așteaptă semnal` : " · toate sincronizate"}.</p>
         ${conflicts.length ? `<div class="msg" style="--c:var(--gold)"><b>${conflicts.length} bilete scanate de două ori</b><span class="sub">Le vede și baza; verifică persoana și actul.</span></div>` : ""}</section>
+      <section class="card"><h3>Numărătorul de intrări</h3><button type="button" class="btn is-primary is-wide st-count" data-s="count-add">+1 a intrat · ${gate.count}</button>
+        <div class="row"><button type="button" class="btn is-small is-ghost" data-s="count-undo">−1</button><button type="button" class="btn is-small" data-s="count-send" ${gate.count > gate.sent ? "" : "disabled"}>Trimite la bază (${gate.count - gate.sent} noi)</button></div>
+        <p class="muted">Se trimite singur la fiecare 25 de oameni. Baza vede intrările pe porți.</p></section>
+      <section class="card"><h3>Verificări la deschidere</h3>${CHECKS.map((c, i) => `<label class="check"><input type="checkbox" data-s="check" data-id="${i}" ${gate.checks[i] ? "checked" : ""}> ${c}</label>`).join("")}
+        <button type="button" class="btn is-wide" data-s="check-send">Trimite verificarea la bază</button></section>
+      <section class="card"><h3>Predarea turei</h3>${(() => { const last = gate.handover.find(x => x.zone === (gate.shift?.zone || data.me.zone) && x.uid !== uid()); return last ? `<div class="msg" style="--c:var(--gold)"><b>De la ${esc(last.name || "colegul de dinainte")} · ${clock(last.at)}</b><span class="sub">${esc(last.text)}</span></div>` : '<p class="muted">Nicio predare de la tura dinainte.</p>'; })()}
+        <form id="handover-form"><label class="field">Ce trebuie să știe cine vine după tine<textarea name="text" maxlength="400" required placeholder="ex. coada se strânge la 22:00, gardul din stânga e slăbit"></textarea></label><button class="btn is-wide">Lasă predarea</button></form></section>
+      <section class="card"><h3>Ce faci când…</h3>${GUIDE.map(([t, x]) => `<details class="st-guide"><summary>${t}</summary><p>${x}</p></details>`).join("")}<p class="muted">Merge și fără internet.</p></section>
       <section class="card"><h3>Asistență la intrare</h3>${open.length ? open.map(r => `<div class="msg" style="--c:${r.status === "confirmat" ? "var(--accent)" : "var(--gold)"}"><b>${esc(r.time)} · ${esc(r.gate)} · ${esc(r.need)}</b><span class="sub">${esc(r.name || "")}${r.note ? " · " + esc(r.note) : ""}</span>
         <div class="row">${r.status === "nou" ? `<button type="button" class="btn is-small is-primary" data-s="assist" data-id="${r.id}" data-to="confirmat">Mă ocup eu</button>` : ""}<button type="button" class="btn is-small is-ghost" data-s="assist" data-id="${r.id}" data-to="gata">Gata</button></div></div>`).join("") : '<p class="muted">Nicio cerere deschisă.</p>'}</section>`;
   }
@@ -238,6 +256,7 @@
     event.preventDefault();
     const form = event.target, values = Object.fromEntries(new FormData(form));
     if (form.id === "gate-form") return checkTicket(values.code);
+    if (form.id === "handover-form") { try { await vsOps.request("handover", { zone: gate.shift?.zone || data.me.zone, text: String(values.text).slice(0, 400), name: person(data.me.name) }); toast("Predarea e lăsată pentru tura următoare."); form.reset(); } catch { toast("Nu s-a trimis. Verifică internetul."); } return; }
     ui.busy = true; ui.error = ""; render();
     try {
       if (form.id === "login") {
@@ -266,6 +285,12 @@
     if (s === "view") { ui.view = id; history.replaceState(null, "", "#" + id); render(); return scrollTo(0, 0); }
     if (s === "kind") { ui.sheet = id; render(); return $("report-text")?.focus(); }
     if (s === "scan") return scanTicket();
+    const sendCount = async () => { const n = gate.count - gate.sent; if (n <= 0) return; try { await vsOps.request("count", { gate: gate.shift ? zoneName(gate.shift.zone) : zoneName(data.me.zone), n, name: person(data.me.name) }); gate.sent = gate.count; keepCount(); toast(`${n} intrări trimise la bază.`); render(); } catch { toast("Se trimit când revine semnalul."); } };
+    if (s === "count-add") { gate.count++; keepCount(); try { navigator.vibrate?.(15); } catch {} if (gate.count - gate.sent >= 25) sendCount(); return render(); }
+    if (s === "count-undo") { if (gate.count > gate.sent) { gate.count--; keepCount(); } return render(); }
+    if (s === "count-send") return sendCount();
+    if (s === "check") { gate.checks[id] = target.checked; try { localStorage.setItem("vibesync-staff-checks", JSON.stringify(gate.checks)); } catch {} return; }
+    if (s === "check-send") { const done = CHECKS.filter((_, i) => gate.checks[i]); try { await vsOps.request("check", { zone: gate.shift?.zone || data.me.zone, done: done.length, total: CHECKS.length, missing: CHECKS.filter((_, i) => !gate.checks[i]), name: person(data.me.name) }); toast(done.length === CHECKS.length ? "Totul e verificat. Baza vede." : "Trimis, cu ce lipsește."); } catch { toast("Nu s-a trimis. Verifică internetul."); } return; }
     if (s === "assist") { try { await vsOps.setRequest(id, { status: target.dataset.to, note: target.dataset.to === "confirmat" ? `Te așteaptă ${person(data.me.name)} la poartă.` : "" }); toast(target.dataset.to === "confirmat" ? "Participantul vede că vii." : "Cererea e încheiată."); } catch { toast("Nu s-a salvat. Verifică internetul."); } return; }
     if (s === "close" || s === "close-bg") { ui.sheet = ""; return render(); }
     if (s === "notify") { const ok = await window.vsPush?.enable(); toast(ok ? "Notificările sunt pornite." : "Nu au pornit: " + (window.vsPush?.lastError?.() || "browserul nu le permite") + "."); return render(); }

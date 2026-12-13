@@ -9,14 +9,16 @@
 window.vsPhoneKit = phone => {
   const { esc, ico, toast } = phone;
   const TOOLS = window.vsKitTools || {}, N = window.vsNative;
-  const GROUPS = [["drum", "Siguranță și drum"], ["plan", "Planifică seara"], ["oficial", "De la organizator"], ["acces", "Accesibilitate și confort"], ["muzica", "Muzică și mulțime"], ["prieteni", "Prieteni și bani"], ["lab", "Creație și știință"]];
+  /* Scoase din Trusă (13 dec 2026): greu de explicat sau fără legătură cu festivalul. Codul lor rămâne, folosit de alte părți. */
+  for (const id of ["show", "energie", "replay", "geaman"]) delete TOOLS[id];
+  const GROUPS = [["drum", "Drum și orientare"], ["plan", "Planifică seara"], ["oficial", "De la organizator"], ["acces", "Accesibilitate și confort"], ["muzica", "Muzică și mulțime"], ["prieteni", "Prieteni și bani"], ["lab", "Poze"]];
   /* Cele 18 unelte, pe patru grupe după ce vrei să faci (4 + 4 + 5 + 5), nu după fișierul în care sunt scrise.
      O unealtă nouă, necunoscută aici, intră la grupa ei veche (GROUPS), la sfârșit. */
   const LAYOUT = [
     ["Siguranță", ["cadere", "drum", "retea", "baterie"]],
     ["Orientare și grijă", ["cort", "pierdute", "apa", "sunet"]],
-    ["Muzică și show", ["show", "bas", "energie", "setlist", "replay"]],
-    ["Cu gașca", ["nota", "contact", "geaman", "nisip", "secret"]],
+    ["Muzică", ["bas", "setlist"]],
+    ["Cu gașca", ["nota", "contact", "nisip", "secret"]],
   ];
   const layout = () => {
     const placed = new Set(LAYOUT.flatMap(([, ids]) => ids));

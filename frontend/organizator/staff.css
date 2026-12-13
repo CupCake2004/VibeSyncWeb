@@ -38,3 +38,8 @@
 
 /* Poartă: camera care citește biletul */
 .st-scan { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; margin-bottom: 10px; background: #000; }
+/* Poartă: numărătorul mare și ghidul rapid */
+.st-count { min-height: 74px; font-size: 20px; }
+.st-guide { border-top: 1px solid var(--stroke); padding: 10px 0; }
+.st-guide summary { cursor: pointer; font-weight: 650; }
+.st-guide p { margin: 8px 0 0; color: var(--sub); line-height: 1.45; }

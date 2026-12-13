@@ -48,14 +48,14 @@ Organizatorul adaugă un voluntar după e-mailul contului. Voluntarul trimite la
 ### Cum se vede de aici
 **Unde:** Hartă → atingi scena principală → „Cum se vede de aici?”. Îți arată scena din trei locuri: aproape, din mijloc și din lateral, ca să alegi biletul. Imaginile sunt ilustrative.
 ## Trusa: siguranță și drum
-### Cort și mașină
+### Unde mi-e cortul
 Când ești la cort, apeși „Sunt la cort” și stai 8 secunde pe loc. Noaptea apeși „Du-mă”, iar o săgeată mare îți arată direcția și câți metri mai ai. Merge fără internet, pentru că GPS-ul nu are nevoie de el.
-### Modul 3%
+### Baterie pe terminate
 Pentru când mai ai 3% baterie. Ecranul devine negru, pentru că negrul consumă puțin, și rămân doar trei butoane: **biletul de intrare, drumul la cort și SOS**. Restul se oprește, ca telefonul să țină cât mai mult.
 ### Rețea fără semnal (doar în aplicația Android)
 Telefoanele apropiate se leagă direct între ele, prin Bluetooth și Wi-Fi, fără internet. Mesajul sare din telefon în telefon, cel mult de 6 ori.
 **Exemplu:** prietenul tău e la 100 m. Mesajul trece prin telefonul unui necunoscut dintre voi, care nu îl poate citi. La SOS, primul telefon care are internet duce cererea la organizator.
-### Drum sigur
+### Mergem împreună
 Nu pleci singur noaptea. Scrii „plec spre camping peste 20 de minute, de la poartă”, iar alții apasă „Merg cu ei”. Cel mult 8 oameni. La final apăsați „Am ajuns”.
 ### Pierdute și găsite
 Pui un anunț: „am găsit chei cu breloc roșu”. Cel care le-a pierdut îți scrie, iar mesajele le vedeți doar voi doi.
@@ -65,26 +65,22 @@ Telefonul are un senzor de mișcare. O cădere arată mereu la fel: plutire scur
 ### Apă și odihnă
 Îți spune când să bei apă. Adună cât ai dansat, cât timp a trecut de la ultima apă și câte grade sunt afară. Când e cazul, te anunță și îți arată cel mai apropiat punct cu apă gratuită. E o estimare, nu un sfat medical.
 ## Trusa: muzică
-### Show sincronizat
-Microfonul aude bătaia muzicii, iar ecranul și lanterna se aprind pe ritm. Dacă o fac mai mulți deodată, publicul devine un show de lumini. Clipește de cel mult 2 ori pe secundă, ca să fie sigur.
+
 ### Simte basul
 Ții telefonul în palmă și vibrează la fiecare bas. E gândit mai ales pentru cine nu aude: simte ritmul concertului în mână.
-### Energia ta
-Telefonul măsoară cât de tare sari, de la 0 la 100. Când sari brusc mult mai tare, notează singur ora și artistul: e un „moment de vârf”. **Nu face poze.** Dacă vrei, energia ta votează pentru scena la care ești.
+
 ### Setlistul serii
 Lista concertelor la care ai fost, cu locul unde ai dansat cel mai tare. Se face singură când apeși „Sunt aici” la o scenă. Nu recunoaște piesele după sunet.
 ### Unde se aude bine
 Ții telefonul spre scenă 5 secunde și primești o notă pentru sunet. Te muți, măsori din nou și vezi unde e mai clar. Te avertizează și dacă e prea tare pentru urechi.
-### Replay multi-unghi
-Tu și prietenii ați filmat același refren din locuri diferite. Alegi 2–4 filmări, iar telefonul le potrivește după sunet. Schimbi unghiul cât se redă sau lași aplicația să facă singură un montaj.
+
 ## Trusa: prieteni
 ### Nota comună
 Scrii cine a plătit și pentru cine, iar aplicația spune cine cui dă. Nu mută bani, doar ține socoteala.
 **Exemplu:** Ana plătește 60 de lei berea pentru trei, Dan plătește 45,50 lei taxiul pentru el și Ana. Rezultat: Ema îi dă Anei 17,25 lei și lui Dan 2,75 lei.
 ### Contact rapid
 Îți scrii o dată numele, telefonul și Instagramul. Cui vrei să rămâi prieten îi arăți codul, îl scanează și gata. Pe Android merge și atingând telefoanele.
-### Geamănul muzical
-Găsește oameni cu aceleași concerte ca tine și arată cât vă potriviți, în procente. Apeși „Salută”. Abia dacă vă salutați amândoi, aplicația vă propune un loc de întâlnire.
+
 ### Mesaj în nisip
 Lași un mesaj într-un loc anume. Prietenul primește linkul, dar textul se deschide doar când ajunge acolo, la vreo 30 m.
 **Exemplu:** o surpriză lângă roata mare, pe care o citește doar cine vine până la ea.

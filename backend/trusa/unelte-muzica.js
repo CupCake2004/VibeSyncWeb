@@ -58,7 +58,7 @@ window.vsKitTools = window.vsKitTools || {};
     } };
 
   /* ---------- Simte basul ---------- */
-  TOOLS.bas = { title: "Simte basul", icon: "equalizer", group: "muzica", tone: "#ff4d8d", offline: true, text: "Basul devine vibrație, și pentru cine nu aude",
+  TOOLS.bas = { title: "Simte basul", icon: "equalizer", group: "muzica", tone: "#ff4d8d", offline: true, text: "Pentru cine nu aude: telefonul vibrează pe bas",
     open(h) {
       let stops = [], sense = 1;
       const stop = () => { for (const fn of stops.splice(0)) fn(); };
@@ -142,7 +142,7 @@ window.vsKitTools = window.vsKitTools || {};
       const list = () => K.setlist(h.store.get("seara-" + h.phone.festival, []), h.phone.shows());
       const draw = () => {
         const rows = list(), top = [...rows].sort((a, b) => b.energy - a.energy)[0];
-        h.draw(`${top?.energy ? `<article class="m-card is-hero"><span class="m-label">Aici ai dansat cel mai tare</span><p class="m-big">${h.esc(top.name)}</p><p class="m-meta">energie ${top.energy} din 100${top.peaks ? ` · ${top.peaks === 1 ? "un moment de vârf" : top.peaks + " momente de vârf"}` : ""}</p></article>` : '<p class="m-lead">Apasă „Sunt aici” pe hartă la fiecare scenă, sau pornește Energia ta. Lista se face singură.</p>'}
+        h.draw(`${top?.energy ? `<article class="m-card is-hero"><span class="m-label">Aici ai dansat cel mai tare</span><p class="m-big">${h.esc(top.name)}</p><p class="m-meta">energie ${top.energy} din 100${top.peaks ? ` · ${top.peaks === 1 ? "un moment de vârf" : top.peaks + " momente de vârf"}` : ""}</p></article>` : '<p class="m-lead">Apasă „Sunt aici” pe hartă la fiecare scenă și lista se face singură.</p>'}
           <ol class="k-set">${rows.map(r => `<li><span class="m-time">${r.start}</span><span><b>${h.esc(r.name)}</b><small>${h.esc(h.phone.spotName(r.stage))} · ${h.esc(r.genre)}</small></span>
             <a class="m-btn is-small is-ghost" href="https://open.spotify.com/search/${encodeURIComponent(r.name)}" target="_blank" rel="noopener">Ascultă</a></li>`).join("")}</ol>
           ${rows.length ? `<button type="button" class="m-btn" data-k="share">${h.ico("share", 17)}Trimite lista</button><button type="button" class="k-link" data-k="clear">Golește lista</button>` : ""}

@@ -56,7 +56,7 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 | Wrapped | Festivalul tău ca film, din zilele biletului | Amintiri | da | da | da |
 | Harta vie 3D | Simulator de mulțime: unde se strânge lumea, unde devine periculos și pe unde iese la un incident | – | – | – | Doar organizatorul: Panou → Harta vie 3D |
 
-**În total, 100 de funcții:** 23 pentru participant, 47 de unelte în Trusă, 25 pentru organizator și 5 pentru staff. Lista completă: [documente/lista-functiilor.pdf](documente/lista-functiilor.pdf). Programul apare o singură dată pe telefon, în tabul Program.
+**În total, 100 de funcții:** 23 pentru participant, 38 de unelte în Trusă, 30 pentru organizator și 9 pentru staff. Lista completă: [documente/lista-functiilor.pdf](documente/lista-functiilor.pdf). Programul apare o singură dată pe telefon, în tabul Program.
 
 **Festival Intelligence** (`backend/aglomeratie/intelligence.js`, `puls.js`) dă fiecărei zone un Crowd Vibe Score, acum și peste 15 minute, la ambele festivaluri: E = (0,40·ρ/4,5 + 0,35·σ/11 + 0,25·(L−60)/45)·100, cu ρ = oameni/m² (100% ocupare = 5), σ = mișcarea telefoanelor și L = decibelii, când telefoanele le trimit. Riscul: galben de la 2 oameni/m², roșu de la 4,5. Coada: Legea lui Little. Prognoza simulează 1.200 de oameni virtuali; nu sunt oameni numărați și nu e AI.
 
@@ -64,22 +64,18 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 
 | Unealtă | Ce face | În browser | În aplicația Android |
 |---|---|---|---|
-| Cort și mașină | Salvezi locul, o săgeată te duce înapoi | GPS și busolă | plus barometru și câmp magnetic |
-| Modul 3% | Ecran negru cu biletul, cortul și SOS | da | scade și luminozitatea |
+| Unde mi-e cortul | Salvezi locul, o săgeată te duce înapoi | GPS și busolă | plus barometru și câmp magnetic |
+| Baterie pe terminate | Ecran negru cu biletul, cortul și SOS | da | scade și luminozitatea |
 | Rețea fără semnal | Mesaje și SOS din telefon în telefon | – | da |
-| Drum sigur | Pleci în grup spre camping sau gară | da, cu cont | da, cu cont |
+| Mergem împreună | Pleci în grup spre camping sau gară | da, cu cont | da, cu cont |
 | Pierdute și găsite | Anunțuri și mesaje | da, cu cont | plus telefonul pierdut, auzit prin Bluetooth |
 | Detectarea căderii | Te întreabă dacă ești bine, apoi deschide SOS | da, cu ecranul aprins | plus confirmare din barometru |
 | Apă și odihnă | Îți spune când să bei apă | da | da |
-| Show sincronizat | Ecranul și lanterna pe ritmul muzicii | lanterna doar în Chrome pe Android | da |
 | Simte basul | Basul devine vibrație | vibrație simplă; iPhone nu vibrează | puterea urmează basul |
-| Energia ta | Prinde momentele când sari, votezi scena | da | da |
 | Setlistul serii | La ce concerte ai fost | da | da |
 | Unde se aude bine | Măsoară sunetul din loc în loc | da | da |
-| Replay multi-unghi | Unește filmările prietenilor după sunet | da | da |
 | Nota comună | Cine a plătit și cine cui dă, semnat | cod QR sau link | plus NFC și Bluetooth |
 | Contact rapid | Dai contactul | cod QR | plus atingerea telefoanelor (NFC) |
-| Geamănul muzical | Cine are gusturi ca tine | da, cu cont | da, cu cont |
 | Mesaj în nisip | Se deschide doar unde l-ai lăsat (~30 m) | da | da |
 | Scena secretă | Se deblochează când 3 din gașcă sunt împreună | da | plus verificare prin Bluetooth |
 
@@ -169,7 +165,7 @@ VibeSync/
 | `remindere/` | Reminderele „pleacă acum”: ora plecării din programul salvat, drum și aglomerație (+ remindere-api.js) |
 | `cozi/` | Cozile live la baruri, mâncare, toalete, apă, intrări: organizator, senzori și participanți (+ cozi-api.js) |
 | `meteo/` | Vremea la Costinești (Open-Meteo) și alertele meteo trimise de organizator (+ meteo-api.js) |
-| `trusa/` | Trusa de festival (18 unelte), rețeaua dintre telefoane, Happy Hour, Harta vie 3D; calculele sunt în nucleu.js, testate în Node |
+| `trusa/` | Trusa de festival (38 de unelte), rețeaua dintre telefoane, Happy Hour, Harta vie 3D; calculele sunt în nucleu.js, testate în Node |
 | `limba/` | Limba aplicației: română sau engleză, cu butoanele RO / EN (traducerea se face direct în pagină) |
 | `wrapped/` | Wrapped-ul de festival: datele (wrapped.js, testat în Node), filmul pe carduri (wrapped-film.js) și jurnalul „Sunt aici” de pe telefon (wrapped-jurnal.js) |
 

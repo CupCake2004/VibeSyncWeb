@@ -56,7 +56,7 @@ window.vsKitTools = window.vsKitTools || {};
     if (!first) way.textContent = "Locul nu mai e disponibil.";
   }
 
-  TOOLS.cort = { title: "Cort și mașină", icon: "pin", group: "drum", tone: "#f1c573", offline: true, text: "Salvezi locul, apoi o săgeată te duce înapoi noaptea",
+  TOOLS.cort = { title: "Unde mi-e cortul", icon: "pin", group: "drum", tone: "#f1c573", offline: true, text: "Salvezi locul, apoi o săgeată te duce înapoi noaptea",
     open(h, direct) {
       const KIND = { cort: "Cortul", masina: "Mașina", alt: "Locul" };
       const list = () => h.store.get("locuri", []);
@@ -98,7 +98,7 @@ window.vsKitTools = window.vsKitTools || {};
     } };
 
   /* ---------- Modul 3%: ecran negru, doar ce e vital ---------- */
-  TOOLS.baterie = { title: "Modul 3%", icon: "bolt", group: "drum", tone: "#ff8a5c", offline: true, text: "Ecran negru cu biletul, cortul și SOS, când moare bateria",
+  TOOLS.baterie = { title: "Baterie pe terminate", icon: "bolt", group: "drum", tone: "#ff8a5c", offline: true, text: "Ecran negru care arată doar biletul, cortul și SOS-ul, ca bateria să țină mai mult",
     async open(h) {
       const ticket = h.phone.ticket(), place = h.store.get("locuri", [])[0];
       let battery = null;
@@ -175,7 +175,7 @@ window.vsKitTools = window.vsKitTools || {};
     } };
 
   /* ---------- Drum sigur ---------- */
-  TOOLS.drum = { title: "Drum sigur", icon: "shield", group: "drum", tone: "#7df0b4", text: "Pleci spre camping sau gară împreună cu alții",
+  TOOLS.drum = { title: "Mergem împreună", icon: "shield", group: "drum", tone: "#7df0b4", text: "Noaptea, pleci spre camping sau gară cu alți oameni de la festival, nu singur",
     open(h) {
       const TO = ["Camping", "Gara Costinești", "Stația de autobuz", "Parcare", "Taxi", "Altundeva"];
       let walks = null, error = "", form = false, sharing = null, places = [], me = null;

@@ -135,7 +135,7 @@
       draw();
     } };
 
-  T.calendar = { title: "Calendarul serii", icon: "bell", group: "plan", tone: "#8adcff", text: "Concertele salvate și ora de plecare, în calendarul telefonului; refaci fișierul când se schimbă ceva",
+  T.calendar = { title: "Concertele mele în calendar", icon: "bell", group: "plan", tone: "#8adcff", text: "Pune concertele salvate în calendarul telefonului, cu alarmă când trebuie să pleci",
     open(h) {
       const day = (M().days.find(d => d.id === M().today) || M().days.at(-1)), year = M().year || 2027;
       const MONTHS = { iulie: 7, august: 8, iunie: 6 }, [dd, mm] = day.date.split(" "), date = `${year}${String(MONTHS[mm] || 7).padStart(2, "0")}${dd.padStart(2, "0")}`;
@@ -192,7 +192,7 @@
       draw();
     } };
 
-  T.accesibil = { title: "Rută fără trepte și nisip", icon: "route", group: "acces", tone: "#8cb8ff", text: "Alegi o rută pe suprafață fermă, fără trepte, cu ritm mai lent",
+  T.accesibil = { title: "Drum pentru scaun rulant", icon: "route", group: "acces", tone: "#8cb8ff", text: "Drumul pe teren tare, fără trepte și nisip, pentru cine e în scaun rulant sau merge greu",
     open(h) {
       const SURFACE = { arena: "nisip în raze", orbit: "spirală de nisip", beach: "plajă", vip: "terasă înălțată (rampa e pe latura de est)", fun: "pietriș" };
       const firm = id => !SURFACE[id];
@@ -227,7 +227,7 @@
         <p class="m-meta">Orarul e cel publicat de operatori pentru perioada festivalului; verifică-l și în aplicația CFR.</p>`);
     } };
 
-  T.voce = { title: "Navigație vorbită", icon: "route", group: "acces", tone: "#c98bff", text: "Indicații după repere, citite cu voce: „treci pe lângă Food Corner…”. Le poți repeta oricând",
+  T.voce = { title: "Drumul citit cu voce", icon: "route", group: "acces", tone: "#c98bff", text: "Telefonul îți spune cu voce pe unde s-o iei, pentru cine vede greu",
     open(h) {
       let to = "main";
       const dir = (a, b) => { const A = h.phone.spots[a], B = h.phone.spots[b], ang = Math.atan2(-(B.y - A.y) * 0.57, B.x - A.x) * 180 / Math.PI; return ["est", "nord-est", "nord", "nord-vest", "vest", "sud-vest", "sud", "sud-est"][Math.round(((ang + 360) % 360) / 45) % 8]; };
@@ -265,21 +265,4 @@
       draw();
     } };
 
-  T.umbra = { title: "Harta umbrei", icon: "eye", group: "acces", tone: "#f1c573", text: "Unde găsești umbră la următorul concert, după poziția reală a soarelui la Costinești",
-    open(h) {
-      const LAT = 43.95, LON = 28.64;
-      const sun = date => { const d = date / 864e5 - 10957.5, g = (357.529 + .98560028 * d) * Math.PI / 180, q = 280.459 + .98564736 * d, L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * Math.PI / 180, e = (23.439 - 3.6e-7 * d) * Math.PI / 180;
-        const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), gmst = (18.697374558 + 24.06570982441908 * d) % 24, H = ((gmst * 15 + LON) * Math.PI / 180) - ra, lat = LAT * Math.PI / 180;
-        const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)), az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H));
-        return { alt: alt * 180 / Math.PI, az: ((az * 180 / Math.PI) + 360) % 360 }; };
-      let hour = Math.max(12, Math.min(21, Math.floor(now() / 60) % 24));
-      const draw = () => { const date = Date.UTC(M().year || 2027, 6, 10, hour - 3, 0), s = sun(date), side = ["nord", "nord-est", "est", "sud-est", "sud", "sud-vest", "vest", "nord-vest"][Math.round(((s.az + 180) % 360) / 45) % 8];
-        const len = hgt => s.alt > 1 ? Math.round(hgt / Math.tan(s.alt * Math.PI / 180)) : 0;
-        h.draw(`<label class="k-range">Ora <b>${String(hour).padStart(2, "0")}:00</b><input type="range" min="8" max="21" value="${hour}" data-k="hour"></label>
-          <article class="m-card is-hero"><p class="m-big">${s.alt > 1 ? `Soarele la ${Math.round(s.alt)}°` : "Soarele a apus"}</p><p class="m-meta">${s.alt > 1 ? `Umbra cade spre ${side}.` : "Nu mai e nevoie de umbră; ia ceva gros pentru briza de la mare."}</p></article>
-          ${s.alt > 1 ? ["Scena principală (20 m)|20", "Turnul de lumini (12 m)|12", "Un cort de bar (4 m)|4"].map(x => { const [n, v] = x.split("|"); return `<p class="m-meta"><b>${n}</b>: umbră de ${len(+v)} m spre ${side}</p>`; }).join("") : ""}
-          <p class="m-meta">Calculat cu poziția soarelui pe 10 iulie la Costinești (43,95° N). Stai pe latura de ${side} a structurilor mari.</p>`); };
-      h.body.addEventListener("change", e => { if (e.target.dataset.k === "hour") { hour = +e.target.value; draw(); } });
-      draw();
-    } };
 })();

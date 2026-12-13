@@ -7,8 +7,8 @@
 > participant pleacă acasă cu Wrapped-ul lui. Când pică rețeaua, aplicația Android leagă telefoanele direct între ele, și
 > pentru SOS.
 
-**55 de funcții:** 23 pentru participant, 18 unelte în Trusa de festival, 13 pentru organizator și pagina Staff pentru
-voluntari. Lista lor, cu ce merge pe telefon, în aplicația Android și pe laptop: [PDF](documente/lista-functiilor.pdf).
+**100 de funcții:** 23 pentru participant, 38 de unelte în Trusa de festival, 30 pentru organizator și 9 pentru Staff (voluntari).
+Lista lor, cu ce merge pe telefon, în aplicația Android și pe laptop: [PDF](documente/lista-functiilor.pdf).
 
 Documentul urmează criteriile în ordinea ponderii: ce arătăm la fiecare, unde se vede în demo și ce spunem dacă juriul
 întreabă. Nu se publică pe site (`firebase.json` ignoră fișierele `*.md`).
@@ -97,7 +97,7 @@ Ce merge cap-coadă, pe date reale:
 - Limba: RO / EN pe login, pe telefon (Contul meu) și pe site (header).
 - Reacțiile merg și de pe laptop; pozele și comentariile se fac de pe telefon.
 - Trusa de festival (telefon: Acasă → Alte funcții): busola spre cort, modul 3%, nota comună, montaj video din mai multe unghiuri,
-  show pe ritmul muzicii, drum sigur, pierdute și găsite și restul celor 18 unelte.
+  mers împreună noaptea, pierdute și găsite și restul celor 38 de unelte.
 - Aplicația Android (`android/`): pornește în mod avion; mesaje și SOS prin Bluetooth, cel mult 6 salturi.
 - Regulile Firestore și Storage verifică tot ce se scrie (`backend/firebase/`).
 - 131 de teste automate: `node backend/functions/scripts/run-tests.cjs`, plus 7 pentru rețeaua Android și 3 seturi pentru
@@ -138,7 +138,6 @@ Ce merge cap-coadă, pe date reale:
   ei, deci nu se numără de două ori.
 - **Harta vie 3D**: festivalul pe ecran mare, peste macheta fotografică. Are trei moduri: mulțimea, oră cu oră; locurile
   periculoase, în oameni pe metru pătrat; un incident, care recalculează ieșirile și drumul echipei medicale când apeși pe hartă.
-- **Replay multi-unghi**: filmările prietenilor se potrivesc singure după sunet și devin un montaj.
 - **Simte basul**: basul devine vibrație, pentru cine nu aude.
 - **Wrapped-ul pe machetă**: nimeni nu are drumul tău prin festival desenat pe macheta 3D a festivalului, seară după
   seară, cu pozele tale înfipte unde le-ai făcut și cu momentul în care v-ați pierdut și v-ați regăsit cu gașca.

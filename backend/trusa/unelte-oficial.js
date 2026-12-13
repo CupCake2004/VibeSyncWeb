@@ -9,7 +9,7 @@
   const until = at => at ? new Date(at).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }) : "";
   const wait = h => '<p class="m-meta">Se încarcă de la organizator…</p>';
 
-  T.stare = { title: "Panoul oficial", icon: "signal", group: "oficial", tone: "#bce683", text: "Porțile, scenele și serviciile: ce merge, cine a anunțat și până când e valabil",
+  T.stare = { title: "Ce e închis acum", icon: "signal", group: "oficial", tone: "#bce683", text: "Porți, scene sau servicii închise ori aglomerate, anunțate de organizator",
     open(h) {
       let board = null, lights = null;
       const draw = () => {
@@ -68,7 +68,7 @@
       draw();
     } };
 
-  T.semnal = { title: "Unde e semnal", icon: "signal", group: "oficial", tone: "#c98bff", text: "Măsori semnalul unde ești și vezi unde au reușit alții să trimită mesaje și poze",
+  T.semnal = { title: "Unde e semnal", icon: "signal", group: "oficial", tone: "#c98bff", text: "Vezi unde au avut alții internet bun și măsori și tu unde ești",
     open(h) {
       let probes = null;
       const score = p => Math.max(0, Math.min(100, Math.round((p.down || 0) * 8 + (p.ok ? 30 : 0) - (p.rtt || 0) / 40)));
