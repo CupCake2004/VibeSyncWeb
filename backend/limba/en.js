@@ -475,6 +475,22 @@ vsLang.add({
   "Valorile de mai sus sunt numai pentru laborator; nu reprezintă o precizie validată în festival.": "These values are lab-only; they are not validated festival positioning accuracy.",
   "sus": "up", "dreapta-sus": "upper right", "dreapta": "right", "dreapta-jos": "lower right", "jos": "down", "stânga-jos": "lower left", "stânga": "left", "stânga-sus": "upper left", "același reper": "same landmark",
 });
+vsLang.add({
+  "Deschide Vibo": "Open Vibo", "Închide Vibo": "Close Vibo", "Asistentul tău de festival": "Your festival assistant",
+  "Salut! Sunt Vibo. Cu ce te pot ajuta la festival?": "Hi! I’m Vibo. How can I help you at the festival?",
+  "Conversație cu Vibo": "Conversation with Vibo", "Vibo scrie": "Vibo is typing",
+  "Scrie o întrebare…": "Ask a question…", "Întrebarea pentru Vibo": "Your question for Vibo",
+  "Toate uneltele": "All tools", "Începe o conversație nouă": "Start a new conversation",
+  "Pierd ultimul tren?": "Will I miss the last train?", "Unde mi-e cortul?": "Where is my tent?",
+  "Ce concerte prind până la 23:00?": "What shows can I catch before 23:00?",
+  "Nu mai am baterie": "My battery is running out", "Mi-e rău": "I feel unwell",
+  "M-am pierdut de prieteni": "I lost my friends", "Asta te ajută:": "This might help:",
+  "Uite ce te poate ajuta:": "These might help:",
+  "N-am găsit ceva potrivit. Încearcă altă formulare sau caută în lista de unelte.": "Try rephrasing the question or browse the tools.",
+  "Dacă e o urgență, sună la 112. Pentru echipa festivalului, apasă SOS, alege tipul și locul, apoi ține apăsat butonul de trimitere timp de 2 secunde.": "In an emergency, call 112. To reach the festival team, tap SOS, choose the type and location, then hold the send button for 2 seconds.",
+  "A apărut altă alertă. Verifică alerta nouă.": "A new alert has arrived. Check the latest alert.",
+});
+
 vsLang.patterns({
   "Scenariu predictiv · {n} participanți virtuali · +{m} min": "Predictive scenario · {n} virtual participants · +{m} min",
   "Vibe Score · activitate {a}% · implicare {b}% · accesibilitate {c}%": "Vibe Score · activity {a}% · engagement {b}% · accessibility {c}%",

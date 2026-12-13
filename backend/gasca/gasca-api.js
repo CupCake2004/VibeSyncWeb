@@ -199,15 +199,28 @@
     const who = me();
     if (!who || code !== squad.code) return failure(409, "Nu ești într-o gașcă.");
     const { updateDoc, serverTimestamp } = store();
+    const before = squad.data?.ping?.id;
+    const ping = { id: lib.randomId(8), uid: who.uid, name: who.name, spot: clean(body.spot, 20), spotName: clean(body.spotName, 60) };
     try {
-      await updateDoc(squadRef(code), { ping: { id: lib.randomId(8), uid: who.uid, name: who.name, spot: clean(body.spot, 20),
-        spotName: clean(body.spotName, 60), at: serverTimestamp() } });
+      await updateDoc(squadRef(code), { ping: { ...ping, at: serverTimestamp() } });
     } catch { return failure(403, "Alerta nu a plecat. Încearcă din nou."); }
+    if (squad.code === code && squad.data && squad.data.ping?.id === before) squad.data = { ...squad.data, ping: { ...ping, at: Date.now() } };
     return reply(200, { sent: true });
   }
-  async function found(code) {
+  async function found(code, body) {
     if (!me() || code !== squad.code) return failure(409, "Nu ești în gașca asta.");
-    try { await store().updateDoc(squadRef(code), { ping: null }); } catch { return failure(403, "Nu s-a putut închide alerta."); }
+    const ref = squadRef(code), pingId = clean(body.pingId, 20) || squad.data?.ping?.id;
+    try {
+      const closed = await store().runTransaction(lib.fb.db, async tx => {
+        const ping = (await tx.get(ref)).data()?.ping;
+        if (!ping) return true;
+        if (ping.id !== pingId) return false;
+        tx.update(ref, { ping: null });
+        return true;
+      });
+      if (!closed) return failure(409, "A apărut altă alertă. Verifică alerta nouă.");
+    } catch { return failure(403, "Nu s-a putut închide alerta."); }
+    if (squad.code === code && squad.data?.ping?.id === pingId) squad.data = { ...squad.data, ping: null };
     return reply(200, { ping: null });
   }
 
@@ -237,7 +250,7 @@
     if (action === "leave") return leave(code);
     if (action === "where") return where(code, body);
     if (action === "ping") return ping(code, body);
-    if (action === "found") return found(code);
+    if (action === "found") return found(code, body);
     if (action === "alerts") return setAlerts(code, body);
     return failure(404, "Nu există.");
   });

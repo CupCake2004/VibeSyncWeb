@@ -11,11 +11,17 @@
     (() => {
       const phone = matchMedia("(max-width: 820px)");
       const installed = navigator.userAgent.includes("VibeSyncAndroid/") || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-      const role = () => { try { return localStorage.getItem("vibesync-role") || ""; } catch { return ""; } };
+      const role = () => { try { return sessionStorage.getItem("vibesync-role") || localStorage.getItem("vibesync-role") || ""; } catch { return ""; } };
       /* Staff-ul pornește pe pagina lui; „Deschide aplicația festivalului” de acolo îl lasă aici până închide aplicația. */
-      let asParticipant = false;
-      try { if (/[?&]participant=1/.test(location.search)) sessionStorage.setItem("vibesync-participant", "1"); asParticipant = sessionStorage.getItem("vibesync-participant") === "1"; } catch {}
-      const toWeb = () => { if (role()==="staff" && !asParticipant) return location.replace("staff.html"); if ((!phone.matches && !installed) || role()==="organizer") location.replace("index.html"+location.search+location.hash); };
+      const participantLink = new URLSearchParams(location.search).get("participant") === "1";
+      let asParticipant = participantLink;
+      try { if (participantLink) sessionStorage.setItem("vibesync-participant", "1"); asParticipant ||= sessionStorage.getItem("vibesync-participant") === "1"; } catch {}
+      const toWeb = () => {
+        const currentRole = role();
+        if (currentRole === "staff" && !asParticipant) return location.replace("staff.html");
+        if (currentRole === "organizer" && !participantLink) return location.replace("organizator.html");
+        if (!phone.matches && !installed) location.replace("index.html" + location.search + location.hash);
+      };
       toWeb();
       phone.addEventListener("change", toWeb);
       /* Tema după festival: verde la Beach, Please! (comun/tema-verde.css), mov la NIBIRU. Pusă aici, înainte de stiluri,

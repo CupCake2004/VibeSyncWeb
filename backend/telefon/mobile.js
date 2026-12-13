@@ -217,6 +217,8 @@
       </button>
     </header>
     <main class="m-main" id="m-main" tabindex="-1"></main>
+    <button type="button" class="m-vibo-launcher" data-act="open-vibo" hidden
+      aria-label="Deschide Vibo" aria-haspopup="dialog" aria-controls="m-vibo" aria-expanded="false" title="Vibo">${ico("sparkle", 23)}</button>
     <div class="m-layer"></div>`;
   const $top = root.querySelector(".m-top");
   const $main = root.querySelector("#m-main");
@@ -338,7 +340,6 @@
     if (own.tab === "home") $main.classList.remove("is-entering");
     else if (animate && !reduced.matches) { $main.classList.remove("is-entering"); void $main.offsetWidth; $main.classList.add("is-entering"); }
     if (own.tab === "map") { afterMap(); window.vsPhoneHome?.(); }
-    if (own.tab === "more" && !["artists", "guide", "live", "cozi"].includes(ui.more)) vibo?.mount();
     $main.dataset.page = own.tab;
     if (own.tab === "home") { drawn = { program: programSign(), account: accountSign() }; afterHome(); }
     if (keep !== null) window.scrollTo({ top: keep, behavior: "instant" });
@@ -389,8 +390,8 @@
         <h1 class="h-dashboard-title">${esc(FEST.name)}</h1>
       </header>
       ${weather ? `<section class="h-weather" data-home-weather aria-label="Vremea">${homeWeather()}</section>` : ""}
-      <button type="button" class="h-vibo" data-act="home-app" data-go="more:vibo"><span class="h-vibo-icon" aria-hidden="true">${ico("sparkle", 22)}</span>
-        <span><b>Întreabă-l pe Vibo</b><small>Asistentul festivalului: drum, program, cort, tren, ajutor</small></span>${ico("chevron", 16)}</button>
+      ${vibo ? `<button type="button" class="h-vibo" data-act="open-vibo" aria-haspopup="dialog" aria-controls="m-vibo"><span class="h-vibo-icon" aria-hidden="true">${ico("sparkle", 22)}</span>
+        <span><b>Întreabă-l pe Vibo</b><small>Asistentul festivalului: drum, program, cort, tren, ajutor</small></span>${ico("chevron", 16)}</button>` : ""}
       <nav class="h-shortcuts" aria-label="Scurtături">${HOME_SHORTCUTS.map(homeTool).join("")}</nav>
       ${featured ? `<button type="button" class="h-tool h-featured" data-act="home-pane" data-id="1"
         style="--tone:${SPOTS[featured.stage]?.color || "var(--m-accent)"}">
@@ -976,8 +977,7 @@
     if (ui.more === "guide") return subPage("Acasă", pageHead("guide"));
     if (ui.more === "live") return subPage("Acasă", viewLive());
     if (ui.more === "cozi") return subPage("Acasă", queues?.view() || "");
-    /* Trusa și Jurnalul GPS au fost înlocuite de Vibo; legăturile vechi duc tot la el. */
-    return subPage("Acasă", vibo?.view() || "");
+    return subPage("Acasă", "");
   }
   const routeOwner=()=>window.vsAuth?.user?.uid||"guest";
   window.vsAuth?.onChange(()=>window.vsRouteTracker?.stop());
@@ -1035,7 +1035,7 @@
         <button type="button" class="m-link" data-act="sos">Vezi solicitarea ${ico("chevron",14)}</button>
       </article>`;
   }
-  const BANNER_112 = `<div class="m-112"><b>Urgență gravă? Sună la 112.</b><span class="m-meta">SOS-ul de aici anunță echipa festivalului, nu înlocuiește 112.</span></div>`;
+  const BANNER_112 = `<div class="m-112"><b><a href="tel:112">Urgență gravă? Sună la 112.</a></b><span class="m-meta">SOS-ul de aici anunță echipa festivalului, nu înlocuiește 112.</span></div>`;
   /* Dacă există un număr pentru SMS, compunem mesajul; nici apelul, nici SMS-ul nu sunt garantate fără semnal. */
   function noSignal(type, spot) {
     const sms = window.VIBESYNC_SETTINGS?.sosSms;
@@ -1047,6 +1047,7 @@
   }
   const holdHint = "Ține apăsat 2 secunde";
   function openSos() {
+    vibo?.close();
     const sos = own.sos;
     if (sos) {
       const closed = !sosOpen(sos);
@@ -1365,6 +1366,12 @@
     setTab("home");
   }
 
+  function openVibo() {
+    closeSheet();
+    if (pageDialog?.open) pageDialog.close();
+    vibo?.open();
+  }
+
   function openNotifications() {
     if (showingAlerts()) return;
     closeSheet();
@@ -1448,6 +1455,7 @@
       case "home-to-map": return root.querySelector("#h-mapstage")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
       case "home-to-deck": return root.querySelector("#h-deck")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
       case "go-home": return showingAlerts() ? leaveNotifications() : setTab("home");
+      case "open-vibo": return openVibo();
       case "open-notifications": return openNotifications();
       case "home-dashboard": return openDashboard();
       case "home-pane": return showHomePane(Number(target.dataset.id));
@@ -1456,7 +1464,11 @@
         if (kind === "tab") return setTab(a);
         if (kind === "sub") return setTab(a, b || "");
         if (kind === "pane") return showHomePane(Number(a));
-        if (kind === "more") return a === "surprise" ? openInvite() : setTab("more", "", a);
+        if (kind === "more") {
+          if (a === "surprise") return openInvite();
+          if (a === "vibo" || a === "trusa") return openVibo();
+          return setTab("more", "", a);
+        }
         if (kind === "sos") return openSos();
         if (kind === "wrapped") return memories?.click("mem-wrapped", target);
         if (kind === "link") { location.href = a; return; }
@@ -1649,6 +1661,7 @@
     savedIds: () => [...shared.saved], ticket: myTicket, openSos, sendSos: type => { sendSos(type, own.here); openSos(); },
     openSquad: () => setTab("account", "gasca"),
     back: () => {
+      if (vibo?.showing()) { vibo.close(); return true; }
       if ($layer.firstChild) { closeSheet(); return true; }
       if (pageDialog?.open) { pageDialog.close(); return true; }
       if (showingAlerts()) { leaveNotifications(); return true; }
@@ -1657,18 +1670,18 @@
       if (ui.homePane !== 0) { showHomePane(0); return true; }
       return false;
     },
-    showKit: () => setTab("more", "", "vibo"),
+    showKit: openVibo,
     /* Recalibrarea la un reper (codul de pe stâlp): locul tău devine reperul scanat. */
     setHere: id => { if (!SPOTS[id]) return; own.here = id; saveOwn(); window.vsWrappedLog?.add(id); squad?.onHere(id); kit?.onHere(id); syncReminders(); render(); },
     nearestWater: () => queues?.nearest("water") || null,
     heat: () => weather?.heat() ?? null,
-    showing: () => own.tab === "more" && (ui.more === "trusa" || ui.more === "vibo") && !$layer.firstChild,
+    showing: () => Boolean(vibo?.showing()),
     /* Un telefon din apropiere a dus cererea la server; cererea noastră rămâne și ea în coadă, cu același număr. */
     sosRelayed: id => { if (own.sos?.requestId !== id || own.sos.id) return; own.sos.relayed = true; saveOwn(); updateSosView(); nextSosAttempt = 0; attemptSos(); },
   }) : null;
   /* Paginile pe care Vibo le poate deschide; meniul de 5 pagini se deschide pe pagina cerută. */
   const viboPane = index => { Object.assign(ui, { homePane: index, homeScroll: 0, toDeck: true }); if (own.tab === "home") { render(true); } else setTab("home"); };
-  vibo = typeof window.vsVibo === "function" ? window.vsVibo({ root, esc, ico, toast, here: () => own.here, spotName, shows, spots: SPOTS, savedIds: () => [...shared.saved], kit: () => kit,
+  vibo = typeof window.vsVibo === "function" ? window.vsVibo({ root, esc, ico, here: () => own.here, spotName, shows, spots: SPOTS, savedIds: () => [...shared.saved], kit: () => kit,
     go: page => ({ harta: () => setTab("map"), program: () => viboPane(1), amintiri: () => viboPane(2), gasca: () => viboPane(3), cont: () => viboPane(4), bilete: () => setTab("shop"),
       ghid: () => setTab("more", "", "guide"), artisti: () => setTab("more", "", "artists"), cozi: () => setTab("more", "", "cozi"), sos: () => openSos(),
       wrapped: () => memories?.click("mem-wrapped", root) }[page]?.()) }) : null;

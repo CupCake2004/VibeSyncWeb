@@ -86,7 +86,7 @@ window.vsPhoneSquad = phone => {
     const qr = typeof vsQR !== "undefined" ? vsQR.svg(link(data.code), { label: "Codul QR al gășcii" }) : "";
     return `<div><h1 class="m-title">${esc(data.name)}</h1><p class="m-lead">${data.members.length} din ${data.max} · codul <b class="sq-code">${esc(data.code)}</b></p></div>
       ${ui.invite && ui.invite !== data.code ? inviteCard() : ""}
-      ${alerts().join("")}
+      ${alerts(false).join("")}
       <ul class="sq-list">${data.members.map(memberRow).join("")}</ul>
       <article class="m-card sq-share-card">
         <div class="m-row"><div><p class="m-name">Arată-le unde ești</p>
@@ -94,7 +94,7 @@ window.vsPhoneSquad = phone => {
           <button type="button" class="sq-switch" role="switch" aria-checked="${sharing}" data-act="sq-sharing" aria-label="Arată-mi locul gășcii"><i></i></button></div>
       </article>
       ${alertsCard()}
-      <button type="button" class="m-btn is-red sq-lost" data-act="sq-lost" ${ui.busy ? "disabled" : ""}>${ico("alert", 17)}M-am pierdut de gașcă</button>
+      ${activePing()?.mine ? foundButton(data.ping) : `<button type="button" class="m-btn is-red sq-lost" data-act="sq-lost" ${ui.busy ? "disabled" : ""}>${ico("alert", 17)}M-am pierdut de gașcă</button>`}
       <details class="m-card sq-invite">
         <summary>${ico("plus", 16)} Adaugă prieteni</summary>
         <div class="sq-qr">${qr}</div>
@@ -150,21 +150,26 @@ window.vsPhoneSquad = phone => {
     </article>`;
   }
 
-  /* Alerta „s-a pierdut” a unui prieten (sau a ta, cât e deschisă). */
-  function alerts() {
+  function activePing() {
     const ping = data?.ping;
-    if (!ping || Date.now() - ping.at > 2 * 3600 * 1000) return [];
+    return ping && Date.now() - ping.at < 2 * 3600 * 1000 ? ping : null;
+  }
+  const foundButton = ping => `<button type="button" class="m-btn sq-found${ping.mine ? "" : " is-ghost"}" data-act="sq-found" data-id="${esc(ping.id)}" ${ui.busy ? "disabled" : ""}>${ico("check", 17)}${ping.mine ? "M-au găsit" : "L-am găsit"}</button>`;
+  /* Alerta „s-a pierdut” a unui prieten (sau a ta, cât e deschisă). */
+  function alerts(showOwnAction = true) {
+    const ping = activePing();
+    if (!ping) return [];
     const where = ping.spotName || phone.spotName(ping.spot);
     return [`<article class="m-card is-sos sq-ping" role="alert">
       <span class="m-kicker m-red">${ico("alert", 14)} ${ping.mine ? "Gașca ta a primit alerta" : "Gașca ta"} · ${esc(ago(ping.at))}</span>
       <p class="m-name">${ping.mine ? "Ți-ai anunțat gașca" : `${esc(ping.name)} s-a pierdut de gașcă`}</p>
       <p class="m-meta">${ping.mine ? `Le-ai spus că ești la ${esc(where)}. Rămâi acolo dacă poți.` : `Ultimul loc: ${esc(where)}.`}</p>
-      <div class="m-btns">
+      ${!ping.mine || showOwnAction ? `<div class="m-btns">
         ${!ping.mine && ping.spot ? `<button type="button" class="m-btn" data-act="sq-go" data-id="${esc(ping.spot)}">${ico("route", 16)}Arată drumul</button>` : ""}
-        <button type="button" class="m-btn is-ghost" data-act="sq-found">${ping.mine ? "M-au găsit" : "L-am găsit"}</button>
-      </div></article>`];
+        ${foundButton(ping)}
+      </div>` : ""}</article>`];
   }
-  const alertKey = () => data?.ping && !data.ping.mine && Date.now() - data.ping.at < 2 * 3600 * 1000 ? "squad:" + data.ping.id : "";
+  const alertKey = () => { const ping = activePing(); return ping && !ping.mine ? "squad:" + ping.id : ""; };
 
   /* Prietenii pe harta telefonului: inițiala lor în locul ales; mai mulți în același loc stau unul lângă altul. */
   function mapDots() {
@@ -227,8 +232,14 @@ window.vsPhoneSquad = phone => {
         return on ? run(alertsOn, "Gata: află pe loc când cineva din gașcă se pierde.")
           : run(() => api("/" + data.code + "/alerts", { on: false }), "Nu mai primești notificări de la gașcă.");
       }
-      case "sq-lost": return lost(phone.here());
-      case "sq-found": return run(() => api("/" + data.code + "/found"), "Alerta s-a închis. Ne bucurăm!");
+      case "sq-lost":
+        if (ui.busy || activePing()?.mine) return;
+        target.disabled = true;
+        return lost(phone.here());
+      case "sq-found":
+        if (ui.busy || !data || activePing()?.id !== id) return;
+        target.disabled = true;
+        return run(() => api("/" + data.code + "/found", { pingId: id }), "Alerta s-a închis. Ne bucurăm!");
       case "sq-go": closeSheet(); return phone.goToSpot(id);
       case "sq-share": {
         const url = link(data.code);
@@ -250,7 +261,7 @@ window.vsPhoneSquad = phone => {
   async function lost(spot) {
     if (!data) {
       if (!user()) return;
-      return toast("Nu ești într-o gașcă. Fă-ți una din Mai multe → Gașca mea.");
+      return toast("Nu ești într-o gașcă. Fă-ți una din Gașca mea.");
     }
     return run(async () => {
       await api("/" + data.code + "/where", { spot, spotName: phone.spotName(spot), sharing: true });

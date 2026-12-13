@@ -37,9 +37,10 @@ window.vsRememberBox = (auth = window.vsAuth) => `<label class="vs-remember">
       if (user) (auth.remembers() ? localStorage : sessionStorage).setItem(ROLE, user.role === "organizer" ? "organizer" : user.staff ? "staff" : "participant");
     } catch {}
   };
-  /* Abia intrat în cont: organizatorul și staff-ul merg pe pagina lor. La o sesiune deja pornită, staff-ul rămâne pe telefon
-     în aplicația deschisă (poate fi și participant), iar organizatorul trece prin index.html (?participant=1). */
-  const targetFor = (user, entered) => user.role === "organizer" ? (entered ? "organizator.html" : "index.html")
+  /* Linkul „Vezi site-ul ca participant” permite organizatorului să rămână în interfața publică și pe ecrane înguste. */
+  const asParticipant = new URLSearchParams(location.search).get("participant") === "1";
+  const targetFor = (user, entered) => user.role === "organizer"
+    ? (asParticipant ? (phone.matches || installed ? "mobile.html" : "index.html") : entered ? "organizator.html" : "index.html")
     : user.staff && (entered || here !== "mobile.html") ? "staff.html" : phone.matches || installed ? "mobile.html" : "index.html";
 
   function route(user, entered = false) {

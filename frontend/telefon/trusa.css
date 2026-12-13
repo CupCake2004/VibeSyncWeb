@@ -84,7 +84,9 @@
 .is-near .k-arrow { opacity: .25; }
 
 /* modul 3% */
-.k-low .m-top, .k-low .m-main, .k-low .m-tabs, .k-low .m-safety { display: none !important; }
+/* Păstrăm înălțimea paginii, ca ieșirea din modul 3% să nu trimită utilizatorul la început. */
+.k-low :is(.m-top, .m-main, .m-tabs, .m-vibo-launcher),
+.k-low :is(.m-top, .m-main, .m-tabs) * { visibility: hidden !important; animation-play-state: paused !important; }
 .k-tool.is-baterie { background: #000; }
 .is-baterie .k-head { border-color: #000; opacity: .5; }
 .is-baterie .k-back { background: #000; }

@@ -222,6 +222,7 @@ html.is-phone main :is(h1, h2) > :is(em, span:not(.rv-w, .inf-now-dot)) { animat
 .m-choice button[aria-pressed="true"] { border-color: var(--m-red); background: color-mix(in srgb, var(--m-red) 16%, var(--m-surface)); }
 .m-112 { border-radius: 14px; padding: 12px 14px; background: color-mix(in srgb, var(--m-red) 14%, var(--m-surface)); border: 1px solid color-mix(in srgb, var(--m-red) 50%, var(--m-stroke)); display: grid; gap: 2px; }
 .m-112 b { color: var(--m-red); font-size: 16px; }
+.m-112 a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .m-mystery { font: 800 30px/1 "Inter", system-ui, sans-serif; letter-spacing: .3em; color: var(--m-accent); text-align: center; padding: 6px 0; animation: m-blink 2.4s ease-in-out infinite; }
 @keyframes m-blink { 50% { opacity: .5; } }
 .m-reveal { animation: m-reveal 500ms var(--m-ease) both; }
