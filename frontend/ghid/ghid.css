@@ -442,13 +442,13 @@
 .nw-letter { display: grid; gap: 10px; margin-top: 8px; padding: 14px; border: 1px solid #b788ec44; border-radius: 16px; background: radial-gradient(ellipse at 0% 0%, #b788ec26, transparent 60%), #0d0b10; animation: nw-in .6s cubic-bezier(.16,.84,.24,1) both; animation-delay: .4s; }
 .nw-letter-head { display: flex; align-items: center; gap: 10px; }
 .nw-letter-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: #b788ec; color: #140f19; box-shadow: 0 8px 22px #b788ec40; }
-.nw-letter div:not(.nw-letter-row) { display: grid; gap: 1px; }
+.nw-letter div:not(.nw-letter-row, .nw-letter-head) { display: grid; gap: 1px; }
 .nw-letter small { color: #d9cbea; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .nw-letter b { color: #f5effb; font-size: 16px; letter-spacing: -.02em; }
 .nw-letter-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .nw-letter input { min-width: 0; height: 42px; padding: 0 14px; border: 1px solid #ffffff1f; border-radius: 99px; background: #120f16; color: #f5effb; font: 600 14px inherit; }
 .nw-letter input:focus { outline: none; border-color: #b788ec; box-shadow: 0 0 0 3px #b788ec29; }
-.nw-letter .primary-button { display: grid; place-items: center; width: 42px; min-height: 42px; padding: 0; border-radius: 50%; }
+.nw-letter .primary-button { display: grid; background: var(--accent); color: var(--accent-dark); place-items: center; width: 42px; min-height: 42px; padding: 0; border-radius: 50%; }
 .nw-letter.is-done { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
 .nw-letter.is-done .nw-letter-icon { background: #5dffb0; box-shadow: 0 8px 22px #5dffb033; }
 .nw-letter.is-done small { color: #b9afc6; font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 650; }
@@ -474,7 +474,7 @@
 .inf-safety-lead { max-width: 58ch; margin: 8px 0 0; color: var(--sub); font-size: 15px; line-height: 1.45; }
 .inf-safety-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .inf-safety-actions .primary-button { background: #ff5a6e; border-color: #ff7a8a; color: #2a0b10; }
-.inf-safety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+.inf-safety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(240px, 30%), 1fr)); gap: 12px; margin-top: 14px; }
 .inf-safety-card { display: grid; align-content: start; gap: 6px; padding: 18px; border: 1px solid #ffffff12; border-radius: 18px; background: linear-gradient(160deg, #19141f, #0e0c11); }
 .inf-safety-card h3 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
 .inf-safety-card p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.45; }

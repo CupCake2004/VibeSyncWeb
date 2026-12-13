@@ -25,5 +25,5 @@
 .acc-right input { margin-top: 3px; accent-color: #b788ec; }
 .acc-right b { display: block; color: #f1eaf8; font-size: 13.5px; }
 .acc-right small { color: #ada4b9; font-size: 12px; }
-.acc-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.acc-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 900px) { .acc-delegate-hero { grid-template-columns: 1fr; } .acc-stats { grid-template-columns: 1fr 1fr; } .acc-delegate-row { grid-template-columns: 1fr; } }

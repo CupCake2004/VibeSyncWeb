@@ -160,4 +160,4 @@
 .m-sheet .m-btn + .m-btn, .m-sheet .m-btn + input + .m-btn, .m-sheet input + .m-btn { margin-top: 8px; }
 
 /* Logo-ul VibeSync în verde la Beach, Please! (mobile.html pune html.theme-bp). */
-html.theme-bp .m-brand img, html.theme-bp .vs-gate-brand img { content: url("../assets/mark-verde.svg"); }
+html.theme-bp .h-intro-text img, html.theme-bp .m-brand img, html.theme-bp .vs-gate-brand img { content: url("../assets/mark-verde.svg"); }

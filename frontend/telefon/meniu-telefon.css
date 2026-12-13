@@ -76,7 +76,7 @@ html.is-phone .h-panes button {
   transition: background .22s ease, color .22s ease;
   -webkit-tap-highlight-color: transparent;
 }
-html.is-phone .h-panes button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+html.is-phone .h-panes button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
 html.is-phone .h-panes button svg { width: 22px; height: 22px; transition: transform .3s var(--m-spring, ease), color .22s ease; }
 html.is-phone .h-panes button[aria-current="true"] {
   background: color-mix(in srgb, var(--pane) 16%, transparent);

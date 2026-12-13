@@ -14,8 +14,8 @@ function changeCard(change, organizer = false) {
   return `<article class="chg-card ${cancelled ? "is-cancelled" : "is-moved"}" style="--tone:${festivalPlaces[before.stage].color};--tone-2:${cancelled ? "#ff6b7d" : festivalPlaces[after.stage].color}">
     <header class="chg-head"><span class="chg-badge"><i aria-hidden="true"></i>${cancelled ? "Anulat" : "Reprogramat"}</span>
       <span class="chg-saves">${icon("bookmark",13)} ${count(saves)} salvări</span></header>
-    <h3>${after.name}</h3>
-    <p class="chg-genre">${before.genre || ""}</p>
+    <h3>${esc(after.name)}</h3>
+    <p class="chg-genre">${esc(before.genre || "")}</p>
     ${cancelled
       ? `<p class="chg-was"><small>Trebuia la</small><s>${before.start}</s><span>${stages[before.stage].name}</span></p>`
       : `<div class="chg-flow">
@@ -23,7 +23,7 @@ function changeCard(change, organizer = false) {
       <div class="chg-arrow" aria-hidden="true"><span></span></div>
       <div class="chg-slot is-after"><small>Nou</small><strong>${after.start}</strong><span>${stages[after.stage].name}</span></div>
     </div>`}
-    ${alt ? `<div class="chg-alt${cancelled ? " is-lead" : ""}">${icon("route",cancelled ? 18 : 16)}<div><small>${cancelled ? "Mergi în schimb la" : "Alternativa ta"}</small><strong>${alt.show.name}</strong>
+    ${alt ? `<div class="chg-alt${cancelled ? " is-lead" : ""}">${icon("route",cancelled ? 18 : 16)}<div><small>${cancelled ? "Mergi în schimb la" : "Alternativa ta"}</small><strong>${esc(alt.show.name)}</strong>
       <span>${stages[alt.show.stage].name} · ${alt.show.start}${alt.route ? " · "+alt.route.minutes+" min pe jos" : ""}</span></div></div>` : ""}
     <footer class="chg-actions">${organizer
       ? `<span class="chg-note">${icon("bell",14)} Participanții au primit notificarea</span>`
@@ -52,8 +52,7 @@ function cancellationChange(id) {
 
 function notificationItems() {
   const changes = latestChanges();
-  const cancellation = cancellationChange("noir");
-  if (cancellation && !changes.some(change=>change.key===cancellation.key)) changes.push(cancellation);
+  changes.push(...festivalModel.changesIn(allShows(),new Set(changes.map(change=>change.after.id))));
   const show = liveSurprise();
   return show ? [...changes,{key:"surprise-"+show.id,invite:true}] : changes;
 }
@@ -77,7 +76,7 @@ function openAlerts() {
   openDialog("Festival live","Notificări",`<div class="alert-list drawer-list">
     ${items.map(item=>item.invite
       ? alertItem("surprise","Concert-surpriză · "+esc(liveSurprise()?.artist || ""),liveSurprise() ? liveSurprise().start+" · "+stages[liveSurprise().stage].name : "","sparkle")
-      : alertItem("plan",item.after.name+" · "+(item.after.cancelled ? "Anulat" : item.after.start),
+      : alertItem("plan",esc(item.after.name)+" · "+(item.after.cancelled ? "Anulat" : item.after.start),
         item.after.cancelled ? "Vezi alternativa disponibilă" : "Modificare pe "+stages[item.after.stage].name,
         item.after.cancelled ? "alert" : "bell",item.key)).join("")}
   </div>`,false,true);

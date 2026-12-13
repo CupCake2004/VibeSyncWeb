@@ -6,7 +6,7 @@
 
 function sosDemoSteps() {
   return [
-    ["alert", "Ții apăsat 2 secunde", "Butonul roșu „Siguranță” e jos pe orice ecran al aplicației. Apăsat din greșeală, nu pleacă nimic."],
+    ["alert", "Ții apăsat 2 secunde", "Butonul roșu „SOS” e sus, pe orice ecran al aplicației. Apăsat din greșeală, nu pleacă nimic."],
     ["pin", "Locul tău merge singur", "Aplicația știe unde ești pe hartă. Poți alege altă problemă: prim ajutor, te-ai pierdut de grup sau securitate."],
     ["users", "Echipa pornește spre tine", "Organizatorul vede alerta pe macheta lui, în timp real, și trimite cel mai apropiat echipaj."],
     ["bell", "Vezi pe telefon ce se întâmplă", "„Echipa e pe drum”, apoi „Rezolvat”. Varianta discretă vine fără sunet și vibrație."],

@@ -80,8 +80,8 @@
 /* The interlude's two lines slide against each other while it crosses the screen. */
 .rv-ready #festival-interlude h2 .rv-line,
 .rv-ready #festival-interlude h2 em { display: inline-block; transition: translate .2s linear; }
-.rv-ready #festival-interlude h2 .rv-line { translate: calc((var(--rv-p, .5) - .5) * -16vw) 0; }
-.rv-ready #festival-interlude h2 em { translate: calc((var(--rv-p, .5) - .5) * 16vw) 0; }
+.rv-ready #festival-interlude h2 .rv-line { translate: calc((var(--rv-p, .5) - .5) * -2vw) 0; }
+.rv-ready #festival-interlude h2 em { translate: calc((var(--rv-p, .5) - .5) * 2vw) 0; }
 
 /* The boards of "Planul serii" drift a little slower than the text beside them. */
 .rv-ready .story-row > .story-board { translate: 0 var(--rv-drift, 0px); }

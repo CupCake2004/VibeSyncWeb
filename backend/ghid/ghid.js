@@ -19,7 +19,7 @@ const accessPoints = (fest, gate) => [
   { id:"bus", label:"Autobuze și heliport", icon:"route", media:"b_bus_heli", ...gate.bus, text:"Autobuzele festivalului și shuttle-ul de la aeroport opresc aici, lângă parcare. Heliportul e chiar alături." },
   { id:"crossing", label:"Trecerea peste calea ferată", compact:true, icon:"route", media:"c_crossing", ...gate.crossing, text:"Pasajul pietonal păzit dintre parcare și poarta de nord-vest. Două minute până la poartă." },
   { id:"gateNW", label:"Poarta de nord-vest", icon:"door", media:"h_gate_nw_"+fest, ...gate.nw, text:"Intrarea dinspre parcare, autobuze și heliport: aici îți scanezi biletul și primești brățara." },
-  { id:"train", label:"Gara Costinești", icon:"clock", media:"d_station", ...gate.train, text:"Trenurile de vară din București opresc aici, lângă calea ferată, în sud-vest. ≈ 10 minute pe jos până la poarta de nord-vest." },
+  { id:"train", label:"Gara Costinești", icon:"clock", media:"d_station", ...gate.train, text:"Trenurile de vară din București opresc aici, lângă calea ferată, în sud-vest. ≈ 12 minute pe jos până la poarta de nord-vest." },
   { id:"taxi", label:"Taxi · Kiss & Ride", icon:"compass", media:"e_taxi", ...gate.taxi, text:"Oprirea pentru taxi și ride-share, în fața gării. Noaptea, mașinile așteaptă aici în coloană." },
   { id:"camp", label:"Camping", icon:"tree", media:"f_camping", ...gate.camp, text:"Campingul, în nordul festivalului, la est de calea ferată, cu drum direct spre scene." },
   { id:"beach", label:"Strada Emil Costinescu și plaja", icon:"water", media:"g_beach", ...gate.beach, text:"La est de festival: strada Emil Costinescu, apoi plaja și Marea Neagră." },
@@ -35,13 +35,13 @@ const accessParking = pos => [
 
 const ACCESS = {
   beach_please: {
-    parking: accessParking({ p1:{x:23.1,y:10}, p2:{x:21.6,y:19.5}, p3:{x:20,y:29.4}, p4:{x:31.8,y:29} }),
-    points: accessPoints("bp", { bus:{x:21.9,y:45.4}, crossing:{x:35.6,y:34.3}, nw:{x:39,y:32.5}, train:{x:19.4,y:70.8},
+    parking: accessParking({ p1:{x:23.1,y:10}, p2:{x:21.6,y:19.5}, p3:{x:20,y:29.4}, p4:{x:30,y:22.5} }),
+    points: accessPoints("bp", { bus:{x:21.9,y:45.4}, crossing:{x:35.6,y:38}, nw:{x:43,y:28}, train:{x:19.4,y:70.8},
       taxi:{x:23.8,y:80.8}, camp:{x:60,y:17.7}, beach:{x:87.5,y:53}, se:{x:79.5,y:70.4} }),
   },
   nibiru: {
-    parking: accessParking({ p1:{x:25,y:11}, p2:{x:22.8,y:22.8}, p3:{x:20,y:32.7}, p4:{x:30.4,y:34.3} }),
-    points: accessPoints("nb", { bus:{x:21.2,y:44.2}, crossing:{x:33.3,y:31.4}, nw:{x:37.3,y:29.9}, train:{x:20.3,y:70.8},
+    parking: accessParking({ p1:{x:25,y:11}, p2:{x:22.8,y:22.8}, p3:{x:20,y:32.7}, p4:{x:30,y:23.5} }),
+    points: accessPoints("nb", { bus:{x:21.2,y:44.2}, crossing:{x:34,y:39}, nw:{x:42.5,y:29}, train:{x:20.3,y:70.8},
       taxi:{x:24.4,y:78.5}, camp:{x:59,y:16.6}, beach:{x:87.5,y:53}, se:{x:81.9,y:68.1} }),
   },
 };
@@ -52,7 +52,7 @@ let ACCESS_POINTS = ACCESS.beach_please.points;
 
 const ARRIVALS = [
   { icon:"route", title:"Cu mașina", time:"≈ 2 h 30 min din București", text:"Autostrada A2 până la Constanța, apoi DN39 spre Mangalia. Ieși la Costinești și urmează indicatoarele VibeSync spre parcările P1–P4." },
-  { icon:"music", title:"Cu autobuzul festivalului", time:"din 20 în 20 de minute", text:"Linii din Constanța, Eforie și Mangalia–Olimp opresc la terminalul festivalului, la 3 minute de Intrarea A. Vezi programul în tab-ul următor." },
+  { icon:"bus", title:"Cu autobuzul festivalului", time:"din 20 în 20 de minute", text:"Linii din Constanța, Eforie și Mangalia–Olimp opresc la terminalul festivalului, la 3 minute de Intrarea A. Vezi programul în tab-ul următor." },
   { icon:"clock", title:"Cu trenul", time:"≈ 3 h 40 min din București Nord", text:"Trenurile de vară opresc în gara Costinești. De la gară sunt 12 minute pe jos pe aleea luminată, sau shuttle gratuit." },
   { icon:"compass", title:"Cu avionul", time:"OTP sau Constanța (CND)", text:"Din aeroportul Otopeni pleacă shuttle-ul festivalului de mai multe ori pe zi. Din aeroportul Constanța faci ≈ 45 de minute cu taxiul." },
 ];
@@ -292,13 +292,15 @@ function renderGuidePage() {
     </section>`;
   } else if (infoState.tab==="autobuze") {
     body = `<section class="inf-section"><div class="inf-buses">${BUS_LINES.map(line => {
+      /* „00:00” ca ultimă plecare înseamnă miezul nopții care vine, nu începutul zilei. */
+      const end = line.fixed ? 0 : minutes(line.last)+(minutes(line.last)<minutes(line.first) ? 1440 : 0);
       const departures = line.fixed ? line.fixed.map(minutes)
-        : Array.from({ length:Math.floor((minutes(line.last)-minutes(line.first))/line.every)+1 }, (_, index) => minutes(line.first)+index*line.every);
+        : Array.from({ length:Math.floor((end-minutes(line.first))/line.every)+1 }, (_, index) => minutes(line.first)+index*line.every);
       const next = departures.filter(time => time>=now).slice(0,4);
       return `<article class="inf-bus" style="--c:${line.color}">
         <header><span class="inf-bus-id">${line.id}</span><div><h3>${line.name}</h3><small>${line.fixed ? "Plecări fixe" : "Din "+line.every+" în "+line.every+" min · "+line.first+"–"+line.last} · ${line.duration} min drum</small></div></header>
         <ol class="inf-stops">${line.stops.map(stop => `<li>${stop}</li>`).join("")}</ol>
-        <div class="inf-next"><small>Următoarele plecări</small><div>${next.length ? next.map((time, index) => `<span class="${index===0 ? "is-first" : ""}">${timeAt(time)}${index===0 ? `<em>în ${time-now} min</em>` : ""}</span>`).join("") : "<span>Nu mai sunt plecări azi</span>"}</div></div>
+        <div class="inf-next"><small>Următoarele plecări</small><div>${next.length ? next.map((time, index) => `<span class="${index===0 ? "is-first" : ""}">${timeAt(time%1440)}${index===0 ? `<em>în ${time-now} min</em>` : ""}</span>`).join("") : "<span>Nu mai sunt plecări azi</span>"}</div></div>
         <p class="inf-back">${icon("reset",13)} Întoarcere: ${line.back}</p>
       </article>`;
     }).join("")}</div></section>`;
@@ -332,8 +334,8 @@ function renderGuidePage() {
     /* SOS-ul nu mai stă în bara de sus a site-ului: aici e locul lui, lângă ce trebuie să știi despre siguranță.
        Pe hartă rămâne în context (la punctele de prim ajutor și în uneltele hărții), iar pe telefon e butonul „Siguranță”. */
     const SAFETY = [
-      ["cross", "Prim ajutor", "Cabina de pe aleea de est, între NIBIRU Arena și plajă, și centrul medical din vest, lângă Zona VIP. Ambulanța stă la centrul medical."],
-      ["shield", "Pe telefon: butonul Siguranță", "Stă jos pe ecran cât festivalul e deschis. Ții apăsat 2 secunde ca să trimiți, ca să nu plece o alertă din buzunar."],
+      ["cross", "Prim ajutor", "Cabina de pe aleea de est, între "+stages.arena.name+" și plajă, și centrul medical din vest, lângă Zona VIP. Ambulanța stă la centrul medical."],
+      ["shield", "Pe telefon: butonul SOS", "E sus pe ecran, în orice pagină. Ții apăsat 2 secunde ca să trimiți, ca să nu plece o alertă din buzunar."],
       ["eyeoff", "Discret", "Pentru hărțuire sau când cineva te urmărește: alerta pleacă fără sunet și vibrație, iar echipa se apropie fără să atragă atenția."],
       ["users", "Te-ai pierdut de grup", "Alege „M-am pierdut de grup”: anunță echipa și, dacă ai o gașcă în aplicație, prietenii tăi văd unde ești."],
       ["signal", "Fără semnal", "Pe telefon apare „Sună la 112”, care merge și cu semnal slab. Echipele festivalului au veste reflectorizante la fiecare poartă."],
@@ -357,7 +359,7 @@ function renderGuidePage() {
        unul din stânga, unul din dreapta; la scris în căutare lista se actualizează fără să mai intre din nou. */
     body = `<section class="inf-section faq${infoState.faqStill ? " is-still" : ""}">
       <aside class="faq-side">
-        <label class="inf-search">${icon("eye",16)}<input id="inf-faq" type="search" placeholder="Caută o întrebare…" value="${infoEsc(infoState.faqQuery)}" autocomplete="off"></label>
+        <label class="inf-search">${icon("search",16)}<input id="inf-faq" type="search" placeholder="Caută o întrebare…" value="${infoEsc(infoState.faqQuery)}" autocomplete="off"></label>
         <nav class="faq-topics" aria-label="Subiecte">${topics.map(([id, label, count]) => `<button type="button" class="faq-topic" data-info="faq-group" data-id="${infoEsc(id)}" aria-pressed="${infoState.faqGroup===id}">
           ${icon(id==="all" ? "layers" : FAQ_ICONS[id] || "bell",15)}<span>${infoEsc(label)}</span><small>${count}</small></button>`).join("")}</nav>
         <div class="faq-ask"><span class="inf-card-icon">${icon("mail",20)}</span><b>Nu ai găsit răspunsul?</b><small>Îți răspundem în ≈ 15 minute.</small>

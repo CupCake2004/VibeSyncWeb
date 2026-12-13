@@ -99,7 +99,7 @@ function landmarkPanel(id) {
   const content = {
     gate: ["Intrare festival","Intrarea principală, în colțul de nord-vest. Aleea mare trece pe lângă satul brandurilor și coboară spre Beach, Please! Stage.","Beach, Please! Stage · 6 min"],
     east: ["Intrare festival","Intrarea fast lane din colțul de sud-est, dinspre stradă. Cea mai apropiată de Space Theatre și Hype Play.","Space Theatre · 4 min"],
-    aid: ["Punct de asistență","Cabina de prim ajutor de pe aleea de est, între NIBIRU Arena și plajă.","Intrarea B · 3 min"],
+    aid: ["Punct de asistență","Cabina de prim ajutor de pe aleea de est, între "+stages.arena.name+" și plajă.","Intrarea B · 3 min"],
     aidWest: ["Punct de asistență","Centrul medical din vestul festivalului, lângă Zona VIP.","Beach, Please! Stage · 3 min"],
     food: ["Mâncare și băuturi","Zeci de standuri cu mâncare și băuturi, mese comune sub ghirlande de lumini și un teren de sport, în nordul festivalului.","Intrarea A · 4 min"],
     rest: ["Zonă de relaxare","Parcul central, cu alei în X, o piațetă rotundă și copaci cu flori violet.","Space Theatre · 2 min"],

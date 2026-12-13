@@ -9,7 +9,8 @@ div.pulse-bar:hover { translate: none; background: transparent; color: #c7c0cf; 
 .pulse-ai-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .pulse-ai-head > strong { font-size:clamp(28px,4vw,50px); color:#c6ff00; white-space:nowrap; }
 .pulse-ai-head small { font-size: 12px; color: #a99fb6; }
-.pulse-ai-table { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:8px 12px; align-items:center; font-size:13px; }
+.pulse-ai-table { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:8px 22px; align-items:center; font-size:13px; font-variant-numeric:tabular-nums; }
+.pulse-ai-table > span:nth-child(-n+4):not(:first-child) { color:#a99fb6; text-align:right; white-space:nowrap; }
 .pulse-ai-table > b { text-align:right; white-space:nowrap; }
 .pulse-ai-table small { font-weight:normal; opacity:.78; }
 .pulse-ai-suggestion { padding:12px; border-radius:10px; border:1px solid #ffffff24; background:#ffffff08; font-size:13px; }

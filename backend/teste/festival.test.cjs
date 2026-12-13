@@ -55,3 +55,17 @@ test("the surprise concert is in the program only after the organizer sends it",
   assert.equal(sent.status,"upcoming");
   assert.equal(festival.showsWith({},{artist:"X",stage:"nowhere",start:"20:00",end:"20:10"}).some(show=>show.id==="surprise"),false);
 });
+
+test("what the organizer cancels or moves live reaches the list of changes, once per show",()=>{
+  festival.setLiveProgram({ luna:{ cancelled:true }, echo:{ start:"21:30", end:"22:00", stage:"neon" } });
+  const changes = festival.changesIn(festival.showsWith());
+  const byId = Object.fromEntries(changes.map(change=>[change.after.id,change]));
+  assert.deepEqual(Object.keys(byId).sort(),["echo","luna","noir"]);
+  assert.equal(byId.luna.key,"initial-luna");
+  assert.equal(byId.luna.before.cancelled,false);
+  assert.equal(byId.echo.key,"live-echo-21:30-neon");
+  assert.equal(byId.echo.before.start,"20:10");
+  assert.deepEqual(festival.changesIn(festival.showsWith(),new Set(["luna","echo"])).map(change=>change.after.id),["noir"]);
+  festival.setLiveProgram({});
+  assert.deepEqual(festival.changesIn(festival.showsWith()).map(change=>change.after.id),["noir"]);
+});

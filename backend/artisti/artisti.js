@@ -12,10 +12,10 @@ const INFO_TONES = { arena:"#ffb86b", vip:"#ffd181" };
 
 const infoTone = id => INFO_TONES[id] || festivalPlaces[id]?.color || "#b788ec";
 
-/* Ziua aleasă: prima zi care nu e azi (azi e în Program), dacă nu s-a ales alta. */
+/* Ziua aleasă: prima zi care urmează (azi e în Program); în ultima zi a festivalului rămâne azi, nu o zi trecută. */
 function artistDay() {
   const days = festivalWeek.days;
-  if (!days.some(day => day.id===infoState.artistDay)) infoState.artistDay = (days.find(day => !day.today) || days[0]).id;
+  if (!days.some(day => day.id===infoState.artistDay)) infoState.artistDay = (days.find(day => !day.today && !day.past) || days.find(day => day.today) || days[0]).id;
   return days.find(day => day.id===infoState.artistDay);
 }
 
@@ -76,7 +76,7 @@ function renderArtistsPage() {
     </header>
     <div class="wk-filters">
       <div class="inf-chips" role="group" aria-label="Scena">${[["all","Toate scenele"],...Object.entries(stages).map(([id, stage]) => [id, stage.name])].map(([id, label]) =>
-        `<button type="button" class="inf-chip" data-info="artist-stage" data-id="${id}" aria-pressed="${infoState.artistStage===id}" style="--c:${infoTone(id)}">${id==="all" ? "" : '<i aria-hidden="true"></i>'}${infoEsc(label)}</button>`).join("")}</div>
+        `<button type="button" class="inf-chip" data-info="artist-stage" data-id="${id}" aria-pressed="${infoState.artistStage===id}" style="--c:${id==="all" ? "var(--accent)" : infoTone(id)}">${id==="all" ? "" : '<i aria-hidden="true"></i>'}${infoEsc(label)}</button>`).join("")}</div>
       <select id="inf-genre" class="wk-genre${infoState.artistGenre==="all" ? "" : " is-active"}" aria-label="Gen muzical">${["all",...genres].map(genre => `<option value="${infoEsc(genre)}"${infoState.artistGenre===genre ? " selected" : ""}>${genre==="all" ? "Toate genurile" : infoEsc(genre)}</option>`).join("")}</select>
     </div>
     ${list.length ? artistPoster(day, list) : '<p class="inf-empty">Niciun artist pentru filtrul ales.</p>'}

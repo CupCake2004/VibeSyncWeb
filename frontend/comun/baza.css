@@ -27,7 +27,7 @@
 /* overflow-x: clip: nimic nu mai lățește pagina (punctele de pe machetă, cutiile mutate lateral înainte de animația de
    apariție). Pe amândouă: pe html ajunge la fereastră, pe body taie efectiv. Spre deosebire de hidden, clip nu face
    un container de derulare, deci antetul lipicios și macheta la derulare merg la fel. */
-html { overflow-x: clip; }
+html { overflow-x: clip; scrollbar-gutter: stable; } /* meniul nu mai sare între paginile scurte și cele lungi */
 body { margin: 0; min-width: 300px; overflow-x: clip; }
 button, select { font: inherit; }
 button { color: inherit; cursor: pointer; }

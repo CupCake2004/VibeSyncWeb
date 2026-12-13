@@ -18,7 +18,8 @@ html.live-bg *, html.live-bg *::before, html.live-bg *::after { -webkit-backdrop
 html.theme-bp .brand-mark, html.theme-bp .vs-gate-brand img { content: url("../assets/mark-verde.svg"); }
 .festival-story, .festival-pulse, .festival-numbers, .festival-links, .festival-footer { background: transparent !important; }
 .festival-story .chapter-light, .festival-pulse .chapter-light, .festival-numbers .chapter-light { display: none; }
-.site-header { background: #0f0d14e6; backdrop-filter: blur(14px); }
+/* Aproape opac: titlurile derulate pe dedesubt se citeau prin el. */
+.site-header { background: #0f0d14fa; backdrop-filter: blur(14px); }
 /* Cardurile lasă firele să se vadă slab prin ele, ca toate secțiunile să pară pe aceeași suprafață. */
 .pulse-card { background: linear-gradient(145deg,#1d1823e0,#15101ae6 78%) !important; backdrop-filter: blur(8px); }
 .pulse-peak { background: radial-gradient(ellipse at 51% 52%,#29183de6,#17121de6 70%) !important; }

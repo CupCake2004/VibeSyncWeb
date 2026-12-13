@@ -2,6 +2,13 @@
    cu stilul lor de pe site (program/, bilete/, cont/, artisti/, ghid/); aici le potrivim pe ecranul îngust și în
    culorile telefonului. Aici stau și stilurile antetului și ale scurtăturilor din Cont. */
 
+/* Culorile și mișcarea comune ale site-ului stau în comun/efecte.css, pe care telefonul nu îl încarcă. Fără ele, butoanele
+   „Vezi opțiunile”, cardurile și tranzițiile din Program, Artiști, Ghid și Bilete rămâneau fără fundal sau animație. */
+:root {
+  --vp-lime: #b788ec; --vp-neon: #9850ec; --vp-mint: #5dffb0; --vp-ink: #0c0b0e;
+  --vp-card: linear-gradient(150deg,#1e1825,#140f19 75%); --vp-line: #aa97bf2d; --vp-ease: cubic-bezier(.2,.8,.2,1);
+}
+
 /* ---------- antet ---------- */
 .m-top .m-fest { margin-left: auto; }
 .m-top .m-notifications {
@@ -256,3 +263,12 @@ html.is-phone, html.is-phone body { background: var(--m-bg, #050506); }
 .m-home .ft-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
 .m-home .ft-contact { display: grid; gap: 14px; }
 .m-home .ft-end, .m-home .ft-legal, .m-home .ft-bottom { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+
+/* Textul butoanelor pline: „.m-site button { color: inherit }” îl făcea alb pe verde / mov deschis, greu de citit. */
+.m-site button:is(.primary-button, .chg-btn) { color: var(--accent-dark); }
+.m-site button.inf-pin:not(.is-point) { color: #0e0617; }
+/* Iconița stă pe același rând cu eticheta, nu deasupra ei. */
+.m-site :is(.m-label, .m-kicker):has(> svg) { display: flex; align-items: center; gap: 6px; }
+.m-site :is(.m-label, .m-kicker) > svg { flex: none; }
+/* Când apare butonul „Înapoi”, sigla îi lasă locul numelui festivalului („Beach, Pl…”). */
+@media (max-width: 480px) { .m-homebtn:not([hidden]) + .m-brand { display: none; } }

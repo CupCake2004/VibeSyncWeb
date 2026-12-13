@@ -3,7 +3,7 @@
 /* Cache numai pentru interfață și resurse statice. Cererile SOS/Firestore nu sunt interceptate.
    Firebase Messaging are propriul service worker și propriul scope. */
 /* Schimbă versiunea la fiecare lansare: telefoanele și browserele șterg atunci cache-ul vechi (hărți, pagini, scripturi). */
-const VERSION = "vibesync-shell-v24";
+const VERSION = "vibesync-shell-v25";
 const PAGES = ["/frontend/index.html", "/frontend/mobile.html", "/frontend/organizator.html", "/frontend/sos-live.html", "/frontend/staff.html"];
 const MAPS = ["/frontend/assets/macheta-bp/img/master.webp", "/frontend/assets/macheta/img/master.webp",
   "/frontend/assets/app/icon-192.png", "/frontend/assets/app/icon-512.png"];
@@ -60,17 +60,20 @@ function pageFor(path) {
 }
 async function networkFirst(request, key, timeout = 3500) {
   const cache = await caches.open(VERSION);
+  const saved = await cache.match(key);
+  /* Pe internet lent, după „timeout” răspunde copia salvată. Fără copie, așteptăm rețeaua oricât: altfel prima vizită
+     la un semnal slab arăta mesajul de offline deși pagina încă se descărca. */
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
+  const timer = saved ? setTimeout(() => controller.abort(), timeout) : 0;
   try {
     const response = await fetch(request, { signal: controller.signal });
     if (response.ok && response.type !== "opaque") {
       await cache.put(key, response.clone()).catch(() => {});
       return response;
     }
-    return (await cache.match(key)) || response;
+    return saved || response;
   } catch {
-    return (await cache.match(key)) || new Response("Resursa nu este disponibilă offline. Conectează-te și încearcă din nou.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return saved || new Response("Resursa nu este disponibilă offline. Conectează-te și încearcă din nou.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   } finally { clearTimeout(timer); }
 }
 self.addEventListener("fetch", event => {

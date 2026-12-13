@@ -215,6 +215,21 @@ const festivalModel = (() => {
     return result.sort((first,second)=>first.start.localeCompare(second.start));
   }
 
+  /* Ce a schimbat organizatorul față de programul anunțat: concertele anulate și cele mutate (oră sau scenă). Din ele se
+     fac „Modificări de program” și notificările, pe site și pe telefon. skip = concertele care au deja o modificare în listă. */
+  function changesIn(shows,skip = new Set()) {
+    const list = [];
+    for (const original of schedule) {
+      const after = shows.find(show=>show.id===original.id);
+      if (!after || skip.has(after.id)) continue;
+      const before = {...original,name:after.name,genre:after.genre,cancelled:false,status:"upcoming"};
+      if (after.cancelled) list.push({key:"initial-"+after.id,before,after});
+      else if (after.start!==original.start || after.stage!==original.stage)
+        list.push({key:["live",after.id,after.start,after.stage].join("-"),before,after});
+    }
+    return list;
+  }
+
   function proposalFor(original,proposal) {
     if (proposal.cancelled) return {stage:original.stage,start:original.start,end:original.end,cancelled:true};
     const start = minutes(proposal.start);
@@ -302,7 +317,7 @@ const festivalModel = (() => {
     return day.label+" · "+day.weekday+", "+day.date+(withYear ? " "+year : "");
   };
 
-  return {get clock() { return clock; },realTime,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,placeName,routeBetween,showsWith,setLiveProgram,liveProgram,describeProposal,alternativeFor,days,today,year,dayName};
+  return {get clock() { return clock; },realTime,festival:chosenFestival,stages,tickets,zones,schedule,lineups,slots,surprise,genres,paths,minutes,timeAt,crowdLevel,audienceZone,placeName,routeBetween,showsWith,changesIn,setLiveProgram,liveProgram,describeProposal,alternativeFor,days,today,year,dayName};
 })();
 
 if (typeof module!=="undefined") module.exports = festivalModel;

@@ -30,3 +30,6 @@
 /* Panoul organizatorului: cozile live. */
 .od-queue-src { font-size: 12px; opacity: .75; }
 .od-queue-level { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+
+/* Un card rămas singur pe ultimul rând ia tot rândul. */
+.q-best > :last-child:nth-child(odd) { grid-column: 1 / -1; }

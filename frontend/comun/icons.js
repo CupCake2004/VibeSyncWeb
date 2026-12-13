@@ -25,6 +25,8 @@ const iconPaths = {
   reset: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>',
   compass: '<path d="m12 2 7 18-7-4-7 4Z" fill="currentColor" fill-opacity=".82"/>',
   hand: '<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M12 6v3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  bus: '<rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M12 4v7M7 17v2.5M17 17v2.5M7.5 14h.01M16.5 14h.01"/>',
   eye: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/>',
   signal: '<path d="M4 20v-4m5 4v-7m5 7V9m5 11V4"/>',
   alert: '<path d="M12 3a2 2 0 0 1 1.7 1l8.5 14a2 2 0 0 1-1.7 3H3.5a2 2 0 0 1-1.7-3l8.5-14A2 2 0 0 1 12 3Zm0 6v4m0 4h.01"/>',

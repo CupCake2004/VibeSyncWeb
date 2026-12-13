@@ -55,7 +55,8 @@
 .shop-compare .is-yes { color: var(--c); }
 .shop-compare .is-yes svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 60%, transparent)); }
 .shop-compare .is-no { color: #534c5a; }
-.shop-compare-row.is-foot > span { color: #efe9f6; font-weight: 700; font-variant-numeric: tabular-nums; background-color: #ffffff05; }
+.shop-compare-row.is-foot > span:not(.is-hot) { background-color: #ffffff05; }
+.shop-compare-row.is-foot > span { color: #efe9f6; font-weight: 700; font-variant-numeric: tabular-nums; }
 .shop-compare-row.is-foot > span:first-child { color: #a9a1b3; font-weight: 600; }
 @media (max-width: 700px) {
   .shop-grid { grid-template-columns: 1fr; }

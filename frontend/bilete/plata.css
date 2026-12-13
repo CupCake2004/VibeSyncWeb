@@ -14,8 +14,8 @@
 .dialog.is-buy .dialog-head { margin-bottom: 12px; }
 .dialog.is-buy .dialog-head h2 { font-size: 26px; letter-spacing: -.04em; }
 
-.buy-steps { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 0 18px; padding: 0; list-style: none; }
-.buy-steps::before { content: ""; position: absolute; top: 12px; left: 10%; right: 10%; height: 2px; border-radius: 2px; background: #ffffff14; }
+.buy-steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 18px; padding: 0; list-style: none; }
+.buy-steps::before { content: ""; position: absolute; top: 12px; left: 12.5%; right: 12.5%; height: 2px; border-radius: 2px; background: #ffffff14; }
 .buy-steps li { position: relative; display: grid; justify-items: center; gap: 6px; color: #8f859c; font-size: 11px; font-weight: 700; text-align: center; }
 .buy-steps i { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #ffffff24; border-radius: 50%; background: #17131c; color: #b8aec5; font: 800 11.5px/1 system-ui, sans-serif; font-style: normal; transition: background .3s, border-color .3s, color .3s; }
 .buy-steps li.is-done i { border-color: #b788ec; background: #b788ec; color: #140f19; }

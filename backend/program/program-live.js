@@ -54,6 +54,8 @@ window.vsProgramLive = (() => {
   }
 
   async function save(next) {
+    /* Salvarea înlocuiește tot documentul: fără programul de acum încărcat, ar șterge modificările făcute înainte. */
+    if (!loaded) throw new Error("Programul de acum nu s-a încărcat încă. Verifică internetul și încearcă din nou în câteva secunde.");
     const lib = window.vsApi.lib;
     await lib.start();
     const { doc, setDoc, serverTimestamp } = lib.fb.store;

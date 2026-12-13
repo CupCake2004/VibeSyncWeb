@@ -83,9 +83,7 @@
       seen.add(change.after.id);
       return true;
     });
-    const noir = showById("noir");
-    if (noir?.cancelled && !seen.has("noir")) list.push({key:"initial-noir", before:{...noir, cancelled:false, status:"upcoming"}, after:noir});
-    return list;
+    return [...list, ...M.changesIn(shows(), seen)];
   }
   /* „Salvează-mi seara”: doar schimbările care ating un concert salvat, neacceptate și neamânate. */
   function activeChange() {

@@ -31,6 +31,7 @@ p { margin: 0; }
   backdrop-filter: blur(14px); border-bottom: 1px solid var(--stroke); }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 750; font-size: 19px; letter-spacing: -.05em; }
 .brand img { width: 26px; height: 26px; }
+html:not(.theme-nibiru) :is(.brand, .gate) img { content: url("../assets/mark-verde.svg"); }
 .brand b { color: var(--accent); }
 .role { font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--on-accent); background: var(--accent); padding: 4px 8px; border-radius: 6px; }
 .fest { color: var(--sub); font-size: 14px; }
@@ -79,6 +80,8 @@ button.tile:hover, a.tile:hover { border-color: var(--sub); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .row.is-end { justify-content: flex-end; }
+/* Câmpurile au eticheta deasupra: butonul se aliniază cu câmpul, nu cu mijlocul rândului. */
+form.row:has(> .field) { align-items: flex-end; }
 label.field { display: grid; gap: 6px; font-size: 13px; color: var(--sub); font-weight: 600; }
 input, select, textarea { background: var(--surface); border: 1px solid var(--stroke); border-radius: 10px; padding: 9px 11px; min-width: 0; width: 100%; }
 textarea { resize: vertical; min-height: 76px; }
