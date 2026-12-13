@@ -221,3 +221,8 @@ html.is-home .m-site:has(.h-panes.is-on) .m-toast { bottom: calc(76px + env(safe
   .h-down, .h-intro-text { animation: none; }
   .h-panes, .h-pager { transition: none; }
 }
+
+/* NIBIRU are scena lui (NIBIRU Central Stage) în intro și pe cardul de sus de pe Acasă, nu pe cea de la Beach, Please!. */
+html:not(.theme-bp) .h-intro-art { background-image: radial-gradient(120% 70% at 50% 20%, color-mix(in srgb, var(--m-accent, #b6ff3b) 30%, transparent), transparent 60%),
+  url("../assets/festival-film-nibiru.webp"); }
+html:not(.theme-bp) .h-dashboard-head { background-image: linear-gradient(90deg, #0b1010 0%, #0b1010db 50%, #0b101040 100%), url("../assets/festival-film-nibiru.webp"); }

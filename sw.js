@@ -3,9 +3,10 @@
 /* Cache numai pentru interfață și resurse statice. Cererile SOS/Firestore nu sunt interceptate.
    Firebase Messaging are propriul service worker și propriul scope. */
 /* Schimbă versiunea la fiecare lansare: telefoanele și browserele șterg atunci cache-ul vechi (hărți, pagini, scripturi). */
-const VERSION = "vibesync-shell-v27";
+const VERSION = "vibesync-shell-v28";
 const PAGES = ["/frontend/index.html", "/frontend/mobile.html", "/frontend/organizator.html", "/frontend/sos-live.html", "/frontend/staff.html"];
 const MAPS = ["/frontend/assets/macheta-bp/img/master.webp", "/frontend/assets/macheta/img/master.webp",
+  "/frontend/assets/festival-film.webp", "/frontend/assets/festival-film-nibiru.webp",
   "/frontend/assets/app/icon-192.png", "/frontend/assets/app/icon-512.png"];
 const SDK = "https://www.gstatic.com/firebasejs/11.0.2/";
 const MODULES = ["app", "auth", "firestore", "functions", "messaging", "storage"].map(name => SDK + "firebase-" + name + ".js");

@@ -14,7 +14,7 @@ val copySite by tasks.registering(Sync::class) {
         }
         from("../../frontend/assets") {
             into("frontend/assets")
-            include("*.svg", "textura.png", "festival-film.webp", "nova-rift.webp", "orbit-stage.webp", "app/**", "macheta/img/master.webp", "macheta-bp/img/master.webp")
+            include("*.svg", "textura.png", "festival-film.webp", "festival-film-nibiru.webp", "nova-rift.webp", "orbit-stage.webp", "app/**", "macheta/img/master.webp", "macheta-bp/img/master.webp")
         }
         from("../../backend") {
             into("backend")
@@ -30,8 +30,8 @@ android {
         applicationId = "app.vibesync"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "2.1"
+        versionCode = 13
+        versionName = "2.2"
     }
     sourceSets["main"].assets.srcDir(site)
     buildTypes {
