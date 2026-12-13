@@ -1814,6 +1814,7 @@ html.theme-bp .sos-header:hover { background: #ff5a6e; color: #fff; }
 html.theme-bp.rv-ready .pulse-heading h2 em:has(.rv-w), html.theme-bp.rv-ready .pg-head h2 em:has(.rv-w), html.theme-bp.rv-ready .feature-panel h2 em:has(.rv-w) { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #d7e5c3; }
 html.theme-bp body .ph-intro, html.theme-bp body .ph-day, html.theme-bp body .ph-state, html.theme-bp body .mo-strip, html.theme-bp body .mo-phone, html.theme-bp body .mm-card, html.theme-bp body .mm-example, html.theme-bp body .up-card, html.theme-bp body .up-more, html.theme-bp body .chg-card, html.theme-bp body .pulse-card, html.theme-bp body .sp-panel, html.theme-bp body .feature-panel, html.theme-bp body .pg-surprise, html.theme-bp body .pg-track, html.theme-bp body .inf-card, html.theme-bp body .inf-lot, html.theme-bp body .inf-access-map, html.theme-bp body .shop-card, html.theme-bp body .shop-compare, html.theme-bp body .acc-stat, html.theme-bp body .acc-form { background-color: color-mix(in srgb, var(--bg) 94%, transparent); }
 html.theme-bp { --title-glow: #bce683; }
+html.theme-bp .site-header .account-mine[aria-current="page"] { border-color: var(--accent, currentColor); }
 /* program/program-actualizari.css */
 html.theme-bp .up-main .up-stage { color: #d2dbc5; }
 html.theme-bp .genre-tag { border: 1px solid #ffffff1c; border-radius: 99px; background: #ffffff0a; color: #d8e2cb; }

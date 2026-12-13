@@ -299,6 +299,7 @@ window.vsPhoneMemories = phone => {
           ${me ? `<button type="button" class="mx-me" data-act="mem-profile" aria-label="Amintirile mele">${vsDual.face(me.name, "is-32")}</button>` : ""}
         </div>
       </header>
+      ${typeof vsWrappedFilm !== "undefined" ? vsWrappedFilm.card({ festival: FEST, attr: 'data-act="mem-wrapped"', cls: "mx-wrapped" }) : ""}
       <div class="mx-tabs" role="tablist" aria-label="Ce poze vezi" style="--i:${mem.tab === "now" ? 0 : 1}">
         <button type="button" role="tab" data-act="mem-tab" data-id="now" aria-selected="${mem.tab === "now"}">Acum</button>
         <button type="button" role="tab" data-act="mem-tab" data-id="all" aria-selected="${mem.tab === "all"}">Oră cu oră</button>

@@ -378,7 +378,6 @@
       ["more:artists", "music", "Artiști", "var(--m-accent)", "Line-up și scene"],
       ["more:live", "users", "Pulsul festivalului", "var(--m-accent)", "Aglomerație și concerte live"],
       ["more:surprise", "sparkle", "Concert-surpriză", "var(--m-accent-2)", surprise ? `${esc(surprise.artist)} · ${esc(surprise.start)}` : "Niciunul anunțat acum"],
-      ["wrapped", "play", "Wrapped", "var(--m-teal)", "Recapitularea festivalului tău"],
       ["more:trusa", "sparkle", "Trusa de festival", "var(--m-accent)", kit ? esc(kit.tile()) : "Unelte pentru festival"],
       ["more:routejournal", "route", "Jurnal GPS", "var(--m-teal)", "Statistici personale pentru Wrapped"],
       ["sos", "alert", "SOS și siguranță", "var(--m-red)", "Deschide opțiunile de ajutor"]

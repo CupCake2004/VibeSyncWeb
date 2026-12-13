@@ -6,16 +6,20 @@
 function renderHeader() {
   const navigation = state.role === "organizer"
     ? [["dashboard","Panou","layers"],["map","Harta live","map"],["program","Program și schimbări","calendar"],["tickets","Bilete","ticket"],["inbox","Mesaje","mail"],["memories","Amintiri","camera"],["impact","Impact","trend"],["sos","SOS","alert"]]
-    : [["map","Hartă","map"],["program","Program","calendar"],["artists","Artiști","music"],["shop","Bilete","ticket"],["guide","Ghid","compass"],["memories","Amintiri","camera"],["account","Contul meu","user"]];
+    : [["map","Hartă","map"],["program","Program","calendar"],["artists","Artiști","music"],["shop","Bilete","ticket"],["guide","Ghid","compass"],["memories","Amintiri","camera"]];
   nodes.navigation.innerHTML = navigation.map(([id,label,symbol])=>`
     <button type="button" class="nav-button" data-nav="${id}" ${state.page===id ? 'aria-current="page"' : ""}>${icon(symbol,16)}${label}</button>`).join("")
-    + (state.role === "organizer" ? "" : `<button type="button" class="nav-button nav-wrapped" data-pg="wrapped">${icon("play",16)}Wrapped</button>`)
     + (state.role === "organizer" ? `<a class="nav-button nav-live" href="harta-vie.html">${icon("layers",16)}Harta vie 3D</a>` : "");   /* the landing page is the map (the model), so "Hartă" is marked there too */
   /* Fără comutator și fără clopoțel: rolul vine din contul conectat (Participant sau Organizator).
      SOS-ul participantului stă aici, ca să fie la un clic de pe orice pagină. */
   const account = window.vsAuth?.user;
   const isOrganizer = account?.role==="organizer";
-  nodes["account-control"].innerHTML = account
+  /* „Contul meu” apare doar după ce ai intrat în cont, în locul lui „Intră în cont”. Organizatorul vede numele și rolul. */
+  nodes["account-control"].innerHTML = account && !isOrganizer
+    ? `
+      <button type="button" class="secondary-button account-in account-mine" data-nav="account" title="${esc(account.name)} · ${esc(account.email)}" ${state.page==="account" ? 'aria-current="page"' : ""}>${icon("user",16)}<span class="hdr-label">Contul meu</span></button>
+      ${button("sign-out",'<span class="hdr-label">Ieși</span>',"text-button account-out","logout")}`
+    : account
     ? `
       <span class="account-chip" title="${esc(account.email)}">${icon(isOrganizer ? "sliders" : "user",14)}<span>${esc(account.name)}<small class="role-badge ${isOrganizer ? "is-organizer" : ""}">${isOrganizer ? "Organizator" : "Participant"}</small></span></span>
       ${button("sign-out",'<span class="hdr-label">Ieși</span>',"text-button account-out","logout")}`

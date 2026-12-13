@@ -110,3 +110,6 @@ main :is(h1, h2) > :is(em, span:not(.rv-w, .inf-now-dot)) { animation: vs-title-
 @media (prefers-reduced-motion: reduce) {
   main :is(h1, h2) > :is(em, span:not(.rv-w, .inf-now-dot)) { animation: none !important; }
 }
+/* „Contul meu” ia locul lui „Intră în cont” după ce intri în cont: pe un singur rând, marcat când ești pe pagina lui. */
+.site-header .account-in { white-space: nowrap; }
+.site-header .account-mine[aria-current="page"] { border-color: var(--accent, currentColor); }
