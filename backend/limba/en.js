@@ -489,6 +489,7 @@ vsLang.add({
   "N-am găsit ceva potrivit. Încearcă altă formulare sau caută în lista de unelte.": "Try rephrasing the question or browse the tools.",
   "Dacă e o urgență, sună la 112. Pentru echipa festivalului, apasă SOS, alege tipul și locul, apoi ține apăsat butonul de trimitere timp de 2 secunde.": "In an emergency, call 112. To reach the festival team, tap SOS, choose the type and location, then hold the send button for 2 seconds.",
   "A apărut altă alertă. Verifică alerta nouă.": "A new alert has arrived. Check the latest alert.",
+  "Apasă pe numele festivalului din antet, apoi alege Beach, Please! sau NIBIRU.": "Tap the festival name in the header, then choose Beach, Please! or NIBIRU.",
 });
 
 vsLang.patterns({

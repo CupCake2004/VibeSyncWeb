@@ -24,7 +24,8 @@ window.vsVibo = phone => {
     ["pagina:artisti", "Artiștii", "music", "Line-up-ul pe zile"], ["pagina:bilete", "Bilete", "ticket", "Cumperi sau faci upgrade"], ["pagina:ghid", "Ghidul festivalului", "compass", "Acces, camping, reguli, ce ai voie să aduci"],
     ["pagina:cozi", "Cozi acum", "clock", "Cea mai scurtă coadă la mâncare, bar, toalete"], ["pagina:amintiri", "Amintiri", "camera", "Momentul VibeSync și pozele festivalului"],
     ["pagina:wrapped", "Wrapped", "play", "Festivalul tău ca un film"], ["pagina:gasca", "Gașca mea", "users", "Prietenii pe hartă, „M-am pierdut”"], ["pagina:cont", "Contul meu", "user", "Biletul cu cod QR, brățara, limba"],
-    ["pagina:sos", "SOS", "alert", "Ajutor de la echipa festivalului"]];
+    ["pagina:sos", "SOS", "alert", "Ajutor de la echipa festivalului"],
+    ["pagina:festival", "Alege festivalul", "down", "Schimbă festivalul din antet: Beach, Please! sau NIBIRU"]];
   const SUGGEST = [
     ["Pierd ultimul tren?", ["acasa"]], ["Unde mi-e cortul?", ["cort"]],
     ["Ce concerte prind până la 23:00?", ["planificator", "pagina:program"]], ["Nu mai am baterie", ["baterie"]],
@@ -52,8 +53,14 @@ window.vsVibo = phone => {
     reply: "Dacă e o urgență, sună la 112. Pentru echipa festivalului, apasă SOS, alege tipul și locul, apoi ține apăsat butonul de trimitere timp de 2 secunde.",
     tools: ["pagina:sos"],
   });
-  function local(question, suggested = []) {
+  function quickReply(question) {
     if (urgent(question)) return urgentReply();
+    if (/\b(schimb|schimba|aleg|alege|selectez|selecteaza|switch|change|choose|select)\s+(?:(?:pe|la|the|to)\s+)?(festival(?:ul|s)?|nibiru|beach)\b/.test(plain(question))) {
+      return { reply: "Apasă pe numele festivalului din antet, apoi alege Beach, Please! sau NIBIRU.", tools: ["pagina:festival"] };
+    }
+    return null;
+  }
+  function local(question, suggested = []) {
     const words = [...new Set(plain(question).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)))];
     if (suggested.length) return { reply: "Uite ce te poate ajuta:", tools: suggested };
     const scored = [...PAGES.map(([id, title, , text]) => ({ id, title, text })), ...tools()].map(t => { const hay = plain(`${t.title} ${t.text} ${WORDS[t.id] || ""}`); return { t, score: words.reduce((s, w) => s + (hay.includes(w) ? (WORDS[t.id] && plain(WORDS[t.id]).includes(w) ? 3 : 1) : 0), 0) }; })
@@ -67,6 +74,7 @@ window.vsVibo = phone => {
     const M = festivalModel, spots = phone.spots || {}, squad = window.vsSquad?.current?.();
     const show = s => `${s.start}–${s.end} ${s.name}${s.genre ? " (" + s.genre + ")" : ""}, ${M.stages[s.stage]?.name || s.stage}${s.cancelled ? ", ANULAT" : s.status === "live" ? ", cântă acum" : s.status === "finished" ? ", s-a terminat" : ""}`;
     return [`Festival: ${M.festival === "nibiru" ? "NIBIRU" : "Beach, Please!"}, Costinești, ${typeof M.dayName === "function" ? M.dayName() : ""}. Ora acum: ${M.clock}.`,
+      "Pentru schimbarea festivalului, apasă pe numele festivalului din antet și alege Beach, Please! sau NIBIRU.",
       `Locul ales pe hartă: ${phone.spotName(phone.here())}.`,
       `Programul serii: ${phone.shows().map(show).join(" | ")}.`,
       `Concerte salvate de participant: ${phone.shows().filter(s => phone.savedIds().includes(s.id)).map(s => s.name).join(", ") || "niciunul"}.`,
@@ -162,9 +170,10 @@ window.vsVibo = phone => {
     clear.hidden = false;
     setBusy(true);
     append({ role: "user", text });
-    const fallback = local(source, suggested);
+    const known = quickReply(source);
+    const fallback = known || local(source, suggested);
     let answer = fallback;
-    if (!urgent(source) && window.vsAuth?.user && navigator.onLine !== false) {
+    if (!known && window.vsAuth?.user && navigator.onLine !== false) {
       logBox.insertAdjacentHTML("beforeend", typing);
       scrollToReply();
       try {

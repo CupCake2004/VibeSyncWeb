@@ -1372,6 +1372,15 @@
     vibo?.open();
   }
 
+  function openFestivalPicker() {
+    openSheet(`
+      ${sheetHead("Alege festivalul", "Festival")}
+      <div class="m-fest-list">${FESTIVALS.map((item, index) => `
+        <button type="button" class="m-fest-option" data-act="pick-fest" data-fest="${item.id}" aria-current="${item.id === FEST.id}" style="--i:${index}">
+          <img src="${item.image}" alt="" loading="lazy"><span><b>${esc(item.name)}</b><small>${esc(item.where)}</small></span><i aria-hidden="true">${item.id === FEST.id ? "✓" : "→"}</i>
+        </button>`).join("")}</div>`);
+  }
+
   function openNotifications() {
     if (showingAlerts()) return;
     closeSheet();
@@ -1475,13 +1484,7 @@
         return;
       }
       case "close": return closeSheet();
-      case "fest":
-        return openSheet(`
-          ${sheetHead("Alege festivalul", "Festival")}
-          <div class="m-fest-list">${FESTIVALS.map((item, index) => `
-            <button type="button" class="m-fest-option" data-act="pick-fest" data-fest="${item.id}" aria-current="${item.id === FEST.id}" style="--i:${index}">
-              <img src="${item.image}" alt="" loading="lazy"><span><b>${esc(item.name)}</b><small>${esc(item.where)}</small></span><i aria-hidden="true">${item.id === FEST.id ? "✓" : "→"}</i>
-            </button>`).join("")}</div>`);
+      case "fest": return openFestivalPicker();
       case "pick-fest":
         if (target.dataset.fest === FEST.id) return closeSheet();
         try { localStorage.setItem("vibesync-festival", target.dataset.fest); } catch {}
@@ -1683,7 +1686,7 @@
   const viboPane = index => { Object.assign(ui, { homePane: index, homeScroll: 0, toDeck: true }); if (own.tab === "home") { render(true); } else setTab("home"); };
   vibo = typeof window.vsVibo === "function" ? window.vsVibo({ root, esc, ico, here: () => own.here, spotName, shows, spots: SPOTS, savedIds: () => [...shared.saved], kit: () => kit,
     go: page => ({ harta: () => setTab("map"), program: () => viboPane(1), amintiri: () => viboPane(2), gasca: () => viboPane(3), cont: () => viboPane(4), bilete: () => setTab("shop"),
-      ghid: () => setTab("more", "", "guide"), artisti: () => setTab("more", "", "artists"), cozi: () => setTab("more", "", "cozi"), sos: () => openSos(),
+      ghid: () => setTab("more", "", "guide"), artisti: () => setTab("more", "", "artists"), cozi: () => setTab("more", "", "cozi"), sos: openSos, festival: openFestivalPicker,
       wrapped: () => memories?.click("mem-wrapped", root) }[page]?.()) }) : null;
 
   /* Trimiterea SOS-ului: butonul se ține apăsat 2 secunde (cu degetul, mouse-ul sau Enter/Space), ca să nu plece
