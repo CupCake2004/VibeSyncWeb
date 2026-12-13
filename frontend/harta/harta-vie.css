@@ -152,3 +152,6 @@ ul { padding: 0; list-style: none; }
 #hv-data summary { cursor: pointer; color: var(--text, #fff); font-weight: 650; }
 #hv-data p { margin: 8px 0 0; line-height: 1.45; }
 .hv-data-list { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* În pagina Organizator: titlul și săgeata înapoi sunt deja în jurul ei. */
+.is-embedded .hv-head > a, .is-embedded .hv-head > div, .is-embedded #hv-fest { display: none; }

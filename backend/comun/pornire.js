@@ -129,7 +129,7 @@ document.addEventListener("click",event => {
   if (!target) return;
   const { nav, role, mode, place, action, value, zone } = target.dataset;
   if (nav==="sos" && state.role==="organizer") {
-    location.href = "sos-live.html";
+    location.href = "organizator.html#sos";
   } else if (nav) {
     if (nodes.dialog.open && nodes.dialog.contains(target)) nodes.dialog.close();
     if (nav==="program") state.filter = state.route ? "saved" : "all";

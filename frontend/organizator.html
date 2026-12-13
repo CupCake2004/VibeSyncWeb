@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050506">
   <title>VibeSync · Organizator</title>
+  <script>/* Tema festivalului ales, înainte de stiluri: verde la Beach, Please!, mov la NIBIRU. */
+    try { if (localStorage.getItem("vibesync-festival") === "nibiru") document.documentElement.classList.add("theme-nibiru"); } catch {}</script>
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="organizator/organizator-hub.css">
   <link rel="stylesheet" href="limba/limba.css">
-  <!-- Pagina Organizator, simplă: Acum, Program, Artiști, Alerte, Echipa (staff-ul de pe teren), Aglomerație, Implicare.
-       Panoul SOS live rămâne în sos-live.html. Totul se salvează în Firebase și ajunge pe telefoanele participanților. -->
+  <!-- Singura interfață a organizatorului. Secțiunile: backend/organizator/organizator-hub.js (Acum, Alerte, Echipa, Aglomerație,
+       Program, Artiști, Public) și organizator-sectiuni.js (SOS, Moment, cozi, Happy Hour, rapoarte, Harta vie). -->
   <script src="../backend/limba/limba.js"></script>
   <script src="../backend/limba/en.js"></script>
   <script src="../backend/comun/vibesync-settings.js"></script>
@@ -19,12 +21,19 @@
   <script src="../backend/cont/auth.js"></script>
   <script src="../backend/comun/api.js"></script>
   <script src="../backend/comun/push.js"></script>
+  <script src="../backend/comun/schimba-pe-loc.js"></script>
   <script src="../backend/sos/sos-api.js"></script>
   <script src="../backend/amintiri/momente.js"></script>
   <script src="../backend/amintiri/perioade.js"></script>
   <script src="../backend/amintiri/moderare.js"></script>
   <script src="../backend/amintiri/amintiri-api.js"></script>
   <script src="../backend/aglomeratie/ocupare-api.js"></script>
+  <script src="../backend/surpriza/surpriza-api.js"></script>
+  <script src="../backend/cozi/cozi.js"></script>
+  <script src="../backend/cozi/cozi-api.js"></script>
+  <script src="../backend/trusa/nucleu.js"></script>
+  <script src="../backend/trusa/trusa-api.js"></script>
+  <script src="../backend/impact/impact-calcul.js"></script>
   <script src="../backend/meteo/meteo.js"></script>
   <script src="../backend/meteo/meteo-api.js"></script>
   <script src="comun/icons.js"></script>
@@ -33,6 +42,9 @@
   <script src="../backend/artisti/saptamana.js" defer></script>
   <script src="../backend/program/program-live.js" defer></script>
   <script src="../backend/aglomeratie/camere.js" defer></script>
+  <script src="../backend/aglomeratie/intelligence.js" defer></script>
+  <script src="../backend/amintiri/qr.js" defer></script>
+  <script src="../backend/organizator/organizator-sectiuni.js" defer></script>
   <script src="../backend/organizator/organizator-hub.js" defer></script>
 </head>
 <body>
@@ -51,15 +63,16 @@
   <header class="top">
     <span class="brand"><img src="assets/mark.svg" alt=""><span>Vibe<b>Sync</b></span></span>
     <span class="role">Organizator</span>
-    <span class="fest" id="fest"></span>
+    <select class="fest" id="fest" aria-label="Festivalul"><option value="beach_please">Beach, Please!</option><option value="nibiru">NIBIRU</option></select>
     <span class="live" id="live">LIVE</span>
     <span class="who" id="who"></span>
-    <button type="button" class="btn is-ghost" id="open-password">Schimbă parola</button>
     <button type="button" class="btn is-ghost" id="sign-out">Ieși</button>
   </header>
 
+  <div class="shell">
   <nav class="tabs" id="tabs" aria-label="Secțiuni"></nav>
   <main class="main" id="main" tabindex="-1"></main>
+  </div>
   <dialog class="pw" id="password-dialog" aria-labelledby="pw-title">
     <form id="password-form" class="gate-form" novalidate>
       <h2 id="pw-title">Schimbă parola</h2>

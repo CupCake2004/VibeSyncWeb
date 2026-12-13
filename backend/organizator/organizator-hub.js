@@ -18,8 +18,8 @@
   const FEST_NAME = M.festival === "nibiru" ? "NIBIRU" : "Beach, Please!";
   const STAGE_COLORS = { main:"#b6ff3b", orbit:"#8adcff", neon:"#c98bff", deck:"#ffb86b", arena:"#ff8fb8", chevron:"#66dfcf" };
   const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-  const SECTIONS = [["now","Acum","bell"],["program","Program","calendar"],["artists","Artiști","music"],["alerts","Alerte","alert"],
-    ["team","Echipa","users"],["crowd","Aglomerație","layers"],["impact","Implicare","trend"]];
+  const SECTIONS = [["now","Acum","bell"],["sos","SOS","alert"],["alerts","Alerte","send"],["team","Echipa","users"],["crowd","Aglomerație","layers"],
+    ["program","Program","calendar"],["artists","Artiști","music"],["moment","Moment","bolt"],["impact","Public","trend"],["live","Harta vie","map"]];
   const REPORT_KINDS = { medical:["🩺","Medical"], security:["🛡️","Siguranță"], crowd:["👥","Aglomerație"], lost:["🧒","Copil / om pierdut"], tech:["🔧","Tehnic"], other:["💬","Altceva"] };
   const REPORT_STATUS = { new:["Nou","is-red"], seen:["Văzut","is-blue"], sent:["Echipă trimisă","is-gold"], done:["Rezolvat","is-ok"] };
   const SOURCE_NAMES = { camera:"Cameră AI", staff:"Staff pe teren", organizer:"Pus de mână", sensor:"Senzor", estimare:"Estimare (fără date)" };
@@ -76,7 +76,6 @@
     button.disabled = false; button.textContent = "Intră";
   });
   /* Schimbă parola: o scrie doar organizatorul, direct în Firebase (auth.js → changePassword). */
-  $("open-password").addEventListener("click", () => openPassword());
   function openPassword() { const form = $("password-form"); form.reset(); form.querySelector(".gate-error").hidden = true; $("password-dialog").showModal(); }
   $("password-dialog").addEventListener("click", event => { if (event.target.closest("[data-pw=close]")) $("password-dialog").close(); });
   $("password-form").addEventListener("submit", async event => {
@@ -105,7 +104,8 @@
       error => { console.warn("Firestore", name, error.message); data.loaded[name] = "error"; refresh(name); })).catch(() => {});
   }
   function boot() {
-    $("fest").textContent = FEST_NAME;
+    $("fest").value = M.festival;
+    $("fest").addEventListener("change", event => { try { localStorage.setItem("vibesync-festival", event.target.value); } catch {} location.reload(); });
     store().then(fs => {
       const db = lib.fb.db;
       listen("reports", () => fs.query(fs.collection(db, "staffReports"), fs.orderBy("at", "desc"), fs.limit(60)),
@@ -123,7 +123,9 @@
       listen("moderation", () => fs.doc(db, "status", "moderation"), snap => { data.moderation = snap.exists() ? snap.data() : null; });
       listen("flags", () => fs.collection(db, "memoryReports"), snap => { data.flags = snap.docs.map(item => ({ id: item.id, ...item.data() })); });
     }).catch(error => console.warn("Organizator: fără Firebase", error.message));
-    loadOccupancy(); loadSos(); loadWeather(); loadPosts();
+    loadOccupancy(); loadSos(); loadWeather(); loadPosts(); more.start();
+    setInterval(() => { if (ui.tab === "sos" && !document.hidden) loadSos(); }, 2000);
+    addEventListener("vs-live", event => { if (event.detail?.name === "memories") loadPosts(); });
     setInterval(loadSos, 5000);
     setInterval(loadOccupancy, 15000);
     addEventListener("vs-live", event => { if (event.detail?.name === "occupancy") loadOccupancy(); if (event.detail?.name === "weatherAlerts") loadWeather(); });
@@ -137,22 +139,23 @@
   async function loadSos() {
     const list = await getJson("/api/sos");
     $("live").classList.toggle("is-off", !list);
-    if (list) { data.sos = list; data.loaded.sos = true; refresh("sos"); }
+    if (list) { data.sos = list.filter(item => !item.festival || item.festival === M.festival); data.loaded.sos = true; more.sosArrived(); refresh("sos"); }
   }
   async function loadOccupancy() { const value = await getJson("/api/occupancy"); if (value) { data.occupancy = value; data.loaded.occupancy = true; refresh("occupancy"); } }
   async function loadWeather() { const value = await getJson("/api/weather"); if (value) { data.weather = value; data.loaded.weather = true; refresh("weather"); } }
   async function loadPosts() { const value = await getJson("/api/memories"); data.posts = value || []; data.loaded.posts = true; refresh("posts"); }
 
   /* Redesenează doar dacă secțiunea deschisă folosește datele venite și omul nu scrie chiar acum. */
-  const USES = { now:["sos","reports","occupancy","weather"], team:["reports","members","broadcasts","code"], crowd:["occupancy"], alerts:["weather"], impact:["posts","reports","flags","moderation"] };
+  const USES = { now:["sos","reports","occupancy","weather"], sos:["sos"], moment:["moment","posts"], team:["reports","members","broadcasts","code"], crowd:["occupancy"], alerts:["weather"], impact:["posts","reports","flags","moderation"] };
+  const QUEUES = new Set(["queues"]);
   function refresh(name) {
     renderTabs();
     if (dataOnly()) { if (!document.activeElement?.matches?.("input, textarea, select")) render(); return; }
-    if (!(USES[ui.tab] || []).includes(name)) return;
+    if (!(USES[ui.tab] || []).includes(name) && !(ui.tab === "crowd" && QUEUES.has(name))) return;
     const typing = document.activeElement?.matches?.("input, textarea, select");
     if (typing) return;
     /* La Aglomerație, camera rămâne pornită: se schimbă doar tabelul zonelor. */
-    if (ui.tab === "crowd" && $("zones-card")) { $("zones-card").outerHTML = zonesCard(); return; }
+    if (ui.tab === "crowd" && $("zones-card")) { $("zones-card").outerHTML = zonesCard(); $("org-more").innerHTML = more.crowdCards(); return; }
     render();
   }
 
@@ -162,15 +165,15 @@
 
   /* ============================ schelet ============================ */
   function renderTabs() {
-    const counts = { team: newReports().length, now: openSos().filter(item => item.status === "nou").length };
-    $("tabs").innerHTML = SECTIONS.map(([id, label, symbol]) => `<a class="tab" href="#${id}" data-tab="${id}" ${ui.tab === id ? 'aria-current="page"' : ""}>${ico(symbol, 15)}${label}${counts[id] ? `<span class="count">${counts[id]}</span>` : ""}</a>`).join("")
-      + `<a class="tab is-sos" href="sos-live.html">${ico("alert", 15)}Harta SOS live</a>`;
+    const counts = { team: newReports().length, sos: openSos().filter(item => item.status === "nou").length };
+    $("tabs").innerHTML = SECTIONS.filter(([id]) => ui.full || !phone.matches || PHONE.includes(id)).map(([id, label, symbol]) => `<a class="tab" href="#${id}" data-tab="${id}" ${ui.tab === id ? 'aria-current="page"' : ""}>${ico(symbol, 15)}${label}${counts[id] ? `<span class="count">${counts[id]}</span>` : ""}</a>`).join("");
   }
   /* Pe telefon, organizatorul vede doar datele (fără tabele de schimbat): ce cere atenție, zonele, mesajele staff-ului,
      alerta activă, programul serii și cât se implică publicul. Schimbările se fac de pe calculator. „Vreau să schimb ceva”
      deschide totuși secțiunile complete. */
   const phone = matchMedia("(max-width: 760px)");
-  const dataOnly = () => phone.matches && !ui.full;
+  const PHONE = ["now", "sos", "live"];   /* pe telefon: datele, harta SOS și harta vie; restul după „Toate secțiunile” */
+  const dataOnly = () => phone.matches && !ui.full && !PHONE.slice(1).includes(ui.tab);
   phone.addEventListener("change", () => { if (started) render(); });
   function viewPhone() {
     const sos = openSos(), sosNew = sos.filter(item => item.status === "nou"), reports = newReports();
@@ -181,9 +184,9 @@
     const changed = shows.filter(show => ["moved", "late", "cancelled"].includes(show.status) || show.added);
     const today = new Date().toDateString(), posts = data.posts.filter(post => new Date(post.createdAt).toDateString() === today);
     const color = value => value > 85 ? "var(--red)" : value > 65 ? "var(--gold)" : "var(--accent)";
-    return `<header class="head"><div><p class="kicker">${FEST_NAME} · ${M.clock} · doar date</p><h2>Festivalul, acum</h2></div></header>
+    return `<header class="head"><div><p class="kicker">${FEST_NAME} · ${M.clock}</p><h2>Festivalul, acum</h2></div></header>
       <section class="grid ph-tiles">
-        <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="sos-live.html"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise</span></a>
+        <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="#sos"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise</span></a>
         <div class="tile ${reports.length ? "is-red" : "is-ok"}"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} pe teren</span></div>
         <div class="tile ${zones[0][2].crowd > 85 ? "is-red" : zones[0][2].crowd > 65 ? "is-gold" : "is-ok"}"><small>Cea mai plină zonă</small><b>${zones[0][2].crowd}%</b><span class="muted">${esc(zones[0][1].name)}</span></div>
         <div class="tile"><small>Poze azi</small><b>${posts.length}</b><span class="muted">${new Set(posts.map(post => post.authorId)).size} oameni</span></div>
@@ -200,16 +203,26 @@
         ${changed.length ? `<p class="muted">Schimbat azi: ${changed.map(show => esc(show.name) + (show.status === "cancelled" ? " (anulat)" : " → " + show.start)).join(", ")}</p>` : ""}
       </section>
       ${staffForm()}
-      <div class="row"><a class="btn is-red" href="sos-live.html">${ico("alert")}Harta SOS</a><button type="button" class="btn is-ghost" data-act="full">${ico("sliders")}Vreau să schimb ceva</button></div>
-      <p class="muted">Pe telefon vezi doar datele, actualizate singure. Programul și alertele le schimbi de pe calculator.</p>`;
+      <div class="row"><a class="btn is-red" href="#sos">${ico("alert")}Harta SOS</a><button type="button" class="btn is-ghost" data-act="full">${ico("sliders")}Toate secțiunile</button></div>
+`;
   }
 
+  const more = window.vsOrgSections({ M, FEST_NAME, esc, ico, toast, data, ui, ago, ms, logAction, zoneName: id => zoneName(id), loadSos: () => loadSos(),
+    render: () => render(), refresh: name => refresh(name), head: (...args) => head(...args) });
+  /* Secțiunile care doar arată date se schimbă pe loc (comun/schimba-pe-loc.js): harta și pozele nu clipesc la fiecare citire. */
+  const PATCH = new Set(["phone", "now", "sos", "impact"]);
+  let drawn = "";
+  function draw(name, html) {
+    const main = $("main");
+    if (drawn === name && PATCH.has(name)) vsPatch(main, html); else main.innerHTML = html;
+    drawn = name;
+  }
   function render() {
     renderTabs();
-    $("tabs").hidden = dataOnly();
-    if (dataOnly()) { $("main").innerHTML = viewPhone(); return; }
-    const view = { now: viewNow, program: viewProgram, artists: viewArtists, alerts: viewAlerts, team: viewTeam, crowd: viewCrowd, impact: viewImpact }[ui.tab];
-    $("main").innerHTML = view();
+    if (dataOnly()) return draw("phone", viewPhone());
+    if (ui.tab === "live" && drawn === "live") return;   /* harta vie rulează singură */
+    const view = { now: viewNow, sos: more.viewSos, program: viewProgram, artists: viewArtists, alerts: viewAlerts, team: viewTeam, crowd: viewCrowd, moment: more.viewMoment, impact: viewImpact, live: more.viewLive }[ui.tab];
+    draw(ui.tab, view());
     if (ui.tab === "crowd") window.vsCamera?.mount?.($("main"));
   }
   addEventListener("hashchange", () => {
@@ -231,9 +244,9 @@
     const real = zones.filter(([, zone]) => zone.source !== "estimare").length;
     const alert = data.weather?.alert;
     const next = M.showsWith({}).filter(show => !show.cancelled && show.start > M.clock).sort((a, b) => a.start.localeCompare(b.start))[0];
-    return `${head(`${FEST_NAME} · ${M.dayName()} · ${M.clock}`, "Ce cere atenție acum", "Totul se actualizează singur. Apasă pe un card ca să rezolvi.")}
+    return `${head(`${FEST_NAME} · ${M.dayName()} · ${M.clock}`, "Ce cere atenție acum")}
       <section class="grid">
-        <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="sos-live.html"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise în total · deschide harta SOS</span></a>
+        <a class="tile ${sosNew.length ? "is-red" : "is-ok"}" href="#sos"><small>SOS fără echipă</small><b>${data.loaded.sos ? sosNew.length : "…"}</b><span class="muted">${sos.length} deschise în total</span></a>
         <a class="tile ${reports.length ? "is-red" : "is-ok"}" href="#team"><small>Mesaje noi de la staff</small><b>${reports.length}</b><span class="muted">${data.members.length} oameni pe teren</span></a>
         <a class="tile ${busiest && busiest[1].crowd > 85 ? "is-red" : busiest && busiest[1].crowd > 70 ? "is-gold" : "is-ok"}" href="#crowd"><small>Cea mai plină zonă</small><b>${busiest ? busiest[1].crowd + "%" : "…"}</b><span class="muted">${busiest ? esc(zoneName(busiest[0])) + " · " + esc(SOURCE_NAMES[busiest[1].source] || busiest[1].source) : ""} · ${real}/${zones.length} zone cu date reale</span></a>
         <a class="tile ${alert ? "is-gold" : ""}" href="#alerts"><small>Alertă către public</small><b>${alert ? esc(vsWeather.KINDS[alert.kind]?.emoji || "📣") : "—"}</b><span class="muted">${alert ? esc(alert.title) : "Nicio alertă activă"}</span></a>
@@ -244,10 +257,10 @@
           ${next ? `<p><b>${esc(next.start)}</b> · ${esc(next.name)} · <span class="sub">${esc(M.stages[next.stage].name)}</span></p>` : '<p class="sub">Nimic programat după ora asta.</p>'}
           <div class="row"><a class="btn" href="#program">${ico("sliders")}Schimbă programul</a><a class="btn is-ghost" href="#alerts">${ico("bell")}Anunță ceva</a></div></div>
         <div class="card"><h3>${ico("users")} Echipa de pe teren</h3>
-          <p class="sub">Voluntarii intră pe <b>staff.html</b> cu codul echipei${data.code ? `: <b class="sub">${esc(data.code)}</b>` : ""}. Îți trimit de acolo ce se întâmplă, iar tu le răspunzi de aici.</p>
+          <p>${data.members.length ? `<b>${data.members.length}</b> ${data.members.length === 1 ? "om" : "oameni"} pe teren${reports.length ? `, ${reports.length} mesaje noi` : ", niciun mesaj nou"}` : "Nimeni în echipă încă."}</p>
           <div class="row"><a class="btn" href="#team">${ico("mail")}Deschide Echipa</a></div></div>
       </section>
-      <p class="muted">Ai nevoie de mai mult? <a href="index.html?panou=complet">Panoul complet</a> (bilete, porți, mesaje primite, harta 3D) · <a href="harta-vie.html">Harta vie</a> · <a href="index.html?participant=1">Site-ul ca participant</a></p>`;
+      <div class="row"><a class="btn is-ghost" href="index.html?participant=1">${ico("eye")}Vezi site-ul ca participant</a><button type="button" class="btn is-ghost" data-act="password">Schimbă parola</button></div>`;
   }
 
   /* ============================ Program (seara de azi) ============================ */
@@ -308,7 +321,7 @@
     const live = normalize(vsProgramLive.data().shows || {});
     const rows = [...programDraft].sort((a, b) => a.start.localeCompare(b.start) || a.stage.localeCompare(b.stage));
     const changed = row => row.added || JSON.stringify(showsPayload()[row.id] || null) !== JSON.stringify(null);
-    return `${head(`Program · ${M.dayName()}`, "Programul serii, ca tabel", "Schimbă direct în tabel ora, artistul sau scena, sau bifează „Anulat”. Apasă „Salvează” și participanții văd noul program pe loc, iar cine a salvat concertul primește notificare.")}
+    return `${head(M.dayName(), "Programul serii", "După „Salvează”, participanții văd noul program pe loc.")}
       <div class="table-wrap"><table>
         <thead><tr><th>Început</th><th>Final</th><th>Artist</th><th>Gen</th><th>Scena</th><th>Anulat</th><th></th></tr></thead>
         <tbody>${rows.map(row => `<tr data-row="${esc(row.id)}" class="${bad.has(row.id) ? "is-bad" : changed(row) ? "is-changed" : ""}${row.cancelled ? " is-cancelled" : ""}" title="${esc(bad.get(row.id) || "")}">
@@ -359,7 +372,7 @@
     const sent = weekDraft[day.id];
     const acts = sent ? sent.acts : day.acts.map(act => ({ name: act.name, genre: act.genre, stage: act.stage, start: act.start }));
     const event = sent ? sent.event : day.event;
-    return `${head("Artiști · pagina Artiști a participanților", "Artiștii pe zile", "Alege ziua, apoi schimbă tabelul. Primul rând e headlinerul serii (cu litere mari pe afiș); mută-i cu săgețile.")}
+    return `${head("Artiști", "Artiștii pe zile", "Primul din listă e headlinerul serii.")}
       <div class="days" role="group" aria-label="Ziua">${days.map(item => `<button type="button" class="day" data-act="artist-day" data-id="${item.id}" aria-pressed="${item.id === day.id}">
         <b>${esc(item.label || item.weekday)}${weekDraft[item.id] ? " •" : ""}</b><small>${esc(item.weekday || "")} ${esc(item.date || "")}${item.today ? " · azi" : ""}</small></button>`).join("")}</div>
       ${day.today ? `<div class="note">Seara de azi se schimbă din <a href="#program">Program</a>: artiștii de azi vin direct de acolo.</div>` : `
@@ -399,7 +412,7 @@
     const alert = data.weather?.alert, risks = data.weather?.risks || [], now = data.weather?.forecast?.now;
     const draft = ui.alertDraft || (ui.alertDraft = { template: 0, ...templateDraft(0) });
     const level = vsWeather.LEVELS;
-    return `${head("Alerte către participanți", "Trimite o alertă", "Alege ce s-a întâmplat, verifică textul și trimite. Apare sus pe telefonul fiecărui participant, cu notificare și vibrație.")}
+    return `${head("Alerte", "Trimite o alertă", "Ajunge la toate telefoanele, cu notificare.")}
       ${alert ? `<div class="active-alert" style="--c:${level[alert.level]?.color}"><span>${vsWeather.KINDS[alert.kind]?.emoji || "📣"}</span>
         <div><b>Activă acum: ${esc(alert.title)}</b><span class="sub">${esc(alert.text)}</span><span class="muted">${esc(level[alert.level]?.label || "")} · trimisă ${ago(ms(alert.sentAt))}</span></div>
         <button type="button" class="btn" data-act="retract" data-id="${esc(alert.id)}">Retrage</button></div>` : ""}
@@ -460,7 +473,7 @@
   /* Adaugă staff: după e-mailul contului (funcția addStaff). Și pe calculator (Echipa), și pe telefonul organizatorului. */
   function staffForm() {
     return `<form class="card is-accent" id="add-staff" novalidate><h3>${ico("plus")} Adaugă staff</h3>
-        <p class="sub">Scrie e-mailul contului VibeSync al persoanei. De la următoarea intrare în cont ajunge direct pe pagina Staff. Dacă nu are cont, și-l face întâi din aplicație.</p>
+        <p class="sub">Persoana are nevoie de un cont VibeSync. La următoarea intrare ajunge direct pe pagina Staff, pe telefon.</p>
         <div class="staff-add">
           <label>E-mailul contului<input name="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="nume@exemplu.ro" value="${esc(ui.staffDraft?.email || "")}" required></label>
           <label>Nume (opțional)<input name="name" autocomplete="off" maxlength="60" value="${esc(ui.staffDraft?.name || "")}"></label>
@@ -471,12 +484,12 @@
   }
   function viewTeam() {
     const staffLink = new URL("staff.html", location.href).href;
-    return `${head("Echipa de pe teren", "Staff și voluntari", "Voluntarii au o pagină foarte simplă: trimit ce se întâmplă (medical, aglomerație, copil pierdut…) și primesc mesajele tale.")}
+    return `${head("Echipa", "Staff și voluntari")}
       ${staffForm()}
       <section class="grid is-2">
         <div class="card"><h3>Sau cu codul echipei</h3>
           ${data.code ? `<span class="code">${esc(data.code)}</span>` : '<p class="sub">Nu există încă un cod. Fă unul și dă-l voluntarilor.</p>'}
-          <p class="sub">Voluntarii deschid <a href="staff.html" target="_blank">${esc(staffLink)}</a>, își fac cont și scriu codul. Un cod nou nu-i scoate pe cei intrați deja.</p>
+          <p class="sub">Voluntarul deschide linkul pe telefon, intră în cont și scrie codul.</p>
           <div class="row"><button type="button" class="btn ${data.code ? "" : "is-primary"}" data-act="new-code">${ico("reset")}${data.code ? "Cod nou" : "Fă codul echipei"}</button>
             <button type="button" class="btn is-ghost" data-act="copy-link">${ico("share")}Copiază linkul</button></div></div>
         <div class="card"><h3>Mesaj către toată echipa</h3>
@@ -523,10 +536,10 @@
   /* ============================ Aglomerație ============================ */
   function viewCrowd() {
     const zones = Object.entries(M.zones);
-    return `${head("Aglomerație · date reale", "Cât de plin e, zonă cu zonă", "Valorile vin din camere (numărare automată a oamenilor), de la staff-ul de pe teren și, la nevoie, puse de mână. Merg direct în Pulsul festivalului, Festival Intelligence și pe harta participanților.")}
+    return `${head("Aglomerație", "Cât de plin e fiecare loc")}
       ${zonesCard()}
       <section class="card"><h3>${ico("camera")} Camere cu numărare AI</h3><div id="cam-root"></div></section>
-      ${sourcesCard()}`;
+      <div id="org-more">${more.crowdCards()}</div>`;
   }
   function zonesCard() {
     const zones = Object.entries(M.zones);
@@ -537,22 +550,6 @@
             <span class="zone-src"><span class="pill ${live.source === "estimare" ? "is-muted" : live.source === "camera" ? "is-blue" : "is-ok"}">${esc(SOURCE_NAMES[live.source] || live.source)}</span> <small class="muted">${live.updatedAt ? ago(ms(live.updatedAt)) : ""}</small></span>
             <span class="zone-set"><input type="range" min="0" max="100" step="5" value="${live.crowd}" data-zone="${id}" aria-label="Pune de mână ocuparea pentru ${esc(zone.name)}"></span></div>`; }).join("")}
         <p class="muted">Trage de bară ca să pui ocuparea de mână (o folosești când o cameră nu merge). O valoare e „live” 20 de minute; apoi zona revine la estimare până vine una nouă.</p></section>`;
-  }
-  function sourcesCard() {
-    return `<details class="card" open><summary>De unde vin datele și cum le folosești la festival</summary>
-      <div class="sources">
-        <div class="source"><b>📹 Camere (AI)</b><p>Camerele de supraveghere de deasupra zonelor de public. Un model de recunoaștere a persoanelor (COCO-SSD, rulează în browser, fără să trimită imaginea nicăieri) numără oamenii din cadru. Cu câți încap în cadru la 100%, ies procentele zonei. Merge cu orice cameră IP, cu un telefon pus pe un stâlp sau cu o filmare.</p></div>
-        <div class="source"><b>🦺 Staff pe teren</b><p>Voluntarul apasă pe pagina Staff cât de plin e unde e el (1–5). E rapid, nu cere aparatură și corectează camerele acolo unde nu văd (cozi, intrări).</p></div>
-        <div class="source"><b>🎟️ Porți și brățări</b><p>Scanările de la porți și de la intrările în zone (Golden Circle, VIP) dau câți oameni sunt înăuntru. Se trimit automat prin intrarea pentru senzori (occupancySensor, cu cheie).</p></div>
-        <div class="source"><b>📱 Telefoanele participanților</b><p>Cine are aplicația trimite, dacă vrea, mișcarea și nivelul sonor (Trusa de festival). Intră în Crowd Vibe Score din Festival Intelligence.</p></div>
-      </div>
-      <h3>Harta vie 3D</h3>
-      <p class="sub">Harta vie (harta-vie.html) desenează aceleași valori pe macheta festivalului: fiecare zonă se colorează după ocuparea de aici, iar incidentele SOS și locurile periculoase apar pe ea. La festival o pui pe un ecran mare în dispecerat: vezi dintr-o privire unde se strâng oamenii, trimiți staff acolo și, dacă trebuie, o alertă din „Alerte”.</p>
-      <ol class="steps"><li>Pune câte o cameră deasupra fiecărei zone de public (sau un telefon vechi pe un stâlp).</li>
-        <li>Deschide aici „Camere cu numărare AI” pe un laptop din dispecerat, alege zona și camera (sau o filmare).</li>
-        <li>Spune câți oameni încap în cadru când zona e plină: de aici ies procentele.</li>
-        <li>Lasă pagina deschisă: la fiecare 10 secunde trimite numărul. Participanții văd pe hartă unde e liber.</li></ol>
-    </details>`;
   }
   /* Numărătoarea camerei (backend/aglomeratie/camere.js) ajunge aici: se scrie ca ocupare, sursa „camera”. */
   window.vsOrgCamera = {
@@ -575,8 +572,7 @@
     const moments = all.filter(post => post.momentId);
     const onTime = moments.length ? Math.round(moments.filter(post => !post.late || post.late < 120).length * 100 / moments.length) : 0;
     const log = readLog().filter(item => new Date(item.at).toDateString() === today);
-    const handled = data.reports.filter(item => item.status !== "new").length;
-    return `${head("Implicare", "Cât se implică publicul și echipa", "Patru cifre, din datele reale, și ce ai făcut tu azi.")}
+    return `${head("Public", "Cât se implică publicul")}
       <section class="grid">
         <div class="tile"><small>Poze azi în Amintiri</small><b>${posts.length}</b><span class="muted">${all.length} în total</span></div>
         <div class="tile"><small>Oameni care postează</small><b>${people}</b><span class="muted">conturi diferite</span></div>
@@ -584,19 +580,17 @@
         <div class="tile"><small>La timp la Moment</small><b>${moments.length ? onTime + "%" : "—"}</b><span class="muted">au postat în cele 2 minute</span></div>
       </section>
       <section class="grid is-2">
-        <div class="card"><h3>Ce ai făcut tu azi</h3>
-          ${log.length ? `<ul class="log">${log.map(item => `<li><time>${clock(item.at)}</time><span>${esc(item.text)}</span></li>`).join("")}</ul>` : '<p class="sub">Încă nimic azi. Programul schimbat, alertele trimise și mesajele către echipă apar aici.</p>'}</div>
+        <div class="card"><h3>${ico("check")} Ce ai făcut azi</h3>
+          ${log.length ? `<ul class="log">${log.map(item => `<li><time>${clock(item.at)}</time><span>${esc(item.text)}</span></li>`).join("")}</ul>` : '<p class="sub">Nimic încă. Ce trimiți sau schimbi apare aici, cu ora.</p>'}</div>
         <div class="card"><h3>Raportate din feed ${flagged().length ? `<span class="pill is-red">${flagged().length}</span>` : ""}</h3>
-          <p class="muted">Pozele trec singure printr-un filtru de nuditate, iar comentariile printr-unul de jigniri. Ce scapă, raportează participanții și apare aici.</p>
+          
           ${flagged().length ? flagged().map(({ post, count }) => `<div class="member"><img src="${esc(post.photo)}" alt="" width="56" height="56" style="border-radius:10px;object-fit:cover">
             <span><b>${esc(post.author)}</b><br><small class="muted">${count} ${count === 1 ? "raportare" : "raportări"} · ${esc(M.stages[post.stage]?.name || "")}</small></span>
             <button type="button" class="btn is-small" data-act="flag-keep" data-id="${esc(post.id)}">Las-o</button>
             <button type="button" class="btn is-small is-red" data-act="flag-delete" data-id="${esc(post.id)}">Șterge</button></div>`).join("") : '<p class="sub">Nimic raportat.</p>'}</div>
         ${moderationCard()}
-        <div class="card"><h3>Echipa de pe teren</h3>
-          <div class="grid"><div class="tile"><small>Mesaje primite</small><b>${data.reports.length}</b></div><div class="tile is-ok"><small>Rezolvate sau preluate</small><b>${handled}</b></div></div>
-          <p class="muted">Un organizator implicat răspunde repede: ținta e ca niciun mesaj să nu stea „Nou” mai mult de 5 minute.</p></div>
-      </section>`;
+      </section>
+      ${more.impactCards()}`;
   }
 
   /* Moderarea pozelor pe server (functions/src/moderare.js): starea, ultimele poze blocate și verificarea celor rămase. */
@@ -662,6 +656,7 @@
       catch (error) { toast(error.message || "Verificarea nu a mers."); }
       ui.moderating = false; return render();
     }
+    if (act === "password") return openPassword();
     if (act === "copy-link") {
       const text = new URL("staff.html", location.href).href + (data.code ? ` · codul echipei: ${data.code}` : "");
       try { await navigator.clipboard.writeText(text); toast("Linkul e copiat."); } catch { prompt("Copiază linkul:", text); }

@@ -28,7 +28,7 @@
       { "source": "/organizator.html", "destination": "/frontend/organizator.html", "type": 302 },
       { "source": "/staff.html", "destination": "/frontend/staff.html", "type": 302 },
       { "source": "/staff", "destination": "/frontend/staff.html", "type": 302 },
-      { "source": "/sos-live.html", "destination": "/frontend/sos-live.html", "type": 302 }
+      { "source": "/sos-live.html", "destination": "/frontend/organizator.html#sos", "type": 302 }
     ],
     "headers": [
       {

@@ -69,7 +69,7 @@ Criteriul: cât crește audiența, implicarea sau vizualizările, ori serviciul 
 - **Alertă meteo**: pagina Alerte propune alerte din prognoza pentru Costinești (furtună, rafale, caniculă); trimisă, ajunge
   într-o secundă sus pe toate telefoanele, cu drumul spre adăpost sau spre apă și pauză pe scene dacă e nevoie.
 
-**În demo:** Panoul complet → „Vezi impactul”. Cifrele de sus (poze, oameni implicați, interacțiuni, cât la sută la timp) se
+**În demo:** Organizator → Public. Cifrele de sus (poze, oameni implicați, interacțiuni, cât la sută la timp) se
 schimbă singure când cineva postează sau reacționează.
 
 **Ce spunem sincer:** salvările din program, biletele și cozile fără raport sunt date demonstrative; mulțimea din Harta vie
@@ -112,7 +112,7 @@ Ce merge cap-coadă, pe date reale:
    reminderele au nevoie de regulile și indexul noi) și `firebase deploy --only functions` (notificarea orară cu poză,
    push-ul gășcii, reminderele, alerta meteo).
 2. `firebase deploy --only hosting` și demo-ul de pe site-ul publicat: codul QR de pe `localhost` nu ajunge la telefon.
-3. Intră o dată cu contul de organizator și verifică pe pagina Implicare că moderarea pozelor scrie „Pornită”.
+3. Intră o dată cu contul de organizator și verifică în secțiunea Public că moderarea pozelor scrie „Pornită”.
    Programul serii e între 19:00 și 23:45, după ora reală: dacă prezentați ziua, pe telefon nu cântă nimeni „acum”.
    Mutați din Organizator → Program câteva concerte în jurul orei voastre.
 4. Cu o zi înainte, echipa postează la câteva momente de pe scene diferite: pagina Impact nu pornește de la zero.
@@ -172,7 +172,7 @@ loc și de scenă, și produce date pentru organizator, artiști și parteneri.
 |---|---|
 | 0:00–0:30 | **Problema.** La un festival cu zeci de mii de oameni, organizatorul nu vede ce trăiește publicul, artistul pleacă fără nimic în afară de aplauze, iar partenerii primesc estimări. |
 | 0:30–1:15 | **Participantul** (pe ecran, telefonul): macheta care se construiește, harta 3D, programul meu cu „Pleci la 20:05”, un concert mutat cu alternativa lui, gașca pe hartă, cea mai scurtă coadă. |
-| 1:15–2:15 | **Momentul VibeSync, live.** Organizatorul apasă „Pornește momentul acum” (Panoul complet). Juriul scanează codul QR de pe ecran și postează. Pozele celorlalți se deblochează după postare. |
+| 1:15–2:15 | **Momentul VibeSync, live.** Organizatorul apasă „Pornește momentul acum” (Organizator → Moment). Juriul scanează codul QR de pe ecran și postează. Pozele celorlalți se deblochează după postare. |
 | 2:15–3:15 | **Impactul.** Pagina Impact: cifrele s-au schimbat cu pozele juriului. Raportul pentru artist: „Copiază raportul”, gata de trimis managementului. |
 | 3:15–3:45 | **Organizatorul în festival.** SOS live, o alertă care apare pe telefon în aceeași secundă, un voluntar care trimite un mesaj de pe pagina Staff, camera AI care numără oamenii. **Harta vie 3D:** „Locuri periculoase” și „Vezi ora cea mai aglomerată”, apoi „Un incident” și un clic pe hartă (sau tastele 2 și 3). Wrapped-ul unui participant, ca final de festival: drumul pe machetă și clipul gata de distribuit. |
 | 3:45–4:00 | **De ce acum:** merge pe Firebase, fără server, fără instalare, iar pe Android și fără semnal, în română și engleză, se mută pe orice festival. |

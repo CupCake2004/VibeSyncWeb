@@ -55,8 +55,8 @@ function applyAccount(user) {
   if (role!==lastRole) {
     lastRole = role;
     state.role = role;
-    /* Organizatorul are pagina lui, simplă (organizator.html); panoul complet de aici rămâne la index.html?panou=complet. */
-    if (role==="organizer" && !/[?&](panou=complet|participant=1)/.test(location.search)) { location.href = "organizator.html"; return; }
+    /* Organizatorul are o singură interfață: organizator.html. */
+    if (role==="organizer" && !/[?&]participant=1/.test(location.search)) { location.href = "organizator.html"; return; }
     if (role==="organizer" && /[?&]participant=1/.test(location.search)) { lastRole = "organizer"; state.role = "participant"; renderHeader(); return; }
     if (role==="organizer") { state.crowd = true; switchPage("dashboard"); }
     /* Back to participant (or signed out): organizer-only pages and the organizer's map go home; the panel is reset either way. */

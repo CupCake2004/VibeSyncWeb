@@ -17,6 +17,7 @@
   <script>
     /* Harta vie e doar pentru organizator: oricine altcineva ajunge înapoi pe site. */
     document.documentElement.style.visibility = "hidden";
+    if (/[?&]incadrat=1/.test(location.search)) document.documentElement.classList.add("is-embedded");   /* în pagina Organizator */
     vsAuth.ready.then(() => {
       if (vsAuth.user?.role === "organizer") document.documentElement.style.visibility = "";
       else location.replace("index.html");

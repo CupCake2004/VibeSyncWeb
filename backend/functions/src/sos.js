@@ -102,7 +102,7 @@ async function sosReport(ctx, body) {
       title: discreet ? `🆘 SOS discret · ${TYPES[type]}` : result.fresh ? `🆘 SOS · ${TYPES[type]}` : `🆘 ${incident.count} persoane cer ajutor`,
       body: `${place}${who === "other" ? " · pentru altcineva" : ""}${incident.festivalTime ? " · " + incident.festivalTime : ""}`
         + (discreet ? " · apropiați-vă fără să atrageți atenția" : ""),
-      link: "/frontend/sos-live.html", tag: "sos-" + result.id, ttl: 600, data: { incidentId: result.id },
+      link: "/frontend/organizator.html#sos", tag: "sos-" + result.id, ttl: 600, data: { incidentId: result.id },
     }); } catch (error) { console.error("SOS: incident committed, push failed", error.message); }
   }
   return { ...publicIncident(result.id, incident), reportId: result.reportId };

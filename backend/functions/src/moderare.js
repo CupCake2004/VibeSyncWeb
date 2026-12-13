@@ -120,7 +120,7 @@ async function tickModeration(ctx, request = fetch, wait = pause) {
   return sweep(ctx, recent, 20, request, wait);
 }
 
-/* Butonul din Organizator → Implicare: merg cheile? Apoi verifică pe loc tot ce a rămas, cel mult 12 la o apăsare. */
+/* Butonul din Organizator → Public: merg cheile? Apoi verifică pe loc tot ce a rămas, cel mult 12 la o apăsare. */
 async function checkModeration(ctx, auth, body, request = fetch, wait = pause) {
   await requireOrganizer(ctx, auth, "Doar organizatorul verifică moderarea.");
   const blocked = async () => (await ctx.db.collection("moderationLog").orderBy("at", "desc").limit(10).get()).docs

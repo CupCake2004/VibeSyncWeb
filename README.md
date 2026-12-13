@@ -86,7 +86,8 @@ Legendă: **da** = merge complet · **văd** = doar de privit · **–** = nu e 
 ### Organizator (web, cont cu rol de organizator)
 
 Pagina principală e **`frontend/organizator.html`** (simplă, pe secțiuni; codul în `backend/organizator/organizator-hub.js`).
-Panoul complet de dinainte rămâne la `index.html?panou=complet`, iar harta SOS live s-a mutat în `frontend/sos-live.html`.
+E singura interfață a organizatorului: harta SOS, Momentul, surpriza, rapoartele, cozile, Happy Hour și Harta vie sunt secțiuni ale ei
+(`backend/organizator/organizator-sectiuni.js`). `sos-live.html` duce direct la secțiunea SOS.
 
 | Secțiune | Ce face | Unde se salvează |
 |---|---|---|
@@ -96,7 +97,7 @@ Panoul complet de dinainte rămâne la `index.html?panou=complet`, iar harta SOS
 | Alerte | Furtună, vânt, caniculă, poartă închisă, copil pierdut, evacuare, anunț: titlu, nivel, pauză pe scene; și către staff | `weatherAlerts` (cu push) |
 | Echipa | Codul echipei, cine e pe teren, ce trimit voluntarii (Văzut / Trimit echipa / Rezolvat / răspuns), mesaj către toată echipa | `staffCodes`, `staff`, `staffReports`, `staffBroadcasts` |
 | Aglomerație | Zonele cu sursa datelor (cameră AI, staff, manual, estimare); camere cu numărare AI (COCO-SSD în browser) pe camera laptopului, o filmare, clipul demo sau un live de pe YouTube (playerul oficial, fără descărcare; doar Chrome/Edge pe calculator) | `occupancy` (sursa `camera` / `staff` / `organizer`) |
-| Implicare | Poze, oameni, reacții, la timp la Moment; ce ai făcut tu azi; postările raportate din feed | `memories`, `memoryReports` |
+| Public (pe scurt) | Poze, oameni, reacții, la timp la Moment; ce ai făcut tu azi; postările raportate din feed | `memories`, `memoryReports` |
 
 Staff-ul se adaugă după e-mail (Echipa → Adaugă staff, funcția `addStaff`) sau intră cu codul echipei.
 
@@ -104,17 +105,10 @@ Feed-ul Amintiri îl văd doar cei cu bilet (`passes/<uid>`, pus de server în `
 Pozele trec printr-un filtru de nuditate (NSFWJS, în browser), comentariile printr-o listă de jigniri (aceeași în
 `backend/amintiri/moderare.js` și în `firestore.rules → cleanText`), iar orice postare se poate raporta.
 
-Panoul complet de dinainte:
-
-| Funcție | Ce face | Unde |
-|---|---|---|
-| Panou | Aglomerație, SOS, cozi, program, bilete | Panou |
-| Momentul VibeSync | Îl pornești pentru tot festivalul | Panou → Pornește momentul acum |
-| Impact | Poze, oameni, interacțiuni; raport pentru artist | Impact |
-| SOS live | Alertele, pe hartă, cu starea echipei | SOS |
-| Alertă meteo, concert-surpriză | Ajung pe toate telefoanele | Panou |
-| Happy Hour | Propune oferta când o coadă trece de 12 minute | Panou → Happy Hour |
-| Harta vie 3D | Locurile prea pline (oameni/m²), ora cea mai aglomerată, ieșirile la un incident | Panou → Harta vie 3D |
+| SOS | Incidentele pe hartă, echipa, pauza pe scenă, pozițiile GPS, sunet la alertă | `sos` |
+| Moment | Pornești Momentul VibeSync, trimiți concertul-surpriză, codul QR pentru cameră | `moments`, `surprises` |
+| Public | Implicarea pe momente și scene, raportul pentru artist, moderarea, raportările | `memories`, `moderationLog` |
+| Harta vie | Locurile prea pline, ora cea mai aglomerată, ieșirile la un incident | – |
 
 ### Reguli de știut
 
@@ -216,7 +210,7 @@ selfie, puse împreună („poza dublă”). Pozele celorlalți de la momentul c
 - **Moderarea feed-ului**: pe telefon, NSFWJS oprește nuditatea înainte de postare, iar comentariile trec printr-o listă de
   jigniri. Pe server, pozele sunt moderate cu **[Sightengine](https://sightengine.com)** (simboluri de ură, nuditate,
   violență): `backend/functions/src/moderare.js`. Pornește după ce cheile contului sunt puse în Firestore, la
-  `config/moderation` (`sightengineUser`, `sightengineSecret`); starea se vede în Organizator → Implicare. Planul gratuit
+  `config/moderation` (`sightengineUser`, `sightengineSecret`); starea se vede în Organizator → Public. Planul gratuit
   ajunge pentru demo (2.000 de operații pe lună, 3 pe poză); la un festival e nevoie de unul plătit.
 - **Ora reală**: aplicația de telefon și pagina Staff merg după ora României (`backend/comun/festival.js`), iar concertele
   trec singure în „live” și „încheiat”. Site-ul și panoul organizatorului păstrează ora demonstrativă, 19:45.

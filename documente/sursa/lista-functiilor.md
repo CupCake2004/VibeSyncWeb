@@ -10,7 +10,7 @@ Toate trei folosesc același cont și aceeași bază de date (Firebase). Ce faci
 | **Telefon (browser)** | Participantul la festival și staff-ul | Aplicația întreagă, fără instalare: faci poze, ceri ajutor, îți găsești prietenii. Merge după ora reală a României. |
 | **Aplicația Android** | Participantul la festival, fără semnal | Tot ce e pe telefon, plus Bluetooth între telefoane, NFC, barometru și busolă. Pornește și în mod avion. |
 Trei exemple de legătură:
-- **Poza:** o faci pe telefon, trece prin filtrul de moderare, apare pe laptop, iar cifrele din pagina Impact cresc.
+- **Poza:** o faci pe telefon, trece prin filtrul de moderare, apare pe laptop, iar cifrele din secțiunea Public cresc.
 - **SOS:** îl trimiți de pe telefon, organizatorul îl vede pe hartă, iar starea echipei vine înapoi pe telefon. Pe Android pleacă și fără internet, prin telefoanele din jur.
 - **Alerta:** organizatorul o trimite de pe laptop și apare pe toate telefoanele, cu notificare.
 Laptopul nu e doar o vitrină: pagina organizatorului e partea lui completă. Doar Trusa, SOS-ul adevărat și pagina Staff sunt numai pe telefon.
@@ -65,7 +65,7 @@ O găsești la Acasă → Alte funcții → Trusa de festival. 17 unelte merg ș
 | 40 | Mesaj în nisip | Se deschide doar unde l-ai lăsat, la vreo 30 m | La fel |
 | 41 | Scena secretă | Se deblochează când trei din gașcă sunt împreună | Verifică și prin Bluetooth |
 ## Cele 13 funcții ale organizatorului
-Se văd doar cu un cont cu rol de organizator. „Panoul complet” se deschide din josul paginii Acum.
+Se văd doar cu un cont cu rol de organizator. Toate sunt într-o singură interfață, cu meniul în stânga; coloana „Unde” spune secțiunea.
 [latimi] 720,2039,4520,2081
 | Nr. | Funcția | Ce face | Unde |
 | 42 | Ce cere atenție acum | SOS-urile, mesajele staff-ului, cea mai plină zonă și alerta activă, pe o pagină | Acum |
@@ -74,13 +74,13 @@ Se văd doar cu un cont cu rol de organizator. „Panoul complet” se deschide 
 | 45 | Echipa | Adaugi staff după e-mail, vezi ce trimit voluntarii, le răspunzi | Echipa |
 | 46 | Aglomerație și cozi | Ocuparea fiecărei zone, cu sursa ei; cozile se calculează din câți oameni numeri | Aglomerație |
 | 47 | Camera AI | Numără oamenii dintr-o cameră, o filmare sau un live de pe YouTube și trimite ocuparea zonei | Aglomerație |
-| 48 | Moderarea feed-ului | Fiecare poză nouă e verificată automat; vezi ce a fost blocat și ce s-a raportat | Implicare |
-| 49 | Momentul și concertul-surpriză | Le pornești pentru tot festivalul | Panoul complet |
-| 50 | Impactul | Câte poze, câți oameni și câte interacțiuni, live | Panoul complet → Impact |
-| 51 | Raportul pentru artist | Cifrele concertului lui, gata de trimis | Impact → Raport |
-| 52 | SOS live | Alertele pe hartă și starea echipei | Harta SOS live |
-| 53 | Happy Hour | Propune o reducere când o coadă trece de 12 minute | Panoul complet |
-| 54 | Harta vie 3D | Unde se strânge lumea, unde devine periculos și pe unde iese la un incident | Acum → Harta vie |
+| 48 | Moderarea feed-ului | Fiecare poză nouă e verificată automat; vezi ce a fost blocat și ce s-a raportat | Public |
+| 49 | Momentul și concertul-surpriză | Le pornești pentru tot festivalul | Moment |
+| 50 | Impactul | Câte poze, câți oameni și câte interacțiuni, live | Public |
+| 51 | Raportul pentru artist | Cifrele concertului lui, gata de trimis | Public → Raport |
+| 52 | SOS live | Alertele pe hartă și starea echipei, cu sunet la o cerere nouă | SOS |
+| 53 | Happy Hour | Propune o reducere când o coadă trece de 12 minute | Aglomerație |
+| 54 | Harta vie 3D | Unde se strânge lumea, unde devine periculos și pe unde iese la un incident | Harta vie |
 ## Pagina Staff, pentru voluntari
 [latimi] 720,2039,4520,2081
 | Nr. | Funcția | Ce face | Unde |
@@ -106,7 +106,7 @@ Nota din 100 se numește Crowd Vibe Score și se calculează pentru fiecare zon�
 Prognoza e o simulare și nu folosește inteligență artificială. Oamenii numărați de inteligența artificială vin de la Camera AI.
 ## Ce e real, ce e simulat și ce nu e făcut
 **Real, live din Firebase:** conturile, pozele, moderarea, reacțiile, comentariile, SOS-ul, gașca, grupurile de drum, anunțurile, mesajele dintre staff și bază și comenzile organizatorului.
-**Simulat sau de exemplu:** mulțimea, riscul și evacuarea din Harta vie, prognoza Festival Intelligence, biletele vândute, mesajele primite din panoul complet și cozile fără raport de la public. Orele concertelor sunt demonstrative.
+**Simulat sau de exemplu:** mulțimea, riscul și evacuarea din Harta vie, prognoza Festival Intelligence, salvările din program și cozile fără raport de la public. Orele concertelor sunt demonstrative.
 **Doar demonstrație:** transferul biletului, e-mailul de delegare și abonarea la noutăți.
 **Testat doar în laborator:**
 - Rețeaua Bluetooth și SOS-ul fără internet merg între două telefoane virtuale, cu confirmare în 6 secunde. Pe telefoane reale nu au fost încercate.
