@@ -21,7 +21,8 @@ Aplicația de festival pentru Beach, Please! și NIBIRU. Participanții au harta
 | [frontend/](frontend/) | Pagini, stiluri și resurse vizuale, grupate pe funcții |
 | [backend/](backend/) | Logica aplicației, Cloud Functions, reguli Firebase și teste |
 | [android/](android/) | Aplicația Android și integrarea cu telefonul |
-| [documente/](documente/) | Lista celor 100 de funcții, în Word |
+| [jurizare/](jurizare/README.md) | Pitch-ul pentru juriu, videoclipurile, PDF-ul de prezentare și jurnalul de dezvoltare cu AI |
+| [documente/](documente/) | Lista celor 100 de funcții, în Word, și conversațiile cu AI |
 | [demo/](demo/) și [macheta/](macheta/) | Prototipurile interfeței și ale machetei festivalului |
 | [instrumente/](instrumente/), [data/](data/) și [prompturi/](prompturi/) | Scripturi pentru resurse, date demonstrative și materiale folosite la dezvoltare |
 
