@@ -37,7 +37,7 @@ Toate merg pe telefon și în aplicația Android. Ultima coloană spune ce se po
 | 17 | SOS | Ții apăsat 2 secunde și vine echipa. E la vedere la orice oră | Sus, în orice pagină | Doar demonstrație |
 | 18 | Pulsul festivalului | Cât de plină e fiecare zonă | Acasă → Alte funcții | Da |
 | 19 | Festival Intelligence | Unde se va aglomera în 15 minute | Hartă, mai jos | Da |
-| 20 | Vibo, asistentul festivalului | Întrebi în cuvintele tale („pierd trenul?”, „unde mi-e cortul?”) și îți dă răspunsul și unealta potrivită. Răspunde cu AI (Claude); fără internet caută singur pe telefon | Acasă → Vibo | Nu |
+| 20 | Vibo, asistentul festivalului | Întrebi orice despre festival și aplicație: program, bilete, hartă, reguli, gașcă, cort, tren. Răspunde un model AI (Gemma 3 4B, la DeepInfra) din datele aplicației și îți deschide pagina sau unealta potrivită; fără internet caută singur pe telefon | Acasă → Vibo | Nu |
 | 21 | Cum se vede de aici | Scena principală văzută din mai multe locuri | Hartă → scena principală | Da |
 | 22 | Notificări | Moment, gașcă, remindere, alerte. Aplicația îți arată cum le pornești, și pe iPhone | Clopoțelul de sus | Da |
 | 23 | Română și engleză | Toată aplicația în două limbi | Contul meu | Da |

@@ -1666,7 +1666,12 @@
     /* Un telefon din apropiere a dus cererea la server; cererea noastră rămâne și ea în coadă, cu același număr. */
     sosRelayed: id => { if (own.sos?.requestId !== id || own.sos.id) return; own.sos.relayed = true; saveOwn(); updateSosView(); nextSosAttempt = 0; attemptSos(); },
   }) : null;
-  vibo = typeof window.vsVibo === "function" ? window.vsVibo({ root, esc, ico, toast, here: () => own.here, spotName, shows, savedIds: () => [...shared.saved], kit: () => kit }) : null;
+  /* Paginile pe care Vibo le poate deschide; meniul de 5 pagini se deschide pe pagina cerută. */
+  const viboPane = index => { Object.assign(ui, { homePane: index, homeScroll: 0, toDeck: true }); if (own.tab === "home") { render(true); } else setTab("home"); };
+  vibo = typeof window.vsVibo === "function" ? window.vsVibo({ root, esc, ico, toast, here: () => own.here, spotName, shows, spots: SPOTS, savedIds: () => [...shared.saved], kit: () => kit,
+    go: page => ({ harta: () => setTab("map"), program: () => viboPane(1), amintiri: () => viboPane(2), gasca: () => viboPane(3), cont: () => viboPane(4), bilete: () => setTab("shop"),
+      ghid: () => setTab("more", "", "guide"), artisti: () => setTab("more", "", "artists"), cozi: () => setTab("more", "", "cozi"), sos: () => openSos(),
+      wrapped: () => memories?.click("mem-wrapped", root) }[page]?.()) }) : null;
 
   /* Trimiterea SOS-ului: butonul se ține apăsat 2 secunde (cu degetul, mouse-ul sau Enter/Space), ca să nu plece
      alerte din buzunar. Ridicat mai devreme, nu se trimite nimic. */
